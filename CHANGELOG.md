@@ -9,6 +9,8 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Added
 
 - Add the versioned Rust wire contract with ECMAScript-compatible canonical JSON, WTF-16 lone-surrogate preservation, portable native/WASM fixtures and an explicit external dependency allowlist. TypeScript remains the production engine (#535).
+- Add the shared Rust command kernel: typed command specs, one prepare/preview/apply/replay pipeline, deterministic execution context, canonical state, spec-driven ledger and journal, versioned dispatch and targeted kernel mutation probes. `setNotes` remains the only registered spec (#535).
+- Derive the Rust execution seed from the legacy fingerprint and WTF-16 canonical state, add ECMAScript id-suffix parity, choice and follow-up outcome contracts, generic versioned WASM dispatch, direct kernel parity vectors and an honest mutation gate that separates killed, survived, non-compiling and infrastructure-failed mutants (#535).
 
 ## [0.14.0] - 2026-11-28
 

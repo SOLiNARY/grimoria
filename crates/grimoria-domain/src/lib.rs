@@ -1,6 +1,7 @@
 //! Deterministic rules domain. Phase 2 implements only the `setNotes` slice.
 
 pub mod command;
+pub mod kernel;
 pub mod state;
 
 /// Stable domain identity used by the conformance skeleton.

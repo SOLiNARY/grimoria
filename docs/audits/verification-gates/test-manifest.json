@@ -1302,6 +1302,46 @@
       "name": "an unknown role exits non-zero with one message and no other output"
     },
     {
+      "key": "scripts/rust-kernel-mutation.test.ts::a compilation failure is not counted as a killed mutant",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "a compilation failure is not counted as a killed mutant"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::a different test executing is an infrastructure failure",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "a different test executing is an infrastructure failure"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::a green targeted test is a survivor",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "a green targeted test is a survivor"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::a missing test execution is an infrastructure failure",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "a missing test execution is an infrastructure failure"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::a process or spawn failure is an infrastructure failure",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "a process or spawn failure is an infrastructure failure"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::an unrelated failure cannot count as killed",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "an unrelated failure cannot count as killed"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::every mutation anchor is present and unambiguous",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "every mutation anchor is present and unambiguous"
+    },
+    {
+      "key": "scripts/rust-kernel-mutation.test.ts::only the exact expected test failing counts as killed",
+      "file": "scripts/rust-kernel-mutation.test.ts",
+      "name": "only the exact expected test failing counts as killed"
+    },
+    {
       "key": "scripts/serve-dist.test.ts::a missing 404.html answers a plain 404 instead of a half-sent response",
       "file": "scripts/serve-dist.test.ts",
       "name": "a missing 404.html answers a plain 404 instead of a half-sent response"

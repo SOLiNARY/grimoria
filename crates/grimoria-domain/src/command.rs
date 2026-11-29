@@ -4,8 +4,9 @@
 //! it, and replays journals made of the same command. Other command types fail
 //! explicitly. Unknown state fields are preserved by [`State`].
 
-use grimoria_wire::{Operation, Value, WireError, Wtf16};
+use grimoria_wire::{Operation, Value, WIRE_VERSION, WireError, Wtf16};
 
+use crate::kernel::ExecutionContext;
 use crate::state::{State, entries, field, text};
 
 /// Current TypeScript ruleset version.
@@ -76,6 +77,77 @@ impl PrepareFailure {
     }
 }
 
+/// Commands with an implemented Rust pipeline.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CommandKind {
+    SetNotes,
+}
+
+/// Result of one spec execution on an isolated draft.
+#[derive(Clone, Debug)]
+pub enum CommandOutcome {
+    Allowed {
+        result: Value,
+        follow_up: Value,
+    },
+    RequiresStorytellerChoice {
+        choice: Value,
+        error_code: Option<&'static str>,
+        reason: String,
+    },
+    Rejected {
+        reason: String,
+        error_code: Option<&'static str>,
+        errors: Value,
+    },
+}
+
+/// One registered command. The pipeline owns preparation, gating, journaling
+/// and replay; the spec owns only payload, mutation, events and lifecycle.
+#[derive(Debug)]
+pub struct CommandSpec {
+    pub kind: CommandKind,
+    pub name: &'static str,
+    pub undoable: bool,
+    pub reset_history: bool,
+    pub validate: fn(&Value) -> Result<(), PrepareFailure>,
+    pub apply: fn(&mut State, &Value, &mut ExecutionContext) -> CommandOutcome,
+    pub events: fn(&State, &State, &PreparedCommand) -> Vec<Value>,
+    pub lifecycle: fn(&State, &State) -> Result<(), Vec<String>>,
+}
+
+static SET_NOTES: CommandSpec = CommandSpec {
+    kind: CommandKind::SetNotes,
+    name: "setNotes",
+    undoable: false,
+    reset_history: false,
+    validate: validate_set_notes_payload,
+    apply: apply_set_notes,
+    events: set_notes_events,
+    lifecycle: set_notes_lifecycle,
+};
+
+/// Returns the registered spec for a command type name.
+pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
+    #[cfg(test)]
+    if let Some(spec) = TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow())
+        && name == spec.name
+    {
+        return Some(spec);
+    }
+    if name == SET_NOTES.name {
+        Some(&SET_NOTES)
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_SPEC_OVERRIDE: std::cell::RefCell<Option<&'static CommandSpec>> =
+        const { std::cell::RefCell::new(None) };
+}
+
 /// A prepared command with its legacy fingerprint.
 #[derive(Clone, Debug)]
 pub struct PreparedCommand {
@@ -87,6 +159,7 @@ pub struct PreparedCommand {
     pub ruleset_version: Wtf16,
     pub fingerprint: Wtf16,
     pub identity: Wtf16,
+    pub spec: &'static CommandSpec,
 }
 
 /// Prepares and validates one command envelope.
@@ -96,12 +169,15 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
     let raw_type = text(field(entries, "type"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
-    if raw_type != "setNotes" {
-        return Err(PrepareFailure::new(
-            "command-unknown",
-            format!("Unknown command: {raw_type}"),
-        ));
-    }
+    let spec = match command_spec(&raw_type) {
+        Some(spec) => spec,
+        None => {
+            return Err(PrepareFailure::new(
+                "command-unknown",
+                format!("Unknown command: {raw_type}"),
+            ));
+        }
+    };
     let payload = match field(entries, "payload") {
         None => Value::Object(Vec::new()),
         Some(Value::Object(_)) => field(entries, "payload").unwrap().clone(),
@@ -112,7 +188,7 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
             ));
         }
     };
-    validate_set_notes_payload(&payload)?;
+    (spec.validate)(&payload)?;
     let id = match field(entries, "id") {
         Some(Value::String(value)) if !is_blank(value) => value.clone(),
         Some(Value::String(_)) | Some(_) => {
@@ -167,7 +243,7 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
     let canonical = Value::Object(vec![
         (
             field_key("type"),
-            Value::String(Wtf16::from_utf8("setNotes")),
+            Value::String(Wtf16::from_utf8(spec.name)),
         ),
         (field_key("payload"), payload.clone()),
         (
@@ -180,13 +256,14 @@ pub fn prepare(command: &Value, inputs: &Inputs) -> Result<PreparedCommand, Prep
     let identity = Wtf16::from_utf8(&identity_of(&fingerprint));
     Ok(PreparedCommand {
         id,
-        type_name: "setNotes",
+        type_name: spec.name,
         payload,
         at,
         at_iso,
         ruleset_version,
         fingerprint,
         identity,
+        spec,
     })
 }
 
@@ -218,27 +295,34 @@ pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    validate_prepared(state, &prepared)
+}
+
+fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
-        if !matches_stored(&stored, &prepared) {
-            return conflict(&prepared);
+        if !matches_stored(&stored, prepared) {
+            return conflict(prepared);
         }
         return object(vec![
             ("status", string("allowed")),
             ("id", Value::String(prepared.id.clone())),
-            ("type", string("setNotes")),
+            ("type", string(prepared.type_name)),
             ("idempotent", Value::Bool(true)),
         ]);
     }
-    if let Some(errors) = unsupported_state(state) {
-        return unsupported(&prepared, errors);
+    match run_draft(state, prepared) {
+        Ok(draft) => object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("result", draft.result),
+            ("followUp", draft.follow_up),
+        ]),
+        Err(outcome) => outcome_response(prepared, outcome),
     }
-    object(vec![
-        ("status", string("allowed")),
-        ("id", Value::String(prepared.id)),
-        ("type", string("setNotes")),
-        ("result", object(vec![("ok", Value::Bool(true))])),
-        ("followUp", Value::Null),
-    ])
 }
 
 /// Previews a command without changing state.
@@ -247,37 +331,42 @@ pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    preview_prepared(state, &prepared)
+}
+
+fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
-        if !matches_stored(&stored, &prepared) {
-            return conflict(&prepared);
+        if !matches_stored(&stored, prepared) {
+            return conflict(prepared);
         }
         return object(vec![
             ("status", string("allowed")),
-            ("id", Value::String(prepared.id)),
-            ("type", string("setNotes")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
             ("idempotent", Value::Bool(true)),
             ("at", Value::String(stored.at)),
             ("events", Value::Array(Vec::new())),
             ("changes", Value::Null),
-            ("future", future_of(state)),
+            ("future", future_of(state, &stored.follow_up)),
         ]);
     }
-    if let Some(errors) = unsupported_state(state) {
-        return unsupported(&prepared, errors);
+    match run_draft(state, prepared) {
+        Ok(draft) => object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("at", Value::String(prepared.at_iso.clone())),
+            ("result", draft.result),
+            ("followUp", draft.follow_up.clone()),
+            ("events", Value::Array(draft.events)),
+            ("changes", draft.changes),
+            ("future", future_of(&draft.state, &draft.follow_up)),
+        ]),
+        Err(outcome) => outcome_response(prepared, outcome),
     }
-    let after = apply_notes(state, &prepared);
-    let events = notes_events(state, &after, &prepared);
-    object(vec![
-        ("status", string("allowed")),
-        ("id", Value::String(prepared.id)),
-        ("type", string("setNotes")),
-        ("at", Value::String(prepared.at_iso.clone())),
-        ("result", object(vec![("ok", Value::Bool(true))])),
-        ("followUp", Value::Null),
-        ("events", Value::Array(events.clone())),
-        ("changes", summarize(state, &after, &events)),
-        ("future", future_of(&after)),
-    ])
 }
 
 /// Applies a command and mutates the state.
@@ -286,14 +375,21 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    apply_prepared(state, &prepared)
+}
+
+fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
     if let Some(stored) = stored_command(state, &prepared.id) {
-        if !matches_stored(&stored, &prepared) {
-            return conflict(&prepared);
+        if !matches_stored(&stored, prepared) {
+            return conflict(prepared);
         }
         return object(vec![
             ("status", string("allowed")),
-            ("id", Value::String(prepared.id)),
-            ("type", string("setNotes")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
             ("idempotent", Value::Bool(true)),
             ("at", Value::String(stored.at)),
             ("events", Value::Array(Vec::new())),
@@ -302,13 +398,11 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
             ("undoable", Value::Bool(stored.undoable)),
         ]);
     }
-    if let Some(errors) = unsupported_state(state) {
-        return unsupported(&prepared, errors);
-    }
     let before = state.clone();
-    let after = apply_notes(state, &prepared);
-    let events = notes_events(&before, &after, &prepared);
-    let summary = summarize(&before, &after, &events);
+    let draft = match run_draft(state, prepared) {
+        Ok(draft) => draft,
+        Err(outcome) => return outcome_response(prepared, outcome),
+    };
     let base = if !matches!(journal_base(state), Some(value) if !matches!(value, Value::Null)) {
         let mut base = before.clone();
         let applied = match before.get("applied") {
@@ -321,20 +415,21 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
     } else {
         None
     };
-    *state = after;
-    record_applied(state, &prepared);
-    record_journal(state, &prepared, base);
+    let follow_up = draft.follow_up.clone();
+    *state = draft.state;
+    record_applied(state, prepared, &follow_up);
+    record_journal(state, prepared, base);
     object(vec![
         ("status", string("allowed")),
-        ("id", Value::String(prepared.id)),
-        ("type", string("setNotes")),
-        ("at", Value::String(prepared.at_iso)),
-        ("result", object(vec![("ok", Value::Bool(true))])),
-        ("followUp", Value::Null),
-        ("events", Value::Array(events)),
-        ("changes", summary),
-        ("undoable", Value::Bool(false)),
-        ("resetHistory", Value::Bool(false)),
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        ("at", Value::String(prepared.at_iso.clone())),
+        ("result", draft.result),
+        ("followUp", follow_up),
+        ("events", Value::Array(draft.events)),
+        ("changes", draft.changes),
+        ("undoable", Value::Bool(prepared.spec.undoable)),
+        ("resetHistory", Value::Bool(prepared.spec.reset_history)),
     ])
 }
 
@@ -405,7 +500,8 @@ pub fn replay(state: &mut State) -> Value {
         let entry_entries = entries(&entry).unwrap_or(&[]);
         let entry_id = text(field(entry_entries, "id")).unwrap_or_default();
         let type_name = text(field(entry_entries, "type")).unwrap_or_default();
-        if type_name != Wtf16::from_utf8("setNotes") {
+        let type_text = type_name.to_utf8().unwrap_or_default();
+        if command_spec(&type_text).is_none() {
             return journal_error(
                 "journal-dependency",
                 &format!(
@@ -478,10 +574,65 @@ pub fn replay(state: &mut State) -> Value {
     ])
 }
 
-fn apply_notes(state: &State, prepared: &PreparedCommand) -> State {
-    let mut after = state.clone();
-    after.set_notes(&prepared_notes(&prepared.payload));
-    after
+struct Draft {
+    state: State,
+    result: Value,
+    follow_up: Value,
+    events: Vec<Value>,
+    changes: Value,
+}
+
+fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, CommandOutcome> {
+    let mut draft = state.clone();
+    let mut context = ExecutionContext::new(
+        prepared.id.clone(),
+        prepared.at_iso.clone(),
+        prepared.ruleset_version.clone(),
+        &prepared.fingerprint,
+        state,
+    );
+    let (result, follow_up) =
+        match (prepared.spec.apply)(&mut draft, &prepared.payload, &mut context) {
+            CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
+            refused => return Err(refused),
+        };
+    if let Err(errors) = (prepared.spec.lifecycle)(state, &draft) {
+        return Err(CommandOutcome::Rejected {
+            reason: "Нарушены инварианты состояния.".to_string(),
+            error_code: Some("invariant-violation"),
+            errors: Value::Array(
+                errors
+                    .into_iter()
+                    .map(|error| Value::String(Wtf16::from_utf8(&error)))
+                    .collect(),
+            ),
+        });
+    }
+    let events = (prepared.spec.events)(state, &draft, prepared);
+    let changes = summarize(state, &draft, &events);
+    Ok(Draft {
+        state: draft,
+        result,
+        follow_up,
+        events,
+        changes,
+    })
+}
+
+fn apply_set_notes(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    state.set_notes(&prepared_notes(payload));
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn set_notes_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
+    Ok(())
 }
 
 fn prepared_notes(payload: &Value) -> Wtf16 {
@@ -553,22 +704,22 @@ fn journal_base(state: &State) -> Option<&Value> {
     field(entries(state.get("journal")?)?, "base")
 }
 
-fn record_applied(state: &mut State, prepared: &PreparedCommand) {
+fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Value) {
     let mut applied = match state.get("applied").cloned() {
         Some(Value::Object(entries)) => entries,
         _ => Vec::new(),
     };
     let entry = object(vec![
-        ("type", string("setNotes")),
+        ("type", string(prepared.type_name)),
         ("at", Value::String(prepared.at_iso.clone())),
         (
             "rulesetVersion",
             Value::String(prepared.ruleset_version.clone()),
         ),
         ("identity", Value::String(prepared.identity.clone())),
-        ("followUp", Value::Null),
+        ("followUp", follow_up.clone()),
         ("result", Value::Null),
-        ("undoable", Value::Bool(false)),
+        ("undoable", Value::Bool(prepared.spec.undoable)),
     ]);
     if let Some((_, slot)) = applied.iter_mut().find(|(name, _)| name == &prepared.id) {
         *slot = entry;
@@ -579,6 +730,18 @@ fn record_applied(state: &mut State, prepared: &PreparedCommand) {
 }
 
 fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<State>) {
+    if prepared.spec.reset_history {
+        let mut reset_base = state.clone();
+        reset_base.remove("journal");
+        state.set(
+            "journal",
+            object(vec![
+                ("base", reset_base.to_value()),
+                ("entries", Value::Array(Vec::new())),
+            ]),
+        );
+        return;
+    }
     let mut journal_entries = match state.get("journal").cloned() {
         Some(Value::Object(entries)) => entries,
         _ => Vec::new(),
@@ -603,7 +766,7 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
     };
     let entry = object(vec![
         ("id", Value::String(prepared.id.clone())),
-        ("type", string("setNotes")),
+        ("type", string(prepared.type_name)),
         ("payload", prepared.payload.clone()),
         ("at", Value::String(prepared.at_iso.clone())),
         (
@@ -611,12 +774,13 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
             Value::String(prepared.ruleset_version.clone()),
         ),
         ("fingerprint", Value::String(prepared.fingerprint.clone())),
-        ("undoable", Value::Bool(false)),
+        ("undoable", Value::Bool(prepared.spec.undoable)),
     ]);
     let coalesce = list.last().is_some_and(|last| {
         let fields = entries(last).unwrap_or(&[]);
-        text(field(fields, "type")) == Some(Wtf16::from_utf8("setNotes"))
+        text(field(fields, "type")) == Some(Wtf16::from_utf8(prepared.type_name))
             && matches!(field(fields, "undoable"), Some(Value::Bool(false)))
+            && !prepared.spec.undoable
     });
     if coalesce {
         *list.last_mut().unwrap() = entry;
@@ -634,7 +798,7 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
     state.set("journal", Value::Object(journal_entries));
 }
 
-fn notes_events(before: &State, after: &State, prepared: &PreparedCommand) -> Vec<Value> {
+fn set_notes_events(before: &State, after: &State, prepared: &PreparedCommand) -> Vec<Value> {
     let after_value = Value::String(after.notes());
     if before.get("notes") == Some(&after_value) {
         return Vec::new();
@@ -646,7 +810,7 @@ fn notes_events(before: &State, after: &State, prepared: &PreparedCommand) -> Ve
         ("id", Value::String(event_id)),
         ("type", string("notes.changed")),
         ("commandId", Value::String(prepared.id.clone())),
-        ("commandType", string("setNotes")),
+        ("commandType", string(prepared.type_name)),
         ("at", Value::String(prepared.at_iso.clone())),
         (
             "phase",
@@ -689,7 +853,7 @@ fn summarize(before: &State, after: &State, events: &[Value]) -> Value {
     ])
 }
 
-fn future_of(state: &State) -> Value {
+fn future_of(state: &State, follow_up: &Value) -> Value {
     let queue = match state
         .get("night")
         .and_then(entries)
@@ -764,7 +928,7 @@ fn future_of(state: &State) -> Value {
                 .map(winner_value)
                 .unwrap_or(Value::Null),
         ),
-        ("followUp", Value::Null),
+        ("followUp", follow_up.clone()),
         ("pendingSteps", Value::Array(pending)),
         ("activeEffects", Value::Array(active)),
         ("delayedEffects", Value::Array(delayed)),
@@ -838,6 +1002,15 @@ fn supported_version(version: &Wtf16) -> bool {
         return false;
     };
     SUPPORTED_RULESET_VERSIONS.contains(&version.as_str())
+}
+
+fn valid_identity(value: &Value) -> bool {
+    match value {
+        Value::String(text) => text.to_utf8().is_ok_and(|text| {
+            text.len() == 32 && text.bytes().all(|byte| byte.is_ascii_hexdigit())
+        }),
+        _ => false,
+    }
 }
 
 fn safe_identifier(value: &Wtf16) -> String {
@@ -1019,11 +1192,55 @@ fn identity_of(fingerprint: &Wtf16) -> String {
     result
 }
 
+fn outcome_response(prepared: &PreparedCommand, outcome: CommandOutcome) -> Value {
+    match outcome {
+        CommandOutcome::Rejected {
+            reason,
+            error_code,
+            errors,
+        } => object(vec![
+            ("status", string("rejected")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("reason", Value::String(Wtf16::from_utf8(&reason))),
+            ("errorCode", nullable_error_code(error_code)),
+            ("errors", errors),
+        ]),
+        CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        } => object(vec![
+            ("status", string("requires-storyteller-choice")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("choice", choice),
+            ("errorCode", nullable_error_code(error_code)),
+            ("reason", Value::String(Wtf16::from_utf8(&reason))),
+        ]),
+        CommandOutcome::Allowed { .. } => object(vec![
+            ("status", string("rejected")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("reason", string("The command returned an invalid outcome.")),
+            ("errorCode", string("command-invariants")),
+            ("errors", Value::Null),
+        ]),
+    }
+}
+
+fn nullable_error_code(code: Option<&'static str>) -> Value {
+    match code {
+        Some(code) => string(code),
+        None => Value::Null,
+    }
+}
+
 fn conflict(prepared: &PreparedCommand) -> Value {
     object(vec![
         ("status", string("rejected")),
         ("id", Value::String(prepared.id.clone())),
-        ("type", string("setNotes")),
+        ("type", string(prepared.type_name)),
         (
             "reason",
             string("Id команды уже использован для другого действия."),
@@ -1036,7 +1253,7 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
     object(vec![
         ("status", string("rejected")),
         ("id", Value::String(prepared.id.clone())),
-        ("type", string("setNotes")),
+        ("type", string(prepared.type_name)),
         (
             "reason",
             string("Phase 2 does not support this state surface."),
@@ -1062,12 +1279,63 @@ fn unsupported_state(state: &State) -> Option<Vec<String>> {
             "state.notes: unsupported type for Phase 2".to_string(),
         ]);
     }
-    if let Some(applied) = state.get("applied")
-        && !matches!(applied, Value::Null | Value::Object(_))
-    {
-        return Some(vec![
-            "state.applied: unsupported type for Phase 2".to_string(),
-        ]);
+    if let Some(applied) = state.get("applied") {
+        if !matches!(applied, Value::Null | Value::Object(_)) {
+            return Some(vec![
+                "state.applied: unsupported type for Phase 2".to_string(),
+            ]);
+        }
+        if let Some(applied_entries) = entries(applied) {
+            for (id, record) in applied_entries {
+                let Some(fields) = entries(record) else {
+                    return Some(vec![format!(
+                        "state.applied.{}: entry must be an object",
+                        safe_identifier(id)
+                    )]);
+                };
+                match field(fields, "type") {
+                    Some(Value::String(value)) if !is_blank(value) => {}
+                    _ => {
+                        return Some(vec![format!(
+                            "state.applied.{}.type: entry type is invalid",
+                            safe_identifier(id)
+                        )]);
+                    }
+                }
+                if let Some(identity) = field(fields, "identity")
+                    && !valid_identity(identity)
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.identity: entry identity is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+                if let Some(at) = field(fields, "at")
+                    && !matches!(at, Value::String(_))
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.at: entry timestamp is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+                if let Some(version) = field(fields, "rulesetVersion")
+                    && !matches!(version, Value::String(_))
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.rulesetVersion: entry version is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+                if let Some(undoable) = field(fields, "undoable")
+                    && !matches!(undoable, Value::Bool(_))
+                {
+                    return Some(vec![format!(
+                        "state.applied.{}.undoable: entry flag is invalid",
+                        safe_identifier(id)
+                    )]);
+                }
+            }
+        }
     }
     if let Some(players) = state.get("players") {
         let Some(players) = entries(players) else {
@@ -1480,11 +1748,28 @@ fn required_text(entries: &[(Wtf16, Value)], key: &str) -> Result<Wtf16, WireErr
 
 /// Dispatches one named operation for native and WASM adapters.
 pub fn dispatch(
+    version: u32,
     operation: Operation,
     state_json: &str,
     command_json: &str,
     inputs_json: &str,
 ) -> String {
+    if version != WIRE_VERSION {
+        return contract(&format!(
+            "unsupported wireVersion {version}; expected {WIRE_VERSION}"
+        ))
+        .to_failure_json();
+    }
+    if operation == Operation::PrepareCommand {
+        return prepare_response(command_json, inputs_json);
+    }
+    if operation == Operation::Replay {
+        let mut state = match State::parse(state_json) {
+            Ok(state) => state,
+            Err(error) => return error.to_failure_json(),
+        };
+        return replay(&mut state).to_wire();
+    }
     let inputs = match Inputs::parse(inputs_json) {
         Ok(inputs) => inputs,
         Err(error) => return error.to_failure_json(),
@@ -1518,9 +1803,97 @@ pub fn dispatch(
     }
 }
 
+/// Returns the canonical pre-command state used by the historical seed.
+pub fn kernel_canonical_state_json(state_json: &str) -> String {
+    match State::parse(state_json) {
+        Ok(state) => crate::kernel::canonical_state_json(&state),
+        Err(error) => error.to_failure_json(),
+    }
+}
+
+/// Returns the legacy FNV-1a hash of one JSON string.
+pub fn kernel_hash_json(value_json: &str) -> String {
+    let value = match Value::parse(value_json) {
+        Ok(Value::String(value)) => value,
+        Ok(_) => return contract("value must be a string").to_failure_json(),
+        Err(error) => return error.to_failure_json(),
+    };
+    format!("{}", crate::kernel::legacy_hash(&value))
+}
+
+/// Returns the historical execution seed for one id, fingerprint and state.
+pub fn kernel_seed_json(id_json: &str, fingerprint_json: &str, state_json: &str) -> String {
+    let id = match Value::parse(id_json) {
+        Ok(Value::String(value)) => value,
+        _ => return contract("id must be a string").to_failure_json(),
+    };
+    let fingerprint = match Value::parse(fingerprint_json) {
+        Ok(Value::String(value)) => value,
+        _ => return contract("fingerprint must be a string").to_failure_json(),
+    };
+    let state = match State::parse(state_json) {
+        Ok(state) => state,
+        Err(error) => return error.to_failure_json(),
+    };
+    format!(
+        "{}",
+        crate::kernel::execution_seed(&id, &fingerprint, &state)
+    )
+}
+
+/// Returns the Mulberry32 sequence for one seed.
+pub fn kernel_prng_json(seed: u32, count: u32) -> String {
+    let mut random = crate::kernel::SeededRandom::new(seed);
+    let values = (0..count)
+        .map(|_| Value::Number(random.next_value()))
+        .collect();
+    Value::Array(values).to_wire()
+}
+
+/// Returns the ECMAScript base-36 suffixes for one seed.
+pub fn kernel_id_suffixes_json(seed: u32, length: u32, count: u32) -> String {
+    let mut random = crate::kernel::SeededRandom::new(seed);
+    let values = (0..count)
+        .map(|_| {
+            Value::String(Wtf16::from_utf8(&crate::kernel::id_suffix_from(
+                random.next_value(),
+                length as usize,
+            )))
+        })
+        .collect();
+    Value::Array(values).to_wire()
+}
+
+/// Returns the exact ECMAScript suffix for one value.
+pub fn kernel_suffix_value_json(value: f64, length: u32) -> String {
+    Value::String(Wtf16::from_utf8(&crate::kernel::id_suffix_from(
+        value,
+        length as usize,
+    )))
+    .to_wire()
+}
+
+/// Hashes one million-scale reproducible suffix sweep.
+pub fn kernel_suffix_sweep_json(length: u32, count: u32, seed: u32) -> String {
+    let mut state = seed;
+    let mut hash = 2_166_136_261u32;
+    for _ in 0..count {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let value = f64::from(state) / 4_294_967_296.0;
+        for byte in crate::kernel::id_suffix_from(value, length as usize).bytes() {
+            hash ^= u32::from(byte);
+            hash = hash.wrapping_mul(16_777_619);
+        }
+        hash ^= 0xff;
+        hash = hash.wrapping_mul(16_777_619);
+    }
+    format!("{count}:{hash:08x}")
+}
+
 /// Applies and returns only the result, for native tests.
 pub fn apply_result(state: &mut State, command_json: &str, inputs_json: &str) -> String {
     dispatch(
+        WIRE_VERSION,
         Operation::ApplyCommand,
         &state.to_json(),
         command_json,
@@ -1538,6 +1911,412 @@ mod tests {
 
     fn state() -> State {
         State::parse(BASE).unwrap()
+    }
+
+    fn test_allowed(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set_notes(&Wtf16::from_utf8("allowed"));
+        CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: object(vec![("type", string("testFollowUp"))]),
+        }
+    }
+
+    fn test_choice(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set_notes(&Wtf16::from_utf8("must-not-commit"));
+        CommandOutcome::RequiresStorytellerChoice {
+            choice: object(vec![("kind", string("info"))]),
+            error_code: Some("error.99"),
+            reason: "Choose.".to_string(),
+        }
+    }
+
+    fn test_rejected(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set_notes(&Wtf16::from_utf8("must-not-commit"));
+        CommandOutcome::Rejected {
+            reason: "Refused.".to_string(),
+            error_code: None,
+            errors: Value::Null,
+        }
+    }
+
+    fn test_random(
+        state: &mut State,
+        _payload: &Value,
+        context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        let random = context.next_random();
+        let suffix = context.next_id_suffix(4);
+        state.set_notes(&Wtf16::from_utf8(&format!("{random:.17}|{suffix}")));
+        CommandOutcome::Allowed {
+            result: object(vec![
+                ("random", Value::Number(random)),
+                ("suffix", string(&suffix)),
+            ]),
+            follow_up: Value::Null,
+        }
+    }
+
+    fn test_payload(_payload: &Value) -> Result<(), PrepareFailure> {
+        Ok(())
+    }
+
+    fn test_events(_before: &State, _after: &State, prepared: &PreparedCommand) -> Vec<Value> {
+        vec![object(vec![
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string("test.changed")),
+        ])]
+    }
+
+    fn test_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
+        Ok(())
+    }
+
+    fn failing_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
+        Err(vec!["broken invariant".to_string()])
+    }
+
+    static TEST_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: true,
+        validate: validate_set_notes_payload,
+        apply: test_allowed,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static CHOICE_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: test_choice,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static REJECTED_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: test_rejected,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static LIFECYCLE_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: test_allowed,
+        events: test_events,
+        lifecycle: failing_lifecycle,
+    };
+
+    static RANDOM_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "testRandom",
+        undoable: false,
+        reset_history: false,
+        validate: test_payload,
+        apply: test_random,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    fn prepared(spec: &'static CommandSpec) -> PreparedCommand {
+        PreparedCommand {
+            id: Wtf16::from_utf8("test-1"),
+            type_name: "setNotes",
+            payload: object(Vec::new()),
+            at: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            at_iso: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            ruleset_version: Wtf16::from_utf8(RULESET_VERSION),
+            fingerprint: Wtf16::from_utf8("fingerprint"),
+            identity: Wtf16::from_utf8("0123456789abcdef0123456789abcdef"),
+            spec,
+        }
+    }
+
+    fn field_at<'a>(value: &'a Value, name: &str) -> Option<&'a Value> {
+        field(entries(value)?, name)
+    }
+
+    #[test]
+    fn malformed_matching_ledger_records_cannot_short_circuit_as_idempotent() {
+        let command =
+            Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        let state_json = format!(
+            r#"{{"v":4,"phase":"day","notes":"old","applied":{{"notes-1":{{"type":"setNotes","at":"2026-11-28T00:00:00.000Z","rulesetVersion":"tb-bmr-snv-2026-11-24","identity":"{}","followUp":null,"result":null,"undoable":"bad"}}}},"journal":{{"base":null,"entries":[]}}}}"#,
+            prepared.identity.to_utf8().unwrap()
+        );
+        let original = State::parse(&state_json).unwrap();
+        for result in [
+            validate_prepared(&original, &prepared),
+            preview_prepared(&original, &prepared),
+        ] {
+            assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("unsupported-state".to_string())
+            );
+        }
+        let mut state = original.clone();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared);
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn malformed_applied_entries_reject_without_mutation() {
+        for record in [
+            "null",
+            r#""not-an-object""#,
+            r#"{"type":"setNotes","identity":7}"#,
+            r#"{"type":"setNotes","identity":"short"}"#,
+            r#"{"identity":"0123456789abcdef0123456789abcdef"}"#,
+        ] {
+            let json = format!(
+                r#"{{"v":4,"phase":"day","notes":"old","applied":{{"bad":{record}}},"journal":{{"base":null,"entries":[]}}}}"#
+            );
+            let mut state = State::parse(&json).unwrap();
+            let before = state.to_json();
+            let result = apply(
+                &mut state,
+                &Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                    .unwrap(),
+                &Inputs::parse(INPUTS).unwrap(),
+            );
+            assert_eq!(
+                result_status(&result).as_deref(),
+                Some("rejected"),
+                "{record}"
+            );
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("unsupported-state".to_string()),
+                "{record}"
+            );
+            assert_eq!(state.to_json(), before, "{record}");
+        }
+    }
+
+    #[test]
+    fn reset_history_replaces_a_non_empty_journal_with_the_new_base() {
+        let mut state = state();
+        state.set(
+            "journal",
+            Value::parse(
+                r#"{"base":{"v":4,"notes":"old"},"entries":[{"id":"old","type":"setNotes","payload":{"notes":"old"},"at":"2026-11-01T00:00:00.000Z","rulesetVersion":"tb-bmr-snv-2026-11-24","fingerprint":"old","undoable":false}]}"#,
+            )
+            .unwrap(),
+        );
+        let result = apply_prepared(&mut state, &prepared(&TEST_SPEC));
+        assert_eq!(result_status(&result).as_deref(), Some("allowed"));
+        let journal = entries(state.get("journal").unwrap()).unwrap();
+        let list = match field(journal, "entries") {
+            Some(Value::Array(list)) => list.clone(),
+            _ => Vec::new(),
+        };
+        assert!(list.is_empty());
+        let base = State::from_value(field(journal, "base").unwrap().clone()).unwrap();
+        assert!(base.get("journal").is_none());
+        assert_eq!(base.string("notes").unwrap().to_utf8().unwrap(), "allowed");
+        assert!(base.get("applied").is_some());
+    }
+
+    #[test]
+    fn a_prng_consuming_handler_is_deterministic_in_preview_apply_and_replay() {
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = Some(&RANDOM_SPEC));
+        let command = Value::parse(
+            r#"{"id":"random-1","type":"testRandom","payload":{},"at":"2026-11-28T00:00:00.000Z"}"#,
+        )
+        .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        let before = state();
+        let preview_one = preview_prepared(&before, &prepared);
+        let preview_two = preview_prepared(&before, &prepared);
+        assert_eq!(preview_one.to_wire(), preview_two.to_wire());
+        let mut first = before.clone();
+        let mut second = before.clone();
+        let applied_one = apply_prepared(&mut first, &prepared);
+        let applied_two = apply_prepared(&mut second, &prepared);
+        assert_eq!(applied_one.to_wire(), applied_two.to_wire());
+        assert_eq!(first.to_json(), second.to_json());
+        let mut replayed = first.clone();
+        let replay_result = replay(&mut replayed);
+        assert_eq!(result_field_bool(&replay_result, "ok"), Some(true));
+        assert_eq!(replayed.to_json(), first.to_json());
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    #[test]
+    fn follow_up_survives_validate_preview_apply_and_idempotent_reuse() {
+        let mut state = state();
+        let prepared = prepared(&TEST_SPEC);
+        let validated = validate_prepared(&state, &prepared);
+        assert_eq!(
+            field_at(&validated, "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        let previewed = preview_prepared(&state, &prepared);
+        assert_eq!(
+            field_at(&previewed, "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        assert_eq!(
+            field_at(&previewed, "future")
+                .and_then(|value| field_at(value, "followUp"))
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        let applied = apply_prepared(&mut state, &prepared);
+        assert_eq!(result_status(&applied).as_deref(), Some("allowed"));
+        assert_eq!(result_field_bool(&applied, "resetHistory"), Some(true));
+        assert_eq!(
+            field_at(&applied, "events")
+                .and_then(|events| match events {
+                    Value::Array(items) => items.first(),
+                    _ => None,
+                })
+                .and_then(|event| field_at(event, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("test.changed".to_string())
+        );
+        let stored = state.get("applied").and_then(entries).unwrap();
+        assert_eq!(
+            field_at(field(stored, "test-1").unwrap(), "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+        let reused = apply_prepared(&mut state, &prepared);
+        assert_eq!(result_field_bool(&reused, "idempotent"), Some(true));
+        assert_eq!(
+            field_at(&reused, "followUp")
+                .and_then(|value| field_at(value, "type"))
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("testFollowUp".to_string())
+        );
+    }
+
+    #[test]
+    fn choice_outcomes_do_not_commit_state_journal_or_ledger() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&CHOICE_SPEC));
+        assert_eq!(
+            result_status(&result).as_deref(),
+            Some("requires-storyteller-choice")
+        );
+        assert_eq!(
+            field_at(&result, "id")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("test-1".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "type")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("setNotes".to_string())
+        );
+        assert_eq!(state.to_json(), before);
+        assert_eq!(
+            state.get("journal").unwrap().to_legacy_canonical(),
+            r#"{"base":null,"entries":[]}"#
+        );
+        assert_eq!(state.get("applied").unwrap().to_legacy_canonical(), "{}");
+    }
+
+    #[test]
+    fn rejected_outcomes_keep_the_legacy_shape_without_mutation() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&REJECTED_SPEC));
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(
+            field_at(&result, "id")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("test-1".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "reason")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("Refused.".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "errorCode").map(|value| value.to_legacy_canonical()),
+            Some("null".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "errors").map(|value| value.to_legacy_canonical()),
+            Some("null".to_string())
+        );
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn lifecycle_failures_use_the_invariant_contract_and_leave_state_unchanged() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&LIFECYCLE_SPEC));
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(
+            field_at(&result, "errorCode")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("invariant-violation".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "reason")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("Нарушены инварианты состояния.".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "errors").map(|value| value.to_legacy_canonical()),
+            Some(r#"["broken invariant"]"#.to_string())
+        );
+        assert_eq!(state.to_json(), before);
     }
 
     #[test]
@@ -1582,6 +2361,118 @@ mod tests {
             &Inputs::parse(INPUTS).unwrap(),
         );
         assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(state.notes().to_utf8().unwrap(), "old");
+    }
+
+    #[test]
+    fn dispatch_rejects_an_unsupported_wire_version() {
+        let result = dispatch(
+            2,
+            Operation::ValidateCommand,
+            BASE,
+            r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#,
+            INPUTS,
+        );
+        assert!(result.contains("unsupported wireVersion 2"));
+        assert!(!result.contains("notes-1"));
+    }
+
+    #[test]
+    fn fingerprint_matches_the_legacy_canonical_bytes() {
+        let prepared = prepare(
+            &Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap(),
+            &Inputs::parse(INPUTS).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            prepared.fingerprint.to_utf8().unwrap(),
+            r#"{"payload":{"notes":"new"},"rulesetVersion":"tb-bmr-snv-2026-11-24","type":"setNotes"}"#
+        );
+        assert_eq!(prepared.type_name, "setNotes");
+        assert!(!prepared.spec.undoable);
+    }
+
+    #[test]
+    fn unsupported_state_rejects_without_mutating_the_state() {
+        let mut state = State::parse(
+            r#"{"v":4,"phase":"day","notes":1,"applied":{},"journal":{"base":null,"entries":[]}}"#,
+        )
+        .unwrap();
+        let before = state.to_json();
+        let result = apply(
+            &mut state,
+            &Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap(),
+            &Inputs::parse(INPUTS).unwrap(),
+        );
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn duplicate_commands_are_idempotent_and_do_not_duplicate_journal_entries() {
+        let mut state = state();
+        let command =
+            Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap();
+        let inputs = Inputs::parse(INPUTS).unwrap();
+        apply(&mut state, &command, &inputs);
+        let second = apply(&mut state, &command, &inputs);
+        assert_eq!(result_field_bool(&second, "idempotent"), Some(true));
+        let journal = entries(state.get("journal").unwrap()).unwrap();
+        let list = match field(journal, "entries") {
+            Some(Value::Array(list)) => list.clone(),
+            _ => Vec::new(),
+        };
+        assert_eq!(list.len(), 1);
+        assert_eq!(
+            text(field(entries(&list[0]).unwrap(), "type")),
+            Some(Wtf16::from_utf8("setNotes"))
+        );
+    }
+
+    #[test]
+    fn journal_replay_is_deterministic_and_preserves_events() {
+        let mut state = state();
+        apply(
+            &mut state,
+            &Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap(),
+            &Inputs::parse(INPUTS).unwrap(),
+        );
+        let mut first = state.clone();
+        let mut second = state.clone();
+        let first_result = replay(&mut first);
+        let second_result = replay(&mut second);
+        assert_eq!(first.to_json(), second.to_json());
+        assert_eq!(first_result.to_wire(), second_result.to_wire());
+    }
+
+    #[test]
+    fn events_come_from_the_isolated_draft() {
+        let state = state();
+        let previewed = preview(
+            &state,
+            &Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap(),
+            &Inputs::parse(INPUTS).unwrap(),
+        );
+        let fields = entries(&previewed).unwrap();
+        let events = match field(fields, "events") {
+            Some(Value::Array(events)) => events.clone(),
+            _ => Vec::new(),
+        };
+        assert_eq!(events.len(), 1);
+        let event = entries(&events[0]).unwrap();
+        assert_eq!(
+            text(field(event, "type")),
+            Some(Wtf16::from_utf8("notes.changed"))
+        );
+        assert_eq!(
+            text(field(event, "commandType")),
+            Some(Wtf16::from_utf8("setNotes"))
+        );
         assert_eq!(state.notes().to_utf8().unwrap(), "old");
     }
 }

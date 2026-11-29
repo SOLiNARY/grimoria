@@ -14,6 +14,25 @@ pub fn wire_version() -> u32 {
     WIRE_VERSION
 }
 
+/// Runs one versioned operation through the shared kernel boundary.
+#[wasm_bindgen]
+pub fn dispatch(
+    version: u32,
+    operation: &str,
+    state_json: &str,
+    command_json: &str,
+    inputs_json: &str,
+) -> String {
+    let operation_name = operation;
+    let Some(operation) = Operation::parse(operation) else {
+        return WireError::ContractViolation {
+            message: format!("unknown operation: {operation_name}"),
+        }
+        .to_failure_json();
+    };
+    grimoria_domain::command::dispatch(version, operation, state_json, command_json, inputs_json)
+}
+
 /// Parses and re-serializes a request in wire order.
 #[wasm_bindgen]
 pub fn wire_bytes(input: &str) -> Result<String, String> {
@@ -41,7 +60,13 @@ pub fn wire_legacy_canonical_bytes(input: &str) -> Result<String, String> {
 /// Returns the exact `prepareCommand` result for a `setNotes` envelope.
 #[wasm_bindgen]
 pub fn set_notes_prepare(command_json: &str, inputs_json: &str) -> String {
-    grimoria_domain::command::prepare_response(command_json, inputs_json)
+    dispatch(
+        WIRE_VERSION,
+        "prepare_command",
+        "",
+        command_json,
+        inputs_json,
+    )
 }
 
 /// Parses and re-serializes a state without executing a command.
@@ -53,8 +78,9 @@ pub fn state_roundtrip(state_json: &str) -> String {
 /// Prepares, validates and returns a `setNotes` command result.
 #[wasm_bindgen]
 pub fn set_notes_validate(state_json: &str, command_json: &str, inputs_json: &str) -> String {
-    grimoria_domain::command::dispatch(
-        Operation::ValidateCommand,
+    dispatch(
+        WIRE_VERSION,
+        "validate_command",
         state_json,
         command_json,
         inputs_json,
@@ -64,8 +90,9 @@ pub fn set_notes_validate(state_json: &str, command_json: &str, inputs_json: &st
 /// Previews a `setNotes` command without changing the state.
 #[wasm_bindgen]
 pub fn set_notes_preview(state_json: &str, command_json: &str, inputs_json: &str) -> String {
-    grimoria_domain::command::dispatch(
-        Operation::PreviewCommand,
+    dispatch(
+        WIRE_VERSION,
+        "preview_command",
         state_json,
         command_json,
         inputs_json,
@@ -75,8 +102,9 @@ pub fn set_notes_preview(state_json: &str, command_json: &str, inputs_json: &str
 /// Applies a `setNotes` command and returns `{result,state}`.
 #[wasm_bindgen]
 pub fn set_notes_apply(state_json: &str, command_json: &str, inputs_json: &str) -> String {
-    grimoria_domain::command::dispatch(
-        Operation::ApplyCommand,
+    dispatch(
+        WIRE_VERSION,
+        "apply_command",
         state_json,
         command_json,
         inputs_json,
@@ -86,11 +114,49 @@ pub fn set_notes_apply(state_json: &str, command_json: &str, inputs_json: &str) 
 /// Replays a journal made only of `setNotes` entries.
 #[wasm_bindgen]
 pub fn set_notes_replay(state_json: &str) -> String {
-    let mut state = match grimoria_domain::State::parse(state_json) {
-        Ok(state) => state,
-        Err(error) => return error.to_failure_json(),
-    };
-    grimoria_domain::command::replay(&mut state).to_wire()
+    dispatch(WIRE_VERSION, "replay", state_json, "", "")
+}
+
+/// Returns the canonical pre-command state used by the historical seed.
+#[wasm_bindgen]
+pub fn kernel_canonical_state(state_json: &str) -> String {
+    grimoria_domain::command::kernel_canonical_state_json(state_json)
+}
+
+/// Returns the legacy hash of one JSON string.
+#[wasm_bindgen]
+pub fn kernel_hash(value_json: &str) -> String {
+    grimoria_domain::command::kernel_hash_json(value_json)
+}
+
+/// Returns the historical execution seed.
+#[wasm_bindgen]
+pub fn kernel_seed(id_json: &str, fingerprint_json: &str, state_json: &str) -> String {
+    grimoria_domain::command::kernel_seed_json(id_json, fingerprint_json, state_json)
+}
+
+/// Returns the Mulberry32 sequence for one seed.
+#[wasm_bindgen]
+pub fn kernel_prng(seed: u32, count: u32) -> String {
+    grimoria_domain::command::kernel_prng_json(seed, count)
+}
+
+/// Returns ECMAScript base-36 id suffixes for one seed.
+#[wasm_bindgen]
+pub fn kernel_id_suffixes(seed: u32, length: u32, count: u32) -> String {
+    grimoria_domain::command::kernel_id_suffixes_json(seed, length, count)
+}
+
+/// Returns one exact ECMAScript suffix for a value in `[0, 1)`.
+#[wasm_bindgen]
+pub fn kernel_suffix_value(value: f64, length: u32) -> String {
+    grimoria_domain::command::kernel_suffix_value_json(value, length)
+}
+
+/// Returns a reproducible one-million-scale suffix sweep digest.
+#[wasm_bindgen]
+pub fn kernel_suffix_sweep(length: u32, count: u32, seed: u32) -> String {
+    grimoria_domain::command::kernel_suffix_sweep_json(length, count, seed)
 }
 
 fn failure(error: WireError) -> String {
@@ -112,6 +178,18 @@ mod tests {
             wire_legacy_canonical_bytes(r#"{"10":1,"2":2,"1":3}"#).unwrap(),
             r#"{"1":3,"2":2,"10":1}"#
         );
+    }
+
+    #[test]
+    fn generic_dispatch_routes_operations_and_rejects_unknown_discriminators() {
+        let command = r#"{"id":"n","type":"setNotes","payload":{"notes":"x"},"at":"2026-11-28T00:00:00.000Z"}"#;
+        let inputs = r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"s","id":"n"}"#;
+        let prepared = dispatch(WIRE_VERSION, "prepare_command", "", command, inputs);
+        assert!(prepared.contains("\"ok\":true"));
+        let rejected = dispatch(2, "validate_command", "{}", command, inputs);
+        assert!(rejected.contains("unsupported wireVersion 2"));
+        let unknown = dispatch(WIRE_VERSION, "no_such_operation", "{}", command, inputs);
+        assert!(unknown.contains("unknown operation: no_such_operation"));
     }
 
     #[test]

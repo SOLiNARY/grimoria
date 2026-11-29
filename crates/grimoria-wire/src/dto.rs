@@ -59,7 +59,8 @@ impl Operation {
         }
     }
 
-    fn parse(text: &str) -> Option<Self> {
+    /// Parses a wire operation discriminator.
+    pub fn parse(text: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|item| item.as_str() == text)
     }
 }
