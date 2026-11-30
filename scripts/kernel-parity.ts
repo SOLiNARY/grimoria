@@ -294,22 +294,9 @@ for (const length of [4, 5, 8]) {
       JSON.stringify({ timestamp, seed: "s", id: unknown.id }),
     ),
   );
-  const withoutReason = (value: unknown) => {
-    const record = { ...(value as Record<string, unknown>) };
-    delete record.reason;
-    return record;
-  };
-  // Approved divergence: the TypeScript validate path says "Неизвестная
-  // команда", while the prepare contract (which Rust uses for this rejection)
-  // says "Unknown command". Both exact messages are asserted; every other
-  // field is compared in full.
   assert.equal((unknownExpected as { reason?: string }).reason, "Неизвестная команда: notACommand");
-  assert.equal((unknownActual as { reason?: string }).reason, "Unknown command: notACommand");
-  compare(
-    "unknown command full rejection",
-    withoutReason(unknownExpected),
-    withoutReason(unknownActual),
-  );
+  assert.equal((unknownActual as { reason?: string }).reason, "Неизвестная команда: notACommand");
+  compare("unknown command full rejection", unknownExpected, unknownActual);
   checks += 7;
 }
 

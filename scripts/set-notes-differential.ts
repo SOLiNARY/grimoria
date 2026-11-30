@@ -407,7 +407,7 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
     entries: [
       {
         id: "legacy-entry",
-        type: "startNight",
+        type: "gossipStatement",
         payload: {},
         at: "2026-11-28T04:00:00.000Z",
         rulesetVersion: RULESET_VERSION,

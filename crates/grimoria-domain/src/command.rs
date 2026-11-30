@@ -65,6 +65,36 @@ impl PrepareFailure {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CommandKind {
     SetNotes,
+    StartGame,
+    ClaimSeat,
+    AutoSecrets,
+    StartNight,
+    CompleteStep,
+    SkipStep,
+    EndNight,
+    ChooseDemonHeir,
+    OpenNominations,
+    Nominate,
+    RecordVotes,
+    Execute,
+    ExecuteByDecision,
+    EndDay,
+    UseSlayer,
+    DealGame,
+    SetOrder,
+    SetHerring,
+    SetSetupInfo,
+    SetSetupInfoZero,
+    NormalizeSecrets,
+    SetVoteCount,
+    SetDeadVoteUsed,
+    CancelNomination,
+    ResetVotes,
+    CompleteNightStep,
+    RecordVirginNomination,
+    NewGame,
+    ImportGame,
+    BagUpdate,
 }
 
 /// Result of one spec execution on an isolated draft.
@@ -126,10 +156,39 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
     {
         return Some(spec);
     }
-    if name == SET_NOTES.name {
-        Some(&SET_NOTES)
-    } else {
-        None
+    match name {
+        "setNotes" => Some(&SET_NOTES),
+        "startGame" => Some(&crate::tb::commands::START_GAME),
+        "claimSeat" => Some(&crate::tb::commands::CLAIM_SEAT),
+        "autoSecrets" => Some(&crate::tb::commands::AUTO_SECRETS),
+        "startNight" => Some(&crate::tb::commands::START_NIGHT),
+        "completeStep" => Some(&crate::tb::commands::COMPLETE_STEP),
+        "skipStep" => Some(&crate::tb::commands::SKIP_STEP),
+        "endNight" => Some(&crate::tb::commands::END_NIGHT),
+        "chooseDemonHeir" => Some(&crate::tb::commands::CHOOSE_DEMON_HEIR),
+        "openNominations" => Some(&crate::tb::commands::OPEN_NOMINATIONS),
+        "nominate" => Some(&crate::tb::commands::NOMINATE),
+        "recordVotes" => Some(&crate::tb::commands::RECORD_VOTES),
+        "execute" => Some(&crate::tb::commands::EXECUTE),
+        "executeByDecision" => Some(&crate::tb::commands::EXECUTE_BY_DECISION),
+        "endDay" => Some(&crate::tb::commands::END_DAY),
+        "useSlayer" => Some(&crate::tb::commands::USE_SLAYER),
+        "dealGame" => Some(&crate::tb::commands::DEAL_GAME),
+        "setOrder" => Some(&crate::tb::commands::SET_ORDER),
+        "setHerring" => Some(&crate::tb::commands::SET_HERRING),
+        "setSetupInfo" => Some(&crate::tb::commands::SET_SETUP_INFO),
+        "setSetupInfoZero" => Some(&crate::tb::commands::SET_SETUP_INFO_ZERO),
+        "normalizeSecrets" => Some(&crate::tb::commands::NORMALIZE_SECRETS),
+        "setVoteCount" => Some(&crate::tb::commands::SET_VOTE_COUNT),
+        "setDeadVoteUsed" => Some(&crate::tb::commands::SET_DEAD_VOTE_USED),
+        "cancelNomination" => Some(&crate::tb::commands::CANCEL_NOMINATION),
+        "resetVotes" => Some(&crate::tb::commands::RESET_VOTES),
+        "completeNightStep" => Some(&crate::tb::commands::COMPLETE_NIGHT_STEP),
+        "recordVirginNomination" => Some(&crate::tb::commands::RECORD_VIRGIN_NOMINATION),
+        "newGame" => Some(&crate::tb::commands::NEW_GAME),
+        "importGame" => Some(&crate::tb::commands::IMPORT_GAME),
+        "bagUpdate" => Some(&crate::tb::commands::BAG_UPDATE),
+        _ => None,
     }
 }
 
@@ -151,6 +210,119 @@ pub struct PreparedCommand {
     pub fingerprint: Wtf16,
     pub identity: Wtf16,
     pub spec: &'static CommandSpec,
+}
+
+/// Normalizes the envelope and its identity without validating domain payload fields.
+pub fn prepare_envelope(
+    command: &Value,
+    inputs: &Inputs,
+) -> Result<PreparedCommand, PrepareFailure> {
+    let entries = entries(command)
+        .ok_or_else(|| PrepareFailure::new("command-unknown", "Команда отсутствует."))?;
+    let id = match field(entries, "id") {
+        Some(Value::String(value)) if !is_blank(value) => value.clone(),
+        Some(Value::String(_)) | Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-missing-id",
+                "У команды нет id.",
+            ));
+        }
+        None => {
+            if is_blank(&inputs.id) {
+                return Err(PrepareFailure::new(
+                    "command-missing-id",
+                    "У команды нет id.",
+                ));
+            }
+            inputs.id.clone()
+        }
+    };
+    let raw_type = text(field(entries, "type"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let spec = match command_spec(&raw_type) {
+        Some(spec) => spec,
+        None => {
+            return Err(PrepareFailure::new(
+                "command-unknown",
+                format!("Неизвестная команда: {raw_type}"),
+            ));
+        }
+    };
+    let payload = match field(entries, "payload") {
+        None => Value::Object(Vec::new()),
+        Some(Value::Object(_)) => field(entries, "payload").unwrap().clone(),
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-payload",
+                "Некорректные данные команды.",
+            ));
+        }
+    };
+    let ruleset_version = match field(entries, "rulesetVersion") {
+        None => Wtf16::from_utf8(RULESET_VERSION),
+        Some(Value::String(value)) if supported_version(value) => value.clone(),
+        Some(Value::String(value)) => {
+            return Err(PrepareFailure::new(
+                "ruleset-version-unsupported",
+                format!(
+                    "Версия правил не поддерживается: {}",
+                    value.to_utf8().unwrap_or_default()
+                ),
+            ));
+        }
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "ruleset-version-unsupported",
+                "Версия правил не поддерживается: ",
+            ));
+        }
+    };
+    let at = match field(entries, "at") {
+        Some(Value::String(value)) => value.clone(),
+        Some(_) => {
+            return Err(PrepareFailure::new(
+                "command-at",
+                "Некорректная отметка времени команды.",
+            ));
+        }
+        None => normalize_timestamp(&inputs.timestamp).ok_or_else(|| {
+            PrepareFailure::new("command-at", "Некорректная отметка времени команды.")
+        })?,
+    };
+    let at_iso = normalize_timestamp(&at).ok_or_else(|| {
+        PrepareFailure::new("command-at", "Некорректная отметка времени команды.")
+    })?;
+    let canonical = Value::Object(vec![
+        (
+            field_key("type"),
+            Value::String(Wtf16::from_utf8(spec.name)),
+        ),
+        (field_key("payload"), payload.clone()),
+        (
+            field_key("rulesetVersion"),
+            Value::String(ruleset_version.clone()),
+        ),
+    ])
+    .to_legacy_canonical();
+    let fingerprint = Wtf16::from_utf8(&canonical);
+    let identity = Wtf16::from_utf8(&identity_of(&fingerprint));
+    Ok(PreparedCommand {
+        id,
+        type_name: spec.name,
+        payload,
+        at,
+        at_iso,
+        ruleset_version,
+        fingerprint,
+        identity,
+        spec,
+    })
+}
+
+/// Validates the domain fields of an already normalized envelope.
+pub fn validate_payload(prepared: &PreparedCommand) -> Result<(), PrepareFailure> {
+    (prepared.spec.validate)(&prepared.payload)
 }
 
 /// Prepares and validates one command envelope.
@@ -280,12 +452,46 @@ fn validate_set_notes_payload(payload: &Value) -> Result<(), PrepareFailure> {
     Ok(())
 }
 
+/// Builds the shared payload-shape rejection for one command field.
+pub fn prepared_payload_error(field: &str, command: &str, expected: &str) -> PrepareFailure {
+    PrepareFailure::new(
+        "command-payload",
+        format!("Unknown or wrong field '{field}' in {command}: expected {expected}."),
+    )
+}
+
+/// Builds a rejection with an explicit legacy error code.
+pub fn reject_with_code(code: &'static str, reason: &str) -> CommandOutcome {
+    CommandOutcome::Rejected {
+        reason: reason.to_string(),
+        error_code: Some(code),
+        errors: Value::Null,
+    }
+}
+
 /// Validates a command without changing state.
 pub fn validate(state: &State, command: &Value, inputs: &Inputs) -> Value {
-    let prepared = match prepare(command, inputs) {
+    let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(stored) = stored_command(state, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
     validate_prepared(state, &prepared)
 }
 
@@ -318,10 +524,31 @@ fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
 
 /// Previews a command without changing state.
 pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
-    let prepared = match prepare(command, inputs) {
+    let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(stored) = stored_command(state, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+            ("at", Value::String(stored.at)),
+            ("events", Value::Array(Vec::new())),
+            ("changes", Value::Null),
+            ("future", future_of(state, &stored.follow_up)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
     preview_prepared(state, &prepared)
 }
 
@@ -362,10 +589,43 @@ fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
 
 /// Applies a command and mutates the state.
 pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
-    let prepared = match prepare(command, inputs) {
+    let raw_type = entries(command)
+        .and_then(|entries| text(field(entries, "type")))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if raw_type == "setNotes" {
+        let prepared = match prepare(command, inputs) {
+            Ok(prepared) => prepared,
+            Err(failure) => return command_rejection(command, &failure),
+        };
+        return apply_prepared(state, &prepared);
+    }
+    let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
         Err(failure) => return command_rejection(command, &failure),
     };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(stored) = stored_command(state, &prepared.id) {
+        if !matches_stored(&stored, &prepared) {
+            return conflict(&prepared);
+        }
+        return object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("idempotent", Value::Bool(true)),
+            ("at", Value::String(stored.at)),
+            ("events", Value::Array(Vec::new())),
+            ("result", stored.result),
+            ("followUp", stored.follow_up),
+            ("undoable", Value::Bool(stored.undoable)),
+        ]);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
     apply_prepared(state, &prepared)
 }
 
@@ -805,31 +1065,168 @@ fn set_notes_events(before: &State, after: &State, prepared: &PreparedCommand) -
     ])]
 }
 
+fn array_of<'a>(state: &'a State, path: &[&str]) -> &'a [Value] {
+    let mut current = state.value();
+    for name in path {
+        let Some(fields) = entries(current) else {
+            return &[];
+        };
+        let Some(next) = field(fields, name) else {
+            return &[];
+        };
+        current = next;
+    }
+    match current {
+        Value::Array(items) => items,
+        _ => &[],
+    }
+}
+
+fn ids_of(items: &[Value], name: &str) -> Vec<Wtf16> {
+    items
+        .iter()
+        .filter_map(|item| entries(item).and_then(|fields| text(field(fields, name))))
+        .collect()
+}
+
 fn summarize(before: &State, after: &State, events: &[Value]) -> Value {
+    let before_death_ids = ids_of(array_of(before, &["deaths"]), "id");
+    let deaths: Vec<Value> = array_of(after, &["deaths"])
+        .iter()
+        .filter(|death| {
+            entries(death)
+                .and_then(|fields| text(field(fields, "id")))
+                .is_none_or(|id| !before_death_ids.contains(&id))
+        })
+        .filter_map(|death| {
+            entries(death)
+                .and_then(|fields| field(fields, "playerId"))
+                .cloned()
+        })
+        .collect();
+
+    let before_phase = before.string("phase").unwrap_or_default();
+    let after_phase = after.string("phase").unwrap_or_default();
+    let phase = if before_phase != after_phase {
+        object(vec![
+            ("from", Value::String(before_phase)),
+            ("to", Value::String(after_phase)),
+        ])
+    } else {
+        Value::Null
+    };
+
     let winner = after
         .get("winner")
         .filter(|value| !matches!(value, Value::Null))
         .map(winner_value)
         .unwrap_or(Value::Null);
-    let _ = before;
+
+    let before_effect_ids = ids_of(array_of(before, &["effects"]), "id");
+    let added: Vec<Value> = array_of(after, &["effects"])
+        .iter()
+        .filter(|effect| {
+            entries(effect)
+                .and_then(|fields| text(field(fields, "id")))
+                .is_none_or(|id| !before_effect_ids.contains(&id))
+        })
+        .filter_map(|effect| entries(effect).and_then(|fields| text(field(fields, "id"))))
+        .map(Value::String)
+        .collect();
+    let deactivated: Vec<Value> = array_of(after, &["effects"])
+        .iter()
+        .filter(|effect| {
+            let Some(fields) = entries(effect) else {
+                return false;
+            };
+            matches!(field(fields, "active"), Some(Value::Bool(false)))
+                && entries(effect)
+                    .and_then(|fields| text(field(fields, "id")))
+                    .is_some_and(|id| {
+                        array_of(before, &["effects"]).iter().any(|old| {
+                            entries(old).is_some_and(|old_fields| {
+                                text(field(old_fields, "id")).as_ref() == Some(&id)
+                                    && !matches!(
+                                        field(old_fields, "active"),
+                                        Some(Value::Bool(false))
+                                    )
+                            })
+                        })
+                    })
+        })
+        .filter_map(|effect| entries(effect).and_then(|fields| text(field(fields, "id"))))
+        .map(Value::String)
+        .collect();
+
+    let before_queue = array_of(before, &["night", "queue"]);
+    let after_queue = array_of(after, &["night", "queue"]);
+    let keys_of = |items: &[Value]| -> Vec<Wtf16> { ids_of(items, "key") };
+    let before_keys = keys_of(before_queue);
+    let step_keys = |filter: &dyn Fn(&Value) -> bool| -> Vec<Value> {
+        after_queue
+            .iter()
+            .filter(|step| filter(step))
+            .filter_map(|step| entries(step).and_then(|fields| text(field(fields, "key"))))
+            .map(Value::String)
+            .collect()
+    };
+    let added_steps = step_keys(&|step| {
+        entries(step)
+            .and_then(|fields| text(field(fields, "key")))
+            .is_none_or(|key| !before_keys.contains(&key))
+    });
+    let completed = step_keys(&|step| {
+        let Some(fields) = entries(step) else {
+            return false;
+        };
+        matches!(field(fields, "done"), Some(Value::Bool(true)))
+            && !matches!(field(fields, "skipped"), Some(Value::Bool(true)))
+            && entries(step)
+                .and_then(|fields| text(field(fields, "key")))
+                .is_some_and(|key| {
+                    !before_queue.iter().any(|old| {
+                        entries(old).is_some_and(|old_fields| {
+                            text(field(old_fields, "key")).as_ref() == Some(&key)
+                                && matches!(field(old_fields, "done"), Some(Value::Bool(true)))
+                        })
+                    })
+                })
+    });
+    let skipped = step_keys(&|step| {
+        let Some(fields) = entries(step) else {
+            return false;
+        };
+        matches!(field(fields, "skipped"), Some(Value::Bool(true)))
+            && entries(step)
+                .and_then(|fields| text(field(fields, "key")))
+                .is_some_and(|key| {
+                    !before_queue.iter().any(|old| {
+                        entries(old).is_some_and(|old_fields| {
+                            text(field(old_fields, "key")).as_ref() == Some(&key)
+                                && matches!(field(old_fields, "skipped"), Some(Value::Bool(true)))
+                        })
+                    })
+                })
+    });
+
     object(vec![
         ("events", Value::Number(events.len() as f64)),
-        ("deaths", Value::Array(Vec::new())),
-        ("phase", Value::Null),
+        ("deaths", Value::Array(deaths)),
+        ("phase", phase),
         ("winner", winner),
         (
             "effects",
             object(vec![
-                ("added", Value::Array(Vec::new())),
-                ("deactivated", Value::Array(Vec::new())),
+                ("added", Value::Array(added)),
+                ("deactivated", Value::Array(deactivated)),
             ]),
         ),
         (
             "queue",
             object(vec![
-                ("added", Value::Array(Vec::new())),
-                ("completed", Value::Array(Vec::new())),
-                ("skipped", Value::Array(Vec::new())),
+                ("added", Value::Array(added_steps)),
+                ("completed", Value::Array(completed)),
+                ("skipped", Value::Array(skipped)),
             ]),
         ),
     ])

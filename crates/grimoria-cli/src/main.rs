@@ -1,7 +1,16 @@
-//! Thin Phase 0 CLI: prints the empty suite identity.
+//! Native twin of the WASM dispatch boundary for the differential harness.
 
-use grimoria_conformance::suite_identity;
+use std::io::Read;
+
+use grimoria_conformance::dispatch_request;
 
 fn main() {
-    println!("{}", suite_identity());
+    let mut input = String::new();
+    if std::io::stdin().read_to_string(&mut input).is_err() {
+        println!(
+            "{{\"ok\":false,\"errorCode\":\"engine-contract-violation\",\"error\":\"stdin unreadable\"}}"
+        );
+        return;
+    }
+    println!("{}", dispatch_request(&input));
 }

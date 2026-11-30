@@ -1,0 +1,2207 @@
+//! Trouble Brewing command specs over the shared kernel.
+
+use grimoria_wire::Value;
+
+use crate::command::{
+    CommandOutcome, CommandSpec, PrepareFailure, prepared_payload_error, reject_with_code,
+};
+use crate::kernel::ExecutionContext;
+use crate::state::{State, entries, field, text};
+
+use super::model::{self, object};
+use super::setup;
+
+fn validate_start_game(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("options") => {
+                if !matches!(value, Value::Object(_)) {
+                    return Err(prepared_payload_error("options", "startGame", "object"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "startGame",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "startGame", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_start_game(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let options = field(fields, "options");
+    let assignment = options
+        .and_then(|options| model::get(options, "assignment"))
+        .filter(|value| matches!(value, Value::Object(_)));
+    let secrets = !matches!(
+        options.and_then(|options| model::get(options, "secrets")),
+        Some(Value::Bool(false))
+    );
+    match setup::start_game(state, assignment, secrets, context) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                ("queue", Value::Array(super::night::night_queue(state))),
+            ]),
+            follow_up: Value::Null,
+        },
+        Err(reason) => CommandOutcome::Rejected {
+            reason,
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_claim_seat(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for name in ["playerId", "name"] {
+        match field(fields, name) {
+            Some(Value::String(_)) => {}
+            _ => return Err(prepared_payload_error(name, "claimSeat", "string")),
+        }
+    }
+    for (name, _) in fields {
+        if !matches!(name.to_utf8().as_deref(), Ok("playerId") | Ok("name")) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "claimSeat",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_claim_seat(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let id = text(field(fields, "playerId")).unwrap_or_default();
+    let name = text(field(fields, "name"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if model::player(state, &id).is_none() {
+        return reject_with_code("error.1", "Игрок не найден.");
+    }
+    match setup::claim_seat(state, &id, &name) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        },
+        Err(code) => {
+            let reason = match code {
+                "error.48" => "Роль ещё не раздана.",
+                "error.49" => "Этот номер уже занят.",
+                _ => "Игрок не найден.",
+            };
+            reject_with_code(code, reason)
+        }
+    }
+}
+
+fn validate_auto_secrets(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("options") => {
+                if !matches!(value, Value::Object(_)) {
+                    return Err(prepared_payload_error("options", "autoSecrets", "object"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "autoSecrets",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "autoSecrets", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_auto_secrets(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let only_missing = matches!(
+        field(entries(payload).unwrap_or(&[]), "options")
+            .and_then(|options| model::get(options, "onlyMissing")),
+        Some(Value::Bool(true))
+    );
+    setup::auto_secrets(state, only_missing);
+    let errors = setup::secrets_problems(state);
+    if errors.is_empty() {
+        CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        }
+    } else {
+        CommandOutcome::Rejected {
+            reason: errors[0].message.clone(),
+            error_code: None,
+            errors: Value::Array(errors.iter().map(|problem| problem.to_value()).collect()),
+        }
+    }
+}
+
+pub static START_GAME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::StartGame,
+    name: "startGame",
+    undoable: true,
+    reset_history: false,
+    validate: validate_start_game,
+    apply: apply_start_game,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static CLAIM_SEAT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ClaimSeat,
+    name: "claimSeat",
+    undoable: true,
+    reset_history: false,
+    validate: validate_claim_seat,
+    apply: apply_claim_seat,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static AUTO_SECRETS: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::AutoSecrets,
+    name: "autoSecrets",
+    undoable: true,
+    reset_history: false,
+    validate: validate_auto_secrets,
+    apply: apply_auto_secrets,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn empty_payload(command: &str) -> impl Fn(&Value) -> Result<(), PrepareFailure> + '_ {
+    move |payload: &Value| {
+        if entries(payload).is_some_and(|fields| !fields.is_empty()) {
+            return Err(prepared_payload_error("?", command, "no fields"));
+        }
+        Ok(())
+    }
+}
+
+fn validate_start_night(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("startNight")(payload)
+}
+
+fn validate_end_night(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("endNight")(payload)
+}
+
+fn validate_complete_step(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "key") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("key", "completeStep", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("key") => {}
+            Ok("options") => {
+                if !matches!(value, Value::Object(_)) {
+                    return Err(prepared_payload_error("options", "completeStep", "object"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "completeStep",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "completeStep", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_start_night(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::night::start_night(state, context) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: super::night::current_step(state).unwrap_or(Value::Null),
+        },
+        Err(reason) => CommandOutcome::Rejected {
+            reason,
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn apply_end_night(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::night::end_night(state, context) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                (
+                    "day",
+                    model::get(state.value(), "day")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                ),
+            ]),
+            follow_up: Value::Null,
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: if error_code.is_empty() {
+                    None
+                } else {
+                    Some(error_code)
+                },
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice {
+            choice,
+            reason,
+            error_code,
+        }) => {
+            let code = error_code;
+            CommandOutcome::RequiresStorytellerChoice {
+                choice,
+                error_code: code,
+                reason,
+            }
+        }
+    }
+}
+
+fn apply_complete_step(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "key"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let options = field(fields, "options")
+        .cloned()
+        .unwrap_or_else(|| Value::Object(Vec::new()));
+    match super::night::complete_step(state, context, &key, &options) {
+        Ok(step) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true)), ("step", step)]),
+            follow_up: Value::Null,
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice {
+            choice,
+            reason,
+            error_code,
+        }) => CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        },
+    }
+}
+
+fn validate_skip_step(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "key") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("key", "skipStep", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("key") => {}
+            Ok("reason") => {
+                if !matches!(value, Value::String(_)) {
+                    return Err(prepared_payload_error("reason", "skipStep", "string"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "skipStep",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "skipStep", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_skip_step(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let key = text(field(entries(payload).unwrap_or(&[]), "key"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::night::skip_step(
+        state,
+        context,
+        &key,
+        !crate::rulesets::rejects_mandatory_skip(context.ruleset),
+    ) {
+        Ok(step) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true)), ("step", step)]),
+            follow_up: Value::Null,
+        },
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice { reason, .. }) => CommandOutcome::Rejected {
+            reason,
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_choose_demon_heir(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for name in ["stepKey", "heirId"] {
+        match field(fields, name) {
+            Some(Value::String(_)) => {}
+            _ => return Err(prepared_payload_error(name, "chooseDemonHeir", "string")),
+        }
+    }
+    for (name, _) in fields {
+        if !matches!(name.to_utf8().as_deref(), Ok("stepKey") | Ok("heirId")) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "chooseDemonHeir",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_choose_demon_heir(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let step_key = text(field(fields, "stepKey"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let heir_id = text(field(fields, "heirId")).unwrap_or_default();
+    let heir = model::player(state, &heir_id).cloned();
+    let Some(heir) = heir else {
+        return reject_with_code("error.33", "Наследник не найден.");
+    };
+    if !model::boolean(&heir, "alive").unwrap_or(false)
+        || model::role_of(&heir)
+            .as_deref()
+            .and_then(super::roles::team_of)
+            != Some(super::roles::Team::Minion)
+    {
+        return reject_with_code(
+            "error.33",
+            "Наследником может стать только живой Приспешник.",
+        );
+    }
+    let pending = super::night::night_queue(state).into_iter().any(|step| {
+        model::string_eq(&step, "key", &step_key)
+            && model::get(&step, "pending")
+                .is_some_and(|pending| model::string_eq(pending, "kind", "demon-inheritance"))
+    });
+    if !pending {
+        return reject_with_code("error.32", "Здесь нет выбора наследника.");
+    }
+    super::death::become_demon(state, &heir_id, "imp", "imp", context);
+    let seat = model::player(state, &heir_id)
+        .and_then(|player| model::get(player, "seat"))
+        .and_then(|value| match value {
+            Value::Number(value) => Some(*value as u32),
+            _ => None,
+        })
+        .unwrap_or_default();
+    let choice = object(vec![
+        (
+            "id",
+            model::text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        (
+            "phase",
+            model::text_value(&format!("Ночь {}", model::night_number(state).max(1))),
+        ),
+        ("kind", model::text_value("choice")),
+        (
+            "title",
+            model::text_value(
+                "Демон погиб: ведущий выбирает живого Приспешника, который становится новым Демоном.",
+            ),
+        ),
+        ("detail", model::text_value(&format!("Игрок {seat}"))),
+        ("playerId", Value::String(heir_id.clone())),
+        ("secret", Value::Bool(true)),
+        ("case", model::text_value("demon-heir")),
+    ]);
+    model::add_log(state, choice);
+    model::with_state_object(state, |root| {
+        if let Some(queue) = model::get(root, "night").and_then(|night| model::get(night, "queue"))
+        {
+            let _ = queue;
+        }
+        if let Some(night) = model::field_mut(root, "night")
+            && let Some(queue) = model::array_mut(night, "queue")
+            && let Some(step) = queue
+                .iter_mut()
+                .find(|step| model::string_eq(step, "key", &step_key))
+        {
+            model::set(step, "pending", Value::Null);
+        }
+    });
+    let night = model::night_number(state).max(1);
+    let key = format!("n{night}-3.5-demonchange-all");
+    let already = super::night::night_queue(state)
+        .iter()
+        .any(|step| model::string_eq(step, "key", &key));
+    if !already {
+        let step = object(vec![
+            ("key", model::text_value(&key)),
+            ("kind", model::text_value("system")),
+            ("system", model::text_value("demonchange")),
+            ("roleId", Value::Null),
+            ("actorId", Value::Null),
+            ("actorIds", Value::Array(Vec::new())),
+            ("order", Value::Number(3.5)),
+            ("targetMode", model::text_value("none")),
+            ("infoKind", model::text_value("note")),
+            ("targetIds", Value::Array(Vec::new())),
+            ("given", Value::Null),
+            ("result", Value::Null),
+            (
+                "note",
+                model::text_value(
+                    "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно.",
+                ),
+            ),
+            ("pending", Value::Null),
+            ("done", Value::Bool(false)),
+            ("skipped", Value::Bool(false)),
+            ("completedAt", Value::Null),
+            ("noteKey", model::text_value("note.demonChanged")),
+        ]);
+        model::with_state_object(state, |root| {
+            if let Some(queue) = model::field_mut(root, "night")
+                .and_then(|night| model::field_mut(night, "queue"))
+                .and_then(|value| match value {
+                    Value::Array(items) => Some(items),
+                    _ => None,
+                })
+            {
+                let at = queue
+                    .iter()
+                    .position(|existing| {
+                        model::get(existing, "order")
+                            .and_then(|value| match value {
+                                Value::Number(value) => Some(*value),
+                                _ => None,
+                            })
+                            .is_some_and(|value| value > 3.5)
+                    })
+                    .unwrap_or(queue.len());
+                queue.insert(at, step);
+            }
+        });
+    }
+    super::death::check_win(state, false, context);
+    let heir = model::player(state, &heir_id)
+        .cloned()
+        .unwrap_or(Value::Null);
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true)), ("heir", heir)]),
+        follow_up: Value::Null,
+    }
+}
+
+pub static START_NIGHT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::StartNight,
+    name: "startNight",
+    undoable: true,
+    reset_history: false,
+    validate: validate_start_night,
+    apply: apply_start_night,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static COMPLETE_STEP: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::CompleteStep,
+    name: "completeStep",
+    undoable: true,
+    reset_history: false,
+    validate: validate_complete_step,
+    apply: apply_complete_step,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SKIP_STEP: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SkipStep,
+    name: "skipStep",
+    undoable: true,
+    reset_history: false,
+    validate: validate_skip_step,
+    apply: apply_skip_step,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static END_NIGHT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::EndNight,
+    name: "endNight",
+    undoable: true,
+    reset_history: false,
+    validate: validate_end_night,
+    apply: apply_end_night,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static CHOOSE_DEMON_HEIR: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ChooseDemonHeir,
+    name: "chooseDemonHeir",
+    undoable: true,
+    reset_history: false,
+    validate: validate_choose_demon_heir,
+    apply: apply_choose_demon_heir,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn required_string_field(
+    command: &'static str,
+    fields: &'static [&'static str],
+    extra: &'static [&'static str],
+) -> impl Fn(&Value) -> Result<(), PrepareFailure> {
+    move |payload: &Value| {
+        let value_fields = entries(payload).expect("payload is an object");
+        for name in fields {
+            match field(value_fields, name) {
+                Some(Value::String(_)) => {}
+                _ => return Err(prepared_payload_error(name, command, "string")),
+            }
+        }
+        for (name, value) in value_fields {
+            let Ok(name_text) = name.to_utf8() else {
+                return Err(prepared_payload_error("?", command, "UTF-8 field"));
+            };
+            let known = fields.contains(&name_text.as_str()) || extra.contains(&name_text.as_str());
+            if !known {
+                return Err(prepared_payload_error(&name_text, command, "known fields"));
+            }
+            if name_text == "options" && !matches!(value, Value::Object(_)) {
+                return Err(prepared_payload_error("options", command, "object"));
+            }
+        }
+        Ok(())
+    }
+}
+
+fn validate_open_nominations(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("openNominations")(payload)
+}
+
+fn apply_open_nominations(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::day::open_nominations(state) {
+        Ok(()) => {
+            super::setup::add_setup_log(
+                state,
+                context,
+                "phase",
+                "Номинации открыты",
+                "Номинировать может только живой игрок, один раз за день.",
+                None,
+                false,
+            );
+            CommandOutcome::Allowed {
+                result: object(vec![("ok", Value::Bool(true))]),
+                follow_up: Value::Null,
+            }
+        }
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_nominate(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("nominate", &["nominatorId", "nomineeId"], &["options"])(payload)
+}
+
+fn apply_nominate(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let nominator = text(field(fields, "nominatorId")).unwrap_or_default();
+    let nominee = text(field(fields, "nomineeId")).unwrap_or_default();
+    let options = field(fields, "options");
+    let mut registrations = Vec::new();
+    if options.is_some_and(|options| {
+        matches!(
+            model::get(options, "spyRegistersTownsfolk"),
+            Some(Value::Bool(true))
+        )
+    }) {
+        registrations.push((nominator.clone(), "good".to_string()));
+    }
+    match super::day::nominate(state, context, &nominator, &nominee, &registrations) {
+        Ok(result) => {
+            let outcome = if result.virgin_triggered {
+                object(vec![
+                    ("ok", Value::Bool(true)),
+                    ("virgin", Value::Bool(true)),
+                    ("execution", result.execution.unwrap_or(Value::Null)),
+                ])
+            } else {
+                object(vec![
+                    ("ok", Value::Bool(true)),
+                    ("nomination", result.nomination.unwrap_or(Value::Null)),
+                    ("curse", Value::Bool(false)),
+                    ("deathId", Value::Null),
+                    (
+                        "winner",
+                        model::get(state.value(), "winner")
+                            .filter(|winner| !matches!(winner, Value::Null))
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                ])
+            };
+            CommandOutcome::Allowed {
+                result: outcome,
+                follow_up: Value::Null,
+            }
+        }
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_record_votes(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "nominationId") {
+        Some(Value::String(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "nominationId",
+                "recordVotes",
+                "string",
+            ));
+        }
+    }
+    match field(fields, "voterIds") {
+        Some(Value::Array(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "voterIds",
+                "recordVotes",
+                "string array",
+            ));
+        }
+    }
+    for (name, _) in fields {
+        if !matches!(
+            name.to_utf8().as_deref(),
+            Ok("nominationId") | Ok("voterIds")
+        ) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "recordVotes",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_record_votes(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let id = text(field(fields, "nominationId"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let voters: Vec<grimoria_wire::Wtf16> = match field(fields, "voterIds") {
+        Some(Value::Array(values)) => values
+            .iter()
+            .filter_map(|value| match value {
+                Value::String(value) => Some(value.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    match super::day::record_votes(state, context, &id, &voters, &Vec::new()) {
+        Ok(nomination) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true)), ("nomination", nomination)]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_execute(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("execute", &["nominationId"], &["options"])(payload)
+}
+
+fn apply_execute(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let id = text(field(fields, "nominationId"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let survives = field(fields, "options")
+        .and_then(|options| model::get(options, "survives"))
+        .is_some_and(|value| matches!(value, Value::Bool(true)));
+    match super::day::execute(state, context, &id, survives) {
+        Ok(outcome) => CommandOutcome::Allowed {
+            result: {
+                let mut result = object(vec![("ok", Value::Bool(true))]);
+                if let Some(values) = crate::state::entries(&outcome) {
+                    for (name, value) in values {
+                        model::set(
+                            &mut result,
+                            &name.to_utf8().unwrap_or_default(),
+                            value.clone(),
+                        );
+                    }
+                }
+                result
+            },
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_execute_by_decision(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("executeByDecision", &["playerId"], &["options"])(payload)
+}
+
+fn apply_execute_by_decision(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let survives = field(fields, "options")
+        .and_then(|options| model::get(options, "survives"))
+        .is_some_and(|value| matches!(value, Value::Bool(true)));
+    match super::day::execute_by_decision(state, context, &player, survives) {
+        Ok(outcome) => CommandOutcome::Allowed {
+            result: {
+                let mut result = object(vec![("ok", Value::Bool(true))]);
+                if let Some(values) = crate::state::entries(&outcome) {
+                    for (name, value) in values {
+                        model::set(
+                            &mut result,
+                            &name.to_utf8().unwrap_or_default(),
+                            value.clone(),
+                        );
+                    }
+                }
+                result
+            },
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_end_day(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("endDay")(payload)
+}
+
+fn apply_end_day(
+    state: &mut State,
+    _payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    match super::day::end_day(state, context) {
+        Ok(_) => CommandOutcome::Allowed {
+            result: if let Some(winner) = model::get(state.value(), "winner")
+                .filter(|winner| !matches!(winner, Value::Null))
+                .cloned()
+            {
+                object(vec![("ok", Value::Bool(true)), ("winner", winner)])
+            } else {
+                object(vec![
+                    ("ok", Value::Bool(true)),
+                    (
+                        "night",
+                        model::get(state.value(), "night")
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                ])
+            },
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_use_slayer(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("useSlayer", &["slayerId", "targetId"], &["options"])(payload)
+}
+
+fn apply_use_slayer(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let slayer = text(field(fields, "slayerId")).unwrap_or_default();
+    let target = text(field(fields, "targetId")).unwrap_or_default();
+    let mut registrations = Vec::new();
+    if field(fields, "options").is_some_and(|options| {
+        matches!(
+            model::get(options, "recluseRegistersDemon"),
+            Some(Value::Bool(true))
+        )
+    }) {
+        registrations.push((target.clone(), "demon".to_string()));
+    }
+    match super::day::use_slayer(state, context, &slayer, &target, &registrations) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static OPEN_NOMINATIONS: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::OpenNominations,
+    name: "openNominations",
+    undoable: true,
+    reset_history: false,
+    validate: validate_open_nominations,
+    apply: apply_open_nominations,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static NOMINATE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::Nominate,
+    name: "nominate",
+    undoable: true,
+    reset_history: false,
+    validate: validate_nominate,
+    apply: apply_nominate,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RECORD_VOTES: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordVotes,
+    name: "recordVotes",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_votes,
+    apply: apply_record_votes,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static EXECUTE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::Execute,
+    name: "execute",
+    undoable: true,
+    reset_history: false,
+    validate: validate_execute,
+    apply: apply_execute,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static EXECUTE_BY_DECISION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ExecuteByDecision,
+    name: "executeByDecision",
+    undoable: true,
+    reset_history: false,
+    validate: validate_execute_by_decision,
+    apply: apply_execute_by_decision,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static END_DAY: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::EndDay,
+    name: "endDay",
+    undoable: true,
+    reset_history: false,
+    validate: validate_end_day,
+    apply: apply_end_day,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static USE_SLAYER: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::UseSlayer,
+    name: "useSlayer",
+    undoable: true,
+    reset_history: false,
+    validate: validate_use_slayer,
+    apply: apply_use_slayer,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn apply_deal_game(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let assignment = field(entries(payload).unwrap_or(&[]), "options")
+        .and_then(|options| model::get(options, "assignment"))
+        .filter(|value| matches!(value, Value::Object(_)));
+    match super::setup::deal_game(state, assignment, context) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        },
+        Err(reason) => CommandOutcome::Rejected {
+            reason,
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_deal_game(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("dealGame", &[], &["options"])(payload)
+}
+
+fn validate_set_order(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "order") {
+        Some(Value::Array(_)) => {}
+        _ => return Err(prepared_payload_error("order", "setOrder", "string array")),
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("order") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "setOrder",
+                "order",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_set_order(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return reject_with_code("error.6", "Игра уже окончена.");
+    }
+    if crate::rulesets::restricts_seat_order(context.ruleset) {
+        let phase = model::phase(state);
+        if !matches!(phase.as_str(), "setup" | "deal" | "seat") {
+            return reject_with_code("error.47", "Игра уже началась.");
+        }
+    }
+    let requested: Vec<grimoria_wire::Wtf16> = match field(entries(payload).unwrap_or(&[]), "order")
+    {
+        Some(Value::Array(values)) => values
+            .iter()
+            .filter_map(|value| match value {
+                Value::String(value) => Some(value.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    let current = model::order(state);
+    let mut sorted_requested = requested.clone();
+    let mut sorted_current = current.clone();
+    sorted_requested.sort();
+    sorted_current.sort();
+    if sorted_requested != sorted_current {
+        return reject_with_code("error.20", "Порядок мест должен быть перестановкой.");
+    }
+    model::with_state_object(state, |root| {
+        model::set(
+            root,
+            "order",
+            Value::Array(requested.iter().cloned().map(Value::String).collect()),
+        );
+    });
+    for (index, id) in requested.iter().enumerate() {
+        model::with_player(state, id, |player| {
+            model::set(player, "seat", Value::Number((index + 1) as f64));
+        });
+    }
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_set_herring(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "playerId") {
+        Some(Value::String(_)) | Some(Value::Null) | None => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "playerId",
+                "setHerring",
+                "nullable string",
+            ));
+        }
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("playerId") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "setHerring",
+                "playerId",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_set_herring(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let target = match field(entries(payload).unwrap_or(&[]), "playerId") {
+        Some(Value::String(value)) => Some(value.clone()),
+        _ => None,
+    };
+    if let Some(target) = &target
+        && (model::player(state, target).is_none()
+            || !matches!(
+                model::team_of_player(state, target),
+                Some(super::roles::Team::Townsfolk | super::roles::Team::Outsider)
+            ))
+    {
+        return reject_with_code("error.21", "Красной селёдкой может быть добрый игрок.");
+    }
+    model::with_state_object(state, |root| {
+        if let Some(setup) = model::field_mut(root, "setup") {
+            model::set(
+                setup,
+                "herringId",
+                target.clone().map_or(Value::Null, Value::String),
+            );
+        }
+        model::set(root, "herringId", target.map_or(Value::Null, Value::String));
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_set_setup_info(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "roleId") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("roleId", "setSetupInfo", "string")),
+    }
+    match field(fields, "info") {
+        Some(Value::Object(_)) => {}
+        _ => return Err(prepared_payload_error("info", "setSetupInfo", "object")),
+    }
+    for (name, _) in fields {
+        if !matches!(name.to_utf8().as_deref(), Ok("roleId") | Ok("info")) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "setSetupInfo",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_set_setup_info(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let role = text(field(fields, "roleId"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if !["washerwoman", "librarian", "investigator"].contains(&role.as_str()) {
+        return reject_with_code("error.22", "У этой роли нет настраиваемой информации.");
+    }
+    let info = field(fields, "info").cloned().unwrap_or(Value::Null);
+    model::with_state_object(state, |root| {
+        if let Some(setup) = model::field_mut(root, "setup") {
+            if !matches!(model::get(setup, "info"), Some(Value::Object(_))) {
+                model::set(setup, "info", Value::Object(Vec::new()));
+            }
+            if let Some(info_map) = model::field_mut(setup, "info") {
+                model::set(info_map, &role, info);
+            }
+        }
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_set_setup_info_zero(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "roleId") {
+        Some(Value::String(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "roleId",
+                "setSetupInfoZero",
+                "string",
+            ));
+        }
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("roleId") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "setSetupInfoZero",
+                "roleId",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_set_setup_info_zero(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let role = text(field(entries(payload).unwrap_or(&[]), "roleId"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if role != "librarian" {
+        return reject_with_code("error.22", "Ноль доступен только Библиотекарю.");
+    }
+    model::with_state_object(state, |root| {
+        if let Some(setup) = model::field_mut(root, "setup") {
+            if !matches!(model::get(setup, "info"), Some(Value::Object(_))) {
+                model::set(setup, "info", Value::Object(Vec::new()));
+            }
+            if let Some(info_map) = model::field_mut(setup, "info") {
+                model::set(
+                    info_map,
+                    &role,
+                    object(vec![
+                        ("zero", Value::Bool(true)),
+                        ("pair", Value::Array(Vec::new())),
+                    ]),
+                );
+            }
+        }
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_normalize_secrets(payload: &Value) -> Result<(), PrepareFailure> {
+    empty_payload("normalizeSecrets")(payload)
+}
+
+fn apply_normalize_secrets(
+    state: &mut State,
+    _payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    super::setup::auto_secrets(state, true);
+    let problems = super::setup::secrets_problems(state);
+    if problems.is_empty() {
+        CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        }
+    } else {
+        CommandOutcome::Rejected {
+            reason: problems[0].message.clone(),
+            error_code: None,
+            errors: Value::Array(problems.iter().map(|problem| problem.to_value()).collect()),
+        }
+    }
+}
+
+fn validate_set_vote_count(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "playerId") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("playerId", "setVoteCount", "string")),
+    }
+    match field(fields, "count") {
+        Some(Value::Number(_)) => {}
+        _ => return Err(prepared_payload_error("count", "setVoteCount", "number")),
+    }
+    Ok(())
+}
+
+fn apply_set_vote_count(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let count = model::number(
+        &object(vec![(
+            "count",
+            field(fields, "count")
+                .cloned()
+                .unwrap_or(Value::Number(0.0)),
+        )]),
+        "count",
+    )
+    .unwrap_or(0.0);
+    if model::player(state, &player).is_none() {
+        return reject_with_code("error.1", "Игрок не найден.");
+    }
+    model::with_state_object(state, |root| {
+        if let Some(day) = model::field_mut(root, "day") {
+            if !matches!(model::get(day, "voteCounts"), Some(Value::Object(_))) {
+                model::set(day, "voteCounts", Value::Object(Vec::new()));
+            }
+            if let Some(counts) = model::field_mut(day, "voteCounts") {
+                model::set(
+                    counts,
+                    &player.to_utf8().unwrap_or_default(),
+                    Value::Number(count),
+                );
+            }
+        }
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_set_dead_vote(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "playerId") {
+        Some(Value::String(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "playerId",
+                "setDeadVoteUsed",
+                "string",
+            ));
+        }
+    }
+    match field(fields, "used") {
+        Some(Value::Bool(_)) => {}
+        _ => return Err(prepared_payload_error("used", "setDeadVoteUsed", "boolean")),
+    }
+    Ok(())
+}
+
+fn apply_set_dead_vote(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let used = matches!(field(fields, "used"), Some(Value::Bool(true)));
+    if model::player(state, &player).is_none() {
+        return reject_with_code("error.1", "Игрок не найден.");
+    }
+    model::with_player(state, &player, |player| {
+        model::set(player, "voteToken", Value::Bool(!used));
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_cancel_nomination(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("cancelNomination", &["nominationId"], &[])(payload)
+}
+
+fn apply_cancel_nomination(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let id = text(field(entries(payload).unwrap_or(&[]), "nominationId")).unwrap_or_default();
+    let mut list = super::day::nominations(state);
+    let before = list.len();
+    list.retain(|nomination| model::string(nomination, "id").as_ref() != Some(&id));
+    if list.len() == before {
+        return reject_with_code("error.14", "Номинация не найдена.");
+    }
+    model::with_state_object(state, |root| {
+        if let Some(day) = model::field_mut(root, "day") {
+            model::set(day, "nominations", Value::Array(list));
+            model::set(day, "activeNominationId", Value::Null);
+        }
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_reset_votes(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("resetVotes", &["nominationId", "reason"], &[])(payload)
+}
+
+fn apply_reset_votes(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let id = text(field(entries(payload).unwrap_or(&[]), "nominationId")).unwrap_or_default();
+    let mut list = super::day::nominations(state);
+    let Some(nomination) = list
+        .iter_mut()
+        .find(|nomination| model::string(nomination, "id").as_ref() == Some(&id))
+    else {
+        return reject_with_code("error.14", "Номинация не найдена.");
+    };
+    model::set(nomination, "votes", Value::Array(Vec::new()));
+    model::set(nomination, "count", Value::Number(0.0));
+    model::set(nomination, "recorded", Value::Bool(false));
+    model::set(nomination, "result", model::text_value("pending"));
+    model::with_state_object(state, |root| {
+        if let Some(day) = model::field_mut(root, "day") {
+            model::set(day, "nominations", Value::Array(list));
+            model::set(day, "activeNominationId", Value::Null);
+        }
+    });
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+pub static DEAL_GAME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::DealGame,
+    name: "dealGame",
+    undoable: true,
+    reset_history: false,
+    validate: validate_deal_game,
+    apply: apply_deal_game,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_ORDER: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetOrder,
+    name: "setOrder",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_order,
+    apply: apply_set_order,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_HERRING: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetHerring,
+    name: "setHerring",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_herring,
+    apply: apply_set_herring,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_SETUP_INFO: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetSetupInfo,
+    name: "setSetupInfo",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_setup_info,
+    apply: apply_set_setup_info,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_SETUP_INFO_ZERO: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetSetupInfoZero,
+    name: "setSetupInfoZero",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_setup_info_zero,
+    apply: apply_set_setup_info_zero,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static NORMALIZE_SECRETS: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::NormalizeSecrets,
+    name: "normalizeSecrets",
+    undoable: true,
+    reset_history: false,
+    validate: validate_normalize_secrets,
+    apply: apply_normalize_secrets,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_VOTE_COUNT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetVoteCount,
+    name: "setVoteCount",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_vote_count,
+    apply: apply_set_vote_count,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_DEAD_VOTE_USED: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetDeadVoteUsed,
+    name: "setDeadVoteUsed",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_dead_vote,
+    apply: apply_set_dead_vote,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static CANCEL_NOMINATION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::CancelNomination,
+    name: "cancelNomination",
+    undoable: true,
+    reset_history: false,
+    validate: validate_cancel_nomination,
+    apply: apply_cancel_nomination,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RESET_VOTES: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ResetVotes,
+    name: "resetVotes",
+    undoable: true,
+    reset_history: false,
+    validate: validate_reset_votes,
+    apply: apply_reset_votes,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_complete_night_step(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "key") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("key", "completeNightStep", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("key") => {}
+            Ok("targetIds") => {
+                if !matches!(value, Value::Array(_)) {
+                    return Err(prepared_payload_error(
+                        "targetIds",
+                        "completeNightStep",
+                        "string array",
+                    ));
+                }
+            }
+            Ok("redirectId") | Ok("roleId") | Ok("drunkId") | Ok("resurrectId")
+            | Ok("poisonId") => {
+                if !matches!(value, Value::String(_) | Value::Null) {
+                    return Err(prepared_payload_error(
+                        &name.to_utf8().unwrap_or_default(),
+                        "completeNightStep",
+                        "nullable string",
+                    ));
+                }
+            }
+            Ok("registrations") | Ok("given") | Ok("options") => {
+                if !matches!(value, Value::Object(_) | Value::Null) {
+                    return Err(prepared_payload_error(
+                        &name.to_utf8().unwrap_or_default(),
+                        "completeNightStep",
+                        "object",
+                    ));
+                }
+            }
+            Ok("deathIds") => {
+                if !matches!(value, Value::Array(_)) {
+                    return Err(prepared_payload_error(
+                        "deathIds",
+                        "completeNightStep",
+                        "string array",
+                    ));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "completeNightStep",
+                    "known fields",
+                ));
+            }
+            Err(_) => {
+                return Err(prepared_payload_error(
+                    "?",
+                    "completeNightStep",
+                    "UTF-8 field",
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn apply_complete_night_step(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "key"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let mut options = Vec::new();
+    for name in ["targetIds", "redirectId", "registrations", "given"] {
+        if let Some(value) = field(fields, name) {
+            options.push((name, value.clone()));
+        }
+    }
+    let options = Value::Object(
+        options
+            .into_iter()
+            .map(|(name, value)| (model::key(name), value))
+            .collect(),
+    );
+    match super::night::complete_step(state, context, &key, &options) {
+        Ok(step) => {
+            let attack = model::get(&step, "result").cloned();
+            let mut fields = vec![("ok", Value::Bool(true)), ("step", step)];
+            if let Some(result) = attack
+                && !matches!(result, Value::Null)
+            {
+                fields.push(("result", result));
+            }
+            CommandOutcome::Allowed {
+                result: object(fields),
+                follow_up: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Rejected { error_code, reason }) => {
+            CommandOutcome::Rejected {
+                reason,
+                error_code: Some(error_code),
+                errors: Value::Null,
+            }
+        }
+        Err(super::night::StepProblem::Choice {
+            choice,
+            reason,
+            error_code,
+        }) => CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        },
+    }
+}
+
+fn validate_record_virgin(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field(
+        "recordVirginNomination",
+        &["nominatorId", "virginId"],
+        &["options"],
+    )(payload)
+}
+
+fn apply_record_virgin(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let nominator = text(field(fields, "nominatorId")).unwrap_or_default();
+    let virgin = text(field(fields, "virginId")).unwrap_or_default();
+    let mut registrations = Vec::new();
+    if field(fields, "options").is_some_and(|options| {
+        matches!(
+            model::get(options, "spyRegistersTownsfolk"),
+            Some(Value::Bool(true))
+        )
+    }) {
+        registrations.push((nominator.clone(), "good".to_string()));
+    }
+    match super::day::trigger_virgin(state, context, &nominator, &virgin, &registrations) {
+        Ok(death) => CommandOutcome::Allowed {
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                ("virgin", Value::Bool(true)),
+                ("death", death),
+            ]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_new_game(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("count") => {
+                if !matches!(value, Value::Number(_)) {
+                    return Err(prepared_payload_error("count", "newGame", "number"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "newGame",
+                    "count",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "newGame", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_new_game(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let count = model::get(payload, "count")
+        .and_then(|value| match value {
+            Value::Number(value) => Some(*value as u32),
+            _ => None,
+        })
+        .unwrap_or(8);
+    *state = super::setup::create_game(count, &context.at);
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_import_game(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "text") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("text", "importGame", "string")),
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("text") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "importGame",
+                "text",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_import_game(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let Some(text) =
+        text(field(entries(payload).unwrap_or(&[]), "text")).and_then(|value| value.to_utf8().ok())
+    else {
+        return reject_with_code("error.import", "Файл сохранения не прочитан.");
+    };
+    let Ok(value) = Value::parse(&text) else {
+        return reject_with_code("error.import", "Файл сохранения повреждён.");
+    };
+    if !model::string_eq(&value, "format", "pocket-grimoire")
+        || model::integer(&value, "version") != Some(4)
+    {
+        return reject_with_code("error.import", "Формат сохранения не поддерживается.");
+    }
+    let Some(game) = model::get(&value, "game").filter(|game| matches!(game, Value::Object(_)))
+    else {
+        return reject_with_code("error.import", "В сохранении нет игры.");
+    };
+    *state = crate::state::State::from_value(game.clone()).expect("a validated game is an object");
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_bag_update(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "patch") {
+        Some(Value::Object(_)) => {}
+        _ => return Err(prepared_payload_error("patch", "bagUpdate", "object")),
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("patch") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "bagUpdate",
+                "patch",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_bag_update(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let patch = field(entries(payload).unwrap_or(&[]), "patch")
+        .cloned()
+        .unwrap_or(Value::Null);
+    let count = model::get(&patch, "count")
+        .and_then(|value| match value {
+            Value::Number(value) => Some(*value as u32),
+            _ => None,
+        })
+        .unwrap_or_else(|| model::setup_count(state));
+    let reset = matches!(model::get(&patch, "resetRoster"), Some(Value::Bool(true)))
+        || model::get(&patch, "count").is_some();
+    if reset {
+        super::setup::set_roster(state, count);
+    }
+    if let Some(roles) =
+        model::get(&patch, "roles").filter(|value| matches!(value, Value::Array(_)))
+    {
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "roles", roles.clone());
+            }
+        });
+    }
+    if let Some(bluffs) =
+        model::get(&patch, "bluffs").filter(|value| matches!(value, Value::Array(_)))
+    {
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "bluffs", bluffs.clone());
+            }
+        });
+    }
+    for name in ["drunkShownId", "evilTwinGoodId"] {
+        if let Some(value) = model::get(&patch, name) {
+            model::with_state_object(state, |root| {
+                if let Some(setup) = model::field_mut(root, "setup") {
+                    model::set(setup, name, value.clone());
+                }
+            });
+        }
+    }
+    if matches!(model::get(&patch, "phase"), Some(Value::String(_))) && reset {
+        model::set_text(state, "phase", "setup");
+    }
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+pub static COMPLETE_NIGHT_STEP: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::CompleteNightStep,
+    name: "completeNightStep",
+    undoable: true,
+    reset_history: false,
+    validate: validate_complete_night_step,
+    apply: apply_complete_night_step,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RECORD_VIRGIN_NOMINATION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordVirginNomination,
+    name: "recordVirginNomination",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_virgin,
+    apply: apply_record_virgin,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static NEW_GAME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::NewGame,
+    name: "newGame",
+    undoable: false,
+    reset_history: true,
+    validate: validate_new_game,
+    apply: apply_new_game,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static IMPORT_GAME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ImportGame,
+    name: "importGame",
+    undoable: false,
+    reset_history: true,
+    validate: validate_import_game,
+    apply: apply_import_game,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static BAG_UPDATE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::BagUpdate,
+    name: "bagUpdate",
+    undoable: true,
+    reset_history: false,
+    validate: validate_bag_update,
+    apply: apply_bag_update,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::command::{Inputs, apply};
+    use crate::tb::model::{key, text_value};
+    use crate::tb::setup::tests_support::{game, with_bluffs};
+
+    fn inputs() -> Inputs {
+        Inputs::parse(r#"{"timestamp":"2026-11-30T00:00:00.000Z","seed":"s","id":"cmd-1"}"#)
+            .unwrap()
+    }
+
+    #[test]
+    fn start_game_deals_and_builds_the_first_night() {
+        let mut state = game(
+            8,
+            &[
+                "washerwoman",
+                "librarian",
+                "investigator",
+                "chef",
+                "empath",
+                "butler",
+                "poisoner",
+                "imp",
+            ],
+        );
+        with_bluffs(&mut state);
+        let result = apply(
+            &mut state,
+            &Value::parse(r#"{"id":"cmd-1","type":"startGame","payload":{}}"#).unwrap(),
+            &inputs(),
+        );
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        assert_eq!(model::phase(&state), "night");
+        assert!(!super::super::night::night_queue(&state).is_empty());
+    }
+
+    #[test]
+    fn an_unknown_command_field_is_rejected_before_mutation() {
+        let mut state = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let before = state.to_json();
+        let result = apply(
+            &mut state,
+            &Value::parse(r#"{"id":"cmd-1","type":"startGame","payload":{"unexpected":true}}"#)
+                .unwrap(),
+            &inputs(),
+        );
+        assert_eq!(state.to_json(), before);
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "errorCode"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("command-payload")
+        );
+    }
+
+    #[test]
+    fn a_second_claim_of_one_seat_is_rejected() {
+        let mut state = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        model::with_player(&mut state, &key("1"), |player| {
+            model::set(player, "roleId", text_value("soldier"));
+        });
+        let first = Value::parse(
+            r#"{"id":"a","type":"claimSeat","payload":{"playerId":"1","name":"Аня"}}"#,
+        )
+        .unwrap();
+        let second = Value::parse(
+            r#"{"id":"b","type":"claimSeat","payload":{"playerId":"1","name":"Боря"}}"#,
+        )
+        .unwrap();
+        apply(&mut state, &first, &inputs());
+        let rejected = apply(&mut state, &second, &inputs());
+        assert_eq!(
+            text(field(entries(&rejected).unwrap(), "errorCode"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("error.49")
+        );
+    }
+
+    #[test]
+    fn a_day_runs_from_nominations_to_execution_and_back_to_night() {
+        let mut state = game(5, &["soldier", "mayor", "virgin", "scarletwoman", "imp"]);
+        with_bluffs(&mut state);
+        let start =
+            Value::parse(r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#).unwrap();
+        apply(&mut state, &start, &inputs());
+        let end_night = Value::parse(r#"{"id":"night","type":"endNight","payload":{}}"#).unwrap();
+        apply(&mut state, &end_night, &inputs());
+        assert_eq!(model::phase(&state), "day");
+        let open = Value::parse(r#"{"id":"open","type":"openNominations","payload":{}}"#).unwrap();
+        apply(&mut state, &open, &inputs());
+        let nominator = model::order(&state)[0].clone();
+        let nominee = model::actors(&state, "imp")[0].clone();
+        let nominate = Value::parse(&format!(
+            r#"{{"id":"nom","type":"nominate","payload":{{"nominatorId":"{}","nomineeId":"{}"}}}}"#,
+            nominator.to_utf8().unwrap_or_default(),
+            nominee.to_utf8().unwrap_or_default()
+        ))
+        .unwrap();
+        apply(&mut state, &nominate, &inputs());
+        let list = super::super::day::nominations(&state);
+        assert_eq!(list.len(), 1);
+        let nomination_id = model::string(&list[0], "id").unwrap();
+        let voters = model::living_ids(&state);
+        let voters_json = voters
+            .iter()
+            .map(|id| format!("\"{}\"", id.to_utf8().unwrap_or_default()))
+            .collect::<Vec<_>>()
+            .join(",");
+        let votes = Value::parse(&format!(
+            r#"{{"id":"votes","type":"recordVotes","payload":{{"nominationId":"{}","voterIds":[{}]}}}}"#,
+            nomination_id.to_utf8().unwrap_or_default(),
+            voters_json
+        ))
+        .unwrap();
+        apply(&mut state, &votes, &inputs());
+        let execute = Value::parse(&format!(
+            r#"{{"id":"exec","type":"execute","payload":{{"nominationId":"{}"}}}}"#,
+            nomination_id.to_utf8().unwrap_or_default()
+        ))
+        .unwrap();
+        let result = apply(&mut state, &execute, &inputs());
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        assert!(!model::is_alive(&state, &nominee));
+        let end_day = Value::parse(r#"{"id":"day","type":"endDay","payload":{}}"#).unwrap();
+        apply(&mut state, &end_day, &inputs());
+        assert_eq!(model::phase(&state), "night");
+    }
+
+    #[test]
+    fn the_day_journal_replays_to_the_same_state() {
+        let mut state = game(5, &["soldier", "mayor", "virgin", "scarletwoman", "imp"]);
+        with_bluffs(&mut state);
+        for (id, command) in [
+            (
+                "start",
+                r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#,
+            ),
+            ("night", r#"{"id":"night","type":"endNight","payload":{}}"#),
+            (
+                "open",
+                r#"{"id":"open","type":"openNominations","payload":{}}"#,
+            ),
+        ] {
+            let value = Value::parse(command).unwrap();
+            let result = apply(&mut state, &value, &inputs());
+            assert_eq!(
+                text(field(entries(&result).unwrap(), "status"))
+                    .and_then(|value| value.to_utf8().ok())
+                    .as_deref(),
+                Some("allowed"),
+                "{id}"
+            );
+        }
+        let expected = state.to_json();
+        let replayed = crate::command::replay(&mut state);
+        assert_eq!(model::boolean(&replayed, "ok"), Some(true));
+        assert_eq!(state.to_json(), expected);
+    }
+
+    #[test]
+    fn set_order_rewrites_the_seats() {
+        let mut state = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let command = Value::parse(
+            r#"{"id":"order","type":"setOrder","payload":{"order":["5","4","3","2","1"]}}"#,
+        )
+        .unwrap();
+        let result = apply(&mut state, &command, &inputs());
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        assert_eq!(
+            model::order(&state)
+                .iter()
+                .map(|id| id.to_utf8().unwrap_or_default())
+                .collect::<Vec<_>>(),
+            vec!["5", "4", "3", "2", "1"]
+        );
+        assert_eq!(
+            model::player(&state, &key("1")).and_then(|player| model::integer(player, "seat")),
+            Some(5)
+        );
+    }
+
+    #[test]
+    fn set_herring_accepts_a_good_player_and_rejects_an_evil_one() {
+        let mut state = game(
+            7,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "poisoner",
+                "imp",
+            ],
+        );
+        with_bluffs(&mut state);
+        let start =
+            Value::parse(r#"{"id":"start","type":"startGame","payload":{"options":{}}}"#).unwrap();
+        apply(&mut state, &start, &inputs());
+        let good_seat = model::actors(&state, "soldier")[0]
+            .to_utf8()
+            .unwrap_or_default();
+        let good = Value::parse(&format!(
+            r#"{{"id":"herring","type":"setHerring","payload":{{"playerId":"{good_seat}"}}}}"#
+        ))
+        .unwrap();
+        let result = apply(&mut state, &good, &inputs());
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        let evil_seat = model::actors(&state, "imp")[0]
+            .to_utf8()
+            .unwrap_or_default();
+        let evil = Value::parse(&format!(
+            r#"{{"id":"herring2","type":"setHerring","payload":{{"playerId":"{evil_seat}"}}}}"#
+        ))
+        .unwrap();
+        let rejected = apply(&mut state, &evil, &inputs());
+        assert_eq!(
+            text(field(entries(&rejected).unwrap(), "errorCode"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("error.21")
+        );
+    }
+}

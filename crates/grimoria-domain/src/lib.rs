@@ -7,6 +7,7 @@ pub mod kernel;
 pub mod lifecycle;
 pub mod rulesets;
 pub mod state;
+pub mod tb;
 
 /// Stable domain identity used by the conformance skeleton.
 pub fn domain_identity() -> &'static str {
