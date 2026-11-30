@@ -1,0 +1,140 @@
+{
+  "measuredAt": "2026-11-30T13:36:32.369Z",
+  "stateBytes": 112492,
+  "metrics": {
+    "jsonStringifyState": {
+      "iterations": 300,
+      "median": 0.09809999999998809,
+      "p95": 0.11760000000003856,
+      "mean": 0.10362700000000057,
+      "min": 0.09350000000000591,
+      "max": 0.3532000000000153
+    },
+    "exportGame": {
+      "iterations": 300,
+      "median": 0.20580000000001064,
+      "p95": 0.28209999999995716,
+      "mean": 0.2115569999999993,
+      "min": 0.18559999999996535,
+      "max": 0.3435000000000059
+    },
+    "importGame": {
+      "iterations": 300,
+      "median": 0.491800000000012,
+      "p95": 0.6721000000000004,
+      "mean": 0.515326666666668,
+      "min": 0.4518000000000484,
+      "max": 0.9375
+    },
+    "idempotentReuse": {
+      "iterations": 300,
+      "median": 0.0029000000000678483,
+      "p95": 0.00329999999996744,
+      "mean": 0.003318666666665043,
+      "min": 0.0027999999999792635,
+      "max": 0.09569999999996526
+    },
+    "idempotentReuseWasm": {
+      "iterations": 300,
+      "median": 0.1995000000000573,
+      "p95": 0.26860000000010587,
+      "mean": 0.20778233333333446,
+      "min": 0.1815000000000282,
+      "max": 0.3692999999999529
+    },
+    "legacyJournal18": {
+      "entries": 18,
+      "types": [
+        "bagUpdate",
+        "dealGame",
+        "claimSeat",
+        "autoSecrets",
+        "startNight",
+        "setSetupInfoZero",
+        "completeNightStep"
+      ],
+      "typescript": {
+        "iterations": 200,
+        "median": 3.8114999999997963,
+        "p95": 4.3819999999998345,
+        "mean": 3.8516044999999957,
+        "min": 3.4461999999998625,
+        "max": 5.229100000000017
+      },
+      "wasm": {
+        "supported": false,
+        "errorCode": "journal-dependency"
+      },
+      "native": {
+        "supported": false,
+        "errorCode": "journal-dependency",
+        "output": {
+          "op": "replay",
+          "iterations": 1,
+          "medianMs": 0.2182,
+          "p95Ms": 0.2182,
+          "meanMs": 0.2182,
+          "minMs": 0.2182,
+          "maxMs": 0.2182,
+          "ok": false,
+          "errorCode": "journal-dependency",
+          "inputJournalEntries": 18,
+          "inputAppliedEntries": 18,
+          "inputStateBytes": 35355,
+          "inputCloneMs": 0.1379,
+          "inputRoundtripMs": 0.5243,
+          "journalEntries": 18,
+          "appliedEntries": 18,
+          "stateBytes": 24841,
+          "finalCloneMs": 0.061,
+          "finalRoundtripMs": 0.4746
+        }
+      }
+    },
+    "syntheticJournal18": {
+      "typescript": {
+        "iterations": 50,
+        "median": 1.6925000000001091,
+        "p95": 2.0963999999999032,
+        "mean": 1.7460399999999936,
+        "min": 1.557800000000043,
+        "max": 2.3575000000000728
+      },
+      "wasm": {
+        "iterations": 50,
+        "median": 3.6066000000000713,
+        "p95": 3.9960000000000946,
+        "mean": 3.6403459999999996,
+        "min": 3.460900000000038,
+        "max": 4.054399999999987
+      },
+      "native": {
+        "op": "replay",
+        "iterations": 50,
+        "medianMs": 4.9389,
+        "p95Ms": 5.3667,
+        "meanMs": 4.973614,
+        "minMs": 4.6918,
+        "maxMs": 5.7488,
+        "ok": true,
+        "errorCode": null,
+        "inputJournalEntries": 18,
+        "inputAppliedEntries": 0,
+        "inputStateBytes": 10864,
+        "inputCloneMs": 0.0375,
+        "inputRoundtripMs": 0.2852,
+        "journalEntries": 1,
+        "appliedEntries": 18,
+        "stateBytes": 9733,
+        "finalCloneMs": 0.0259,
+        "finalRoundtripMs": 0.2163
+      }
+    }
+  },
+  "retainedMemory": {
+    "scope": "typescript-heap-100-imported-states",
+    "heapDelta100StatesBytes": 13755952
+  },
+  "wasmAllocatedBytes": 1376256,
+  "wasmRetainedMemory": "UNVERIFIED"
+}
