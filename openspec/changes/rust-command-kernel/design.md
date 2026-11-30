@@ -43,13 +43,13 @@ semantic comparisons use it; storage still keeps every field.
 `requires-storyteller-choice` results. Allowed results keep `result` and
 `followUp` through validate, preview, applied records and idempotent reuse.
 Rejections carry `status`, `id`, `type`, `reason`, a nullable `errorCode` and
-`errors`; lifecycle failures use `command-invariants` with the actual invariant
-messages. Choice results carry `status`, `id`, `type`, `choice`, `errorCode` and
+`errors`; lifecycle failures use `invariant-violation` with the legacy reason
+and the actual invariant messages. Choice results carry `status`, `id`, `type`, `choice`, `errorCode` and
 `reason`, and never commit the draft, applied ledger or journal.
 `CommandSpec.reset_history` supplies the `resetHistory` result metadata.
 
 Lifecycle and event hooks run only on an isolated draft. A lifecycle failure
-uses `command-invariants` and discards the draft. Test-only specs exercise
+uses `invariant-violation` and discards the draft. Test-only specs exercise
 allowed, choice, rejection and lifecycle paths without registering another
 production command. The context is mutable, so a spec can draw PRNG values and
 id suffixes; a test-only handler proves preview, apply and replay determinism.

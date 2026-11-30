@@ -310,10 +310,12 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
   checked += 1;
 }
 
-// Unsupported impairment state is rejected without mutation.
+// Implemented poison semantics now pass through preview, apply and replay.
 {
-  const unsupported = stateCopy(supportedBase);
-  unsupported.effects = [
+  const supported = stateCopy(supportedBase);
+  supported.journal = { base: null, entries: [] } as never;
+  supported.applied = {};
+  supported.effects = [
     {
       id: "impairing",
       kind: "poison",
@@ -324,37 +326,28 @@ assert.equal(rulesetIndex, SUPPORTED_RULESET_VERSIONS.size, "every ruleset is ex
       active: true,
     },
   ] as never;
-  const before = JSON.stringify(unsupported);
   const command = {
-    id: "slice-unsupported-state",
+    id: "slice-supported-effect",
     type: "setNotes",
     payload: { notes: "x" },
     at: "2026-11-28T03:30:00.000Z",
   };
-  const result = rust(
-    JSON.stringify(command),
-    {
-      timestamp: "2026-11-28T03:30:00.000Z",
-      seed: "seed-unsupported",
-      id: "slice-unsupported-state",
-    },
-    unsupported,
-    "apply",
-  );
-  assert.equal((result.result as { errorCode?: string }).errorCode, "unsupported-state");
-  compare("unsupported state is unchanged", JSON.parse(before), unsupported);
-  const preview = rust(
-    JSON.stringify(command),
-    {
-      timestamp: "2026-11-28T03:30:00.000Z",
-      seed: "seed-unsupported",
-      id: "slice-unsupported-state",
-    },
-    unsupported,
-    "preview",
-  );
-  assert.equal((preview as { errorCode?: string }).errorCode, "unsupported-state");
-  compare("unsupported preview is unchanged", JSON.parse(before), unsupported);
+  const inputs = {
+    timestamp: "2026-11-28T03:30:00.000Z",
+    seed: "seed-supported-effect",
+    id: "slice-supported-effect",
+  };
+  const tsPreview = previewCommand(stateCopy(supported), command as never);
+  const rustPreview = rust(JSON.stringify(command), inputs, supported, "preview");
+  compare("supported effect preview", tsPreview, rustPreview);
+  const tsState = stateCopy(supported);
+  const tsApply = applyCommand(tsState, command as never);
+  const rustApply = rust(JSON.stringify(command), inputs, supported, "apply");
+  compare("supported effect apply", tsApply, rustApply.result);
+  compare("supported effect state", tsState, rustApply.state);
+  const tsReplay = replay(tsState.journal as never);
+  const rustReplay = JSON.parse(wasm.set_notes_replay(JSON.stringify(tsState)));
+  compare("supported effect replay", tsReplay, rustReplay);
   checked += 1;
 }
 

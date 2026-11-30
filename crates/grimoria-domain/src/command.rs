@@ -10,26 +10,10 @@ use crate::kernel::ExecutionContext;
 use crate::state::{State, entries, field, text};
 
 /// Current TypeScript ruleset version.
-pub const RULESET_VERSION: &str = "tb-bmr-snv-2026-11-24";
+pub const RULESET_VERSION: &str = crate::rulesets::STEP_CHOICE_LOG;
 
 /// Every historical ruleset the TypeScript engine accepts.
-pub const SUPPORTED_RULESET_VERSIONS: [&str; 15] = [
-    "tb-bmr-snv-2026-11-10",
-    "tb-bmr-snv-2026-11-16",
-    "tb-bmr-snv-2026-11-17",
-    "tb-bmr-snv-2026-11-17.1",
-    "tb-bmr-snv-2026-11-17.2",
-    "tb-bmr-snv-2026-11-17.3",
-    "tb-bmr-snv-2026-11-17.4",
-    "tb-bmr-snv-2026-11-18",
-    "tb-bmr-snv-2026-11-19",
-    "tb-bmr-snv-2026-11-20",
-    "tb-bmr-snv-2026-11-20.1",
-    "tb-bmr-snv-2026-11-21",
-    "tb-bmr-snv-2026-11-21.1",
-    "tb-bmr-snv-2026-11-23",
-    "tb-bmr-snv-2026-11-24",
-];
+pub const SUPPORTED_RULESET_VERSIONS: [&str; 15] = crate::rulesets::ALL;
 
 /// Host-supplied deterministic inputs. `seed` is reserved for later slices.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -113,7 +97,14 @@ pub struct CommandSpec {
     pub validate: fn(&Value) -> Result<(), PrepareFailure>,
     pub apply: fn(&mut State, &Value, &mut ExecutionContext) -> CommandOutcome,
     pub events: fn(&State, &State, &PreparedCommand) -> Vec<Value>,
-    pub lifecycle: fn(&State, &State) -> Result<(), Vec<String>>,
+    pub lifecycle: fn(&State, &State) -> Result<(), crate::lifecycle::LifecycleFailure>,
+}
+
+pub fn no_lifecycle(
+    _before: &State,
+    _after: &State,
+) -> Result<(), crate::lifecycle::LifecycleFailure> {
+    Ok(())
 }
 
 static SET_NOTES: CommandSpec = CommandSpec {
@@ -124,7 +115,7 @@ static SET_NOTES: CommandSpec = CommandSpec {
     validate: validate_set_notes_payload,
     apply: apply_set_notes,
     events: set_notes_events,
-    lifecycle: set_notes_lifecycle,
+    lifecycle: crate::lifecycle::post_command_hook,
 };
 
 /// Returns the registered spec for a command type name.
@@ -596,16 +587,11 @@ fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, Command
             CommandOutcome::Allowed { result, follow_up } => (result, follow_up),
             refused => return Err(refused),
         };
-    if let Err(errors) = (prepared.spec.lifecycle)(state, &draft) {
+    if let Err(failure) = (prepared.spec.lifecycle)(state, &draft) {
         return Err(CommandOutcome::Rejected {
-            reason: "Нарушены инварианты состояния.".to_string(),
-            error_code: Some("invariant-violation"),
-            errors: Value::Array(
-                errors
-                    .into_iter()
-                    .map(|error| Value::String(Wtf16::from_utf8(&error)))
-                    .collect(),
-            ),
+            reason: failure.reason,
+            error_code: Some(failure.error_code),
+            errors: Value::Array(failure.errors.into_iter().map(Value::String).collect()),
         });
     }
     let events = (prepared.spec.events)(state, &draft, prepared);
@@ -629,10 +615,6 @@ fn apply_set_notes(
         result: object(vec![("ok", Value::Bool(true))]),
         follow_up: Value::Null,
     }
-}
-
-fn set_notes_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
-    Ok(())
 }
 
 fn prepared_notes(payload: &Value) -> Wtf16 {
@@ -998,10 +980,10 @@ fn nullable_text(value: Option<&Value>) -> Value {
 }
 
 fn supported_version(version: &Wtf16) -> bool {
-    let Ok(version) = version.to_utf8() else {
-        return false;
-    };
-    SUPPORTED_RULESET_VERSIONS.contains(&version.as_str())
+    version
+        .to_utf8()
+        .ok()
+        .is_some_and(|version| crate::rulesets::RulesetVersion::parse(&version).is_some())
 }
 
 fn valid_identity(value: &Value) -> bool {
@@ -1249,7 +1231,7 @@ fn conflict(prepared: &PreparedCommand) -> Value {
     ])
 }
 
-fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
+fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
     object(vec![
         ("status", string("rejected")),
         ("id", Value::String(prepared.id.clone())),
@@ -1261,371 +1243,131 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<String>) -> Value {
         ("errorCode", string("unsupported-state")),
         (
             "errors",
-            Value::Array(
-                errors
-                    .into_iter()
-                    .map(|error| Value::String(Wtf16::from_utf8(&error)))
-                    .collect(),
-            ),
+            Value::Array(errors.into_iter().map(Value::String).collect()),
         ),
     ])
 }
 
-fn unsupported_state(state: &State) -> Option<Vec<String>> {
+fn unsupported_state(state: &State) -> Option<Vec<Wtf16>> {
     if let Some(notes) = state.get("notes")
         && !matches!(notes, Value::Null | Value::String(_))
     {
-        return Some(vec![
-            "state.notes: unsupported type for Phase 2".to_string(),
-        ]);
+        return Some(vec![Wtf16::from_utf8(
+            "state.notes: unsupported type for Phase 2",
+        )]);
     }
     if let Some(applied) = state.get("applied") {
         if !matches!(applied, Value::Null | Value::Object(_)) {
-            return Some(vec![
-                "state.applied: unsupported type for Phase 2".to_string(),
-            ]);
+            return Some(vec![Wtf16::from_utf8(
+                "state.applied: unsupported type for Phase 2",
+            )]);
         }
         if let Some(applied_entries) = entries(applied) {
             for (id, record) in applied_entries {
                 let Some(fields) = entries(record) else {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}: entry must be an object",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 };
                 match field(fields, "type") {
                     Some(Value::String(value)) if !is_blank(value) => {}
                     _ => {
-                        return Some(vec![format!(
+                        return Some(vec![Wtf16::from_utf8(&format!(
                             "state.applied.{}.type: entry type is invalid",
                             safe_identifier(id)
-                        )]);
+                        ))]);
                     }
                 }
                 if let Some(identity) = field(fields, "identity")
                     && !valid_identity(identity)
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.identity: entry identity is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
                 if let Some(at) = field(fields, "at")
                     && !matches!(at, Value::String(_))
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.at: entry timestamp is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
                 if let Some(version) = field(fields, "rulesetVersion")
                     && !matches!(version, Value::String(_))
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.rulesetVersion: entry version is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
                 if let Some(undoable) = field(fields, "undoable")
                     && !matches!(undoable, Value::Bool(_))
                 {
-                    return Some(vec![format!(
+                    return Some(vec![Wtf16::from_utf8(&format!(
                         "state.applied.{}.undoable: entry flag is invalid",
                         safe_identifier(id)
-                    )]);
+                    ))]);
                 }
             }
         }
     }
     if let Some(players) = state.get("players") {
         let Some(players) = entries(players) else {
-            return Some(vec![
-                "state.players: unsupported type for Phase 2".to_string(),
-            ]);
+            return Some(vec![Wtf16::from_utf8(
+                "state.players: unsupported type for Phase 2",
+            )]);
         };
         for (name, player) in players {
             let Some(fields) = entries(player) else {
-                return Some(vec![format!(
+                return Some(vec![Wtf16::from_utf8(&format!(
                     "state.players.{}: unsupported type for Phase 2",
                     safe_identifier(name)
-                )]);
+                ))]);
             };
             if let Some(role) = field(fields, "roleId")
                 && !matches!(role, Value::Null | Value::String(_))
             {
-                return Some(vec![format!(
+                return Some(vec![Wtf16::from_utf8(&format!(
                     "state.players.{}.roleId: unsupported type for Phase 2",
                     safe_identifier(name)
-                )]);
+                ))]);
             }
         }
     }
     match state.get("effects") {
         None => {}
         Some(Value::Array(effects)) => {
+            if let Some(id) = crate::effects::deferred_state_effect(state) {
+                let mut errors = vec![Wtf16::from_utf8(
+                    "state.effects: deferred character semantics are unsupported",
+                )];
+                errors.push(id);
+                return Some(errors);
+            }
             let unsupported = effects.iter().any(|effect| {
                 let fields = entries(effect).unwrap_or(&[]);
-                matches!(
-                    text(field(fields, "kind"))
-                        .and_then(|kind| kind.to_utf8().ok())
-                        .as_deref(),
-                    Some("poison" | "drunk" | "pukka-death")
-                )
+                text(field(fields, "kind"))
+                    .and_then(|kind| kind.to_utf8().ok())
+                    .as_deref()
+                    == Some("pukka-death")
             });
             if unsupported {
-                return Some(vec![
-                    "state.effects: impairing and Pukka effects are unsupported for Phase 2"
-                        .to_string(),
-                ]);
+                return Some(vec![Wtf16::from_utf8(
+                    "state.effects: Pukka effects are unsupported until the character migration",
+                )]);
             }
         }
         Some(_) => {
-            return Some(vec!["state.effects: unsupported for Phase 2".to_string()]);
+            return Some(vec![Wtf16::from_utf8(
+                "state.effects: unsupported for Phase 2",
+            )]);
         }
     }
-    let errors = check_invariants(state);
+    let errors = crate::invariants::check_invariants(state);
     (!errors.is_empty()).then_some(errors)
-}
-
-fn check_invariants(state: &State) -> Vec<String> {
-    let mut errors = Vec::new();
-    let players = state.get("players").and_then(entries).unwrap_or(&[]);
-    let order = string_array(state.get("order"));
-    let script_roles = state
-        .get("script")
-        .and_then(entries)
-        .and_then(|script| field(script, "roles"))
-        .map(|roles| string_array(Some(roles)))
-        .unwrap_or_default();
-    if !matches!(
-        state
-            .string("phase")
-            .and_then(|phase| phase.to_utf8().ok())
-            .as_deref(),
-        Some("setup" | "deal" | "seat" | "night" | "day" | "over")
-    ) {
-        errors.push(format!(
-            "Неизвестная фаза: {}",
-            state
-                .string("phase")
-                .and_then(|phase| phase.to_utf8().ok())
-                .unwrap_or_default()
-        ));
-    }
-    if order.iter().collect::<std::collections::HashSet<_>>().len() != order.len() {
-        errors.push("Порядок мест содержит повторы.".to_string());
-    }
-    for id in &order {
-        if !player_exists(players, id) {
-            errors.push("Место без игрока.".to_string());
-        }
-    }
-    if players.len() != order.len() {
-        errors.push("Игроки не совпадают с порядком мест.".to_string());
-    }
-    for (name, player) in players {
-        let fields = entries(player).unwrap_or(&[]);
-        if text(field(fields, "id")).as_ref() != Some(name) {
-            errors.push(format!(
-                "Некорректный игрок: {}",
-                name.to_utf8().unwrap_or_default()
-            ));
-        }
-        if let Some(role) = text(field(fields, "roleId"))
-            && !script_roles.contains(&role)
-        {
-            errors.push(format!(
-                "Роль вне сценария: {}",
-                name.to_utf8().unwrap_or_default()
-            ));
-        }
-        if let Some(shown) = text(field(fields, "shownRoleId"))
-            && !script_roles.contains(&shown)
-        {
-            errors.push(format!(
-                "Показанная роль неизвестна: {}",
-                name.to_utf8().unwrap_or_default()
-            ));
-        }
-        if let Some(master) = text(field(fields, "butlerMasterId"))
-            && !player_exists(players, &master)
-        {
-            errors.push(format!(
-                "Мастер Дворецкого не найден: {}",
-                name.to_utf8().unwrap_or_default()
-            ));
-        }
-    }
-    let mut seen_effects = std::collections::HashSet::new();
-    for effect in array(state.get("effects")) {
-        let fields = entries(&effect).unwrap_or(&[]);
-        let Some(effect_id) = text(field(fields, "id")) else {
-            errors.push("Эффект без id.".to_string());
-            continue;
-        };
-        if !seen_effects.insert(effect_id.clone()) {
-            errors.push(format!(
-                "Повтор эффекта: {}",
-                effect_id.to_utf8().unwrap_or_default()
-            ));
-        }
-        if let Some(source) = text(field(fields, "sourceId"))
-            && !player_exists(players, &source)
-        {
-            errors.push(format!(
-                "Источник эффекта не найден: {}",
-                effect_id.to_utf8().unwrap_or_default()
-            ));
-        }
-        if let Some(target) = text(field(fields, "targetId"))
-            && !player_exists(players, &target)
-        {
-            errors.push(format!(
-                "Цель эффекта не найдена: {}",
-                effect_id.to_utf8().unwrap_or_default()
-            ));
-        }
-    }
-    for death in array(state.get("deaths")) {
-        if !death_player_exists(players, &death) {
-            errors.push("Смерть без игрока.".to_string());
-        }
-    }
-    for execution in array(state.get("executions")) {
-        if !death_player_exists(players, &execution) {
-            errors.push("Казнь без игрока.".to_string());
-        }
-    }
-    if let Some(day) = state.get("day").and_then(entries) {
-        for nomination in array(field(day, "nominations")) {
-            let fields = entries(&nomination).unwrap_or(&[]);
-            let nominator = text(field(fields, "nominatorId"));
-            let nominee = text(field(fields, "nomineeId"));
-            if nominator.is_none_or(|id| !player_exists(players, &id))
-                || nominee.is_none_or(|id| !player_exists(players, &id))
-            {
-                errors.push("Номинация ссылается на отсутствующего игрока.".to_string());
-            }
-        }
-        for death in array(field(day, "morning")) {
-            if !death_player_exists(players, &death) {
-                errors.push("Утренняя смерть без игрока.".to_string());
-            }
-        }
-        if let Some(execution) =
-            field(day, "execution").filter(|value| !matches!(value, Value::Null))
-            && !death_player_exists(players, execution)
-        {
-            errors.push("Казнь без игрока.".to_string());
-        }
-        if let Some(active) = text(field(day, "activeNominationId")) {
-            let found = array(field(day, "nominations")).iter().any(|nomination| {
-                text(field(entries(nomination).unwrap_or(&[]), "id")).as_ref() == Some(&active)
-            });
-            if !found {
-                errors.push("Активная номинация не найдена.".to_string());
-            }
-        }
-    }
-    if let Some(setup) = state.get("setup").and_then(entries) {
-        for key in [
-            "grandmotherId",
-            "evilTwinGoodPlayerId",
-            "evilTwinPlayerId",
-            "herringId",
-        ] {
-            if let Some(id) = text(field(setup, key))
-                && !player_exists(players, &id)
-            {
-                errors.push("Ссылка настройки не найдена.".to_string());
-                break;
-            }
-        }
-    }
-    if let Some(mastermind) = state.get("mastermind").and_then(entries)
-        && let Some(id) = text(field(mastermind, "playerId"))
-        && !player_exists(players, &id)
-    {
-        errors.push("Кукловод не найден.".to_string());
-    }
-    let queue = state
-        .get("night")
-        .and_then(entries)
-        .and_then(|night| field(night, "queue"))
-        .map(|queue| array(Some(queue)))
-        .unwrap_or_default();
-    let mut keys = std::collections::HashSet::new();
-    for step in &queue {
-        let fields = entries(step).unwrap_or(&[]);
-        let Some(step_key) = text(field(fields, "key")) else {
-            errors.push("Ночной шаг без ключа.".to_string());
-            continue;
-        };
-        if !keys.insert(step_key.clone()) {
-            errors.push(format!(
-                "Повтор ночного шага: {}",
-                step_key.to_utf8().unwrap_or_default()
-            ));
-        }
-        if let Some(actor) = text(field(fields, "actorId"))
-            && !player_exists(players, &actor)
-        {
-            errors.push(format!(
-                "Ночной актёр не найден: {}",
-                actor.to_utf8().unwrap_or_default()
-            ));
-        }
-    }
-    if state
-        .get("winner")
-        .is_some_and(|winner| !matches!(winner, Value::Null))
-        && state
-            .string("phase")
-            .and_then(|phase| phase.to_utf8().ok())
-            .as_deref()
-            != Some("over")
-    {
-        errors.push("Победитель объявлен вне фазы завершения.".to_string());
-    }
-    if state
-        .get("winner")
-        .is_some_and(|winner| !matches!(winner, Value::Null))
-        && queue.iter().any(|step| {
-            field(entries(step).unwrap_or(&[]), "pending")
-                .and_then(entries)
-                .and_then(|pending| text(field(pending, "kind")))
-                == Some(Wtf16::from_utf8("demon-inheritance"))
-        })
-    {
-        errors.push("Победитель объявлен до выбора наследника Демона.".to_string());
-    }
-    errors
-}
-
-fn array(value: Option<&Value>) -> Vec<Value> {
-    match value {
-        Some(Value::Array(values)) => values.clone(),
-        _ => Vec::new(),
-    }
-}
-
-fn string_array(value: Option<&Value>) -> Vec<Wtf16> {
-    array(value)
-        .into_iter()
-        .filter_map(|value| match value {
-            Value::String(text) => Some(text),
-            _ => None,
-        })
-        .collect()
-}
-
-fn player_exists(players: &[(Wtf16, Value)], id: &Wtf16) -> bool {
-    players.iter().any(|(name, _)| name == id)
-}
-
-fn death_player_exists(players: &[(Wtf16, Value)], death: &Value) -> bool {
-    text(field(entries(death).unwrap_or(&[]), "playerId"))
-        .is_some_and(|id| player_exists(players, &id))
 }
 
 /// Returns the exact `prepareCommand` result as JSON.
@@ -1951,6 +1693,22 @@ mod tests {
         }
     }
 
+    fn test_time(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set("phase", Value::String(Wtf16::from_utf8("night")));
+        state.set(
+            "night",
+            Value::parse(r#"{"number":3,"queue":["tonight"]}"#).unwrap(),
+        );
+        CommandOutcome::Allowed {
+            result: object(vec![("night", Value::Number(3.0))]),
+            follow_up: Value::Null,
+        }
+    }
+
     fn test_random(
         state: &mut State,
         _payload: &Value,
@@ -1972,6 +1730,21 @@ mod tests {
         Ok(())
     }
 
+    fn break_state(
+        state: &mut State,
+        _payload: &Value,
+        _context: &mut ExecutionContext,
+    ) -> CommandOutcome {
+        state.set(
+            "order",
+            Value::Array(vec![Value::String(Wtf16::from_utf8("1"))]),
+        );
+        CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        }
+    }
+
     fn test_events(_before: &State, _after: &State, prepared: &PreparedCommand) -> Vec<Value> {
         vec![object(vec![
             ("id", Value::String(prepared.id.clone())),
@@ -1979,12 +1752,22 @@ mod tests {
         ])]
     }
 
-    fn test_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
+    fn test_lifecycle(
+        _before: &State,
+        _after: &State,
+    ) -> Result<(), crate::lifecycle::LifecycleFailure> {
         Ok(())
     }
 
-    fn failing_lifecycle(_before: &State, _after: &State) -> Result<(), Vec<String>> {
-        Err(vec!["broken invariant".to_string()])
+    fn failing_lifecycle(
+        _before: &State,
+        _after: &State,
+    ) -> Result<(), crate::lifecycle::LifecycleFailure> {
+        Err(crate::lifecycle::LifecycleFailure {
+            error_code: crate::lifecycle::INVARIANT_VIOLATION,
+            reason: crate::lifecycle::INVARIANT_REASON.to_string(),
+            errors: vec![Wtf16::from_utf8("broken invariant")],
+        })
     }
 
     static TEST_SPEC: CommandSpec = CommandSpec {
@@ -2040,6 +1823,28 @@ mod tests {
         apply: test_random,
         events: test_events,
         lifecycle: test_lifecycle,
+    };
+
+    static TIME_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "testTime",
+        undoable: false,
+        reset_history: false,
+        validate: test_payload,
+        apply: test_time,
+        events: test_events,
+        lifecycle: test_lifecycle,
+    };
+
+    static INVALIDATING_SPEC: CommandSpec = CommandSpec {
+        kind: CommandKind::SetNotes,
+        name: "setNotes",
+        undoable: false,
+        reset_history: false,
+        validate: validate_set_notes_payload,
+        apply: break_state,
+        events: test_events,
+        lifecycle: crate::lifecycle::post_command_hook,
     };
 
     fn prepared(spec: &'static CommandSpec) -> PreparedCommand {
@@ -2173,6 +1978,87 @@ mod tests {
         assert_eq!(result_field_bool(&replay_result, "ok"), Some(true));
         assert_eq!(replayed.to_json(), first.to_json());
         TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    #[test]
+    fn a_journaled_temporal_transition_replays_the_resulting_time() {
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = Some(&TIME_SPEC));
+        let mut base = state();
+        base.set("night", Value::parse(r#"{"number":1,"queue":[]}"#).unwrap());
+        let command = Value::parse(
+            r#"{"id":"time-1","type":"testTime","payload":{},"at":"2026-11-28T00:00:00.000Z"}"#,
+        )
+        .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        let validated = validate_prepared(&base, &prepared);
+        assert_eq!(result_status(&validated).as_deref(), Some("allowed"));
+        let previewed = preview_prepared(&base, &prepared);
+        assert_eq!(result_status(&previewed).as_deref(), Some("allowed"));
+        let mut applied = base.clone();
+        let applied_result = apply_prepared(&mut applied, &prepared);
+        assert_eq!(result_status(&applied_result).as_deref(), Some("allowed"));
+        let night = entries(applied.get("night").unwrap()).unwrap();
+        assert_eq!(
+            field(night, "number"),
+            Some(&Value::Number(3.0)),
+            "{}",
+            applied.to_json()
+        );
+        let journal = entries(applied.get("journal").unwrap()).unwrap();
+        let list = match field(journal, "entries") {
+            Some(Value::Array(list)) => list.clone(),
+            _ => Vec::new(),
+        };
+        assert_eq!(list.len(), 1);
+        let entry = entries(&list[0]).unwrap();
+        assert_eq!(
+            field(entry, "type"),
+            Some(&Value::String(Wtf16::from_utf8("testTime")))
+        );
+        let mut external = applied.clone();
+        external.set(
+            "night",
+            Value::parse(r#"{"number":9,"queue":["external"]}"#).unwrap(),
+        );
+        let replay_result = replay(&mut external);
+        assert_eq!(result_field_bool(&replay_result, "ok"), Some(true));
+        let replayed = entries(external.get("night").unwrap()).unwrap();
+        assert_eq!(
+            field(replayed, "number"),
+            Some(&Value::Number(3.0)),
+            "{}",
+            external.to_json()
+        );
+        assert_eq!(external.to_json(), applied.to_json());
+        TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    #[test]
+    fn deferred_effect_semantics_reject_before_mutation() {
+        let json = r#"{"v":4,"phase":"day","notes":"old","applied":{},"journal":{"base":null,"entries":[]},"effects":[{"id":"vig","kind":"drunk","vigormortis":true,"start":{"phase":"night","number":1},"active":true}]}"#;
+        let mut state = State::parse(json).unwrap();
+        let before = state.to_json();
+        let command =
+            Value::parse(r#"{"id":"notes-1","type":"setNotes","payload":{"notes":"new"}}"#)
+                .unwrap();
+        let prepared = prepare(&command, &Inputs::parse(INPUTS).unwrap()).unwrap();
+        for result in [
+            validate_prepared(&state, &prepared),
+            preview_prepared(&state, &prepared),
+            apply_prepared(&mut state, &prepared),
+        ] {
+            assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+            assert_eq!(
+                field_at(&result, "errorCode")
+                    .and_then(|value| text(Some(value)))
+                    .and_then(|value| value.to_utf8().ok()),
+                Some("unsupported-state".to_string())
+            );
+        }
+        assert_eq!(state.to_json(), before);
+        let replay_result = replay(&mut state);
+        assert_eq!(result_field_bool(&replay_result, "ok"), Some(false));
+        assert_eq!(state.to_json(), before);
     }
 
     #[test]
@@ -2473,6 +2359,44 @@ mod tests {
             text(field(event, "commandType")),
             Some(Wtf16::from_utf8("setNotes"))
         );
-        assert_eq!(state.notes().to_utf8().unwrap(), "old");
+    }
+
+    #[test]
+    fn cyclic_effect_state_rejects_without_mutation() {
+        let json = r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"script":{"roles":["imp","poisoner"]},"day":{"number":1,"nominations":[],"morning":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"effects":[{"id":"a","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true},{"id":"b","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}],"journal":{"base":null,"entries":[]},"applied":{}}"#;
+        let mut state = State::parse(json).unwrap();
+        let before = state.to_json();
+        let result = apply(
+            &mut state,
+            &Value::parse(r#"{"id":"cycle","type":"setNotes","payload":{"notes":"new"}}"#).unwrap(),
+            &Inputs::parse(INPUTS).unwrap(),
+        );
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(
+            field_at(&result, "errorCode")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("CYCLIC_EFFECT_DEPENDENCY".to_string())
+        );
+        assert_eq!(
+            field_at(&result, "errors").map(|value| value.to_legacy_canonical()),
+            Some(r#"["a","b"]"#.to_string())
+        );
+        assert_eq!(state.to_json(), before);
+    }
+
+    #[test]
+    fn invalid_drafts_are_rejected_by_the_shared_lifecycle() {
+        let mut state = state();
+        let before = state.to_json();
+        let result = apply_prepared(&mut state, &prepared(&INVALIDATING_SPEC));
+        assert_eq!(result_status(&result).as_deref(), Some("rejected"));
+        assert_eq!(
+            field_at(&result, "errorCode")
+                .and_then(|value| text(Some(value)))
+                .and_then(|value| value.to_utf8().ok()),
+            Some("invariant-violation".to_string())
+        );
+        assert_eq!(state.to_json(), before);
     }
 }

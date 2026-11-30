@@ -41,6 +41,7 @@ pub struct ExecutionContext {
     pub id: Wtf16,
     pub at: Wtf16,
     pub ruleset_version: Wtf16,
+    pub ruleset: crate::rulesets::RulesetVersion,
     pub seed: u32,
     pub random: SeededRandom,
 }
@@ -57,10 +58,18 @@ impl ExecutionContext {
         state: &State,
     ) -> Self {
         let seed = execution_seed(&id, fingerprint, state);
+        let ruleset = ruleset_version
+            .to_utf8()
+            .ok()
+            .and_then(|version| crate::rulesets::RulesetVersion::parse(&version))
+            .unwrap_or_else(|| {
+                crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG).unwrap()
+            });
         Self {
             id,
             at,
             ruleset_version,
+            ruleset,
             seed,
             random: SeededRandom::new(seed),
         }

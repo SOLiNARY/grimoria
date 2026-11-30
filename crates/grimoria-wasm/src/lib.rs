@@ -147,6 +147,294 @@ pub fn kernel_id_suffixes(seed: u32, length: u32, count: u32) -> String {
     grimoria_domain::command::kernel_id_suffixes_json(seed, length, count)
 }
 
+fn contract(message: &str) -> String {
+    WireError::ContractViolation {
+        message: message.to_string(),
+    }
+    .to_failure_json()
+}
+
+fn state_and_at(
+    state_json: &str,
+    at_json: &str,
+) -> Result<(grimoria_domain::State, grimoria_domain::effects::DeadAt), String> {
+    let state =
+        grimoria_domain::State::parse(state_json).map_err(|error| error.to_failure_json())?;
+    let at = if at_json.is_empty() {
+        grimoria_domain::effects::state_at(&state)
+    } else {
+        let value = Value::parse(at_json).map_err(|error| error.to_failure_json())?;
+        grimoria_domain::effects::dead_at_from_value(&value)
+            .ok_or_else(|| contract("invalid effect time"))?
+    };
+    Ok((state, at))
+}
+
+/// Resolves the shared effect graph at one point.
+#[wasm_bindgen]
+pub fn effect_graph(state_json: &str, at_json: &str) -> String {
+    match state_and_at(state_json, at_json) {
+        Ok((state, at)) => grimoria_domain::effects::effect_graph_value(
+            &grimoria_domain::effects::effect_graph(&state, at),
+        )
+        .to_wire(),
+        Err(error) => error,
+    }
+}
+
+fn bool_json(value: bool) -> String {
+    Value::Bool(value).to_wire()
+}
+
+fn identity_param(text: &str) -> Option<grimoria_wire::Wtf16> {
+    match grimoria_wire::Value::parse(text).ok()? {
+        grimoria_wire::Value::String(value) => Some(value),
+        _ => None,
+    }
+}
+
+fn graph_unsupported(
+    state: &grimoria_domain::state::State,
+    at: grimoria_domain::effects::DeadAt,
+) -> Option<String> {
+    let result = grimoria_domain::effects::effect_graph(state, at);
+    matches!(
+        result,
+        grimoria_domain::effects::GraphResult::Unsupported { .. }
+    )
+    .then(|| grimoria_domain::effects::effect_graph_value(&result).to_wire())
+}
+
+fn optional_string(value: Option<grimoria_wire::Wtf16>) -> String {
+    value.map_or_else(
+        || Value::Null.to_wire(),
+        |value| Value::String(value).to_wire(),
+    )
+}
+
+/// Compares two identities inside the printable-ASCII domain.
+#[wasm_bindgen]
+pub fn collation_compare(left_json: &str, right_json: &str) -> String {
+    let Some(left) = identity_param(left_json) else {
+        return contract("invalid left identity");
+    };
+    let Some(right) = identity_param(right_json) else {
+        return contract("invalid right identity");
+    };
+    let Some(order) = grimoria_domain::effects::compare_supported(&left, &right) else {
+        return contract("unsupported collation identity");
+    };
+    Value::Number(match order {
+        std::cmp::Ordering::Less => -1.0,
+        std::cmp::Ordering::Equal => 0.0,
+        std::cmp::Ordering::Greater => 1.0,
+    })
+    .to_wire()
+}
+
+/// Whether one effect is active at a point.
+#[wasm_bindgen]
+pub fn effect_active(state_json: &str, effect_id_json: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let Some(effect_id) = identity_param(effect_id_json) else {
+        return contract("invalid effect identity");
+    };
+    let Some(effect) = grimoria_domain::effects::effect_by_id(&state, &effect_id) else {
+        return contract("unknown effect");
+    };
+    let graph = grimoria_domain::effects::effect_graph(&state, at);
+    bool_json(grimoria_domain::effects::effect_active(
+        &state, &effect, at, &graph,
+    ))
+}
+
+/// Returns active effect ids, optionally filtered by kind.
+#[wasm_bindgen]
+pub fn active_effects(state_json: &str, kind: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let kind = if kind.is_empty() { None } else { Some(kind) };
+    let ids: Vec<Value> = grimoria_domain::effects::active_effects(&state, kind, at)
+        .into_iter()
+        .map(|effect| Value::String(effect.id))
+        .collect();
+    Value::Array(ids).to_wire()
+}
+
+/// Whether a player is impaired.
+#[wasm_bindgen]
+pub fn is_impaired(state_json: &str, player_id_json: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
+    bool_json(grimoria_domain::effects::is_impaired(
+        &state, &player_id, at,
+    ))
+}
+
+/// Whether a player is a sober Soldier.
+#[wasm_bindgen]
+pub fn soldier_safe(state_json: &str, player_id_json: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
+    bool_json(grimoria_domain::effects::soldier_safe(
+        &state, &player_id, at,
+    ))
+}
+
+/// Whether a player is a sober Mayor.
+#[wasm_bindgen]
+pub fn mayor_redirects(state_json: &str, player_id_json: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
+    bool_json(grimoria_domain::effects::mayor_redirects(
+        &state, &player_id, at,
+    ))
+}
+
+/// Returns the Butler's chosen master, if any.
+#[wasm_bindgen]
+pub fn butler_master(state_json: &str, player_id_json: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let Some(player_id) = identity_param(player_id_json) else {
+        return contract("invalid player identity");
+    };
+    optional_string(grimoria_domain::effects::butler_master(
+        &state, &player_id, at,
+    ))
+}
+
+/// Returns the active protection effect id for a target, if any.
+#[wasm_bindgen]
+pub fn protection_for(state_json: &str, target_id_json: &str, at_json: &str) -> String {
+    let Ok((state, at)) = state_and_at(state_json, at_json) else {
+        return contract("invalid effect state or time");
+    };
+    if let Some(error) = graph_unsupported(&state, at) {
+        return error;
+    }
+    let Some(target_id) = identity_param(target_id_json) else {
+        return contract("invalid target identity");
+    };
+    optional_string(
+        grimoria_domain::effects::protection_for(&state, &target_id, at).map(|effect| effect.id),
+    )
+}
+
+/// Returns one effect unchanged after a typed parse.
+#[wasm_bindgen]
+pub fn effect_roundtrip(effect_json: &str) -> String {
+    let value = match Value::parse(effect_json) {
+        Ok(value) => value,
+        Err(error) => return error.to_failure_json(),
+    };
+    match grimoria_domain::effects::EffectRecord::from_value(&value) {
+        Some(effect) => effect.to_value().to_wire(),
+        None => contract("effect must be an object"),
+    }
+}
+
+/// Orders a deterministic event cascade.
+#[wasm_bindgen]
+pub fn cascade_order(items_json: &str) -> String {
+    let value = match Value::parse(items_json) {
+        Ok(value) => value,
+        Err(error) => return error.to_failure_json(),
+    };
+    let items = grimoria_domain::effects::cascade_items_from_value(&value);
+    grimoria_domain::effects::cascade_value(&grimoria_domain::effects::order_cascade(&items))
+        .to_wire()
+}
+
+/// Returns structural invariant errors.
+#[wasm_bindgen]
+pub fn invariants_check(state_json: &str) -> String {
+    match grimoria_domain::State::parse(state_json) {
+        Ok(state) => {
+            let errors = grimoria_domain::invariants::check_invariants(&state);
+            Value::Array(errors.into_iter().map(Value::String).collect()).to_wire()
+        }
+        Err(error) => error.to_failure_json(),
+    }
+}
+
+/// Runs the shared post-command lifecycle checks.
+#[wasm_bindgen]
+pub fn lifecycle_check(state_json: &str) -> String {
+    match grimoria_domain::State::parse(state_json) {
+        Ok(state) => match grimoria_domain::lifecycle::post_command(&state) {
+            Ok(()) => Value::Object(vec![
+                (grimoria_wire::Wtf16::from_utf8("ok"), Value::Bool(true)),
+                (
+                    grimoria_wire::Wtf16::from_utf8("errors"),
+                    Value::Array(Vec::new()),
+                ),
+            ])
+            .to_wire(),
+            Err(failure) => Value::Object(vec![
+                (grimoria_wire::Wtf16::from_utf8("ok"), Value::Bool(false)),
+                (
+                    grimoria_wire::Wtf16::from_utf8("errorCode"),
+                    Value::String(grimoria_wire::Wtf16::from_utf8(failure.error_code)),
+                ),
+                (
+                    grimoria_wire::Wtf16::from_utf8("reason"),
+                    Value::String(grimoria_wire::Wtf16::from_utf8(&failure.reason)),
+                ),
+                (
+                    grimoria_wire::Wtf16::from_utf8("errors"),
+                    Value::Array(failure.errors.into_iter().map(Value::String).collect()),
+                ),
+            ])
+            .to_wire(),
+        },
+        Err(error) => error.to_failure_json(),
+    }
+}
+
+/// Returns every historical-ruleset predicate for one identity.
+#[wasm_bindgen]
+pub fn ruleset_predicates(version: &str) -> String {
+    match grimoria_domain::rulesets::RulesetVersion::parse(version) {
+        Some(parsed) => grimoria_domain::rulesets::predicates_value(parsed).to_wire(),
+        None => contract("unknown ruleset version"),
+    }
+}
+
 /// Returns one exact ECMAScript suffix for a value in `[0, 1)`.
 #[wasm_bindgen]
 pub fn kernel_suffix_value(value: f64, length: u32) -> String {

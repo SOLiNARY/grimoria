@@ -1362,6 +1362,11 @@
       "name": "dynamic object keys are sanitized"
     },
     {
+      "key": "scripts/set-notes-diagnostics.test.ts::effect, source, target and player identifiers stay private",
+      "file": "scripts/set-notes-diagnostics.test.ts",
+      "name": "effect, source, target and player identifiers stay private"
+    },
+    {
       "key": "scripts/set-notes-diagnostics.test.ts::missing and null fields do not break digest generation",
       "file": "scripts/set-notes-diagnostics.test.ts",
       "name": "missing and null fields do not break digest generation"

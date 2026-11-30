@@ -6,7 +6,6 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
-const COMMAND = join(ROOT, "crates/grimoria-domain/src/command.rs");
 
 type Mutant = {
   name: string;
@@ -14,6 +13,7 @@ type Mutant = {
   from: string;
   to: string;
   replaceAll?: boolean;
+  file?: string;
 };
 
 export const MUTANTS: Mutant[] = [
@@ -74,6 +74,84 @@ export const MUTANTS: Mutant[] = [
     test: "events_come_from_the_isolated_draft",
     from: `("type", string("notes.changed")),`,
     to: `("type", string("notes.updated")),`,
+  },
+  {
+    name: "effect suspension bypass",
+    test: "effects::tests::a_later_poison_suspends_an_earlier_effect",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `        if impaired.contains(&source_id) && !on_death_drunk && !effect.permanent {
+            continue;
+        }`,
+    to: `        if impaired.contains(&source_id) && !on_death_drunk && !effect.permanent {
+            // mutation: keep the suspended effect active
+        }`,
+  },
+  {
+    name: "permanent effect suspension",
+    test: "effects::tests::a_permanent_effect_ignores_source_impairment",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `    if effect.permanent {
+        return true;
+    }`,
+    to: `    if effect.permanent {
+        return false;
+    }`,
+  },
+  {
+    name: "cascade priority inversion",
+    test: "effects::tests::cascade_order_and_cycle_match_the_shared_priorities",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `            Self::Death => 10,`,
+    to: `            Self::Death => 70,`,
+  },
+  {
+    name: "missing start excluded from history",
+    test: "effects::tests::missing_start_effects_are_earlier_history",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `                    && other
+                        .cycle()
+                        .is_none_or(|cycle| cycle < effect.cycle().unwrap())`,
+    to: `                    && other
+                        .cycle()
+                        .is_some_and(|cycle| cycle < effect.cycle().unwrap())`,
+  },
+  {
+    name: "disconnected lifecycle",
+    test: "command::tests::cyclic_effect_state_rejects_without_mutation",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    events: set_notes_events,
+    lifecycle: crate::lifecycle::post_command_hook,`,
+    to: `    events: set_notes_events,
+    lifecycle: no_lifecycle,`,
+  },
+  {
+    name: "invariant bypass",
+    test: "command::tests::invalid_drafts_are_rejected_by_the_shared_lifecycle",
+    file: "crates/grimoria-domain/src/lifecycle.rs",
+    from: `    let errors = check_invariants(state);`,
+    to: `    let errors = Vec::new();`,
+  },
+  {
+    name: "lossy identity collision",
+    test: "effects::tests::escaped_and_surrogate_identities_do_not_collide",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `            id: text(field(fields, "id")).unwrap_or_else(|| Wtf16::from_utf8("undefined")),`,
+    to: `            id: Wtf16::from_utf8(
+                &text(field(fields, "id"))
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "undefined".to_string()),
+            ),`,
+  },
+  {
+    name: "collation weight defect",
+    test: "effects::tests::ascii_collation_is_pinned_and_outside_domain_fails_closed",
+    file: "crates/grimoria-domain/src/effects.rs",
+    from: `    Some(
+        ASCII_ORDER
+            .iter()
+            .position(|candidate| *candidate == character)? as u16,
+    )`,
+    to: `    Some(0)`,
   },
 ];
 
@@ -177,8 +255,9 @@ export function runMutationGate(): void {
       "infrastructure-failed": 0,
     };
     for (const mutant of MUTANTS) {
-      const path = join(dir, "crates/grimoria-domain/src/command.rs");
-      cpSync(COMMAND, path);
+      const path = join(dir, mutant.file ?? "crates/grimoria-domain/src/command.rs");
+      const original = join(ROOT, mutant.file ?? "crates/grimoria-domain/src/command.rs");
+      cpSync(original, path);
       const source = readFileSync(path, "utf8");
       const occurrences = source.split(mutant.from).length - 1;
       assert.ok(occurrences > 0, `${mutant.name}: mutation anchor missing`);
