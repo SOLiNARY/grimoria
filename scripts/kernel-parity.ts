@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 import { applyCommand, previewCommand, validateCommand } from "../src/core/engine/commands.ts";
@@ -17,7 +18,7 @@ import {
 import type { GameState } from "../src/core/model/types.ts";
 import { safeDifference } from "./set-notes-diagnostics.ts";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const args = process.argv.slice(2);
 const moduleIndex = args.indexOf("--module");
 const modulePath = moduleIndex >= 0 ? args[moduleIndex + 1] : null;

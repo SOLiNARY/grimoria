@@ -852,6 +852,41 @@
       "name": "the serialization and lifecycle contracts are explicit"
     },
     {
+      "key": "scripts/engine-hardening-register.test.ts::a duplicate finding id fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a duplicate finding id fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::a missing task reference fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a missing task reference fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::a schedule disposition mismatch fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a schedule disposition mismatch fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::a summary count drift fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "a summary count drift fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::an empty required field fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "an empty required field fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::an unscheduled fix-5h finding fails the register check",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "an unscheduled fix-5h finding fails the register check"
+    },
+    {
+      "key": "scripts/engine-hardening-register.test.ts::the hardening register reconciles its 95 rows and schedule",
+      "file": "scripts/engine-hardening-register.test.ts",
+      "name": "the hardening register reconciles its 95 rows and schedule"
+    },
+    {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",
       "file": "scripts/fetch-official.test.ts",
       "name": "a second run leaves the manifest and snapshots byte-identical"
@@ -1792,6 +1827,11 @@
       "name": "a corrupt save is backed up, left in place and reported with an explicit error"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a corrupt v3 save falls through to v2 and both originals remain"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a damaged legacy save remains recoverable when a duplicate backup cannot fit",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a damaged legacy save remains recoverable when a duplicate backup cannot fit"
@@ -1995,6 +2035,11 @@
       "key": "src/application/store/create-game-store.test.ts::an identical repeated failure does not publish another snapshot",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an identical repeated failure does not publish another snapshot"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal does not reproduce its state is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal does not reproduce its state is rejected"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an import with a failed write leaves the game unchanged",
@@ -3450,6 +3495,11 @@
       "key": "src/core/engine/commands.test.ts::preview reports consequences and delayed effects without mutating",
       "file": "src/core/engine/commands.test.ts",
       "name": "preview reports consequences and delayed effects without mutating"
+    },
+    {
+      "key": "src/core/engine/commands.test.ts::prototype-named command ids are own ledger data (F-05)",
+      "file": "src/core/engine/commands.test.ts",
+      "name": "prototype-named command ids are own ledger data (F-05)"
     },
     {
       "key": "src/core/engine/commands.test.ts::record-only command identities keep the saved state linear",
@@ -5480,6 +5530,26 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save has exact provenance and a valid ledger"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save replays to its canonical state",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save replays to its canonical state"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the 18-entry legacy journal is present and replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the 18-entry legacy journal is present and replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the corpus covers all fifteen accepted ruleset identities"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",

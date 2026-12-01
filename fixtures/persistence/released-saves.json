@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "key": "pg.game.v4",
+  "description": "Committed legacy saves. Blob and tag provenance are exact; no fixture is rewritten.",
+  "released": [
+    {
+      "id": "legacy-lunatic",
+      "path": "src/core/engine/fixtures/legacy-lunatic-game.json",
+      "blob": "b864fda8ee513357e56e80a76e7032b04ae20011",
+      "firstRelease": "v0.1.0",
+      "releases": ["v0.1.0", "v0.1.1", "v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "bmr",
+      "rustReplay": "unsupported-edition"
+    },
+    {
+      "id": "legacy-lunatic-bluffs",
+      "path": "src/core/engine/fixtures/legacy-lunatic-bluffs-game.json",
+      "blob": "b3dfa7e753758ee0e6f2a86f80d40fa7b8bac436",
+      "firstRelease": "v0.1.0",
+      "releases": ["v0.1.0", "v0.1.1", "v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "bmr",
+      "rustReplay": "unsupported-edition"
+    },
+    {
+      "id": "legacy-setup-zero",
+      "path": "src/core/engine/fixtures/legacy-setup-zero-game.json",
+      "blob": "24aad32f48bd26a47e22830af809d836081c825d",
+      "firstRelease": "v0.1.1",
+      "releases": ["v0.1.1", "v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "tb",
+      "rustReplay": "supported"
+    },
+    {
+      "id": "legacy-demon-wake",
+      "path": "src/core/engine/fixtures/legacy-demon-wake-game.json",
+      "blob": "f0b93806619c6c967bc279020ca1e9612811a1c7",
+      "firstRelease": "v0.2.0",
+      "releases": ["v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "tb",
+      "rustReplay": "supported"
+    },
+    {
+      "id": "legacy-night-resurrection",
+      "path": "src/core/engine/fixtures/legacy-night-resurrection-game.json",
+      "blob": "f2138c7f0ab9f60ce60f360797bbe40640c619ea",
+      "firstRelease": "v0.2.0",
+      "releases": ["v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "bmr",
+      "rustReplay": "unsupported-edition"
+    },
+    {
+      "id": "legacy-tinker-night",
+      "path": "src/core/engine/fixtures/legacy-tinker-night-game.json",
+      "blob": "90d82d481e268cb846e1cb48015513e9d4bb9b20",
+      "firstRelease": "v0.2.0",
+      "releases": ["v0.2.0", "v0.3.0", "v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "bmr",
+      "rustReplay": "unsupported-edition"
+    },
+    {
+      "id": "legacy-dreamer-sage",
+      "path": "src/core/engine/fixtures/legacy-dreamer-sage-game.json",
+      "blob": "8eddb3e7c29ca3fb4b5565b739f8c9dd25b2880f",
+      "firstRelease": "v0.5.0",
+      "releases": ["v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "snv",
+      "rustReplay": "unsupported-edition"
+    },
+    {
+      "id": "legacy-seat-order",
+      "path": "src/core/engine/fixtures/legacy-seat-order-game.json",
+      "blob": "12796ca6ab21bee1fe521af23ce3a9efd7d7da4f",
+      "firstRelease": "v0.5.0",
+      "releases": ["v0.5.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0"],
+      "script": "tb",
+      "rustReplay": "supported"
+    }
+  ],
+  "totals": {
+    "releasedSaves": 8,
+    "tb": 3,
+    "bmr": 4,
+    "snv": 1,
+    "releasedRulesetVersions": 7,
+    "rulesetVersionsRequired": 15
+  },
+  "rulesetVersions": "fixtures/persistence/ruleset-versions.json"
+}

@@ -1,0 +1,101 @@
+{
+  "methodologyVersion": 2,
+  "measuredAt": "2026-11-30T19:32:48.863Z",
+  "environment": {
+    "node": "v26.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700F",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "iterations": {
+      "apply": 500,
+      "preview": 500,
+      "idempotency": 300,
+      "serialization": 300,
+      "replaySmall": 200,
+      "replayLarge": 10
+    },
+    "workloads": {
+      "apply": "bench-apply-measured-",
+      "applyWarmup": "bench-apply-warmup-",
+      "preview": "bench-preview-measured-",
+      "previewWarmup": "bench-preview-warmup-"
+    }
+  },
+  "fixture": {
+    "path": "src/core/engine/fixtures/legacy-setup-zero-game.json",
+    "sha256": "4dd66c2a31b95f92b495e0a4220e71faa9483ce5c51d781c8914da1419a20fb4",
+    "journalEntries": 18
+  },
+  "metrics": {
+    "applySetNotes": {
+      "median": 0.40620000000001255,
+      "p95": 0.7927999999999997,
+      "mean": 0.42195939999999976
+    },
+    "previewSetNotes": {
+      "median": 0.04809999999997672,
+      "p95": 0.09440000000000737,
+      "mean": 0.05585740000000078
+    },
+    "idempotentSetNotes": {
+      "median": 0.002999999999985903,
+      "p95": 0.003199999999992542,
+      "mean": 0.003109666666664642
+    },
+    "jsonStringifyState": {
+      "median": 0.10759999999999081,
+      "p95": 0.14529999999996335,
+      "mean": 0.11438366666666601
+    },
+    "jsonRoundTripState": {
+      "median": 0.2504000000000133,
+      "p95": 0.3667000000000371,
+      "mean": 0.2660613333333316
+    },
+    "exportGame": {
+      "median": 0.29789999999991323,
+      "p95": 0.46839999999997417,
+      "mean": 0.32419333333333195
+    },
+    "importGame": {
+      "median": 0.5606999999999971,
+      "p95": 1.1038999999999533,
+      "mean": 0.6367176666666716
+    },
+    "cloneState": {
+      "median": 0.28330000000005384,
+      "p95": 0.5729000000000042,
+      "mean": 0.3251409999999957
+    },
+    "replayLegacyJournal": {
+      "median": 5.101100000000088,
+      "p95": 7.6788000000001375,
+      "mean": 5.305951499999993
+    },
+    "replayLargeJournal": {
+      "median": 1374.2010999999984,
+      "p95": 1405.2186999999994,
+      "mean": 1370.6406099999997
+    },
+    "replayLargeJournalPerEntry": {
+      "median": 1.3742010999999985,
+      "p95": 1.4052186999999994,
+      "mean": 1.3706406099999997
+    },
+    "memory": {
+      "heapDelta100RetainedImports": 13872920
+    },
+    "stateBytes": 160153,
+    "statePlayers": 7,
+    "schemaVersion": 4
+  },
+  "bundle": {
+    "chunks": 22,
+    "rawBytes": 1169566,
+    "gzipBytes": 342645,
+    "brotliBytes": 285945
+  },
+  "startup": null
+}

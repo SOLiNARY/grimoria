@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -59,14 +59,14 @@ export const MUTANTS: Mutant[] = [
   {
     name: "non-deterministic replay",
     test: "journal_replay_is_deterministic_and_preserves_events",
-    from: `    place_journal(&mut current);
-    *state = current;`,
+    from: `    *state = current;
+    response`,
     to: `    static REPLAY_INJECTION: std::sync::atomic::AtomicUsize =
         std::sync::atomic::AtomicUsize::new(0);
     let injected = REPLAY_INJECTION.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     current.set("kernelMutation", Value::Number(injected as f64));
-    place_journal(&mut current);
-    *state = current;`,
+    *state = current;
+    response`,
   },
   {
     name: "incorrect event derivation",
@@ -116,12 +116,10 @@ export const MUTANTS: Mutant[] = [
   },
   {
     name: "disconnected lifecycle",
-    test: "command::tests::cyclic_effect_state_rejects_without_mutation",
+    test: "command::tests::invalid_drafts_are_rejected_by_the_shared_lifecycle",
     file: "crates/grimoria-domain/src/command.rs",
-    from: `    events: set_notes_events,
-    lifecycle: crate::lifecycle::post_command_hook,`,
-    to: `    events: set_notes_events,
-    lifecycle: no_lifecycle,`,
+    from: `    if let Err(failure) = (prepared.spec.lifecycle)(state, &draft) {`,
+    to: `    if let Err(failure) = Ok::<(), crate::lifecycle::LifecycleFailure>(()) {`,
   },
   {
     name: "invariant bypass",
@@ -134,12 +132,36 @@ export const MUTANTS: Mutant[] = [
     name: "lossy identity collision",
     test: "effects::tests::escaped_and_surrogate_identities_do_not_collide",
     file: "crates/grimoria-domain/src/effects.rs",
-    from: `            id: text(field(fields, "id")).unwrap_or_else(|| Wtf16::from_utf8("undefined")),`,
-    to: `            id: Wtf16::from_utf8(
-                &text(field(fields, "id"))
-                    .and_then(|value| value.to_utf8().ok())
-                    .unwrap_or_else(|| "undefined".to_string()),
-            ),`,
+    from: `            Some(Value::String(id)) if !id.as_code_units().is_empty() => id.clone(),`,
+    to: `            Some(Value::String(_)) => Wtf16::from_utf8("undefined"),`,
+  },
+  {
+    name: "journal base bypass",
+    test: "persistence::malformed_journal_records_reject_atomically",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `        && !matches!(base, Value::Null | Value::Object(_))`,
+    to: `        && false`,
+  },
+  {
+    name: "missing ledger key bypass",
+    test: "persistence::ledger_keys_are_required_and_consistent",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    if fingerprint.is_none() && identity.is_none() {`,
+    to: `    if false && fingerprint.is_none() && identity.is_none() {`,
+  },
+  {
+    name: "applied ledger boundary bypass",
+    test: "persistence::applied_ledger_boundary_rejects_without_pruning",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    if applied >= MAX_APPLIED_ENTRIES {`,
+    to: `    if false && applied >= MAX_APPLIED_ENTRIES {`,
+  },
+  {
+    name: "post-mutation state limit bypass",
+    test: "persistence::final_state_limit_rejects_after_ledger_and_journal_append",
+    file: "crates/grimoria-domain/src/command.rs",
+    from: `    if json.len() > MAX_FINAL_STATE_BYTES {`,
+    to: `    if json.len() > usize::MAX {`,
   },
   {
     name: "collation weight defect",
@@ -269,7 +291,7 @@ export function classify(
   if (/error\[E\d+\]|could not compile|error: expected|error: cannot find/i.test(output)) {
     return { status: "non-compiling", detail: "mutant did not compile" };
   }
-  const name = expectedTest.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const name = expectedTest.replace(/^persistence::/, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const line = new RegExp(`^test .*${name} \\.\\.\\. (ok|FAILED)$`, "m").exec(output);
   const failed = /test result: FAILED\.[^\n]*?\b(\d+) failed/.exec(output);
   const passed = /test result: ok\.\s*(\d+) passed/.exec(output);
@@ -292,9 +314,16 @@ export function classify(
 }
 
 function run(cwd: string, test?: string): RunOutcome {
-  const args = ["test", "--locked", "-p", "grimoria-domain", "--"];
+  const integration = test?.startsWith("persistence::");
+  const args = ["test", "--locked", "-p", "grimoria-domain"];
+  if (integration) args.push("--test", "persistence");
+  args.push("--");
   if (test) {
-    const full = test.includes("::") ? test : `command::tests::${test}`;
+    const full = integration
+      ? test.slice("persistence::".length)
+      : test.includes("::")
+        ? test
+        : `command::tests::${test}`;
     args.push(full, "--exact");
   }
   const result = spawnSync("cargo", args, {
@@ -317,6 +346,10 @@ function workspace(): string {
   cpSync(join(ROOT, "Cargo.lock"), join(dir, "Cargo.lock"));
   cpSync(join(ROOT, "rust-toolchain.toml"), join(dir, "rust-toolchain.toml"));
   cpSync(join(ROOT, "crates"), join(dir, "crates"), { recursive: true });
+  mkdirSync(join(dir, "src/core/engine"), { recursive: true });
+  cpSync(join(ROOT, "src/core/engine/fixtures"), join(dir, "src/core/engine/fixtures"), {
+    recursive: true,
+  });
   return dir;
 }
 

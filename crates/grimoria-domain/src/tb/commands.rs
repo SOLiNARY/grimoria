@@ -65,11 +65,14 @@ fn apply_start_game(
 
 fn validate_claim_seat(payload: &Value) -> Result<(), PrepareFailure> {
     let fields = entries(payload).expect("payload is an object");
-    for name in ["playerId", "name"] {
-        match field(fields, name) {
-            Some(Value::String(_)) => {}
-            _ => return Err(prepared_payload_error(name, "claimSeat", "string")),
-        }
+    match field(fields, "playerId") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("playerId", "claimSeat", "string")),
+    }
+    if let Some(name) = field(fields, "name")
+        && !matches!(name, Value::String(_))
+    {
+        return Err(prepared_payload_error("name", "claimSeat", "string"));
     }
     for (name, _) in fields {
         if !matches!(name.to_utf8().as_deref(), Ok("playerId") | Ok("name")) {
@@ -367,13 +370,16 @@ fn apply_skip_step(
     payload: &Value,
     context: &mut ExecutionContext,
 ) -> CommandOutcome {
-    let key = text(field(entries(payload).unwrap_or(&[]), "key"))
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "key"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
+    let reason = text(field(fields, "reason")).unwrap_or_default();
     match super::night::skip_step(
         state,
         context,
         &key,
+        &reason,
         !crate::rulesets::rejects_mandatory_skip(context.ruleset),
     ) {
         Ok(step) => CommandOutcome::Allowed {
@@ -1263,12 +1269,19 @@ fn validate_set_setup_info_zero(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_set_setup_info_zero(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let role = text(field(entries(payload).unwrap_or(&[]), "roleId"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
-    if role != "librarian" {
+    let version = crate::rulesets::RulesetVersion::parse(
+        &context.ruleset_version.to_utf8().unwrap_or_default(),
+    )
+    .unwrap_or_else(|| {
+        crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG)
+            .expect("current ruleset is supported")
+    });
+    if role != "librarian" && !crate::rulesets::answers_zero_for_any_role(version) {
         return reject_with_code("error.22", "Ноль доступен только Библиотекарю.");
     }
     model::with_state_object(state, |root| {
@@ -2041,6 +2054,33 @@ mod tests {
                 .and_then(|value| value.to_utf8().ok())
                 .as_deref(),
             Some("error.49")
+        );
+    }
+
+    #[test]
+    fn historical_claim_seat_without_a_name_keeps_the_existing_name() {
+        let mut state = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        model::with_player(&mut state, &key("1"), |player| {
+            model::set(player, "roleId", text_value("soldier"));
+            model::set(player, "name", text_value("Старое имя"));
+        });
+        let result = apply(
+            &mut state,
+            &Value::parse(r#"{"id":"a","type":"claimSeat","payload":{"playerId":"1"}}"#).unwrap(),
+            &inputs(),
+        );
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        let player = model::player(&state, &key("1")).unwrap();
+        assert_eq!(
+            model::string(player, "name")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("Старое имя")
         );
     }
 

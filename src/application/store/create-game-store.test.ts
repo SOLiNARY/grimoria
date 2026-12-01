@@ -65,6 +65,12 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
       }
       return null;
     },
+    readFallbacks() {
+      return ["pg.game.v3", "pg.game.v2"].flatMap((key) => {
+        const value = values.get(key);
+        return value ? [{ key, value }] : [];
+      });
+    },
     watch: function (this: { listeners: (() => void)[] }, listener: () => void) {
       this.listeners.push(listener);
       return () => {};
@@ -994,6 +1000,25 @@ test("a malformed import is rejected without a write", () => {
   assert.equal(game.getSnapshot().state, before.state);
 });
 
+test("an import whose journal does not reproduce its state is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  exported.game.notes = "edited without a command";
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
 test("export and import round-trip the canonical state and the journal", () => {
   const { game } = store();
   assert.equal(
@@ -1155,6 +1180,18 @@ test("a failed legacy migration write reports the error and can be retried", () 
   assert.equal(game.state.storageError, null);
   assert.equal(storage.values.get("pg.game.v3"), raw);
   assert.equal(store(storage).game.state.notes, "legacy notes");
+});
+
+test("a corrupt v3 save falls through to v2 and both originals remain", () => {
+  const v2 = JSON.stringify({ ...createGame(7), v: 2, notes: "v2 table" });
+  const storage = memoryStorage(null, { "pg.game.v3": "{", "pg.game.v2": v2 });
+  const { game } = store(storage);
+  assert.equal(game.state.notes, "v2 table");
+  assert.equal(game.loadStatus.ok, true);
+  assert.equal(game.loadStatus.failedFallbackKey, "pg.game.v3");
+  assert.equal(storage.values.get("pg.game.v3"), "{");
+  assert.equal(storage.values.get("pg.game.v2"), v2);
+  assert.ok(storage.readRaw());
 });
 
 test("an unknown schema version is rejected instead of migrated", () => {

@@ -475,7 +475,13 @@ pub fn set_roster(state: &mut State, count: u32) {
     let at = model::get(state.value(), "updatedAt")
         .cloned()
         .unwrap_or(Value::Null);
+    let jugglers = model::get(state.value(), "jugglers").cloned();
     let mut fresh = create_game(count, &Wtf16::from_utf8("")).to_value();
+    // Legacy saves omit the per-holder ledger; adding it changes later seeds.
+    match jugglers {
+        Some(value) => model::set(&mut fresh, "jugglers", value),
+        None => model::remove(&mut fresh, "jugglers"),
+    }
     for (name, value) in [
         ("createdAt", created),
         ("updatedAt", at),

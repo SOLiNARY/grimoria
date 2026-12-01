@@ -959,12 +959,17 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
     let has_change_step = queue
         .iter()
         .any(|step| model::string_eq(step, "system", "demonchange"));
-    if demon_changed && demon_died_today && !has_change_step {
-        let order = 2.5;
+    let night_change_wake = crate::rulesets::RulesetVersion::parse(
+        &context.ruleset_version.to_utf8().unwrap_or_default(),
+    )
+    .is_some_and(crate::rulesets::repeats_demon_wake);
+    if demon_changed && !has_change_step && (demon_died_today || night_change_wake) {
+        let day_wake = demon_died_today;
+        let order = if day_wake { 2.5 } else { 3.5 };
         let step = object(vec![
             (
                 "key",
-                text_value(&format!("n{next_night}-2.5-demonchange-all")),
+                text_value(&format!("n{next_night}-{order}-demonchange-all")),
             ),
             ("kind", text_value("system")),
             ("system", text_value("demonchange")),
@@ -979,15 +984,24 @@ pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Valu
             ("result", Value::Null),
             (
                 "note",
-                text_value(
-                    "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон Чёрта. Новый Демон действует этой ночью.",
-                ),
+                text_value(if day_wake {
+                    "Демон сменился. Разбудите нового Демона, покажите жетон «Ты — Демон», затем жетон Чёрта. Новый Демон действует этой ночью."
+                } else {
+                    "Демон сменился. Разбудите нового Демона и покажите жетон Чёрта. Новый Демон не действует этой ночью повторно."
+                }),
             ),
             ("pending", Value::Null),
             ("done", Value::Bool(false)),
             ("skipped", Value::Bool(false)),
             ("completedAt", Value::Null),
-            ("noteKey", text_value("note.demonChangedDay")),
+            (
+                "noteKey",
+                text_value(if day_wake {
+                    "note.demonChangedDay"
+                } else {
+                    "note.demonChanged"
+                }),
+            ),
         ]);
         let at = queue
             .iter()

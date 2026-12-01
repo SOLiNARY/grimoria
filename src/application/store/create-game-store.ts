@@ -9,6 +9,7 @@ import {
   RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
   applyCommand,
+  canonicalState,
   previewCommand,
   replay,
 } from "../../core/engine/index.ts";
@@ -20,6 +21,10 @@ import { cloneValidated, validatedFromUnknown } from "../../core/model/validated
 import { asDomainOutcome } from "../dispatch/adopt.ts";
 import type { ValidatedState } from "../../core/model/validated.ts";
 import type { StorePorts } from "../ports/index.ts";
+
+type FallbackStorage = StorePorts["storage"] & {
+  readFallbacks?(): { key: string; value: string }[];
+};
 
 export type SaveStatus =
   | { status: "saved" }
@@ -51,6 +56,7 @@ export interface LoadStatus {
   error: string | null;
   backupKey: string | null;
   migrated: boolean;
+  failedFallbackKey: string | null;
 }
 
 export interface RunOutcome extends SaveOutcome {
@@ -108,7 +114,13 @@ export function createGameStore(ports: StorePorts): GameStore {
   const redoStack: { entry: JournalEntry; index: number }[] = [];
   let legacyUndo: { state: ValidatedState; floor: number } | null = null;
 
-  const loadStatus: LoadStatus = { ok: true, error: null, backupKey: null, migrated: false };
+  const loadStatus: LoadStatus = {
+    ok: true,
+    error: null,
+    backupKey: null,
+    migrated: false,
+    failedFallbackKey: null,
+  };
   let save: SaveStatus = { status: "saved" };
   let viewVersion = 0;
   const pendingBackups = new Set<string>();
@@ -153,7 +165,13 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function clearLoadStatus(): void {
-    Object.assign(loadStatus, { ok: true, error: null, backupKey: null, migrated: false });
+    Object.assign(loadStatus, {
+      ok: true,
+      error: null,
+      backupKey: null,
+      migrated: false,
+      failedFallbackKey: null,
+    });
     save = { status: "saved" };
   }
 
@@ -167,8 +185,8 @@ export function createGameStore(ports: StorePorts): GameStore {
       readError = true;
     }
     if (!raw && !readError) {
-      const fallback = readFallback();
-      if (fallback) {
+      let lastFailure: { value: string; message: string } | null = null;
+      for (const fallback of readFallbacks()) {
         // An empty primary still has an original value. Preserve it before
         // migrating the legacy game into its slot.
         if (raw === "") pendingBackups.add(raw);
@@ -176,30 +194,38 @@ export function createGameStore(ports: StorePorts): GameStore {
         try {
           fallbackValue = JSON.parse(fallback.value);
         } catch (error) {
-          return fresh("Could not parse the legacy save: " + messageOf(error), raw, fallback.value);
+          lastFailure = {
+            value: fallback.value,
+            message: "Could not parse the legacy save at " + fallback.key + ": " + messageOf(error),
+          };
+          loadStatus.failedFallbackKey = fallback.key;
+          continue;
         }
         const outcome = parseSaved(fallbackValue);
-        if (outcome.ok) {
-          loadStatus.migrated = true;
-          const text = serialize(outcome.state);
-          try {
-            if (!ensurePrimaryBackups()) throw new Error("Free space for the damaged game backup.");
-            storage.write(text);
-            raw = text;
-          } catch (error) {
-            recordSaveFailure(
-              outcome.state,
-              "Could not save the migrated game: " + messageOf(error),
-            );
-          }
-          return {
-            state: outcome.state,
-            disk: raw,
-            revision: Number(outcome.state.revision) || 0,
+        if (!outcome.ok) {
+          lastFailure = {
+            value: fallback.value,
+            message: fallback.key + ": " + outcomeMessage(outcome),
           };
+          loadStatus.failedFallbackKey = fallback.key;
+          continue;
         }
-        return fresh(outcomeMessage(outcome), raw, fallback.value);
+        loadStatus.migrated = true;
+        const text = serialize(outcome.state);
+        try {
+          if (!ensurePrimaryBackups()) throw new Error("Free space for the damaged game backup.");
+          storage.write(text);
+          raw = text;
+        } catch (error) {
+          recordSaveFailure(outcome.state, "Could not save the migrated game: " + messageOf(error));
+        }
+        return {
+          state: outcome.state,
+          disk: raw,
+          revision: Number(outcome.state.revision) || 0,
+        };
       }
+      if (lastFailure) return fresh(lastFailure.message, raw, lastFailure.value);
     }
     if (raw === null) return fresh(readError ? "Could not read the saved game." : null, raw);
     const loaded = readPrimary(raw);
@@ -236,6 +262,17 @@ export function createGameStore(ports: StorePorts): GameStore {
     return validatedFromUnknown(imported.state, validateState);
   }
 
+  /** A journal must rebuild the state it was saved with; a hand edit fails. */
+  function journalIntegrity(state: GameState): string | null {
+    if (!state.journal?.base) return null;
+    const replayed = replay(state.journal);
+    if (!replayed.ok) return replayed.error;
+    if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {
+      return "The journal does not reproduce the saved state.";
+    }
+    return null;
+  }
+
   function readFallback(): { value: string } | null {
     if (typeof storage.readFallback !== "function") return null;
     try {
@@ -243,6 +280,19 @@ export function createGameStore(ports: StorePorts): GameStore {
     } catch {
       return null;
     }
+  }
+
+  function readFallbacks(): { key: string; value: string }[] {
+    const source = storage as FallbackStorage;
+    if (typeof source.readFallbacks === "function") {
+      try {
+        return source.readFallbacks();
+      } catch {
+        return [];
+      }
+    }
+    const one = readFallback();
+    return one ? [{ key: "legacy", value: one.value }] : [];
   }
 
   function outcomeMessage(outcome: { errors: { message: string }[] }): string {
@@ -645,6 +695,8 @@ export function createGameStore(ports: StorePorts): GameStore {
     importGame(text: string) {
       const imported = importGame(text);
       if (!imported.ok) return imported;
+      const journalError = journalIntegrity(imported.state);
+      if (journalError) return { ok: false, error: journalError };
       const result = runReplacement(imported.state, true, null);
       return result.ok ? { ok: true } : { ok: false, error: result.error };
     },

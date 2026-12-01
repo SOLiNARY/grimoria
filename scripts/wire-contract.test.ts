@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DTO = readFileSync(join(ROOT, "crates/grimoria-wire/src/dto.rs"), "utf8");
 const SCHEMA = JSON.parse(
   readFileSync(join(ROOT, "contracts/wire/envelope.schema.json"), "utf8"),

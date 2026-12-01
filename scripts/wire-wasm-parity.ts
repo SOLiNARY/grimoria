@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { canonicalize } from "../src/core/engine/command-state.ts";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const argumentsList = process.argv.slice(2);
 const moduleIndex = argumentsList.indexOf("--module");
 const modulePath = moduleIndex >= 0 ? argumentsList[moduleIndex + 1] : null;

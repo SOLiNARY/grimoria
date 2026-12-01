@@ -173,11 +173,8 @@ fn state_and_at(
 /// Resolves the shared effect graph at one point.
 #[wasm_bindgen]
 pub fn effect_graph(state_json: &str, at_json: &str) -> String {
-    match state_and_at(state_json, at_json) {
-        Ok((state, at)) => grimoria_domain::effects::effect_graph_value(
-            &grimoria_domain::effects::effect_graph(&state, at),
-        )
-        .to_wire(),
+    match execution_graph(state_json, at_json) {
+        Ok((_, _, graph)) => grimoria_domain::effects::effect_graph_value(&graph).to_wire(),
         Err(error) => error,
     }
 }
@@ -193,16 +190,47 @@ fn identity_param(text: &str) -> Option<grimoria_wire::Wtf16> {
     }
 }
 
-fn graph_unsupported(
-    state: &grimoria_domain::state::State,
-    at: grimoria_domain::effects::DeadAt,
-) -> Option<String> {
-    let result = grimoria_domain::effects::effect_graph(state, at);
-    matches!(
-        result,
-        grimoria_domain::effects::GraphResult::Unsupported { .. }
-    )
-    .then(|| grimoria_domain::effects::effect_graph_value(&result).to_wire())
+fn unsupported_state_response(errors: Vec<grimoria_wire::Wtf16>) -> String {
+    Value::Object(vec![
+        (
+            grimoria_wire::Wtf16::from_utf8("errorCode"),
+            Value::String(grimoria_wire::Wtf16::from_utf8("unsupported-state")),
+        ),
+        (
+            grimoria_wire::Wtf16::from_utf8("reason"),
+            Value::String(grimoria_wire::Wtf16::from_utf8(
+                "State is outside the execution surface.",
+            )),
+        ),
+        (
+            grimoria_wire::Wtf16::from_utf8("errors"),
+            Value::Array(errors.into_iter().map(Value::String).collect()),
+        ),
+    ])
+    .to_wire()
+}
+
+fn execution_graph(
+    state_json: &str,
+    at_json: &str,
+) -> Result<
+    (
+        grimoria_domain::State,
+        grimoria_domain::effects::DeadAt,
+        grimoria_domain::effects::GraphResult,
+    ),
+    String,
+> {
+    let (state, at) = state_and_at(state_json, at_json)?;
+    if let Some(errors) = grimoria_domain::command::query_state_errors(&state) {
+        return Err(unsupported_state_response(errors));
+    }
+    let graph = grimoria_domain::effects::effect_graph(&state, at);
+    if let grimoria_domain::effects::GraphResult::Ok(_) = &graph {
+        Ok((state, at, graph))
+    } else {
+        Err(grimoria_domain::effects::effect_graph_value(&graph).to_wire())
+    }
 }
 
 fn optional_string(value: Option<grimoria_wire::Wtf16>) -> String {
@@ -235,19 +263,16 @@ pub fn collation_compare(left_json: &str, right_json: &str) -> String {
 /// Whether one effect is active at a point.
 #[wasm_bindgen]
 pub fn effect_active(state_json: &str, effect_id_json: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (state, at, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let Some(effect_id) = identity_param(effect_id_json) else {
         return contract("invalid effect identity");
     };
     let Some(effect) = grimoria_domain::effects::effect_by_id(&state, &effect_id) else {
         return contract("unknown effect");
     };
-    let graph = grimoria_domain::effects::effect_graph(&state, at);
     bool_json(grimoria_domain::effects::effect_active(
         &state, &effect, at, &graph,
     ))
@@ -256,102 +281,92 @@ pub fn effect_active(state_json: &str, effect_id_json: &str, at_json: &str) -> S
 /// Returns active effect ids, optionally filtered by kind.
 #[wasm_bindgen]
 pub fn active_effects(state_json: &str, kind: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (state, at, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let kind = if kind.is_empty() { None } else { Some(kind) };
-    let ids: Vec<Value> = grimoria_domain::effects::active_effects(&state, kind, at)
-        .into_iter()
-        .map(|effect| Value::String(effect.id))
-        .collect();
+    let ids: Vec<Value> =
+        grimoria_domain::effects::active_effects_with_graph(&state, kind, at, &graph)
+            .into_iter()
+            .map(|effect| Value::String(effect.id))
+            .collect();
     Value::Array(ids).to_wire()
 }
 
 /// Whether a player is impaired.
 #[wasm_bindgen]
 pub fn is_impaired(state_json: &str, player_id_json: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (_, _, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
-    bool_json(grimoria_domain::effects::is_impaired(
-        &state, &player_id, at,
+    bool_json(grimoria_domain::effects::is_impaired_with_graph(
+        &graph, &player_id,
     ))
 }
 
 /// Whether a player is a sober Soldier.
 #[wasm_bindgen]
 pub fn soldier_safe(state_json: &str, player_id_json: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (state, _, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
-    bool_json(grimoria_domain::effects::soldier_safe(
-        &state, &player_id, at,
+    bool_json(grimoria_domain::effects::soldier_safe_with_graph(
+        &state, &player_id, &graph,
     ))
 }
 
 /// Whether a player is a sober Mayor.
 #[wasm_bindgen]
 pub fn mayor_redirects(state_json: &str, player_id_json: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (state, _, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
-    bool_json(grimoria_domain::effects::mayor_redirects(
-        &state, &player_id, at,
+    bool_json(grimoria_domain::effects::mayor_redirects_with_graph(
+        &state, &player_id, &graph,
     ))
 }
 
 /// Returns the Butler's chosen master, if any.
 #[wasm_bindgen]
 pub fn butler_master(state_json: &str, player_id_json: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (state, at, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let Some(player_id) = identity_param(player_id_json) else {
         return contract("invalid player identity");
     };
-    optional_string(grimoria_domain::effects::butler_master(
-        &state, &player_id, at,
+    optional_string(grimoria_domain::effects::butler_master_with_graph(
+        &state, &player_id, at, &graph,
     ))
 }
 
 /// Returns the active protection effect id for a target, if any.
 #[wasm_bindgen]
 pub fn protection_for(state_json: &str, target_id_json: &str, at_json: &str) -> String {
-    let Ok((state, at)) = state_and_at(state_json, at_json) else {
-        return contract("invalid effect state or time");
+    let (state, at, graph) = match execution_graph(state_json, at_json) {
+        Ok(result) => result,
+        Err(error) => return error,
     };
-    if let Some(error) = graph_unsupported(&state, at) {
-        return error;
-    }
     let Some(target_id) = identity_param(target_id_json) else {
         return contract("invalid target identity");
     };
     optional_string(
-        grimoria_domain::effects::protection_for(&state, &target_id, at).map(|effect| effect.id),
+        grimoria_domain::effects::protection_for_with_graph(&state, &target_id, at, &graph)
+            .map(|effect| effect.id),
     )
 }
 
@@ -364,7 +379,7 @@ pub fn effect_roundtrip(effect_json: &str) -> String {
     };
     match grimoria_domain::effects::EffectRecord::from_value(&value) {
         Some(effect) => effect.to_value().to_wire(),
-        None => contract("effect must be an object"),
+        None => contract("effect must be an object with a non-empty string id"),
     }
 }
 

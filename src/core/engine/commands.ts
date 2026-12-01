@@ -490,7 +490,7 @@ interface StoredCommand {
 }
 
 function storedCommand(state: GameState, id: string): StoredCommand | null {
-  const applied = state.applied && state.applied[id];
+  const applied = state.applied && Object.hasOwn(state.applied, id) ? state.applied[id] : undefined;
   if (applied) {
     return {
       type: applied.type,
@@ -1110,15 +1110,20 @@ export function applyCommand(
   }
   replaceContents(state, draft);
   state.applied = state.applied || {};
-  state.applied[command.id] = {
-    type: command.type,
-    at: at.toISOString(),
-    rulesetVersion: normalized.version,
-    identity: identityOf(fingerprint),
-    followUp: asRecordOrNull(outcome.followUp),
-    result: null,
-    undoable,
-  };
+  Object.defineProperty(state.applied, command.id, {
+    value: {
+      type: command.type,
+      at: at.toISOString(),
+      rulesetVersion: normalized.version,
+      identity: identityOf(fingerprint),
+      followUp: asRecordOrNull(outcome.followUp),
+      result: null,
+      undoable,
+    },
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
   recordJournalEntry(
     state,
     command,

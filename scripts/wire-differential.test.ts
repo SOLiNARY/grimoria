@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 import { canonicalize, fingerprintOf, identityOf } from "../src/core/engine/command-state.ts";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FIXTURE_DIR = join(ROOT, "src/core/engine/fixtures");
 const WIRE = JSON.parse(
   readFileSync(join(ROOT, "fixtures/conformance/wire-serialization.json"), "utf8"),

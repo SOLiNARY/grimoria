@@ -1,6 +1,6 @@
 # Engine migration benchmark results
 
-Generated: 2026-11-30T13:36:38.835Z
+Generated: 2026-11-30T19:02:42.091Z
 
 ## Environment
 
@@ -23,33 +23,33 @@ Generated: 2026-11-30T13:36:38.835Z
 
 | Operation | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 |
 | --- | ---: | ---: | ---: | ---: |
-| prepare | 0.002 ms / 0.006 ms | 0.001 ms / 0.004 ms | 0.014 ms / 0.026 ms | 6.77× |
-| validate | 0.047 ms / 0.108 ms | 0.037 ms / 0.065 ms | 0.146 ms / 0.193 ms | 2.98× |
-| preview | 0.058 ms / 0.121 ms | 0.047 ms / 0.077 ms | 0.149 ms / 0.195 ms | 2.53× |
-| apply | 0.454 ms / 1.068 ms | 0.361 ms / 0.664 ms | 1.660 ms / 2.734 ms | 4.11× |
+| prepare | 0.003 ms / 0.005 ms | 0.003 ms / 0.006 ms | 0.015 ms / 0.043 ms | 6.66× |
+| validate | 0.045 ms / 0.146 ms | 0.047 ms / 0.154 ms | 0.224 ms / 0.472 ms | 3.06× |
+| preview | 0.059 ms / 0.142 ms | 0.057 ms / 0.152 ms | 0.238 ms / 0.478 ms | 3.15× |
+| apply | 0.471 ms / 0.890 ms | 0.542 ms / 1.493 ms | 2.011 ms / 3.711 ms | 2.49× |
 
 ## Serialization and effects (median / p95)
 
 | Operation | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 |
 | --- | ---: | ---: | ---: | ---: |
-| legacy canonical bytes | 0.658 ms / 1.277 ms | 0.539 ms / 0.888 ms | 1.453 ms / 1.756 ms | 1.98× |
-| canonical state | 0.026 ms / 0.036 ms | 0.015 ms / 0.022 ms | 0.920 ms / 1.063 ms | 49.42× |
-| effect graph (fixture) | 0.006 ms / 0.013 ms | 0.005 ms / 0.009 ms | 0.292 ms / 0.351 ms | 39.86× |
-| effect graph (500 chain) | 10.5 ms / 15.8 ms | 7.951 ms / 10.1 ms | 8.228 ms / 8.812 ms | 0.87× |
+| legacy canonical bytes | 0.669 ms / 1.136 ms | 0.788 ms / 1.528 ms | 1.656 ms / 2.172 ms | 1.42× |
+| canonical state | 0.022 ms / 0.049 ms | 0.017 ms / 0.077 ms | 1.040 ms / 1.469 ms | 19.10× |
+| effect graph (fixture) | 0.006 ms / 0.011 ms | 0.009 ms / 0.021 ms | 0.352 ms / 0.650 ms | 31.53× |
+| effect graph (500 chain) | 9.585 ms / 12.9 ms | 11.1 ms / 15.8 ms | 18.8 ms / 20.4 ms | 1.29× |
 
-WASM state roundtrip on the post-apply state (parse + wire serialization, no operation): 1.390 ms / 1.637 ms.
+WASM state roundtrip on the post-apply state (parse + wire serialization, no operation): 1.637 ms / 2.144 ms.
 
 ## Journal replay
 
 | Entries | v0.14.0 TS | current TS | Rust/WASM | Rust / TS p95 | TS per entry | Rust per entry | Rust roundtrip |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 21.3 ms / 24.7 ms | 13.2 ms / 13.6 ms | 26.6 ms / 35.8 ms | 2.63× | 0.132 ms | 0.266 ms | 0.412 ms |
-| 250 | 77.1 ms / 89.0 ms | 52.0 ms / 54.4 ms | 179.4 ms / 184.6 ms | 3.39× | 0.208 ms | 0.718 ms | 1.581 ms |
-| 500 | 468.3 ms / 621.1 ms | 338.2 ms / 353.8 ms | 565.5 ms / 571.7 ms | 1.62× | 0.676 ms | 1.131 ms | 3.034 ms |
-| 1000 | 1.69 s / 1.72 s | 1.26 s / 1.28 s | 2.01 s / 2.05 s | 1.60× | 1.258 ms | 2.010 ms | 5.850 ms |
-| 2000 | 6.10 s / 6.10 s | 4.72 s / 4.72 s | 7.27 s / 7.27 s | 1.54× | 2.358 ms | 3.635 ms | 11.5 ms |
-| 5000 | 38.00 s / 38.00 s | 29.27 s / 29.27 s | 48.61 s / 48.61 s | 1.66× | 5.854 ms | 9.722 ms | 33.6 ms |
-| 10000 | 149.61 s / 149.61 s | 118.86 s / 118.86 s | 302.75 s / 302.75 s | 2.55× | 11.9 ms | 30.3 ms | 59.0 ms |
+| 100 | 18.8 ms / 19.3 ms | 18.8 ms / 22.4 ms | 58.5 ms / 59.6 ms | 2.67× | 0.188 ms | 0.585 ms | 1.106 ms |
+| 250 | 75.8 ms / 79.2 ms | 84.5 ms / 114.8 ms | 206.1 ms / 216.3 ms | 1.88× | 0.338 ms | 0.825 ms | 1.859 ms |
+| 500 | 438.5 ms / 494.3 ms | 426.9 ms / 475.2 ms | 625.5 ms / 648.6 ms | 1.36× | 0.854 ms | 1.251 ms | 3.290 ms |
+| 1000 | 1.55 s / 1.55 s | 1.52 s / 1.65 s | 2.12 s / 2.13 s | 1.29× | 1.520 ms | 2.125 ms | 6.721 ms |
+| 2000 | 6.01 s / 6.01 s | 6.54 s / 6.54 s | 8.22 s / 8.22 s | 1.26× | 3.272 ms | 4.110 ms | 13.2 ms |
+| 5000 | 38.15 s / 38.15 s | 37.18 s / 37.18 s | 57.10 s / 57.10 s | 1.54× | 7.435 ms | 11.4 ms | 32.4 ms |
+| 10000 | 152.45 s / 152.45 s | 144.43 s / 144.43 s | 245.56 s / 245.56 s | 1.70× | 14.4 ms | 24.6 ms | 60.7 ms |
 
 ## Native Rust reference and WASM
 
@@ -57,41 +57,41 @@ Native Rust runs on parsed values. `Native + native parse/serialize` is a refere
 
 | Operation | Native Rust (no JSON) | Native + native parse/serialize (reference) | WASM end-to-end | Gap (median, not execution time) |
 | --- | ---: | ---: | ---: | ---: |
-| prepare | 0.005 ms / 0.005 ms | 0.005 ms / 0.005 ms | 0.014 ms / 0.026 ms | — |
-| apply | 1.600 ms / 1.853 ms | 3.782 ms | 1.660 ms / 2.734 ms | 0.000 ms |
-| effect graph (fixture) | 0.034 ms / 0.034 ms | 0.375 ms | 0.292 ms / 0.351 ms | 0.000 ms |
-| canonical state | 0.038 ms / 0.040 ms | 1.435 ms | 0.920 ms / 1.063 ms | 0.000 ms |
-| replay 100 | 34.9 ms / 40.0 ms | 35.6 ms | 26.6 ms / 35.8 ms | 0.000 ms |
-| replay 250 | 127.7 ms / 130.0 ms | 129.1 ms | 179.4 ms / 184.6 ms | 50.3 ms |
-| replay 500 | 1.06 s / 1.13 s | 1.06 s | 565.5 ms / 571.7 ms | 0.000 ms |
-| replay 1000 | 3.37 s / 3.52 s | 3.38 s | 2.01 s / 2.05 s | 0.000 ms |
-| replay 2000 | 14.22 s / 14.22 s | 14.23 s | 7.27 s / 7.27 s | 0.000 ms |
-| replay 5000 | 75.17 s / 75.17 s | 75.20 s | 48.61 s / 48.61 s | 0.000 ms |
-| replay 10000 | 301.11 s / 301.11 s | 301.16 s | 302.75 s / 302.75 s | 1.60 s |
+| prepare | 0.005 ms / 0.005 ms | 0.005 ms / 0.005 ms | 0.015 ms / 0.043 ms | — |
+| apply | 2.019 ms / 3.221 ms | 4.714 ms | 2.011 ms / 3.711 ms | 0.000 ms |
+| effect graph (fixture) | 0.032 ms / 0.043 ms | 0.422 ms | 0.352 ms / 0.650 ms | 0.000 ms |
+| canonical state | 0.041 ms / 0.093 ms | 1.795 ms | 1.040 ms / 1.469 ms | 0.000 ms |
+| replay 100 | 44.1 ms / 46.3 ms | 44.8 ms | 58.5 ms / 59.6 ms | 13.7 ms |
+| replay 250 | 159.3 ms / 165.6 ms | 161.0 ms | 206.1 ms / 216.3 ms | 45.1 ms |
+| replay 500 | 1.04 s / 1.08 s | 1.04 s | 625.5 ms / 648.6 ms | 0.000 ms |
+| replay 1000 | 2.97 s / 3.39 s | 2.97 s | 2.12 s / 2.13 s | 0.000 ms |
+| replay 2000 | 16.41 s / 16.41 s | 16.42 s | 8.22 s / 8.22 s | 0.000 ms |
+| replay 5000 | 97.17 s / 97.17 s | 97.20 s | 57.10 s / 57.10 s | 0.000 ms |
+| replay 10000 | 389.63 s / 389.63 s | 389.70 s | 245.56 s / 245.56 s | 0.000 ms |
 
 ## Journal growth check
 
 Input 10,000-entry state: journal entries 10000, applied entries 0, 2.72 MiB.
 Replayed state: journal entries 1, applied entries 10000, 1.92 MiB.
-Native clone: input 14.2 ms vs replayed 11.9 ms. Native roundtrip: input 48.2 ms vs replayed 70.7 ms.
+Native clone: input 18.5 ms vs replayed 16.1 ms. Native roundtrip: input 67.6 ms vs replayed 82.8 ms.
 TypeScript 10,000 shape: journal 1, applied 10000. Rust/WASM 10,000 shape: journal 1, applied 10000.
 
 ## WASM initialization and memory
 
 | Metric | Value |
 | --- | ---: |
-| initial load | 1.507 ms |
-| fresh load median / p95 | 0.453 ms / 0.620 ms |
-| compile median / p95 | 0.065 ms / 0.073 ms |
-| load + first call median / p95 | 0.466 ms / 0.634 ms |
+| initial load | 3.514 ms |
+| fresh load median / p95 | 1.207 ms / 5.989 ms |
+| compile median / p95 | 0.165 ms / 0.280 ms |
+| load + first call median / p95 | 0.987 ms / 1.561 ms |
 | initial linear memory | 1.06 MiB |
 | linear memory after apply | 2.31 MiB |
-| linear memory after replay | 49.75 MiB |
-| process RSS | 170.00 MiB |
-| allocated after 10k replay | 49.75 MiB |
-| RSS delta from before load (upper bound) | 78.65 MiB |
+| linear memory after replay | 50.63 MiB |
+| process RSS | 176.10 MiB |
+| allocated after 10k replay | 50.63 MiB |
+| RSS delta from before load (upper bound) | 75.83 MiB |
 | fresh 10k journal parse allocated | 23.13 MiB |
-| fresh 1k replay allocated | 6.00 MiB |
+| fresh 1k replay allocated | 6.06 MiB |
 | live memory observable | no |
 
 ## Bundle and JS-only startup
@@ -100,11 +100,11 @@ Startup scope is `js-only`: the production build does not load the WASM kernel, 
 
 | Metric | v0.14.0 TS | current TS | Rust/WASM |
 | --- | ---: | ---: | ---: |
-| JS bundle brotli | 278.7 KiB | 279.0 KiB | — |
-| WASM brotli | — | — | 124.1 KiB |
+| JS bundle brotli | 278.7 KiB | 279.2 KiB | — |
+| WASM brotli | — | — | 214.8 KiB |
 | glue brotli | — | — | 3.0 KiB |
-| startup ready median / p95 | 101.1 ms / 126.9 ms | 59.2 ms / 98.7 ms | — |
-| first contentful paint | 45.9 ms | 42.9 ms | — |
+| startup ready median / p95 | 157.1 ms / 186.8 ms | 142.1 ms / 163.2 ms | — |
+| first contentful paint | 75.4 ms | 66.5 ms | — |
 
 Parity checks:
 

@@ -114,6 +114,11 @@ pub fn build_queue(state: &State) -> Vec<Value> {
     let living = model::living_ids(state);
     let mut steps = Vec::new();
     for (index, role_id) in sequence.iter().enumerate() {
+        // The Scarlet Woman is passive; her succession resolves when the Demon
+        // dies, not as a nightly wake. The TypeScript queue omits this entry.
+        if *role_id == "scarletwoman" {
+            continue;
+        }
         if *role_id == "minioninfo" {
             if !first || size < 7 {
                 continue;
@@ -1246,6 +1251,7 @@ pub fn skip_step(
     state: &mut State,
     context: &mut ExecutionContext,
     key: &str,
+    reason: &Wtf16,
     allow_living: bool,
 ) -> Result<Value, StepProblem> {
     let index = step_index(state, key)
@@ -1263,6 +1269,11 @@ pub fn skip_step(
             "Обязательный шаг живого игрока нельзя пропустить.",
         ));
     }
+    let reason = reason
+        .to_utf8()
+        .map(|text| Wtf16::from_utf8(text.trim()))
+        .unwrap_or_else(|_| reason.clone());
+    let has_reason = !reason.as_code_units().is_empty();
     let mut skipped = None;
     model::with_state_object(state, |root| {
         if let Some(queue) = model::get(root, "night").and_then(|night| model::get(night, "queue"))
@@ -1277,9 +1288,36 @@ pub fn skip_step(
         {
             model::set(step, "skipped", Value::Bool(true));
             model::set(step, "done", Value::Bool(true));
-            model::set(step, "note", text_value("Пропущено"));
-            model::set(step, "noteKey", text_value("note.skippedNone"));
-            model::set(step, "noteVars", Value::Null);
+            model::set(
+                step,
+                "note",
+                text_value(&format!(
+                    "Пропущено{}",
+                    if has_reason {
+                        format!(": {}", reason.to_utf8().unwrap_or_default())
+                    } else {
+                        String::new()
+                    }
+                )),
+            );
+            model::set(
+                step,
+                "noteKey",
+                text_value(if has_reason {
+                    "note.skipped"
+                } else {
+                    "note.skippedNone"
+                }),
+            );
+            model::set(
+                step,
+                "noteVars",
+                if has_reason {
+                    object(vec![("reason", Value::String(reason.clone()))])
+                } else {
+                    Value::Null
+                },
+            );
             skipped = Some(step.clone());
         }
     });
@@ -1290,6 +1328,14 @@ pub fn skip_step(
         .or_else(|| model::string(&step, "system"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
+    if model::string_eq(&step, "roleId", "mathematician") {
+        state.set("abnormal", Value::Array(Vec::new()));
+    }
+    let detail = if has_reason {
+        format!("{label}: {}", reason.to_utf8().unwrap_or_default())
+    } else {
+        label
+    };
     let log = object(vec![
         (
             "id",
@@ -1306,7 +1352,7 @@ pub fn skip_step(
         ),
         ("kind", text_value("night")),
         ("title", text_value("Шаг пропущен")),
-        ("detail", text_value(&label)),
+        ("detail", text_value(&detail)),
         ("playerId", Value::Null),
         ("secret", Value::Bool(true)),
     ]);

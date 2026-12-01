@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "description": "Every ruleset identity the engine accepts. Seven have committed released-save evidence; eight are identity vectors without a committed released save. No case is a rewritten released save.",
+  "versions": [
+    { "version": "tb-bmr-snv-2026-11-10", "releasedSave": true, "release": "v0.1.0" },
+    { "version": "tb-bmr-snv-2026-11-16", "releasedSave": true, "release": "v0.1.1" },
+    { "version": "tb-bmr-snv-2026-11-17", "releasedSave": true, "release": "v0.2.0" },
+    { "version": "tb-bmr-snv-2026-11-17.1", "releasedSave": true, "release": "v0.2.0" },
+    { "version": "tb-bmr-snv-2026-11-17.2", "releasedSave": true, "release": "v0.2.0" },
+    { "version": "tb-bmr-snv-2026-11-17.3", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-17.4", "releasedSave": true, "release": "v0.5.0" },
+    { "version": "tb-bmr-snv-2026-11-18", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-19", "releasedSave": true, "release": "v0.5.0" },
+    { "version": "tb-bmr-snv-2026-11-20", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-20.1", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-21", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-21.1", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-23", "releasedSave": false, "release": null },
+    { "version": "tb-bmr-snv-2026-11-24", "releasedSave": false, "release": null }
+  ]
+}

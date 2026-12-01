@@ -751,7 +751,8 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
   }
 }
 
-// Cyclic graphs keep their legacy successful predicate behavior.
+// Owner decision 2026-12-01: cyclic execution queries fail closed with the
+// existing approved error contract. Diagnostic inspection remains available.
 {
   const value = state([
     {
@@ -773,32 +774,21 @@ for (const version of SUPPORTED_RULESET_VERSIONS) {
   ]);
   const stateJson = JSON.stringify(value);
   const atJson = JSON.stringify(at);
-  compare(
-    "cyclic impaired legacy",
-    false,
-    JSON.parse(wasm.is_impaired(stateJson, JSON.stringify("1"), atJson)),
-  );
-  compare(
-    "cyclic protection legacy",
-    null,
-    JSON.parse(wasm.protection_for(stateJson, JSON.stringify("1"), atJson)),
-  );
-  compare(
-    "cyclic soldier legacy",
-    false,
-    JSON.parse(wasm.soldier_safe(stateJson, JSON.stringify("1"), atJson)),
-  );
-  compare(
-    "cyclic mayor legacy",
-    false,
-    JSON.parse(wasm.mayor_redirects(stateJson, JSON.stringify("1"), atJson)),
-  );
-  compare(
-    "cyclic butler legacy",
-    null,
-    JSON.parse(wasm.butler_master(stateJson, JSON.stringify("1"), atJson)),
-  );
-  checks += 5;
+  const cyclic = {
+    ok: false,
+    errorCode: "CYCLIC_EFFECT_DEPENDENCY",
+    effectIds: ["a", "b"],
+  };
+  for (const [label, actual] of [
+    ["cyclic impaired", wasm.is_impaired(stateJson, JSON.stringify("1"), atJson)],
+    ["cyclic protection", wasm.protection_for(stateJson, JSON.stringify("1"), atJson)],
+    ["cyclic soldier", wasm.soldier_safe(stateJson, JSON.stringify("1"), atJson)],
+    ["cyclic mayor", wasm.mayor_redirects(stateJson, JSON.stringify("1"), atJson)],
+    ["cyclic butler", wasm.butler_master(stateJson, JSON.stringify("1"), atJson)],
+  ] as const) {
+    compare(label, cyclic, JSON.parse(actual));
+    checks += 1;
+  }
 }
 
 // Deferred character semantics reject before mutation.

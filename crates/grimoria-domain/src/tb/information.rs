@@ -118,6 +118,13 @@ impl Info {
                 impaired,
                 options,
             } => {
+                if *zero && !*impaired {
+                    return object(vec![
+                        ("kind", text_value("one-of-two")),
+                        ("zero", Value::Bool(true)),
+                        ("text", text_value("В игре нет Изгоев.")),
+                    ]);
+                }
                 let mut fields = vec![
                     ("kind", text_value("one-of-two")),
                     ("roleId", role_id.as_deref().map_or(Value::Null, text_value)),
