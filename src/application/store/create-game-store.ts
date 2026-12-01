@@ -9,11 +9,17 @@ import {
   RULESET_VERSION,
   SUPPORTED_RULESET_VERSIONS,
   applyCommand,
-  canonicalState,
   previewCommand,
   replay,
 } from "../../core/engine/index.ts";
-import { createGame, exportGame, importGame, validateState } from "../../core/model/state.ts";
+import { journalIntegrity } from "../../core/engine/import-integrity.ts";
+import {
+  copyOwnProperties,
+  createGame,
+  exportGame,
+  importGame,
+  validateState,
+} from "../../core/model/state.ts";
 import type { GameState, JournalEntry } from "../../core/model/types.ts";
 import { prepareCommand } from "../../core/commands/prepare.ts";
 import type { DispatchResult, DomainOutcome } from "../../core/commands/result.ts";
@@ -99,7 +105,7 @@ function serialize(value: GameState): string {
 
 function replaceContents(target: GameState, source: GameState): void {
   for (const key of Object.keys(target)) Reflect.deleteProperty(target, key);
-  Object.assign(target, source);
+  copyOwnProperties(target, source);
 }
 
 function clone(value: ValidatedState): ValidatedState {
@@ -259,18 +265,11 @@ export function createGameStore(ports: StorePorts): GameStore {
         errors: [{ code: imported.errorCode ?? "import-failed", message: imported.error }],
       };
     }
-    return validatedFromUnknown(imported.state, validateState);
-  }
-
-  /** A journal must rebuild the state it was saved with; a hand edit fails. */
-  function journalIntegrity(state: GameState): string | null {
-    if (!state.journal?.base) return null;
-    const replayed = replay(state.journal);
-    if (!replayed.ok) return replayed.error;
-    if (JSON.stringify(canonicalState(replayed.state)) !== JSON.stringify(canonicalState(state))) {
-      return "The journal does not reproduce the saved state.";
+    const integrity = journalIntegrity(imported.state);
+    if (integrity) {
+      return { ok: false, errors: [{ code: "journal-integrity", message: integrity }] };
     }
-    return null;
+    return validatedFromUnknown(imported.state, validateState);
   }
 
   function readFallback(): { value: string } | null {

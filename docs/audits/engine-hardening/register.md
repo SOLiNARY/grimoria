@@ -1,8 +1,9 @@
 # Phase 5H engine hardening register
 
-Status: plan accepted; Slice 1 and Slice 2 implemented for review. Slice 3
-(performance) and later are not started. The register contains 95 finding rows;
-the summary counts are derived from the tables.
+Status: plan accepted; Slices 1-3 implemented. Slice 2 and Slice 3 carry
+independent-review corrections. Slice 4 (verification) and Slice 5 (release
+evidence) are not started. The register contains 95 finding rows; the summary
+counts are derived from the tables.
 
 - Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`.
 - Change: `openspec/changes/rust-engine-hardening/`.
@@ -392,22 +393,22 @@ the shared kernel. The committed 18-entry journal replays unchanged.
 | --- | --- |
 | F-02 | `persistence::applied_ledger_boundary_rejects_without_pruning`, `persistence::successful_response_parses_under_the_same_limits`, `persistence::final_state_limit_rejects_after_ledger_and_journal_append` |
 | F-03 | `persistence::kernel_exports_reject_extreme_parameters`, WASM `kernel_exports_reject_extreme_parameters` |
-| F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data` |
+| F-04 | `persistence::prototype_named_command_ids_are_own_data`, WASM `prototype_named_command_ids_are_own_ledger_data`, `create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype`, `create-game-store.test.ts::replaceState keeps an own __proto__ key as data` |
 | F-05 | `commands.test.ts::prototype-named command ids are own ledger data` |
 | F-06 | `persistence::malformed_journal_records_reject_atomically` |
 | F-07 | `persistence::ledger_keys_are_required_and_consistent` |
-| F-08 | `persistence::malformed_journal_records_reject_atomically` |
+| F-08 | `persistence::a_malformed_journal_entry_rejects_the_whole_journal_and_the_later_command`, `persistence::malformed_journal_records_reject_atomically` |
 | F-09 | `persistence::aggregate_request_limit_rejects_before_parsing` |
 | F-12 | `persistence::diagnostics_do_not_expose_notes_roles_or_names` |
 | N-04 | `persistence::unsupported_graph_identity_cannot_reuse_a_stored_command` |
 | R1 | `persistence::ledger_keys_are_required_and_consistent` |
 | R2 | `persistence::malformed_journal_records_reject_atomically` |
 | R3 | `create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain` |
-| R4 | `persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger` |
+| R4 | `create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype`, `create-game-store.test.ts::replaceState keeps an own __proto__ key as data` — own data, not rejection, per the authorized F-04 policy |
 | R5 | `persistence::all_fifteen_ruleset_versions_prepare_and_replay`, `persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities` |
 | R6 | `persistence-corpus.test.ts::every committed released save replays to its canonical state` |
 | R7 | `persistence-corpus.test.ts::every committed released save replays to its canonical state` |
-| R8 | `create-game-store.test.ts::an import whose journal does not reproduce its state is rejected` |
+| R8 | `create-game-store.test.ts::an import whose journal does not reproduce its state is rejected`, `create-game-store.test.ts::an import whose journal has entries but no base is rejected` |
 | R9 | `scripts/wire-differential.test.ts`, `scripts/wire-contract.test.ts` (existing) |
 | R10 | `create-game-store.test.ts` write/rollback suite (existing) |
 | PGAME-M1 | `scripts/set-notes-differential.ts`, `scripts/kernel-parity.ts`, `scripts/wire-wasm-parity.ts` use `fileURLToPath` |
@@ -434,6 +435,152 @@ host (no WASM runner); CI runs it;
 `scripts/rust-kernel-mutation.ts` 29/29 killed;
 `cargo clippy --workspace --all-targets -- -D warnings` clean;
 `cargo fmt --all --check` clean.
+
+## Slice 2 review corrections (2026-12-02)
+
+An independent read-only review rejected Slice 2 with three blocking findings.
+All three are corrected on this branch; Slice 1 corrections were accepted.
+
+1. **R8 import bypass (blocking).** The first correction ran only inside the
+   store's `importGame`, so the import command and the startup load path still
+   adopted a hand-edited state. The check now lives in `journalIntegrity`
+   (`src/core/engine/import-integrity.ts`) and runs at every adoption boundary:
+   the store import, the store load and fallback path (`parseSaved`) and the
+   `importGame` command. A journal with entries and no base is rejected, and a
+   journal that does not reproduce the state is rejected; a fresh game with
+   `base: null, entries: []` still imports. Tests:
+   `an import whose journal does not reproduce its state is rejected`,
+   `an import whose journal has entries but no base is rejected`,
+   `the import command rejects a non-reproducing journal`, and the load matrix
+   cases for entries without a base and for a non-reproducing journal. The
+   `sv-15-vortox` browser scenario now imports with `journal: {base: null,
+   entries: []}` because it removes the last day from the export, which breaks
+   reproduction by construction; the import command rebases the journal. The
+   probed rule branch is unchanged.
+2. **F-04/R4 prototype keys (blocking).** `placeJournal` and both
+   `replaceContents` helpers copied keys with `Reflect.set`/`Object.assign`, so
+   an own `__proto__` key became the state's prototype. State copies now use
+   `setOwnProperty`, which defines an own data property. An own `__proto__`
+   key stays data through import, `replaceState` and export. Tests:
+   `create-game-store.test.ts::an imported own __proto__ key stays data and
+   never changes the prototype`, `create-game-store.test.ts::replaceState keeps
+   an own __proto__ key as data`. The F-04 policy is own data, not rejection,
+   because no released save requires rejection.
+3. **F-08 missing asserting test (blocking).** Added
+   `persistence::a_malformed_journal_entry_rejects_the_whole_journal_and_the_later_command`
+   for `T-JOURNAL-03` `[42, valid]`: the journal is rejected, the state is
+   unchanged and the later command is not applied.
+
+Non-blocking review findings and their disposition: the test-only `kernel_*`
+exports stay in the `cdylib` because the parity harness calls them and the
+clause is not a security boundary (documented, not waived silently); the
+`import_save` parse-before-operation order matches the accepted TS contract and
+is unchanged; `journal at` is format-checked only for presence, as in TS; R6/R7
+named the canonical-state test and are now additionally covered by the Rust
+fixture replay plus the CI differentials; the register test-plan index in the
+original package named paths that do not exist and is superseded by the table
+above.
+
+**Commands:** `node --test src/application/store/create-game-store.test.ts` 82
+passed; `cargo test -p grimoria-domain --test persistence` 15 passed;
+`npm run typecheck`, `npm run lint` and `npm run format:check` clean.
+
+## Second review corrections (2026-12-02)
+
+The Slice 2-3 independent review accepted the Slice 3 code, F-04/R4 and F-08,
+and rejected the R8 correction as scoped to the store API only. The correction
+is now at the shared boundary (item 1 above). Remaining findings:
+
+- N-1 accepted, not fixed: keeping an own `__proto__` key in `canonicalize`
+  broke TypeScript/Rust legacy-canonical and fingerprint parity, so the
+  historical drop is retained. A hand-added `__proto__` stays inert and is not
+  detected by the journal-reproduction comparison; no rule reads it. Cross-engine
+  identity parity takes precedence over detecting inert data.
+- N-2 corrected: this register's Slice 3 budget verdict names the full failing
+  set, not only `BENCH-04`.
+- N-3 accepted: the response node-limit diagnostic may name a subtree count;
+  accept/reject decisions are identical.
+- N-4 clarified: `Value::check_limits` checks the structural limits; byte size
+  is checked separately by the callers.
+- N-5 fixed: the register and plan status headers are current.
+- N-6 accepted: no explicit effect-count cap is added; the 6 MB draft, 8 MB
+  final-state and 1,000,000-node wire limits are the enforced bounds.
+
+## Slice 3 evidence (2026-12-02)
+
+Scope: replay, effect graph and cascade only. No ruleset, wire, storage or
+projection change.
+
+**Implementation:**
+
+- Replay keeps one mutable draft, indexes known command ids once and skips the
+  linear ledger scan for a fresh id. A duplicate id still goes through the
+  stored-command contract.
+- Applied-ledger and journal records mutate the draft in place instead of
+  cloning the growing collections per command. The base snapshot is cloned only
+  when the journal base is missing.
+- The final state and response limit checks no longer reparse serialized JSON.
+  `Value::check_limits` walks the value with the same depth, node and
+  collection order as the parser; it returns the node count and maximum depth
+  the response check composes. The two response checks no longer clone the
+  state into a synthetic envelope.
+- The effect graph resolves the player index once per graph instead of once per
+  probe and per creation check. `topological` builds one target-to-sources
+  index instead of scanning the list per effect.
+- `order_cascade` uses a binary heap with precomputed collation keys, and
+  removes a settled node from its successor map instead of cloning the set. No
+  `sort_by`, no `remove(0)` and no per-comparison allocation remain on the
+  cascade path.
+
+**Measured, Windows x64, native parsed values, one run per row:** the same
+committed-shape synthetic `setNotes` journal, base `createGame(7)`, 1,000 input
+entries.
+
+| Workload | Before (this branch's parent) | After | Result |
+| --- | ---: | ---: | --- |
+| replay 1,000 (single run) | 8,355 ms | 4,356 ms | 1.92x faster; budget 1,200 ms still **FAIL** |
+| replay 1,000 (back-to-back p95, loaded host) | 14,296 ms | 7,126 ms | 2.01x faster |
+| effect chain 500 p95 | 20.42 ms | 11.62 ms | 1.76x faster |
+| effect chain 1,000 p95 | not measured | 29.97 ms | first measurement |
+| cascade 1,000-item chain | `sort_by`/`remove(0)` | heap | order regression test passes |
+
+The recorded ADR baseline (2.97 s native, 2.13 s WASM) used a state file with a
+different timestamp width, so it is not the comparison row. The comparison uses
+the parent binary and the same input file.
+
+**Budget verdict:** Slice 3 changed replay, the effect graph and the cascade
+only. These rows remain explicit blockers; no budget value was relaxed:
+
+| Row | Measured | Budget | Status |
+| --- | ---: | ---: | --- |
+| BENCH-01 apply p95 | 3.711 ms | 1.50 ms | FAIL (baseline, not re-measured) |
+| BENCH-02 preview p95 | 0.478 ms | 0.15 ms | FAIL (baseline, not re-measured) |
+| BENCH-03 idempotent p95 | 0.603 ms | 0.02 ms | FAIL (baseline, not re-measured) |
+| BENCH-04 replay 1,000 p95 | 4,356 ms | 1,200 ms | FAIL; 1.92-2.01x faster than the parent |
+| BENCH-05 legacy 18-entry journal | 8.239 ms TS | 6.0 ms | FAIL in TS; Rust UNVERIFIED |
+| BENCH-06 allocated WASM memory | 53.09 MB | 16 MB | FAIL (baseline, not re-measured) |
+
+`BENCH-07` has no budget; `BENCH-08` passes. WASM is not measured on this host
+because `wasm-bindgen` 0.2.130 is absent; CI runs the wasm32 tests.
+
+**Remediation plan (owner approval required):** for `BENCH-04`, split the
+applied ledger and journal from the gameplay draft during replay and maintain
+incremental serialized-size, node-count and depth aggregates per ledger record.
+That removes the growing deep clone and keeps the exact limit contract.
+Structural sharing inside `Value` is the alternative but changes the frozen wire
+value type. `BENCH-01`-`BENCH-03` need the same per-command copy and limit-cost
+work with a measured re-run; `BENCH-05` needs a WASM run of the committed
+journal; `BENCH-06` needs an allocation pass.
+
+**Commands:** `cargo test --workspace --locked` 151 passed (103 domain, 27
+wire, 15 persistence, 6 conformance and wasm); `cargo clippy --workspace
+--all-targets -- -D warnings` clean;
+`cargo fmt --all --check` clean; native `engine-native-bench --op replay`
+and `--op effect` on the rows above.
+
+**Unsupported and deferred:** no WASM parity row on this host; no 10,000-entry
+row in this section because the run did not complete within the measurement
+window.
 
 ## Disposition summary
 

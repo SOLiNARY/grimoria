@@ -1019,6 +1019,74 @@ test("an import whose journal does not reproduce its state is rejected", () => {
   assert.equal(storage.writes, writes);
 });
 
+test("the import command rejects a non-reproducing journal", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  exported.game.notes = "edited without a command";
+  const before = game.getSnapshot().state;
+  const writes = storage.writes;
+  const outcome = game.dispatch(
+    command(game, { type: "importGame", payload: { text: JSON.stringify(exported) } }),
+  );
+  assert.equal(outcome.status, "rejected");
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.writes, writes, "a rejected import writes nothing");
+});
+
+test("an import whose journal has entries but no base is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as {
+    game: { journal: { base: unknown; entries: unknown[] } };
+  };
+  exported.game.journal.base = null;
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
+test("an imported own __proto__ key stays data and never changes the prototype", () => {
+  const { game } = store();
+  const text = JSON.stringify(JSON.parse(game.exportGame()) as Record<string, unknown>).replace(
+    '"game":{',
+    '"game":{"__proto__":{"notes":"POLLUTED"},',
+  );
+  const result = game.importGame(text);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.equal(Object.hasOwn(game.state, "__proto__"), true);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
+  assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
+});
+
+test("replaceState keeps an own __proto__ key as data", () => {
+  const { game } = store();
+  const text = JSON.stringify(game.state).replace(/^\{/, '{"__proto__":{"notes":"POLLUTED"},');
+  const result = game.replaceState(JSON.parse(text));
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+});
+
 test("export and import round-trip the canonical state and the journal", () => {
   const { game } = store();
   assert.equal(
@@ -1080,8 +1148,10 @@ test("a newer save from another window is adopted and clears history", () => {
   game.dispatch(prepared.command);
   assert.equal(game.canUndo(), true);
 
-  const newer = JSON.parse(JSON.stringify(game.getSnapshot().state)) as Record<string, unknown>;
-  newer.notes = "newer window";
+  const notes = game.prepare({ type: "setNotes", payload: { notes: "newer window" } });
+  if (!notes.ok) throw new Error(notes.reason);
+  assert.equal(game.dispatch(notes.command).status, "allowed");
+  const newer = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
   newer.revision = 9;
   storage.values.set(KEY, JSON.stringify(newer));
   storage.emit();
@@ -1599,9 +1669,30 @@ test("a damaged legacy save remains recoverable when a duplicate backup cannot f
   assert.equal(JSON.parse(storage.readRaw()!).setup.count, 5);
 });
 
+const forgedNotes = {
+  id: "forged-notes",
+  type: "setNotes",
+  payload: { notes: "forged" },
+  at: "2026-11-28T00:00:00.000Z",
+};
+const forgedEntry = {
+  ...forgedNotes,
+  rulesetVersion: RULESET_VERSION,
+  fingerprint: fingerprintOf(forgedNotes as Parameters<typeof fingerprintOf>[0], RULESET_VERSION),
+  undoable: true,
+};
+
 const malformedSaves: { name: string; patch: Record<string, unknown> }[] = [
   { name: "a malformed effect collection", patch: { effects: {} } },
   { name: "an invalid journal base", patch: { journal: { base: {}, entries: [] } } },
+  {
+    name: "a journal with entries and no base",
+    patch: { journal: { base: null, entries: [forgedEntry] } },
+  },
+  {
+    name: "a journal that does not reproduce its state",
+    patch: { notes: "tampered", journal: { base: createGame(7), entries: [forgedEntry] } },
+  },
 ];
 
 for (const { name, patch } of malformedSaves) {

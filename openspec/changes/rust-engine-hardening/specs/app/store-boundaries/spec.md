@@ -29,6 +29,27 @@ rejection.
 - **WHEN** an exported save has edited notes and an unchanged journal
 - **THEN** the import is rejected and no write occurs
 
+### Requirement: Every adoption boundary verifies journal reproduction
+
+The store import, the stored-save load and the import command SHALL each reject
+a journal that does not reproduce its state, including a journal with entries
+and no base. A fresh game with an empty journal SHALL remain importable. A
+rejected adoption SHALL leave the live game and disk unchanged, and a rejected
+load SHALL report damage and keep the original bytes.
+
+**Source**: Issue #535; PGAME R8 and F-04
+**Tests**: `src/application/store/create-game-store.test.ts`
+
+#### Scenario: Hand-edited save at startup
+
+- **WHEN** the primary save has edited notes and a journal that no longer reproduces it
+- **THEN** the load rejects the save, reports damage and keeps the original bytes
+
+#### Scenario: Hand-edited import command
+
+- **WHEN** the import command receives a save with a non-reproducing journal
+- **THEN** the command is rejected, the state is unchanged and nothing is written
+
 ### Requirement: Ledger keys are own data
 
 Store and engine lookups SHALL use own-property access. A command id named

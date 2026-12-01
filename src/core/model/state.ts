@@ -79,6 +79,27 @@ export function emptyJournal(): GameJournal {
 }
 
 /**
+ * Defines an own data property. A plain assignment to `__proto__` would change
+ * the object's prototype instead of storing the key, so every copied state key
+ * uses this path.
+ */
+export function setOwnProperty(target: object, key: string, value: unknown): void {
+  Object.defineProperty(target, key, {
+    value,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+}
+
+/** Copies every own enumerable key as own data, including `__proto__`. */
+export function copyOwnProperties(target: object, source: object): void {
+  for (const key of Object.keys(source)) {
+    setOwnProperty(target, key, Reflect.get(source, key));
+  }
+}
+
+/**
  * Puts `journal` right after `applied`, the position `createGame` declares, so
  * a state built by a migration or an import serialises with the same key order
  * as a fresh game.
@@ -88,13 +109,13 @@ export function placeJournal(state: GameState, journal: GameJournal): void {
   for (const key of Object.keys(state)) Reflect.deleteProperty(state, key);
   let placed = false;
   for (const [key, value] of values) {
-    Reflect.set(state, key, value);
+    setOwnProperty(state, key, value);
     if (key === "applied") {
-      Reflect.set(state, "journal", journal);
+      setOwnProperty(state, "journal", journal);
       placed = true;
     }
   }
-  if (!placed) Reflect.set(state, "journal", journal);
+  if (!placed) setOwnProperty(state, "journal", journal);
 }
 
 export function createGame(

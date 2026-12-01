@@ -1,6 +1,7 @@
 //! Shared effect graph, cascade order and protection predicates.
 
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::cmp::Reverse;
+use std::collections::{BTreeSet, BinaryHeap, HashMap, HashSet};
 
 use grimoria_wire::{Value, Wtf16};
 
@@ -186,6 +187,13 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
     }
     let mut ids: Vec<Wtf16> = by_key.keys().cloned().collect();
     ids.sort();
+    if ids.len() <= 1 {
+        return CascadeResult::Ok(ids);
+    }
+    let keys: HashMap<Wtf16, CollationKey> = ids
+        .iter()
+        .map(|id| (id.clone(), collation_key(id)))
+        .collect();
     let mut edges: HashMap<Wtf16, BTreeSet<Wtf16>> =
         ids.iter().map(|id| (id.clone(), BTreeSet::new())).collect();
     let mut indegree: HashMap<Wtf16, usize> = ids.iter().map(|id| (id.clone(), 0)).collect();
@@ -204,36 +212,33 @@ pub fn order_cascade(items: &[CascadeItem]) -> CascadeResult {
             }
         }
     }
-    let mut ready: Vec<Wtf16> = ids
+    let ready_order = |id: &Wtf16| {
+        let priority = by_key
+            .get(id)
+            .and_then(|item| item.kind)
+            .map_or(u32::MAX, EventKind::priority);
+        (
+            priority,
+            keys.get(id).cloned().unwrap_or_default(),
+            id.clone(),
+        )
+    };
+    let mut ready: BinaryHeap<Reverse<(u32, CollationKey, Wtf16)>> = ids
         .iter()
         .filter(|id| indegree.get(*id).copied().unwrap_or(0) == 0)
-        .cloned()
+        .map(|id| Reverse(ready_order(id)))
         .collect();
     let mut order = Vec::new();
-    while !ready.is_empty() {
-        ready.sort_by(|left, right| {
-            let left_item = by_key.get(left);
-            let right_item = by_key.get(right);
-            let left_priority = left_item
-                .and_then(|item| item.kind)
-                .map_or(u32::MAX, EventKind::priority);
-            let right_priority = right_item
-                .and_then(|item| item.kind)
-                .map_or(u32::MAX, EventKind::priority);
-            left_priority
-                .cmp(&right_priority)
-                .then_with(|| locale_compare(left, right))
-        });
-        let id = ready.remove(0);
+    while let Some(Reverse((_, _, id))) = ready.pop() {
         if let Some(item) = by_key.get(&id) {
             order.push(item.key.clone());
         }
-        if let Some(nexts) = edges.get(&id).cloned() {
+        if let Some(nexts) = edges.remove(&id) {
             for next in nexts {
                 let degree = indegree.get_mut(&next).unwrap();
                 *degree -= 1;
                 if *degree == 0 {
-                    ready.push(next);
+                    ready.push(Reverse(ready_order(&next)));
                 }
             }
         }
@@ -310,6 +315,23 @@ fn locale_compare(left: &Wtf16, right: &Wtf16) -> std::cmp::Ordering {
             .collect();
         left_tertiary.cmp(&right_tertiary)
     })
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+struct CollationKey {
+    primary: Vec<u16>,
+    tertiary: Vec<u8>,
+}
+
+fn collation_key(value: &Wtf16) -> CollationKey {
+    let units = value.as_code_units();
+    CollationKey {
+        primary: units
+            .iter()
+            .map(|unit| ascii_primary(*unit).expect("supported ASCII unit"))
+            .collect(),
+        tertiary: units.iter().map(|unit| ascii_tertiary(*unit)).collect(),
+    }
 }
 
 pub fn dead_at_from_value(value: &Value) -> Option<DeadAt> {
@@ -471,6 +493,12 @@ fn valid_source(effect: &EffectRecord, players: &[PlayerRecord]) -> bool {
 }
 
 fn topological(list: &[EffectRecord]) -> CascadeResult {
+    let mut by_target: HashMap<&Wtf16, Vec<&Wtf16>> = HashMap::new();
+    for effect in list {
+        if let Some(target) = &effect.target_id {
+            by_target.entry(target).or_default().push(&effect.id);
+        }
+    }
     let items: Vec<CascadeItem> = list
         .iter()
         .map(|effect| CascadeItem {
@@ -479,18 +507,29 @@ fn topological(list: &[EffectRecord]) -> CascadeResult {
             after: if effect.permanent && !effect.vigormortis {
                 Vec::new()
             } else {
-                list.iter()
-                    .filter(|other| other.id != effect.id && other.target_id == effect.source_id)
-                    .map(|other| other.id.clone())
-                    .collect()
+                match &effect.source_id {
+                    Some(source) => by_target
+                        .get(source)
+                        .map(|ids| {
+                            ids.iter()
+                                .filter(|id| **id != &effect.id)
+                                .map(|id| (*id).clone())
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    None => list
+                        .iter()
+                        .filter(|other| other.id != effect.id && other.target_id.is_none())
+                        .map(|other| other.id.clone())
+                        .collect(),
+                }
             },
         })
         .collect();
     order_cascade(&items)
 }
 
-fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphResult {
-    let players = players(state);
+fn resolve_at(at: DeadAt, candidates: &[EffectRecord], players: &[PlayerRecord]) -> GraphResult {
     let mut impaired: BTreeSet<Wtf16> = players
         .iter()
         .filter(|player| player.role_id == "drunk")
@@ -503,7 +542,7 @@ fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphRe
                 && effect.active
                 && started(effect, at)
                 && !expired(effect, at)
-                && valid_source(effect, &players)
+                && valid_source(effect, players)
         })
         .cloned()
         .collect();
@@ -547,8 +586,10 @@ fn resolve_at(state: &State, at: DeadAt, candidates: &[EffectRecord]) -> GraphRe
     })
 }
 
-fn creation_invalid(state: &State, effects: &[EffectRecord]) -> Result<HashSet<Wtf16>, Vec<Wtf16>> {
-    let players = players(state);
+fn creation_invalid(
+    effects: &[EffectRecord],
+    players: &[PlayerRecord],
+) -> Result<HashSet<Wtf16>, Vec<Wtf16>> {
     let mut invalid = HashSet::new();
     let mut ordered = effects.to_vec();
     ordered.sort_by(|left, right| {
@@ -574,7 +615,7 @@ fn creation_invalid(state: &State, effects: &[EffectRecord]) -> Result<HashSet<W
         if earlier.is_empty() {
             continue;
         }
-        match resolve_at(state, start, &earlier) {
+        match resolve_at(start, &earlier, players) {
             GraphResult::Cyclic { effect_ids } => return Err(effect_ids),
             GraphResult::Unsupported { .. } => {}
             GraphResult::Ok(graph) => {
@@ -616,7 +657,8 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
             effect_id: effect.id.clone(),
         };
     }
-    let invalid = match creation_invalid(state, &effects) {
+    let players = players(state);
+    let invalid = match creation_invalid(&effects, &players) {
         Ok(invalid) => invalid,
         Err(ids) => return GraphResult::Cyclic { effect_ids: ids },
     };
@@ -639,11 +681,11 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
         add_probe(effect.expires);
     }
     for probe in probes {
-        if let GraphResult::Cyclic { effect_ids } = resolve_at(state, probe, &current) {
+        if let GraphResult::Cyclic { effect_ids } = resolve_at(probe, &current, &players) {
             return GraphResult::Cyclic { effect_ids };
         }
     }
-    resolve_at(state, at, &current)
+    resolve_at(at, &current, &players)
 }
 
 pub fn effect_by_id(state: &State, id: &Wtf16) -> Option<EffectRecord> {
@@ -1110,6 +1152,64 @@ mod tests {
             order_cascade(&cycle),
             CascadeResult::Cyclic(vec![w("a"), w("b")])
         );
+    }
+
+    #[test]
+    fn a_long_cascade_chain_keeps_the_dependency_order() {
+        let mut items: Vec<CascadeItem> = (0..1000)
+            .map(|index| CascadeItem {
+                key: w(&format!("e{index}")),
+                kind: Some(if index % 3 == 0 {
+                    EventKind::Death
+                } else {
+                    EventKind::Delayed
+                }),
+                after: if index == 0 {
+                    Vec::new()
+                } else {
+                    vec![w(&format!("e{}", index - 1))]
+                },
+            })
+            .collect();
+        items.reverse();
+        let CascadeResult::Ok(order) = order_cascade(&items) else {
+            panic!("expected a resolved cascade");
+        };
+        let expected: Vec<Wtf16> = (0..1000).map(|index| w(&format!("e{index}"))).collect();
+        assert_eq!(order, expected);
+    }
+
+    #[test]
+    fn a_large_ready_set_uses_the_priority_then_collation_order() {
+        let items: Vec<CascadeItem> = (0..500)
+            .map(|index| CascadeItem {
+                key: w(&format!("k{index}")),
+                kind: Some(match index % 4 {
+                    0 => EventKind::Win,
+                    1 => EventKind::Delayed,
+                    2 => EventKind::Death,
+                    _ => EventKind::OnDeath,
+                }),
+                after: Vec::new(),
+            })
+            .collect();
+        let CascadeResult::Ok(order) = order_cascade(&items) else {
+            panic!("expected a resolved cascade");
+        };
+        let priority = |id: &Wtf16| {
+            items
+                .iter()
+                .find(|item| &item.key == id)
+                .and_then(|item| item.kind)
+                .map_or(u32::MAX, EventKind::priority)
+        };
+        let mut expected: Vec<Wtf16> = items.iter().map(|item| item.key.clone()).collect();
+        expected.sort_by(|left, right| {
+            priority(left)
+                .cmp(&priority(right))
+                .then_with(|| locale_compare(left, right))
+        });
+        assert_eq!(order, expected);
     }
 
     #[test]

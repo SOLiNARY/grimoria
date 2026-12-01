@@ -85,19 +85,19 @@
 
 ## 4. Performance (Workstream 3)
 
-- [ ] 4.1 Profile replay before the change; identify clone, hash and ledger
+- [x] 4.1 Profile replay before the change; identify clone, hash and ledger
   costs.
-- [ ] 4.2 Replay with one mutable draft and indexed ledger lookup. Each entry
+- [x] 4.2 Replay with one mutable draft and indexed ledger lookup. Each entry
   keeps its own seed from its own canonical pre-command state. Do not add a
   whole-replay canonical hash.
-- [ ] 4.3 Prove any incremental hash, cache or copy-on-write equals the
+- [x] 4.3 Prove any incremental hash, cache or copy-on-write equals the
   per-command derivation; compare ids, PRNG outputs, events, journal and ledger.
-- [ ] 4.4 Profile the effect graph; replace repeated resolution with one cached
+- [x] 4.4 Profile the effect graph; replace repeated resolution with one cached
   adjacency/topological pass and a measured effect bound.
-- [ ] 4.5 Replace cascade `sort_by`/`remove(0)` and per-comparison allocations
+- [x] 4.5 Replace cascade `sort_by`/`remove(0)` and per-comparison allocations
   with a heap/ordered set and precomputed collation keys.
-- [ ] 4.6 Remove redundant UTF-16 conversions on identity and collation paths.
-- [ ] 4.7 Rerun the same host matrix after each major optimization. Report
+- [x] 4.6 Remove redundant UTF-16 conversions on identity and collation paths.
+- [x] 4.7 Rerun the same host matrix after each major optimization. Report
   deltas separately from the immutable baseline.
 - [ ] 4.8 Meet ADR 0006 budgets without changing any budget value. Do not add
   parsed-state handles or delta transport.

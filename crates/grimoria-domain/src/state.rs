@@ -44,6 +44,14 @@ impl State {
         entries(&self.value).and_then(|entries| field(entries, key))
     }
 
+    /// Borrows one top-level field mutably.
+    pub fn get_mut(&mut self, key: &str) -> Option<&mut Value> {
+        entries_mut(&mut self.value)
+            .iter_mut()
+            .find(|(name, _)| name.to_utf8().as_deref() == Ok(key))
+            .map(|(_, value)| value)
+    }
+
     /// Reads a top-level string field.
     pub fn string(&self, key: &str) -> Option<Wtf16> {
         match self.get(key) {

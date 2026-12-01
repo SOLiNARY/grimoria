@@ -4,6 +4,8 @@
 //! it, and replays journals made of the same command. Other command types fail
 //! explicitly. Unknown state fields are preserved by [`State`].
 
+use std::collections::HashSet;
+
 use grimoria_wire::{Limits, Operation, Value, WIRE_VERSION, WireError, Wtf16};
 
 use crate::effects::{CYCLIC_EFFECT_DEPENDENCY, GraphResult, effect_graph, state_at};
@@ -661,6 +663,50 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         }
         return idempotent_apply(state, prepared, &stored);
     }
+    commit_prepared(state, prepared)
+}
+
+/// Applies a command whose id the caller proved absent from the ledger.
+fn apply_prepared_fresh(state: &mut State, prepared: &PreparedCommand) -> Value {
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(prepared, effect_ids);
+    }
+    commit_prepared(state, prepared)
+}
+
+/// Replay variant of [`apply`] that uses the precomputed ledger index.
+fn apply_fresh(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
+    let raw_type = entries(command)
+        .and_then(|entries| text(field(entries, "type")))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if raw_type == "setNotes" {
+        let prepared = match prepare(command, inputs) {
+            Ok(prepared) => prepared,
+            Err(failure) => return command_rejection(command, &failure),
+        };
+        return apply_prepared_fresh(state, &prepared);
+    }
+    let prepared = match prepare_envelope(command, inputs) {
+        Ok(prepared) => prepared,
+        Err(failure) => return command_rejection(command, &failure),
+    };
+    if let Some(errors) = unsupported_state(state) {
+        return unsupported(&prepared, errors);
+    }
+    if let Some(effect_ids) = cycle_precondition(state) {
+        return cyclic(&prepared, effect_ids);
+    }
+    if let Err(failure) = validate_payload(&prepared) {
+        return command_rejection(command, &failure);
+    }
+    commit_prepared(state, &prepared)
+}
+
+fn commit_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
     let applied = state
         .get("applied")
         .and_then(entries)
@@ -668,15 +714,14 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
     if applied >= MAX_APPLIED_ENTRIES {
         return applied_limit(prepared);
     }
-    let before = state.clone();
     let draft = match run_draft(state, prepared) {
         Ok(draft) => draft,
         Err(outcome) => return outcome_response(prepared, outcome),
     };
     let base = if !matches!(journal_base(state), Some(value) if !matches!(value, Value::Null)) {
-        let mut base = before.clone();
-        let applied = match before.get("applied") {
-            Some(Value::Object(_)) => before.get("applied").unwrap().clone(),
+        let mut base = state.clone();
+        let applied = match base.get("applied") {
+            Some(value @ Value::Object(_)) => value.clone(),
             _ => object(Vec::new()),
         };
         base.set("applied", applied);
@@ -704,11 +749,7 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         ("undoable", Value::Bool(prepared.spec.undoable)),
         ("resetHistory", Value::Bool(prepared.spec.reset_history)),
     ]);
-    let full_response = object(vec![
-        ("result", response.clone()),
-        ("state", candidate.to_value()),
-    ]);
-    if let Some(rejected) = final_response_limit(prepared, &full_response) {
+    if let Some(rejected) = final_response_limit(prepared, &response, &candidate) {
         return rejected;
     }
     *state = candidate;
@@ -737,7 +778,7 @@ fn final_state_json_error(state: &State) -> Option<String> {
             "Final state exceeds the {MAX_FINAL_STATE_BYTES}-byte limit; the command was not committed."
         ));
     }
-    if let Err(error) = Value::parse_with_limits(&json, &Limits::default()) {
+    if let Err(error) = state.value().check_limits(&Limits::default()) {
         return Some(format!(
             "Final state violates the accepted parser limits: {error}"
         ));
@@ -745,20 +786,74 @@ fn final_state_json_error(state: &State) -> Option<String> {
     None
 }
 
-fn final_response_limit(prepared: &PreparedCommand, response: &Value) -> Option<Value> {
-    final_response_json_error(response).map(|reason| limit_response(prepared, reason))
+fn final_response_limit(
+    prepared: &PreparedCommand,
+    response: &Value,
+    state: &State,
+) -> Option<Value> {
+    final_response_json_error(response, state).map(|reason| limit_response(prepared, reason))
 }
 
-fn final_response_json_error(response: &Value) -> Option<String> {
+/// Checks one complete response value, without composing a state envelope.
+fn response_json_error(response: &Value) -> Option<String> {
     let json = response.to_wire();
     if json.len() > MAX_RESPONSE_BYTES {
         return Some(format!(
             "Response exceeds the {MAX_RESPONSE_BYTES}-byte limit; the command was not committed."
         ));
     }
-    if let Err(error) = Value::parse_with_limits(&json, &Limits::default()) {
+    if let Err(error) = response.check_limits(&Limits::default()) {
         return Some(format!(
             "Response violates the accepted parser limits: {error}"
+        ));
+    }
+    None
+}
+
+fn final_response_json_error(response: &Value, state: &State) -> Option<String> {
+    let limits = Limits::default();
+    let size = response.to_wire().len() + state.to_json().len() + 20;
+    if size > MAX_RESPONSE_BYTES {
+        return Some(format!(
+            "Response exceeds the {MAX_RESPONSE_BYTES}-byte limit; the command was not committed."
+        ));
+    }
+    let response_shape = match response.check_limits(&limits) {
+        Ok(shape) => shape,
+        Err(error) => {
+            return Some(format!(
+                "Response violates the accepted parser limits: {error}"
+            ));
+        }
+    };
+    let state_shape = match state.value().check_limits(&limits) {
+        Ok(shape) => shape,
+        Err(error) => {
+            return Some(format!(
+                "Response violates the accepted parser limits: {error}"
+            ));
+        }
+    };
+    let nodes = response_shape.nodes + state_shape.nodes + 1;
+    if nodes > limits.max_nodes {
+        return Some(format!(
+            "Response violates the accepted parser limits: {}",
+            WireError::Limit {
+                kind: "nodes",
+                max: limits.max_nodes,
+                actual: nodes
+            }
+        ));
+    }
+    let depth = response_shape.max_depth.max(state_shape.max_depth) + 1;
+    if depth > limits.max_depth {
+        return Some(format!(
+            "Response violates the accepted parser limits: {}",
+            WireError::Limit {
+                kind: "depth",
+                max: limits.max_depth,
+                actual: depth
+            }
         ));
     }
     None
@@ -839,6 +934,7 @@ pub fn replay(state: &mut State) -> Value {
             ("entries", Value::Array(Vec::new())),
         ]),
     );
+    let mut known = command_ids(&current);
     let mut events = Vec::new();
     for entry in list {
         let entry_entries = entries(&entry).unwrap_or(&[]);
@@ -880,7 +976,11 @@ pub fn replay(state: &mut State) -> Value {
             seed: Wtf16::from_utf8(""),
             id: entry_id.clone(),
         };
-        let result = apply(&mut current, &command, &inputs);
+        let result = if known.contains(&entry_id) {
+            apply(&mut current, &command, &inputs)
+        } else {
+            apply_fresh(&mut current, &command, &inputs)
+        };
         if result_status(&result) != Some("allowed".to_string()) {
             let reason = text(field(entries(&result).unwrap_or(&[]), "reason"))
                 .and_then(|reason| reason.to_utf8().ok())
@@ -907,6 +1007,7 @@ pub fn replay(state: &mut State) -> Value {
         if let Some(Value::Array(more)) = field(entries(&result).unwrap_or(&[]), "events") {
             events.extend(more.clone());
         }
+        known.insert(entry_id);
         let _ = &inputs.seed;
     }
     place_journal(&mut current);
@@ -918,7 +1019,7 @@ pub fn replay(state: &mut State) -> Value {
         ("state", current.to_value()),
         ("events", Value::Array(events)),
     ]);
-    if let Some(reason) = final_response_json_error(&response) {
+    if let Some(reason) = response_json_error(&response) {
         return journal_error("limit", &reason, None);
     }
     *state = current;
@@ -998,6 +1099,31 @@ struct Stored {
     undoable: bool,
 }
 
+fn command_ids(state: &State) -> HashSet<Wtf16> {
+    let mut ids = HashSet::new();
+    if let Some(applied) = state.get("applied").and_then(entries) {
+        for (name, _) in applied {
+            ids.insert(name.clone());
+        }
+    }
+    if let Some(list) = state
+        .get("journal")
+        .and_then(entries)
+        .and_then(|journal| field(journal, "entries"))
+        .and_then(|value| match value {
+            Value::Array(list) => Some(list),
+            _ => None,
+        })
+    {
+        for entry in list {
+            if let Some(id) = entries(entry).and_then(|fields| text(field(fields, "id"))) {
+                ids.insert(id);
+            }
+        }
+    }
+    ids
+}
+
 fn stored_command(state: &State, id: &Wtf16) -> Option<Stored> {
     if let Some(applied) = state.get("applied").and_then(entries) {
         for (name, value) in applied {
@@ -1051,10 +1177,6 @@ fn journal_base(state: &State) -> Option<&Value> {
 }
 
 fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Value) {
-    let mut applied = match state.get("applied").cloned() {
-        Some(Value::Object(entries)) => entries,
-        _ => Vec::new(),
-    };
     let entry = object(vec![
         ("type", string(prepared.type_name)),
         ("at", Value::String(prepared.at_iso.clone())),
@@ -1067,12 +1189,17 @@ fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Val
         ("result", Value::Null),
         ("undoable", Value::Bool(prepared.spec.undoable)),
     ]);
+    if !matches!(state.get("applied"), Some(Value::Object(_))) {
+        state.set("applied", Value::Object(Vec::new()));
+    }
+    let Some(Value::Object(applied)) = state.get_mut("applied") else {
+        unreachable!("applied is an object");
+    };
     if let Some((_, slot)) = applied.iter_mut().find(|(name, _)| name == &prepared.id) {
         *slot = entry;
     } else {
         applied.push((prepared.id.clone(), entry));
     }
-    state.set("applied", Value::Object(applied));
 }
 
 fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<State>) {
@@ -1088,27 +1215,45 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
         );
         return;
     }
-    let mut journal_entries = match state.get("journal").cloned() {
-        Some(Value::Object(entries)) => entries,
-        _ => Vec::new(),
-    };
-    let missing_base = match field(&journal_entries, "base") {
-        None | Some(Value::Null) => true,
-        Some(_) => false,
-    };
+    if !matches!(state.get("journal"), Some(Value::Object(_))) {
+        state.set("journal", Value::Object(Vec::new()));
+    }
+    let missing_base = state
+        .get("journal")
+        .and_then(entries)
+        .is_none_or(|journal| matches!(field(journal, "base"), None | Some(Value::Null)));
     if let (true, Some(base)) = (missing_base, base) {
-        if let Some((_, slot)) = journal_entries
+        let base = base.to_value();
+        let Some(Value::Object(journal)) = state.get_mut("journal") else {
+            unreachable!("journal is an object");
+        };
+        if let Some((_, slot)) = journal
             .iter_mut()
             .find(|(name, _)| name.to_utf8().as_deref() == Ok("base"))
         {
-            *slot = base.to_value();
+            *slot = base;
         } else {
-            journal_entries.push((field_key("base"), base.to_value()));
+            journal.push((field_key("base"), base));
         }
     }
-    let mut list = match field(&journal_entries, "entries").cloned() {
-        Some(Value::Array(list)) => list,
-        _ => Vec::new(),
+    let Some(Value::Object(journal)) = state.get_mut("journal") else {
+        unreachable!("journal is an object");
+    };
+    let list_slot = match journal
+        .iter()
+        .position(|(name, _)| name.to_utf8().as_deref() == Ok("entries"))
+    {
+        Some(index) => index,
+        None => {
+            journal.push((field_key("entries"), Value::Array(Vec::new())));
+            journal.len() - 1
+        }
+    };
+    if !matches!(journal[list_slot].1, Value::Array(_)) {
+        journal[list_slot].1 = Value::Array(Vec::new());
+    }
+    let Value::Array(list) = &mut journal[list_slot].1 else {
+        unreachable!("journal entries is an array");
     };
     let entry = object(vec![
         ("id", Value::String(prepared.id.clone())),
@@ -1133,15 +1278,6 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
     } else {
         list.push(entry);
     }
-    if let Some(slot) = journal_entries
-        .iter_mut()
-        .find(|(name, _)| name.to_utf8().as_deref() == Ok("entries"))
-    {
-        slot.1 = Value::Array(list);
-    } else {
-        journal_entries.push((field_key("entries"), Value::Array(list)));
-    }
-    state.set("journal", Value::Object(journal_entries));
 }
 
 fn set_notes_events(before: &State, after: &State, prepared: &PreparedCommand) -> Vec<Value> {
@@ -1775,11 +1911,7 @@ fn idempotent_apply(state: &State, prepared: &PreparedCommand, stored: &Stored) 
         ("followUp", stored.follow_up.clone()),
         ("undoable", Value::Bool(stored.undoable)),
     ]);
-    let full = object(vec![
-        ("result", response.clone()),
-        ("state", state.to_value()),
-    ]);
-    final_response_limit(prepared, &full).unwrap_or(response)
+    final_response_limit(prepared, &response, state).unwrap_or(response)
 }
 
 fn applied_limit(prepared: &PreparedCommand) -> Value {

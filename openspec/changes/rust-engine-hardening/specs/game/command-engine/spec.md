@@ -22,6 +22,22 @@ SHALL NOT be accepted.
 - **WHEN** the first journal entry is malformed and a later entry is valid
 - **THEN** the journal is rejected and the later command is not applied
 
+### Requirement: Replay keeps the accepted ledger and limit contract
+
+Replay SHALL keep every applied record and its identity, SHALL derive each
+command's seed from that command's own canonical pre-command state, and SHALL
+reject a journal when an intermediate or final state exceeds the accepted limits
+without mutating the input state. A duplicate id SHALL keep the stored-command
+idempotency and conflict contract.
+
+**Source**: Issue #535; WASM Audit findings F-01, F-02 and N-01
+**Tests**: `crates/grimoria-domain/tests/persistence.rs`, `crates/grimoria-domain/src/command.rs`
+
+#### Scenario: Intermediate state over the limit
+
+- **WHEN** a replay entry produces a state above the accepted limit
+- **THEN** the journal is rejected with the limit contract and the input state is unchanged
+
 ### Requirement: Unsupported identities cannot bypass validation
 
 A graph identity outside the supported collation set SHALL reject the command

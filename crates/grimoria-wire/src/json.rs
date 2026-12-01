@@ -133,7 +133,27 @@ impl Default for Limits {
     }
 }
 
+/// Node count and depth of one value tree.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ValueShape {
+    pub nodes: usize,
+    pub max_depth: usize,
+}
+
 impl Value {
+    /// Checks the structural [`Limits`] with the same traversal order as a
+    /// parse: depth, nodes and collection entries.
+    ///
+    /// Byte size, duplicate keys and non-finite numbers are the caller's or the
+    /// serializer's concern. This walk avoids the tree allocation of a
+    /// reparse.
+    pub fn check_limits(&self, limits: &Limits) -> Result<ValueShape, WireError> {
+        let mut nodes = 0;
+        let mut max_depth = 0;
+        check_limits_at(self, 0, limits, &mut nodes, &mut max_depth)?;
+        Ok(ValueShape { nodes, max_depth })
+    }
+
     /// Parses strict JSON. Duplicate keys and non-finite numbers are rejected.
     pub fn parse(input: &str) -> Result<Self, WireError> {
         Self::parse_with_limits(input, &Limits::default())
@@ -461,6 +481,61 @@ impl Parser<'_> {
     }
 }
 
+fn check_limits_at(
+    value: &Value,
+    depth: usize,
+    limits: &Limits,
+    nodes: &mut usize,
+    max_depth: &mut usize,
+) -> Result<(), WireError> {
+    if depth > limits.max_depth {
+        return Err(WireError::Limit {
+            kind: "depth",
+            max: limits.max_depth,
+            actual: depth,
+        });
+    }
+    *nodes += 1;
+    if *nodes > limits.max_nodes {
+        return Err(WireError::Limit {
+            kind: "nodes",
+            max: limits.max_nodes,
+            actual: *nodes,
+        });
+    }
+    if depth > *max_depth {
+        *max_depth = depth;
+    }
+    match value {
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                if index >= limits.max_collection_entries {
+                    return Err(WireError::Limit {
+                        kind: "collection-entries",
+                        max: limits.max_collection_entries,
+                        actual: index + 1,
+                    });
+                }
+                check_limits_at(item, depth + 1, limits, nodes, max_depth)?;
+            }
+        }
+        Value::Object(entries) => {
+            for (index, (_, item)) in entries.iter().enumerate() {
+                if index >= limits.max_collection_entries {
+                    return Err(WireError::Limit {
+                        kind: "collection-entries",
+                        max: limits.max_collection_entries,
+                        actual: index + 1,
+                    });
+                }
+                check_limits_at(item, depth + 1, limits, nodes, max_depth)?;
+            }
+        }
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
+    Ok(())
+}
+
 fn write_value(output: &mut String, value: &Value, canonical: bool) {
     match value {
         Value::Null => output.push_str("null"),
@@ -643,6 +718,42 @@ fn write_scalar(output: &mut String, unit: u16) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_structural_check_counts_the_same_nodes_and_depth_as_a_parse() {
+        let value = Value::parse(r#"{"a":[1,true,null,"x"],"b":{"c":2}}"#).unwrap();
+        let shape = value.check_limits(&Limits::default()).unwrap();
+        assert_eq!(shape.nodes, 8);
+        assert_eq!(shape.max_depth, 2);
+    }
+
+    #[test]
+    fn the_structural_check_reports_the_same_limit_failures_as_a_parse() {
+        let deep = |levels: usize| {
+            let mut value = Value::Null;
+            for _ in 0..levels {
+                value = Value::Array(vec![value]);
+            }
+            value
+        };
+        let limits = Limits {
+            max_nodes: 2,
+            max_depth: 3,
+            max_collection_entries: 1,
+            ..Limits::default()
+        };
+        let cases = [
+            deep(4),
+            Value::Array(vec![Value::Number(1.0), Value::Number(2.0)]),
+            Value::parse(r#"{"a":{"b":1}}"#).unwrap(),
+        ];
+        for value in cases {
+            let text = value.to_wire();
+            let parsed = Value::parse_with_limits(&text, &limits).unwrap_err();
+            let checked = value.check_limits(&limits).unwrap_err();
+            assert_eq!(format!("{parsed}"), format!("{checked}"), "{text}");
+        }
+    }
 
     #[test]
     fn parses_and_serializes_nested_values() {

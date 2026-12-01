@@ -289,6 +289,31 @@ fn malformed_journal_records_reject_atomically() {
 }
 
 #[test]
+fn a_malformed_journal_entry_rejects_the_whole_journal_and_the_later_command() {
+    let journal = concat!(
+        r#"{"base":{"v":4,"phase":"day","notes":"old","applied":{}},"entries":[42,"#,
+        r#"{"id":"later","type":"setNotes","payload":{"notes":"later"},"at":"2026-11-28T00:00:00.000Z","rulesetVersion":"tb-bmr-snv-2026-11-24","fingerprint":"{\"payload\":{\"notes\":\"later\"},\"rulesetVersion\":\"tb-bmr-snv-2026-11-24\",\"type\":\"setNotes\"}"}"#,
+        "]}",
+    );
+    let mut value = state_with_journal(journal);
+    let before = value.to_json();
+    let result = replay_state(&mut value);
+    assert_eq!(
+        status_field(&result, "ok"),
+        Some(false),
+        "{}",
+        result.to_wire()
+    );
+    assert_eq!(
+        value.to_json(),
+        before,
+        "the rejected journal leaves the state unchanged"
+    );
+    let applied = value.get("applied").and_then(entries).unwrap_or(&[]);
+    assert_eq!(applied.len(), 0, "the later command must not be applied");
+}
+
+#[test]
 fn ledger_keys_are_required_and_consistent() {
     let command = Value::parse(NOTES).unwrap();
     let inputs = grimoria_domain::command::Inputs::parse(INPUTS).unwrap();
