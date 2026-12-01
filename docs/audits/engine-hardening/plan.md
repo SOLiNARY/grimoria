@@ -94,15 +94,14 @@ BENCH-06, BENCH-07.
 Exit: each budget is met or remains an explicit blocker with measured evidence
 and a remediation plan. No budget is relaxed.
 
-Status (2026-12-02): implemented; the ADR blockers remain explicit, not
-relaxed. Replay is 1.92x faster on the same native input (8,355 ms to 4,356 ms
-at 1,000 entries; 2.01x back-to-back) but still exceeds the 1,200 ms budget.
-The effect graph is 1.76x faster at 500 chained effects and the cascade uses a
-keyed heap. `BENCH-01`, `BENCH-02`, `BENCH-03`, `BENCH-05` and `BENCH-06` also
-remain unmet or unverified with the measurements and remediation recorded in the
-register. The remaining replay cost is the per-command deep clone of the applied
-ledger and full-state serialization; the remediation is the incremental ledger
-split. WASM is unmeasured on this host (no `wasm-bindgen`); CI owns that row.
+Status (2026-12-02): `BENCH-04` is met. The owner-approved replay working-ledger
+split keeps the applied ledger and journal outside the cloned draft; native
+1,000-entry replay fell from 4,940 ms to 346 ms median (359 ms p95) against the
+1,200 ms budget, with identical state, journal and ledger bytes. The effect graph
+is 1.76x faster at 500 chained effects and the cascade uses a keyed heap.
+`BENCH-01`, `BENCH-02`, `BENCH-03`, `BENCH-05` and `BENCH-06` remain unmet or
+unverified with the measurements and remediation recorded in the register. WASM
+is unmeasured on this host (no `wasm-bindgen`); CI owns that row.
 
 ## Slice 4 — verification (P1)
 

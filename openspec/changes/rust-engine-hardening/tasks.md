@@ -204,5 +204,12 @@
   `fixtures/persistence/ruleset-versions.json`.
 - Gateway fix: PGAME-M1 uses `fileURLToPath`; setNotes, kernel and wire Windows
   paths no longer duplicate the drive prefix.
-- GREEN (remaining): Slice 3-5 are not authorized or not started. Their findings
-  stay open.
+- GREEN (Slice 3): replay indexing, in-place ledger/journal records, parse-free
+  structural limit checks, one player index per effect graph and a keyed-heap
+  cascade. Native effect chain 500 p95 20.42 ms to 11.62 ms.
+- GREEN (replay working ledger, owner-approved 2026-12-02): native 1,000-entry
+  replay 4,940 ms to 346 ms median / 359 ms p95 against the 1,200 ms budget;
+  10,000 entries 4,092 ms; final state, journal and applied bytes identical.
+  `cargo test --workspace --locked` 152 passed; clippy and fmt clean.
+  `BENCH-01`-`BENCH-03`, `BENCH-05` and `BENCH-06` remain open.
+- Slice 4-5 remain open.

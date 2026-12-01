@@ -38,6 +38,11 @@ idempotency and conflict contract.
 - **WHEN** a replay entry produces a state above the accepted limit
 - **THEN** the journal is rejected with the limit contract and the input state is unchanged
 
+#### Scenario: Large applied ledger
+
+- **WHEN** a journal has 1,000 applied records
+- **THEN** replay meets the ADR 0006 1,000-entry budget and returns the same state, journal and ledger bytes as the per-command derivation
+
 ### Requirement: Unsupported identities cannot bypass validation
 
 A graph identity outside the supported collation set SHALL reject the command

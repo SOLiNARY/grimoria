@@ -192,6 +192,18 @@ Budgets are ADR 0006 exactly; this change does not modify them.
 - No parsed-state handles, delta transport or a new engine API without a
   separate owner-approved ADR.
 
+### Replay working ledger (owner-approved 2026-12-02)
+
+Replay keeps the growing applied ledger and journal entries in an internal
+accumulator beside a lean gameplay state. Each command clones and serializes
+only the gameplay state; the external `Value` state, its field order, journal
+bytes and identities are materialized once at the end. Per-record serialized
+length, node count, depth and largest collection are maintained incrementally,
+so the intermediate and final limit checks reject exactly the states the
+assembled state would reject. The working representation is not persisted and
+does not change `pg.game.v4`, the ledger, validation or the wire contract. No
+structural sharing inside `Value` is introduced.
+
 ### Benchmark contract
 
 - Budgets use the exact ADR 0006 units: ms, MB and KB.

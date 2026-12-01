@@ -6,7 +6,7 @@
 
 use std::collections::HashSet;
 
-use grimoria_wire::{Limits, Operation, Value, WIRE_VERSION, WireError, Wtf16};
+use grimoria_wire::{Limits, Operation, Value, ValueShape, WIRE_VERSION, WireError, Wtf16};
 
 use crate::effects::{CYCLIC_EFFECT_DEPENDENCY, GraphResult, effect_graph, state_at};
 use crate::kernel::ExecutionContext;
@@ -532,7 +532,7 @@ fn validate_prepared(state: &State, prepared: &PreparedCommand) -> Value {
             ("idempotent", Value::Bool(true)),
         ]);
     }
-    match run_draft(state, prepared) {
+    match run_draft(state, prepared, &draft_fits) {
         Ok(draft) => object(vec![
             ("status", string("allowed")),
             ("id", Value::String(prepared.id.clone())),
@@ -599,7 +599,7 @@ fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
             ("future", future_of(state, &stored.follow_up)),
         ]);
     }
-    match run_draft(state, prepared) {
+    match run_draft(state, prepared, &draft_fits) {
         Ok(draft) => object(vec![
             ("status", string("allowed")),
             ("id", Value::String(prepared.id.clone())),
@@ -667,18 +667,27 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
 }
 
 /// Applies a command whose id the caller proved absent from the ledger.
-fn apply_prepared_fresh(state: &mut State, prepared: &PreparedCommand) -> Value {
+fn apply_prepared_replayed(
+    state: &mut State,
+    prepared: &PreparedCommand,
+    ledger: &mut ReplayLedger,
+) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(prepared, errors);
     }
     if let Some(effect_ids) = cycle_precondition(state) {
         return cyclic(prepared, effect_ids);
     }
-    commit_prepared(state, prepared)
+    commit_replayed(state, prepared, ledger)
 }
 
-/// Replay variant of [`apply`] that uses the precomputed ledger index.
-fn apply_fresh(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
+/// Replay variant of [`apply`] that keeps the ledger outside the draft.
+fn apply_replayed(
+    state: &mut State,
+    command: &Value,
+    inputs: &Inputs,
+    ledger: &mut ReplayLedger,
+) -> Value {
     let raw_type = entries(command)
         .and_then(|entries| text(field(entries, "type")))
         .and_then(|value| value.to_utf8().ok())
@@ -688,7 +697,7 @@ fn apply_fresh(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
             Ok(prepared) => prepared,
             Err(failure) => return command_rejection(command, &failure),
         };
-        return apply_prepared_fresh(state, &prepared);
+        return apply_prepared_replayed(state, &prepared, ledger);
     }
     let prepared = match prepare_envelope(command, inputs) {
         Ok(prepared) => prepared,
@@ -703,7 +712,63 @@ fn apply_fresh(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
     if let Err(failure) = validate_payload(&prepared) {
         return command_rejection(command, &failure);
     }
-    commit_prepared(state, &prepared)
+    commit_replayed(state, &prepared, ledger)
+}
+
+fn commit_replayed(
+    state: &mut State,
+    prepared: &PreparedCommand,
+    ledger: &mut ReplayLedger,
+) -> Value {
+    if ledger.applied.len() >= MAX_APPLIED_ENTRIES {
+        return applied_limit(prepared);
+    }
+    let fits = |draft: &State| {
+        if prepared.spec.reset_history {
+            draft_fits(draft)
+        } else {
+            ledger.draft_fits(draft)
+        }
+    };
+    let draft = match run_draft(state, prepared, &fits) {
+        Ok(draft) => draft,
+        Err(outcome) => return outcome_response(prepared, outcome),
+    };
+    let follow_up = draft.follow_up.clone();
+    let candidate = draft.state;
+    if prepared.spec.reset_history {
+        ledger.replace_applied(candidate.get("applied"));
+    }
+    ledger.push_applied(prepared.id.clone(), applied_record(prepared, &follow_up));
+    if prepared.spec.reset_history {
+        ledger.reset_journal(&candidate);
+    } else {
+        let coalesce = ledger.should_coalesce(prepared);
+        ledger.push_journal(journal_record(prepared), coalesce);
+    }
+    if let Some(reason) = ledger.state_error(&candidate) {
+        return limit_response(prepared, reason);
+    }
+    let response = object(vec![
+        ("status", string("allowed")),
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        ("at", Value::String(prepared.at_iso.clone())),
+        ("result", draft.result),
+        ("followUp", follow_up),
+        ("events", Value::Array(draft.events)),
+        ("changes", draft.changes),
+        ("undoable", Value::Bool(prepared.spec.undoable)),
+        ("resetHistory", Value::Bool(prepared.spec.reset_history)),
+    ]);
+    if let Some(reason) = ledger.response_error(&response, &candidate) {
+        return limit_response(prepared, reason);
+    }
+    *state = candidate;
+    if prepared.spec.reset_history {
+        state.set("journal", ledger.journal_value());
+    }
+    response
 }
 
 fn commit_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
@@ -714,7 +779,7 @@ fn commit_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
     if applied >= MAX_APPLIED_ENTRIES {
         return applied_limit(prepared);
     }
-    let draft = match run_draft(state, prepared) {
+    let draft = match run_draft(state, prepared, &draft_fits) {
         Ok(draft) => draft,
         Err(outcome) => return outcome_response(prepared, outcome),
     };
@@ -859,6 +924,371 @@ fn final_response_json_error(response: &Value, state: &State) -> Option<String> 
     None
 }
 
+/// Grows the applied ledger and journal beside the gameplay draft during
+/// replay, so each command clones and serializes only the gameplay state.
+struct ReplayLedger {
+    applied: Vec<(Wtf16, Value)>,
+    applied_body: usize,
+    applied_nodes: usize,
+    applied_depth: usize,
+    applied_collection: usize,
+    entries: Vec<Value>,
+    entries_body: usize,
+    entries_nodes: usize,
+    entries_depth: usize,
+    entries_collection: usize,
+    base: Value,
+    base_shape: ValueShape,
+    base_len: usize,
+    known: HashSet<Wtf16>,
+    applied_ids: HashSet<Wtf16>,
+}
+
+impl ReplayLedger {
+    fn new(applied: Value, base: Value) -> Self {
+        let mut ledger = Self {
+            applied: Vec::new(),
+            applied_body: 0,
+            applied_nodes: 0,
+            applied_depth: 0,
+            applied_collection: 0,
+            entries: Vec::new(),
+            entries_body: 0,
+            entries_nodes: 0,
+            entries_depth: 0,
+            entries_collection: 0,
+            base_shape: base.shape(),
+            base_len: base.to_wire().len(),
+            base,
+            known: HashSet::new(),
+            applied_ids: HashSet::new(),
+        };
+        if let Value::Object(list) = applied {
+            for (id, entry) in list {
+                ledger.push_applied(id, entry);
+            }
+        }
+        ledger
+    }
+
+    fn push_applied(&mut self, id: Wtf16, entry: Value) {
+        self.push_applied_record(id, entry, true);
+    }
+
+    fn push_applied_record(&mut self, id: Wtf16, entry: Value, remember: bool) {
+        let shape = entry.shape();
+        let len = entry.to_wire().len();
+        if let Some(index) = self.applied.iter().position(|(name, _)| name == &id) {
+            self.applied_body = self.applied_body - self.applied[index].1.to_wire().len() + len;
+            self.applied[index].1 = entry;
+            self.recompute_applied();
+        } else {
+            let key_len = Value::String(id.clone()).to_wire().len();
+            if !self.applied.is_empty() {
+                self.applied_body += 1;
+            }
+            self.applied_body += key_len + 1 + len;
+            self.applied_nodes += shape.nodes;
+            self.applied_depth = self.applied_depth.max(shape.max_depth);
+            self.applied_collection = self.applied_collection.max(shape.max_collection);
+            self.applied.push((id.clone(), entry));
+        }
+        self.applied_ids.insert(id.clone());
+        if remember {
+            self.known.insert(id);
+        }
+    }
+
+    fn recompute_applied(&mut self) {
+        self.applied_body = 0;
+        self.applied_nodes = 0;
+        self.applied_depth = 0;
+        self.applied_collection = 0;
+        for (index, (_, entry)) in self.applied.iter().enumerate() {
+            let shape = entry.shape();
+            let key_len = Value::String(self.applied[index].0.clone()).to_wire().len();
+            if index > 0 {
+                self.applied_body += 1;
+            }
+            self.applied_body += key_len + 1 + entry.to_wire().len();
+            self.applied_nodes += shape.nodes;
+            self.applied_depth = self.applied_depth.max(shape.max_depth);
+            self.applied_collection = self.applied_collection.max(shape.max_collection);
+        }
+    }
+
+    fn applied_len(&self) -> usize {
+        2 + self.applied_body
+    }
+
+    fn applied_shape(&self) -> ValueShape {
+        ValueShape {
+            nodes: 1 + self.applied_nodes,
+            max_depth: if self.applied.is_empty() {
+                0
+            } else {
+                1 + self.applied_depth
+            },
+            max_collection: self.applied_collection.max(self.applied.len()),
+        }
+    }
+
+    fn entries_len(&self) -> usize {
+        2 + self.entries_body
+    }
+
+    fn entries_shape(&self) -> ValueShape {
+        ValueShape {
+            nodes: 1 + self.entries_nodes,
+            max_depth: if self.entries.is_empty() {
+                0
+            } else {
+                1 + self.entries_depth
+            },
+            max_collection: self.entries_collection.max(self.entries.len()),
+        }
+    }
+
+    fn journal_len(&self) -> usize {
+        20 + self.base_len + self.entries_len()
+    }
+
+    fn journal_shape(&self) -> ValueShape {
+        let entries = self.entries_shape();
+        ValueShape {
+            nodes: 1 + self.base_shape.nodes + entries.nodes,
+            max_depth: (1 + self.base_shape.max_depth).max(1 + entries.max_depth),
+            max_collection: 2
+                .max(self.base_shape.max_collection)
+                .max(entries.max_collection),
+        }
+    }
+
+    fn should_coalesce(&self, prepared: &PreparedCommand) -> bool {
+        coalesces_with_last(self.entries.last(), prepared)
+    }
+
+    fn push_journal(&mut self, entry: Value, coalesce: bool) {
+        let shape = entry.shape();
+        let len = entry.to_wire().len();
+        if coalesce && let Some(last) = self.entries.last_mut() {
+            let old_len = last.to_wire().len();
+            let old_shape = last.shape();
+            self.entries_body = self.entries_body - old_len + len;
+            *last = entry;
+            if old_shape != shape {
+                self.recompute_entries();
+            }
+            return;
+        }
+        if !self.entries.is_empty() {
+            self.entries_body += 1;
+        }
+        self.entries_body += len;
+        self.entries_nodes += shape.nodes;
+        self.entries_depth = self.entries_depth.max(shape.max_depth);
+        self.entries_collection = self.entries_collection.max(shape.max_collection);
+        self.entries.push(entry);
+    }
+
+    fn recompute_entries(&mut self) {
+        self.entries_body = 0;
+        self.entries_nodes = 0;
+        self.entries_depth = 0;
+        self.entries_collection = 0;
+        for (index, entry) in self.entries.iter().enumerate() {
+            let shape = entry.shape();
+            if index > 0 {
+                self.entries_body += 1;
+            }
+            self.entries_body += entry.to_wire().len();
+            self.entries_nodes += shape.nodes;
+            self.entries_depth = self.entries_depth.max(shape.max_depth);
+            self.entries_collection = self.entries_collection.max(shape.max_collection);
+        }
+    }
+
+    fn replace_applied(&mut self, applied: Option<&Value>) {
+        self.applied.clear();
+        self.applied_body = 0;
+        self.applied_nodes = 0;
+        self.applied_depth = 0;
+        self.applied_collection = 0;
+        self.applied_ids.clear();
+        if let Some(Value::Object(list)) = applied {
+            for (id, entry) in list {
+                self.push_applied_record(id.clone(), entry.clone(), false);
+            }
+        }
+    }
+
+    fn reset_journal(&mut self, lean: &State) {
+        let mut base = lean.clone();
+        base.set("applied", Value::Object(self.applied.clone()));
+        base.remove("journal");
+        self.base = base.to_value();
+        self.base_shape = self.base.shape();
+        self.base_len = self.base.to_wire().len();
+        self.entries.clear();
+        self.entries_body = 0;
+        self.entries_nodes = 0;
+        self.entries_depth = 0;
+        self.entries_collection = 0;
+    }
+
+    fn journal_value(&self) -> Value {
+        object(vec![
+            ("base", self.base.clone()),
+            ("entries", Value::Array(self.entries.clone())),
+        ])
+    }
+
+    fn assemble(&self, lean: &State) -> State {
+        let mut full = lean.clone();
+        full.set("applied", Value::Object(self.applied.clone()));
+        full.set("journal", self.journal_value());
+        full
+    }
+
+    fn into_state(self, lean: State) -> State {
+        let journal = self.journal_value();
+        let mut full = lean;
+        full.set("applied", Value::Object(self.applied));
+        full.set("journal", journal);
+        full
+    }
+
+    fn composed_len(&self, state: &State) -> usize {
+        let total = state.to_json().len();
+        let applied = state
+            .get("applied")
+            .map_or(0, |value| value.to_wire().len());
+        let journal = state
+            .get("journal")
+            .map_or(0, |value| value.to_wire().len());
+        total - applied - journal + self.applied_len() + self.journal_len()
+    }
+
+    fn composed_shape(&self, lean: &State) -> ValueShape {
+        let top = entries(lean.value()).unwrap_or(&[]);
+        let mut shape = ValueShape {
+            nodes: 1,
+            max_depth: 0,
+            max_collection: top.len(),
+        };
+        for (name, value) in top {
+            let child = match name.to_utf8().as_deref() {
+                Ok("applied") => self.applied_shape(),
+                Ok("journal") => self.journal_shape(),
+                _ => value.shape(),
+            };
+            shape.nodes += child.nodes;
+            shape.max_depth = shape.max_depth.max(1 + child.max_depth);
+            shape.max_collection = shape.max_collection.max(child.max_collection);
+        }
+        shape
+    }
+
+    fn limit_error(shape: ValueShape, limits: &Limits) -> Option<WireError> {
+        if shape.max_depth > limits.max_depth {
+            return Some(WireError::Limit {
+                kind: "depth",
+                max: limits.max_depth,
+                actual: shape.max_depth,
+            });
+        }
+        if shape.nodes > limits.max_nodes {
+            return Some(WireError::Limit {
+                kind: "nodes",
+                max: limits.max_nodes,
+                actual: shape.nodes,
+            });
+        }
+        if shape.max_collection > limits.max_collection_entries {
+            return Some(WireError::Limit {
+                kind: "collection-entries",
+                max: limits.max_collection_entries,
+                actual: shape.max_collection,
+            });
+        }
+        None
+    }
+
+    fn draft_fits(&self, draft: &State) -> bool {
+        self.composed_len(draft) <= MAX_STATE_BYTES
+    }
+
+    fn state_error(&self, lean: &State) -> Option<String> {
+        if self.composed_len(lean) > MAX_FINAL_STATE_BYTES {
+            return Some(format!(
+                "Final state exceeds the {MAX_FINAL_STATE_BYTES}-byte limit; the command was not committed."
+            ));
+        }
+        let limits = Limits::default();
+        Self::limit_error(self.composed_shape(lean), &limits)
+            .map(|error| format!("Final state violates the accepted parser limits: {error}"))
+    }
+
+    fn response_error(&self, response: &Value, lean: &State) -> Option<String> {
+        let limits = Limits::default();
+        let size = response.to_wire().len() + self.composed_len(lean) + 20;
+        if size > MAX_RESPONSE_BYTES {
+            return Some(format!(
+                "Response exceeds the {MAX_RESPONSE_BYTES}-byte limit; the command was not committed."
+            ));
+        }
+        let response_shape = response.shape();
+        if let Some(error) = Self::limit_error(response_shape, &limits) {
+            return Some(format!(
+                "Response violates the accepted parser limits: {error}"
+            ));
+        }
+        let state_shape = self.composed_shape(lean);
+        if let Some(error) = Self::limit_error(state_shape, &limits) {
+            return Some(format!(
+                "Response violates the accepted parser limits: {error}"
+            ));
+        }
+        let nodes = response_shape.nodes + state_shape.nodes + 1;
+        if nodes > limits.max_nodes {
+            return Some(format!(
+                "Response violates the accepted parser limits: {}",
+                WireError::Limit {
+                    kind: "nodes",
+                    max: limits.max_nodes,
+                    actual: nodes
+                }
+            ));
+        }
+        let depth = response_shape.max_depth.max(state_shape.max_depth) + 1;
+        if depth > limits.max_depth {
+            return Some(format!(
+                "Response violates the accepted parser limits: {}",
+                WireError::Limit {
+                    kind: "depth",
+                    max: limits.max_depth,
+                    actual: depth
+                }
+            ));
+        }
+        let collection = response_shape
+            .max_collection
+            .max(state_shape.max_collection)
+            .max(2);
+        if collection > limits.max_collection_entries {
+            return Some(format!(
+                "Response violates the accepted parser limits: {}",
+                WireError::Limit {
+                    kind: "collection-entries",
+                    max: limits.max_collection_entries,
+                    actual: collection
+                }
+            ));
+        }
+        None
+    }
+}
+
 /// Replays a journal made only of `setNotes` entries.
 pub fn replay(state: &mut State) -> Value {
     if let Some(errors) = journal_state_errors(state) {
@@ -921,20 +1351,20 @@ pub fn replay(state: &mut State) -> Value {
     if let Some(effect_ids) = cycle_precondition(&base) {
         return journal_cycle_error(effect_ids);
     }
-    let mut current = base.clone();
-    if matches!(current.get("applied"), None | Some(Value::Null)) {
-        current.set("applied", Value::Object(Vec::new()));
-    }
-    current.set("journal", Value::Object(Vec::new()));
-    let base_for_journal = base.to_value();
-    current.set(
+    let base_applied = match base.get("applied") {
+        Some(value @ Value::Object(_)) => value.clone(),
+        _ => Value::Object(Vec::new()),
+    };
+    let mut ledger = ReplayLedger::new(base_applied, base.to_value());
+    let mut lean = base.clone();
+    lean.set("applied", Value::Object(Vec::new()));
+    lean.set(
         "journal",
         object(vec![
-            ("base", base_for_journal),
+            ("base", Value::Null),
             ("entries", Value::Array(Vec::new())),
         ]),
     );
-    let mut known = command_ids(&current);
     let mut events = Vec::new();
     for entry in list {
         let entry_entries = entries(&entry).unwrap_or(&[]);
@@ -976,10 +1406,11 @@ pub fn replay(state: &mut State) -> Value {
             seed: Wtf16::from_utf8(""),
             id: entry_id.clone(),
         };
-        let result = if known.contains(&entry_id) {
-            apply(&mut current, &command, &inputs)
+        let result = if ledger.known.contains(&entry_id) && ledger.applied_ids.contains(&entry_id) {
+            let mut full = ledger.assemble(&lean);
+            apply(&mut full, &command, &inputs)
         } else {
-            apply_fresh(&mut current, &command, &inputs)
+            apply_replayed(&mut lean, &command, &inputs, &mut ledger)
         };
         if result_status(&result) != Some("allowed".to_string()) {
             let reason = text(field(entries(&result).unwrap_or(&[]), "reason"))
@@ -1007,9 +1438,9 @@ pub fn replay(state: &mut State) -> Value {
         if let Some(Value::Array(more)) = field(entries(&result).unwrap_or(&[]), "events") {
             events.extend(more.clone());
         }
-        known.insert(entry_id);
         let _ = &inputs.seed;
     }
+    let mut current = ledger.into_state(lean);
     place_journal(&mut current);
     if let Some(reason) = final_state_json_error(&current) {
         return journal_error("limit", &reason, None);
@@ -1034,7 +1465,15 @@ struct Draft {
     changes: Value,
 }
 
-fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, CommandOutcome> {
+fn draft_fits(draft: &State) -> bool {
+    draft.to_json().len() <= MAX_STATE_BYTES
+}
+
+fn run_draft(
+    state: &State,
+    prepared: &PreparedCommand,
+    fits: &dyn Fn(&State) -> bool,
+) -> Result<Draft, CommandOutcome> {
     let mut draft = state.clone();
     let mut context = ExecutionContext::new(
         prepared.id.clone(),
@@ -1057,7 +1496,7 @@ fn run_draft(state: &State, prepared: &PreparedCommand) -> Result<Draft, Command
     }
     let events = (prepared.spec.events)(state, &draft, prepared);
     let changes = summarize(state, &draft, &events);
-    if draft.to_json().len() > MAX_STATE_BYTES {
+    if !fits(&draft) {
         return Err(CommandOutcome::Rejected {
             reason: "State size exceeds the accepted limit.".to_string(),
             error_code: Some("limit"),
@@ -1097,31 +1536,6 @@ struct Stored {
     result: Value,
     follow_up: Value,
     undoable: bool,
-}
-
-fn command_ids(state: &State) -> HashSet<Wtf16> {
-    let mut ids = HashSet::new();
-    if let Some(applied) = state.get("applied").and_then(entries) {
-        for (name, _) in applied {
-            ids.insert(name.clone());
-        }
-    }
-    if let Some(list) = state
-        .get("journal")
-        .and_then(entries)
-        .and_then(|journal| field(journal, "entries"))
-        .and_then(|value| match value {
-            Value::Array(list) => Some(list),
-            _ => None,
-        })
-    {
-        for entry in list {
-            if let Some(id) = entries(entry).and_then(|fields| text(field(fields, "id"))) {
-                ids.insert(id);
-            }
-        }
-    }
-    ids
 }
 
 fn stored_command(state: &State, id: &Wtf16) -> Option<Stored> {
@@ -1176,8 +1590,8 @@ fn journal_base(state: &State) -> Option<&Value> {
     field(entries(state.get("journal")?)?, "base")
 }
 
-fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Value) {
-    let entry = object(vec![
+fn applied_record(prepared: &PreparedCommand, follow_up: &Value) -> Value {
+    object(vec![
         ("type", string(prepared.type_name)),
         ("at", Value::String(prepared.at_iso.clone())),
         (
@@ -1188,7 +1602,35 @@ fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Val
         ("followUp", follow_up.clone()),
         ("result", Value::Null),
         ("undoable", Value::Bool(prepared.spec.undoable)),
-    ]);
+    ])
+}
+
+fn journal_record(prepared: &PreparedCommand) -> Value {
+    object(vec![
+        ("id", Value::String(prepared.id.clone())),
+        ("type", string(prepared.type_name)),
+        ("payload", prepared.payload.clone()),
+        ("at", Value::String(prepared.at_iso.clone())),
+        (
+            "rulesetVersion",
+            Value::String(prepared.ruleset_version.clone()),
+        ),
+        ("fingerprint", Value::String(prepared.fingerprint.clone())),
+        ("undoable", Value::Bool(prepared.spec.undoable)),
+    ])
+}
+
+fn coalesces_with_last(list_last: Option<&Value>, prepared: &PreparedCommand) -> bool {
+    list_last.is_some_and(|last| {
+        let fields = entries(last).unwrap_or(&[]);
+        text(field(fields, "type")) == Some(Wtf16::from_utf8(prepared.type_name))
+            && matches!(field(fields, "undoable"), Some(Value::Bool(false)))
+            && !prepared.spec.undoable
+    })
+}
+
+fn record_applied(state: &mut State, prepared: &PreparedCommand, follow_up: &Value) {
+    let entry = applied_record(prepared, follow_up);
     if !matches!(state.get("applied"), Some(Value::Object(_))) {
         state.set("applied", Value::Object(Vec::new()));
     }
@@ -1255,24 +1697,8 @@ fn record_journal(state: &mut State, prepared: &PreparedCommand, base: Option<St
     let Value::Array(list) = &mut journal[list_slot].1 else {
         unreachable!("journal entries is an array");
     };
-    let entry = object(vec![
-        ("id", Value::String(prepared.id.clone())),
-        ("type", string(prepared.type_name)),
-        ("payload", prepared.payload.clone()),
-        ("at", Value::String(prepared.at_iso.clone())),
-        (
-            "rulesetVersion",
-            Value::String(prepared.ruleset_version.clone()),
-        ),
-        ("fingerprint", Value::String(prepared.fingerprint.clone())),
-        ("undoable", Value::Bool(prepared.spec.undoable)),
-    ]);
-    let coalesce = list.last().is_some_and(|last| {
-        let fields = entries(last).unwrap_or(&[]);
-        text(field(fields, "type")) == Some(Wtf16::from_utf8(prepared.type_name))
-            && matches!(field(fields, "undoable"), Some(Value::Bool(false)))
-            && !prepared.spec.undoable
-    });
+    let entry = journal_record(prepared);
+    let coalesce = coalesces_with_last(list.last(), prepared);
     if coalesce {
         *list.last_mut().unwrap() = entry;
     } else {
@@ -3714,5 +4140,357 @@ mod tests {
             sequential.get("notes").map(Value::to_legacy_canonical)
         );
         TEST_SPEC_OVERRIDE.with(|slot| *slot.borrow_mut() = None);
+    }
+
+    fn replay_inputs(id: &str) -> Inputs {
+        Inputs {
+            timestamp: Wtf16::from_utf8("2026-11-28T00:00:00.000Z"),
+            seed: Wtf16::from_utf8("seed"),
+            id: Wtf16::from_utf8(id),
+        }
+    }
+
+    fn ledger_entry(kind: &str) -> Value {
+        object(vec![
+            ("type", string(kind)),
+            ("at", string("2026-11-28T00:00:00.000Z")),
+            ("rulesetVersion", string(RULESET_VERSION)),
+            ("identity", string("00000000000000000000000000000000")),
+            ("followUp", Value::Null),
+            ("result", Value::Null),
+            ("undoable", Value::Bool(false)),
+        ])
+    }
+
+    fn applied_ids(state: &State) -> Vec<String> {
+        entries(state.get("applied").unwrap_or(&Value::Null))
+            .unwrap_or(&[])
+            .iter()
+            .map(|(id, _)| id.to_utf8().unwrap_or_default())
+            .collect()
+    }
+
+    fn journal_base_applied_ids(state: &State) -> Vec<String> {
+        let base = state
+            .get("journal")
+            .and_then(entries)
+            .and_then(|journal| field(journal, "base"))
+            .and_then(|base| State::from_value(base.clone()).ok());
+        match base {
+            Some(base) => applied_ids(&base),
+            None => Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_reset_history_entry_replaces_the_replayed_ledger() {
+        use crate::tb::setup::tests_support::game;
+
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let notes =
+            Value::parse(r#"{"id":"n1","type":"setNotes","payload":{"notes":"one"}}"#).unwrap();
+        let reset = Value::parse(r#"{"id":"ng","type":"newGame","payload":{"count":5}}"#).unwrap();
+        let notes_entry = journal_record(&prepare(&notes, &replay_inputs("n1")).unwrap());
+        let reset_entry = journal_record(&prepare(&reset, &replay_inputs("ng")).unwrap());
+        let mut state = base.clone();
+        state.set(
+            "journal",
+            object(vec![
+                ("base", base.to_value()),
+                ("entries", Value::Array(vec![notes_entry, reset_entry])),
+            ]),
+        );
+
+        let result = replay(&mut state);
+        assert_eq!(
+            result_field_bool(&result, "ok"),
+            Some(true),
+            "{}",
+            result.to_wire()
+        );
+        assert_eq!(applied_ids(&state), vec!["ng".to_string()]);
+        assert_eq!(journal_base_applied_ids(&state), vec!["ng".to_string()]);
+    }
+
+    #[test]
+    fn an_import_entry_adopts_the_imported_ledger() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        imported.set(
+            "applied",
+            object(vec![("zero-1", ledger_entry("setNotes"))]),
+        );
+        let save = object(vec![
+            ("format", string("pocket-grimoire")),
+            ("version", Value::Number(4.0)),
+            ("game", imported.to_value()),
+        ]);
+        let import = object(vec![
+            ("id", string("ig")),
+            ("type", string("importGame")),
+            (
+                "payload",
+                object(vec![(
+                    "text",
+                    Value::String(Wtf16::from_utf8(&save.to_wire())),
+                )]),
+            ),
+        ]);
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let notes =
+            Value::parse(r#"{"id":"n1","type":"setNotes","payload":{"notes":"one"}}"#).unwrap();
+        let notes_entry = journal_record(&prepare(&notes, &replay_inputs("n1")).unwrap());
+        let import_entry = journal_record(&prepare(&import, &replay_inputs("ig")).unwrap());
+        let mut state = base.clone();
+        state.set(
+            "journal",
+            object(vec![
+                ("base", base.to_value()),
+                ("entries", Value::Array(vec![notes_entry, import_entry])),
+            ]),
+        );
+
+        let result = replay(&mut state);
+        assert_eq!(
+            result_field_bool(&result, "ok"),
+            Some(true),
+            "{}",
+            result.to_wire()
+        );
+        let mut ids = applied_ids(&state);
+        ids.sort();
+        assert_eq!(ids, vec!["ig".to_string(), "zero-1".to_string()]);
+        let mut base_ids = journal_base_applied_ids(&state);
+        base_ids.sort();
+        assert_eq!(base_ids, ids);
+    }
+
+    fn import_command(id: &str, imported: &State) -> Value {
+        let save = object(vec![
+            ("format", string("pocket-grimoire")),
+            ("version", Value::Number(4.0)),
+            ("game", imported.to_value()),
+        ]);
+        object(vec![
+            ("id", string(id)),
+            ("type", string("importGame")),
+            (
+                "payload",
+                object(vec![(
+                    "text",
+                    Value::String(Wtf16::from_utf8(&save.to_wire())),
+                )]),
+            ),
+        ])
+    }
+
+    fn replay_state_with_entries(base: &State, entries: Vec<Value>) -> State {
+        let mut state = base.clone();
+        state.set(
+            "journal",
+            object(vec![
+                ("base", base.to_value()),
+                ("entries", Value::Array(entries)),
+            ]),
+        );
+        let result = replay(&mut state);
+        assert_eq!(
+            result_field_bool(&result, "ok"),
+            Some(true),
+            "{}",
+            result.to_wire()
+        );
+        state
+    }
+
+    fn applied_record_type(state: &State, id: &str) -> Option<String> {
+        let (_, record) = entries(state.get("applied").unwrap_or(&Value::Null))?
+            .iter()
+            .find(|(name, _)| name.to_utf8().as_deref() == Ok(id))?;
+        text(field(entries(record)?, "type")).and_then(|value| value.to_utf8().ok())
+    }
+
+    fn padded_ledger_entry(pad: &str) -> Value {
+        let mut record = ledger_entry("imported-marker");
+        if let Value::Object(fields) = &mut record
+            && let Some((_, slot)) = fields
+                .iter_mut()
+                .find(|(name, _)| name.to_utf8().as_deref() == Ok("followUp"))
+        {
+            *slot = object(vec![("pad", Value::String(Wtf16::from_utf8(pad)))]);
+        }
+        record
+    }
+
+    #[test]
+    fn a_reset_discards_a_large_ledger_without_a_size_rejection() {
+        use crate::tb::setup::tests_support::game;
+
+        let pad = "x".repeat(200);
+        let applied = (0..8_500)
+            .map(|index| {
+                (
+                    field_key(&format!("old-{index}")),
+                    padded_ledger_entry(&pad),
+                )
+            })
+            .collect::<Vec<_>>();
+        let mut base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        base.set("applied", Value::Object(applied));
+        let reset = Value::parse(r#"{"id":"ng","type":"newGame","payload":{"count":5}}"#).unwrap();
+        let reset_entry = journal_record(&prepare(&reset, &replay_inputs("ng")).unwrap());
+        let state = replay_state_with_entries(&base, vec![reset_entry]);
+
+        assert_eq!(applied_ids(&state), vec!["ng".to_string()]);
+        assert!(state.to_json().len() < 100_000);
+    }
+
+    #[test]
+    fn an_imported_ledger_counts_once_in_the_final_size() {
+        use crate::tb::setup::tests_support::game;
+
+        let pad = "x".repeat(200);
+        let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let applied = (0..8_500)
+            .map(|index| {
+                (
+                    field_key(&format!("old-{index}")),
+                    padded_ledger_entry(&pad),
+                )
+            })
+            .collect::<Vec<_>>();
+        imported.set("applied", Value::Object(applied));
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let import = import_command("ig", &imported);
+        let entry = journal_record(&prepare(&import, &replay_inputs("ig")).unwrap());
+        let state = replay_state_with_entries(&base, vec![entry]);
+
+        assert_eq!(applied_ids(&state).len(), 8_501);
+        assert!(state.to_json().len() < 8_388_608);
+    }
+
+    #[test]
+    fn a_reset_entry_replaces_a_colliding_imported_ledger_id() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        imported.set(
+            "applied",
+            object(vec![("ig", ledger_entry("imported-marker"))]),
+        );
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let import = import_command("ig", &imported);
+        let entry = journal_record(&prepare(&import, &replay_inputs("ig")).unwrap());
+        let state = replay_state_with_entries(&base, vec![entry]);
+
+        assert_eq!(applied_ids(&state), vec!["ig".to_string()]);
+        assert_eq!(
+            applied_record_type(&state, "ig").as_deref(),
+            Some("importGame")
+        );
+        assert!(Value::parse(&state.to_json()).is_ok());
+    }
+
+    #[test]
+    fn a_later_entry_replaces_an_imported_ledger_id() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut imported = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        imported.set(
+            "applied",
+            object(vec![("zero-1", ledger_entry("imported-marker"))]),
+        );
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let import = import_command("ig", &imported);
+        let import_entry = journal_record(&prepare(&import, &replay_inputs("ig")).unwrap());
+        let notes =
+            Value::parse(r#"{"id":"zero-1","type":"setNotes","payload":{"notes":"later"}}"#)
+                .unwrap();
+        let notes_entry = journal_record(&prepare(&notes, &replay_inputs("zero-1")).unwrap());
+        let state = replay_state_with_entries(&base, vec![import_entry, notes_entry]);
+
+        let mut ids = applied_ids(&state);
+        ids.sort();
+        assert_eq!(ids, vec!["ig".to_string(), "zero-1".to_string()]);
+        assert_eq!(
+            applied_record_type(&state, "zero-1").as_deref(),
+            Some("setNotes")
+        );
+    }
+
+    #[test]
+    fn a_known_id_dropped_by_a_reset_can_be_reused() {
+        use crate::tb::setup::tests_support::game;
+
+        let reused =
+            Value::parse(r#"{"id":"old-1","type":"setNotes","payload":{"notes":"two"}}"#).unwrap();
+        let reused_prepared = prepare(&reused, &replay_inputs("old-1")).unwrap();
+        let base_record = object(vec![
+            ("type", string("setNotes")),
+            ("at", string("2026-11-28T00:00:00.000Z")),
+            ("rulesetVersion", string(RULESET_VERSION)),
+            ("identity", Value::String(reused_prepared.identity.clone())),
+            ("followUp", Value::Null),
+            ("result", Value::Null),
+            ("undoable", Value::Bool(false)),
+        ]);
+        let mut base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        base.set("applied", object(vec![("old-1", base_record)]));
+        let reset = Value::parse(r#"{"id":"ng","type":"newGame","payload":{"count":5}}"#).unwrap();
+        let reset_entry = journal_record(&prepare(&reset, &replay_inputs("ng")).unwrap());
+        let reused_entry = journal_record(&reused_prepared);
+        let state = replay_state_with_entries(&base, vec![reset_entry, reused_entry]);
+
+        let mut ids = applied_ids(&state);
+        ids.sort();
+        assert_eq!(ids, vec!["ng".to_string(), "old-1".to_string()]);
+        assert_eq!(
+            applied_record_type(&state, "old-1").as_deref(),
+            Some("setNotes")
+        );
+    }
+
+    #[test]
+    fn the_split_ledger_metrics_match_the_assembled_state() {
+        let mut lean = state();
+        lean.set("applied", Value::Object(Vec::new()));
+        lean.set(
+            "journal",
+            object(vec![
+                ("base", Value::Null),
+                ("entries", Value::Array(Vec::new())),
+            ]),
+        );
+        let mut ledger = ReplayLedger::new(
+            Value::Object(Vec::new()),
+            object(vec![("v", Value::Number(4.0)), ("phase", string("day"))]),
+        );
+        let journal_entry = object(vec![
+            ("id", string("entry-1")),
+            ("type", string("setNotes")),
+            ("payload", object(vec![("notes", string("note"))])),
+            ("at", string("2026-11-28T00:00:00.000Z")),
+            ("rulesetVersion", string("tb-bmr-snv-2026-11-24")),
+            ("fingerprint", string("{}")),
+            ("undoable", Value::Bool(false)),
+        ]);
+        ledger.push_journal(journal_entry.clone(), false);
+        ledger.push_journal(journal_entry, true);
+        ledger.push_applied(
+            Wtf16::from_utf8("entry-1"),
+            object(vec![
+                ("type", string("setNotes")),
+                ("undoable", Value::Bool(false)),
+            ]),
+        );
+        let assembled = ledger.assemble(&lean);
+        assert_eq!(ledger.composed_len(&lean), assembled.to_json().len());
+        assert_eq!(ledger.composed_shape(&lean), assembled.value().shape());
+        assert_eq!(
+            ledger.applied_len(),
+            Value::Object(ledger.applied.clone()).to_wire().len()
+        );
+        assert_eq!(ledger.journal_len(), ledger.journal_value().to_wire().len());
     }
 }

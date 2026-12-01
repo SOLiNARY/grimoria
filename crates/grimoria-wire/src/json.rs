@@ -133,11 +133,12 @@ impl Default for Limits {
     }
 }
 
-/// Node count and depth of one value tree.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Node count, depth and largest collection of one value tree.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ValueShape {
     pub nodes: usize,
     pub max_depth: usize,
+    pub max_collection: usize,
 }
 
 impl Value {
@@ -150,8 +151,27 @@ impl Value {
     pub fn check_limits(&self, limits: &Limits) -> Result<ValueShape, WireError> {
         let mut nodes = 0;
         let mut max_depth = 0;
-        check_limits_at(self, 0, limits, &mut nodes, &mut max_depth)?;
-        Ok(ValueShape { nodes, max_depth })
+        let mut max_collection = 0;
+        check_limits_at(
+            self,
+            0,
+            limits,
+            &mut nodes,
+            &mut max_depth,
+            &mut max_collection,
+        )?;
+        Ok(ValueShape {
+            nodes,
+            max_depth,
+            max_collection,
+        })
+    }
+
+    /// Measures this value without enforcing any limit.
+    pub fn shape(&self) -> ValueShape {
+        let mut shape = ValueShape::default();
+        shape_at(self, 0, &mut shape);
+        shape
     }
 
     /// Parses strict JSON. Duplicate keys and non-finite numbers are rejected.
@@ -487,6 +507,7 @@ fn check_limits_at(
     limits: &Limits,
     nodes: &mut usize,
     max_depth: &mut usize,
+    max_collection: &mut usize,
 ) -> Result<(), WireError> {
     if depth > limits.max_depth {
         return Err(WireError::Limit {
@@ -508,6 +529,7 @@ fn check_limits_at(
     }
     match value {
         Value::Array(items) => {
+            *max_collection = (*max_collection).max(items.len());
             for (index, item) in items.iter().enumerate() {
                 if index >= limits.max_collection_entries {
                     return Err(WireError::Limit {
@@ -516,10 +538,11 @@ fn check_limits_at(
                         actual: index + 1,
                     });
                 }
-                check_limits_at(item, depth + 1, limits, nodes, max_depth)?;
+                check_limits_at(item, depth + 1, limits, nodes, max_depth, max_collection)?;
             }
         }
         Value::Object(entries) => {
+            *max_collection = (*max_collection).max(entries.len());
             for (index, (_, item)) in entries.iter().enumerate() {
                 if index >= limits.max_collection_entries {
                     return Err(WireError::Limit {
@@ -528,12 +551,32 @@ fn check_limits_at(
                         actual: index + 1,
                     });
                 }
-                check_limits_at(item, depth + 1, limits, nodes, max_depth)?;
+                check_limits_at(item, depth + 1, limits, nodes, max_depth, max_collection)?;
             }
         }
         Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
     }
     Ok(())
+}
+
+fn shape_at(value: &Value, depth: usize, shape: &mut ValueShape) {
+    shape.nodes += 1;
+    shape.max_depth = shape.max_depth.max(depth);
+    match value {
+        Value::Array(items) => {
+            shape.max_collection = shape.max_collection.max(items.len());
+            for item in items {
+                shape_at(item, depth + 1, shape);
+            }
+        }
+        Value::Object(entries) => {
+            shape.max_collection = shape.max_collection.max(entries.len());
+            for (_, item) in entries {
+                shape_at(item, depth + 1, shape);
+            }
+        }
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => {}
+    }
 }
 
 fn write_value(output: &mut String, value: &Value, canonical: bool) {

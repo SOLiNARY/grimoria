@@ -548,6 +548,33 @@ The recorded ADR baseline (2.97 s native, 2.13 s WASM) used a state file with a
 different timestamp width, so it is not the comparison row. The comparison uses
 the parent binary and the same input file.
 
+**Replay working ledger (owner-approved, 2026-12-02):** replay keeps the applied
+ledger and journal entries in an internal accumulator beside a lean gameplay
+state, and materializes the external `Value` once at the end. Serialized length,
+node count, depth and largest collection are accumulated per record, so every
+intermediate and final limit decision matches the assembled state. The composed
+length subtracts the state's actual applied and journal serialized lengths, so
+an imported ledger counts once, and a reset replaces the lean journal with the
+reset journal before the next command. A reset command's pre-commit draft check
+measures the replaced draft alone, matching the per-command path that discards
+the old ledger. A `resetHistory` command adopts the candidate state's applied
+ledger before recording its own entry, exactly like the per-command path: a
+colliding reset id replaces the adopted slot, and a later entry reusing a base
+applied id that the reset dropped applies fresh. `newGame` and `importGame`
+replay regressions assert the resulting `state.applied` and
+`journal.base.applied` for all three cases, plus a reset over an 8,500-record
+ledger.
+
+| Workload | Before the split | After the split | Result |
+| --- | ---: | ---: | --- |
+| replay 1,000 (median / p95) | 4,940 / 5,037 ms | 346 / 359 ms | 14.3x; budget 1,200 ms **PASS** |
+| replay 10,000 | did not complete in 600 s | 4,092 ms | near-linear |
+| final state bytes | 209,983 | 209,983 | identical |
+| journal / applied entries | 1 / 1,000 | 1 / 1,000 | identical |
+
+The 10,000-entry row is reported for shape only; ADR 0006 has no budget for it
+(`BENCH-07`). No budget value changed.
+
 **Budget verdict:** Slice 3 changed replay, the effect graph and the cascade
 only. These rows remain explicit blockers; no budget value was relaxed:
 
@@ -556,23 +583,20 @@ only. These rows remain explicit blockers; no budget value was relaxed:
 | BENCH-01 apply p95 | 3.711 ms | 1.50 ms | FAIL (baseline, not re-measured) |
 | BENCH-02 preview p95 | 0.478 ms | 0.15 ms | FAIL (baseline, not re-measured) |
 | BENCH-03 idempotent p95 | 0.603 ms | 0.02 ms | FAIL (baseline, not re-measured) |
-| BENCH-04 replay 1,000 p95 | 4,356 ms | 1,200 ms | FAIL; 1.92-2.01x faster than the parent |
+| BENCH-04 replay 1,000 p95 | 359 ms after the ledger split | 1,200 ms | **PASS** |
 | BENCH-05 legacy 18-entry journal | 8.239 ms TS | 6.0 ms | FAIL in TS; Rust UNVERIFIED |
 | BENCH-06 allocated WASM memory | 53.09 MB | 16 MB | FAIL (baseline, not re-measured) |
 
 `BENCH-07` has no budget; `BENCH-08` passes. WASM is not measured on this host
 because `wasm-bindgen` 0.2.130 is absent; CI runs the wasm32 tests.
 
-**Remediation plan (owner approval required):** for `BENCH-04`, split the
-applied ledger and journal from the gameplay draft during replay and maintain
-incremental serialized-size, node-count and depth aggregates per ledger record.
-That removes the growing deep clone and keeps the exact limit contract.
-Structural sharing inside `Value` is the alternative but changes the frozen wire
-value type. `BENCH-01`-`BENCH-03` need the same per-command copy and limit-cost
-work with a measured re-run; `BENCH-05` needs a WASM run of the committed
-journal; `BENCH-06` needs an allocation pass.
+**Remediation status:** `BENCH-04` is met by the ledger split. `BENCH-01`-
+`BENCH-03` (apply, preview, idempotent reuse) still need the per-command copy and
+limit-cost work with a measured WASM re-run; `BENCH-05` needs a WASM run of the
+committed 18-entry journal; `BENCH-06` needs an allocation pass and a WASM
+measurement. No budget is relaxed and no failing row is counted as passed.
 
-**Commands:** `cargo test --workspace --locked` 151 passed (103 domain, 27
+**Commands:** `cargo test --workspace --locked` 152 passed (104 domain, 27
 wire, 15 persistence, 6 conformance and wasm); `cargo clippy --workspace
 --all-targets -- -D warnings` clean;
 `cargo fmt --all --check` clean; native `engine-native-bench --op replay`
