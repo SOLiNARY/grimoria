@@ -260,3 +260,73 @@ This ADR is implemented in Phase 0 by an empty five-crate workspace, the
 versioned boundary inventory, the graph check, the benchmark harness/baseline
 and CI jobs. It adds no Rust gameplay, no WASM loading in production, no adapter
 change and no role migration.
+
+## Amendment 1: session state handle (2026-12-02)
+
+Status: accepted by the owner on 2026-12-02. Supersedes the stateless
+full-state call shape for the production adapter only.
+
+**Context.** The hardening evidence measures apply, preview and idempotent
+reuse against the budgets on the ADR workload state (112,695 bytes, 501 applied
+records). The stateless call sends the full state; apply also returns it, so the
+JSON round-trip and the parse dominate the boundary time: apply 5.668 ms and
+idempotent reuse 0.597 ms p95 against 1.50 ms and 0.02 ms. Native Rust apply on
+the same workload is 4.856 ms, which is already over the apply budget: the
+domain also clones, serializes, canonicalizes and scans the ledger per command.
+The handle removes the boundary cost; the domain fast path is a separate
+required task.
+
+**Decision.** The production adapter owns an opaque session state handle in the
+WASM module. The handle is a separate surface: every handle call carries a
+checked `handleVersion` (`1`) and a mismatch is a stable `handle-version`
+failure; the version-1 stateless envelope, schema, fixtures and pinned
+assertions stay unchanged. The boundary exposes:
+
+- `open_state(stateJson)` parses the state and applies the parser and state-size
+  limits. Structural and unsupported-domain checks stay per command, exactly as
+  in the stateless path, so the differential compares command results rather
+  than failing at open. It stores the state and returns `{ ok: true, handle }`.
+  A parse or limit failure returns `{ ok: false, category, error, errors? }`
+  with the stateless parser code. No digest is part of the contract.
+- `apply`, `preview` and `validate` take the handle, the command and the inputs,
+  and return the command result, events and changes. They do not return the
+  full state.
+- `export_state(handle)` returns the state JSON for saves, undo/redo snapshots
+  and rollback; `close_state(handle)` releases the parsed state and returns
+  `closed: true|false`. Close is the only operation that is idempotent for an
+  unknown id.
+- Read-model queries and the two projections take the handle and return only
+  their projection when Phase 7 implements them.
+
+The stateless string operations remain for the conformance differential and the
+legacy journal harness. They are conformance diagnostics, not the production
+path.
+
+**Invariants.**
+
+- A failed command leaves the handle state and the ledger unchanged. The lean
+  commit is transactional: final and response limit checks run before the
+  ledger mutation, or the ledger and applied index are restored on rejection.
+- Handle ids are per-table opaque integers. They are never persisted, never
+  appear in diagnostics or projections, and are not secrets.
+- The boundary cannot observe store identity, so it does not enforce one handle
+  per store. The adapter keeps one handle per store and closes before reopening
+  after import; that invariant is tested on the adapter side.
+- The adapter exports on save points and on unload. A save never stores a
+  handle id. `pg.game.v4`, journal compatibility and rollback do not depend on
+  handle lifetime.
+- The handle holds one parsed state; `close_state` releases it, and the JS
+  facade closes on unload and on a failed open.
+- The handle does not replace the domain fast path: the whole-state clone, the
+  full-state limit serializations, the canonical-hash recomputation when the
+  state is unchanged and the linear applied-ledger scan must be removed and
+  proven unchanged. The remaining once-per-transition canonical hash stays and
+  is measured in the per-phase profile.
+
+**Consequences.** The boundary inventory gains a `handles` section, and
+`contracts/engine-boundary.json` keeps `schemaVersion: 2`. Only handle rows gate
+cutover; stateless rows stay as conformance diagnostics with unchanged values.
+The store's persistence cost (export, JS parse, storage write) is reported as
+an end-to-end row with no budget; the engine does not require an export per
+command. The adapter implementation belongs to Phase 8; Phase 5H records the
+decision and the measurement plan only.
