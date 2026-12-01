@@ -94,14 +94,18 @@ BENCH-06, BENCH-07.
 Exit: each budget is met or remains an explicit blocker with measured evidence
 and a remediation plan. No budget is relaxed.
 
-Status (2026-12-02): `BENCH-04` is met. The owner-approved replay working-ledger
-split keeps the applied ledger and journal outside the cloned draft; native
-1,000-entry replay fell from 4,940 ms to 346 ms median (359 ms p95) against the
-1,200 ms budget, with identical state, journal and ledger bytes. The effect graph
-is 1.76x faster at 500 chained effects and the cascade uses a keyed heap.
-`BENCH-01`, `BENCH-02`, `BENCH-03`, `BENCH-05` and `BENCH-06` remain unmet or
-unverified with the measurements and remediation recorded in the register. WASM
-is unmeasured on this host (no `wasm-bindgen`); CI owns that row.
+Status (2026-12-02, WASM measured locally): `BENCH-04` and `BENCH-06` are met.
+The owner-approved replay working-ledger split keeps the applied ledger and
+journal outside the cloned draft; WASM 1,000-entry replay is 263 ms p95 (282 ms
+native) against the 1,200 ms budget, with identical state, journal and ledger
+bytes. The effect graph is 1.76x faster at 500 chained effects and the cascade
+uses a keyed heap. `BENCH-01` (apply 5.668 ms WASM), `BENCH-02` (preview 0.347 ms
+WASM) and `BENCH-03` (idempotent 0.597 ms WASM) remain failing on the full-state
+boundary round-trip and validation cost; `BENCH-05` (legacy 18-entry journal,
+14.19 ms WASM) remains failing at 2.4x budget. The measurements and remediation
+are recorded in the register. `BENCH-06` passes at the 1,000-entry budget
+workload; the 10,000-entry replay allocates 52.8 MB and is reported under
+`BENCH-07`.
 
 ## Slice 4 — verification (P1)
 

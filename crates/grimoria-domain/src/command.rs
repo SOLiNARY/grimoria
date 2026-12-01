@@ -574,9 +574,27 @@ pub fn preview(state: &State, command: &Value, inputs: &Inputs) -> Value {
     if let Err(failure) = validate_payload(&prepared) {
         return command_rejection(command, &failure);
     }
-    preview_prepared(state, &prepared)
+    preview_checked(state, &prepared)
 }
 
+fn preview_checked(state: &State, prepared: &PreparedCommand) -> Value {
+    match run_draft(state, prepared, &draft_fits) {
+        Ok(draft) => object(vec![
+            ("status", string("allowed")),
+            ("id", Value::String(prepared.id.clone())),
+            ("type", string(prepared.type_name)),
+            ("at", Value::String(prepared.at_iso.clone())),
+            ("result", draft.result),
+            ("followUp", draft.follow_up.clone()),
+            ("events", Value::Array(draft.events)),
+            ("changes", draft.changes),
+            ("future", future_of(&draft.state, &draft.follow_up)),
+        ]),
+        Err(outcome) => outcome_response(prepared, outcome),
+    }
+}
+
+#[cfg(test)]
 fn preview_prepared(state: &State, prepared: &PreparedCommand) -> Value {
     if let Some(errors) = unsupported_state(state) {
         return unsupported(prepared, errors);
@@ -642,12 +660,12 @@ pub fn apply(state: &mut State, command: &Value, inputs: &Inputs) -> Value {
         if !matches_stored(&stored, &prepared) {
             return conflict(&prepared);
         }
-        return idempotent_apply(state, &prepared, &stored);
+        return idempotent_apply(&prepared, &stored);
     }
     if let Err(failure) = validate_payload(&prepared) {
         return command_rejection(command, &failure);
     }
-    apply_prepared(state, &prepared)
+    commit_prepared(state, &prepared)
 }
 
 fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
@@ -661,7 +679,7 @@ fn apply_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         if !matches_stored(&stored, prepared) {
             return conflict(prepared);
         }
-        return idempotent_apply(state, prepared, &stored);
+        return idempotent_apply(prepared, &stored);
     }
     commit_prepared(state, prepared)
 }
@@ -799,9 +817,10 @@ fn commit_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
     let mut candidate = draft.state;
     record_applied(&mut candidate, prepared, &follow_up);
     record_journal(&mut candidate, prepared, base);
-    if let Some(rejected) = final_state_limit(prepared, &candidate) {
-        return rejected;
-    }
+    let (state_len, state_shape) = match state_budget(&candidate) {
+        Ok(measured) => measured,
+        Err(reason) => return limit_response(prepared, reason),
+    };
     let response = object(vec![
         ("status", string("allowed")),
         ("id", Value::String(prepared.id.clone())),
@@ -814,8 +833,8 @@ fn commit_prepared(state: &mut State, prepared: &PreparedCommand) -> Value {
         ("undoable", Value::Bool(prepared.spec.undoable)),
         ("resetHistory", Value::Bool(prepared.spec.reset_history)),
     ]);
-    if let Some(rejected) = final_response_limit(prepared, &response, &candidate) {
-        return rejected;
+    if let Some(reason) = response_budget(&response, state_len, state_shape) {
+        return limit_response(prepared, reason);
     }
     *state = candidate;
     response
@@ -832,31 +851,22 @@ fn limit_response(prepared: &PreparedCommand, reason: String) -> Value {
     ])
 }
 
-fn final_state_limit(prepared: &PreparedCommand, state: &State) -> Option<Value> {
-    final_state_json_error(state).map(|reason| limit_response(prepared, reason))
-}
-
-fn final_state_json_error(state: &State) -> Option<String> {
+fn state_budget(state: &State) -> Result<(usize, ValueShape), String> {
     let json = state.to_json();
     if json.len() > MAX_FINAL_STATE_BYTES {
-        return Some(format!(
+        return Err(format!(
             "Final state exceeds the {MAX_FINAL_STATE_BYTES}-byte limit; the command was not committed."
         ));
     }
-    if let Err(error) = state.value().check_limits(&Limits::default()) {
-        return Some(format!(
-            "Final state violates the accepted parser limits: {error}"
-        ));
-    }
-    None
+    let shape = state
+        .value()
+        .check_limits(&Limits::default())
+        .map_err(|error| format!("Final state violates the accepted parser limits: {error}"))?;
+    Ok((json.len(), shape))
 }
 
-fn final_response_limit(
-    prepared: &PreparedCommand,
-    response: &Value,
-    state: &State,
-) -> Option<Value> {
-    final_response_json_error(response, state).map(|reason| limit_response(prepared, reason))
+fn final_state_json_error(state: &State) -> Option<String> {
+    state_budget(state).err()
 }
 
 /// Checks one complete response value, without composing a state envelope.
@@ -875,23 +885,15 @@ fn response_json_error(response: &Value) -> Option<String> {
     None
 }
 
-fn final_response_json_error(response: &Value, state: &State) -> Option<String> {
+fn response_budget(response: &Value, state_len: usize, state_shape: ValueShape) -> Option<String> {
     let limits = Limits::default();
-    let size = response.to_wire().len() + state.to_json().len() + 20;
+    let size = response.to_wire().len() + state_len + 20;
     if size > MAX_RESPONSE_BYTES {
         return Some(format!(
             "Response exceeds the {MAX_RESPONSE_BYTES}-byte limit; the command was not committed."
         ));
     }
     let response_shape = match response.check_limits(&limits) {
-        Ok(shape) => shape,
-        Err(error) => {
-            return Some(format!(
-                "Response violates the accepted parser limits: {error}"
-            ));
-        }
-    };
-    let state_shape = match state.value().check_limits(&limits) {
         Ok(shape) => shape,
         Err(error) => {
             return Some(format!(
@@ -2325,7 +2327,7 @@ fn unsupported(prepared: &PreparedCommand, errors: Vec<Wtf16>) -> Value {
     ])
 }
 
-fn idempotent_apply(state: &State, prepared: &PreparedCommand, stored: &Stored) -> Value {
+fn idempotent_apply(prepared: &PreparedCommand, stored: &Stored) -> Value {
     let response = object(vec![
         ("status", string("allowed")),
         ("id", Value::String(prepared.id.clone())),
@@ -2337,7 +2339,7 @@ fn idempotent_apply(state: &State, prepared: &PreparedCommand, stored: &Stored) 
         ("followUp", stored.follow_up.clone()),
         ("undoable", Value::Bool(stored.undoable)),
     ]);
-    final_response_limit(prepared, &response, state).unwrap_or(response)
+    response_json_error(&response).map_or(response, |reason| limit_response(prepared, reason))
 }
 
 fn applied_limit(prepared: &PreparedCommand) -> Value {

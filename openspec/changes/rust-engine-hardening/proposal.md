@@ -41,8 +41,10 @@ linear memory. The TypeScript engine remains the production engine.
   retained memory separate, all ADR rows reported, and budgets unchanged.
 
 Out of scope: BMR and S&V migration, historical gameplay changes, ambiguous
-official-rule decisions, save-format changes, public wire-contract changes,
-production WASM selection, ADR budget changes and merges.
+official-rule decisions, save-format changes, changes to the version-1
+stateless wire contract, production WASM selection, ADR budget changes and
+merges. The owner-approved session handle is a separate surface in
+`rust-engine-handle` and does not change version-1 requests.
 
 ## Impact
 

@@ -190,7 +190,9 @@ Budgets are ADR 0006 exactly; this change does not modify them.
   median and p95 in the benchmark matrix. Unsupported workloads stay
   `UNVERIFIED`; they are not counted as passes.
 - No parsed-state handles, delta transport or a new engine API without a
-  separate owner-approved ADR.
+  separate owner-approved ADR. ADR 0006 Amendment 1 (2026-12-02) is that
+  approval; the handle work lives in `rust-engine-handle` and is not part of
+  this change's code.
 
 ### Replay working ledger (owner-approved 2026-12-02)
 

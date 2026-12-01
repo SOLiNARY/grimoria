@@ -99,8 +99,11 @@
 - [x] 4.6 Remove redundant UTF-16 conversions on identity and collation paths.
 - [x] 4.7 Rerun the same host matrix after each major optimization. Report
   deltas separately from the immutable baseline.
-- [ ] 4.8 Meet ADR 0006 budgets without changing any budget value. Do not add
-  parsed-state handles or delta transport.
+- [ ] 4.8 Meet ADR 0006 budgets without changing any budget value. The
+  2026-12-02 owner decision (ADR 0006 Amendment 1) supersedes the
+  parsed-state-handle ban; the handle implementation is
+  `openspec/changes/rust-engine-handle/`. The stateless rows measured on
+  2026-12-02 remain blockers until the handle path is measured.
 
 ## 5. Verification (Workstream 4)
 

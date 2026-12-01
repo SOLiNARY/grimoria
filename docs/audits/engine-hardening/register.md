@@ -575,36 +575,52 @@ ledger.
 The 10,000-entry row is reported for shape only; ADR 0006 has no budget for it
 (`BENCH-07`). No budget value changed.
 
-**Budget verdict:** Slice 3 changed replay, the effect graph and the cascade
-only. These rows remain explicit blockers; no budget value was relaxed:
+**Budget verdict (WASM measured locally, 2026-12-02):** `wasm-bindgen` 0.2.130
+is installed, so the WASM rows were measured with
+`benchmarks/engine-migration/measure.ts --wasm-only` and `adr.ts`. These rows
+remain explicit blockers; no budget value was relaxed:
 
 | Row | Measured | Budget | Status |
 | --- | ---: | ---: | --- |
-| BENCH-01 apply p95 | 3.711 ms | 1.50 ms | FAIL (baseline, not re-measured) |
-| BENCH-02 preview p95 | 0.478 ms | 0.15 ms | FAIL (baseline, not re-measured) |
-| BENCH-03 idempotent p95 | 0.603 ms | 0.02 ms | FAIL (baseline, not re-measured) |
-| BENCH-04 replay 1,000 p95 | 359 ms after the ledger split | 1,200 ms | **PASS** |
-| BENCH-05 legacy 18-entry journal | 8.239 ms TS | 6.0 ms | FAIL in TS; Rust UNVERIFIED |
-| BENCH-06 allocated WASM memory | 53.09 MB | 16 MB | FAIL (baseline, not re-measured) |
+| BENCH-01 apply p95 | 5.668 ms WASM; 4.856 ms native; 3.976 ms TS | 1.50 ms | FAIL |
+| BENCH-02 preview p95 | 0.347 ms WASM; 0.408 ms TS | 0.15 ms | FAIL |
+| BENCH-03 idempotent reuse p95 | 0.597 ms WASM; 0.004 ms TS | 0.02 ms | FAIL |
+| BENCH-04 replay 1,000 p95 | 263 ms WASM; 282 ms native | 1,200 ms | **PASS** |
+| BENCH-05 legacy 18-entry journal | 14.19 ms WASM; 14.57 ms native; 6.78 ms TS | 6.0 ms | FAIL |
+| BENCH-06 allocated WASM linear memory | 6.16 MB after the 1,000-entry replay | 16 MB | **PASS** |
+| BENCH-07 replay 10,000 | 3,143 ms; 0.314 ms/entry; shape parity | no budget | reported |
 
-`BENCH-07` has no budget; `BENCH-08` passes. WASM is not measured on this host
-because `wasm-bindgen` 0.2.130 is absent; CI runs the wasm32 tests.
+The apply row uses the ADR workload state (112,695 bytes, 501 applied records);
+the boundary round-trip dominates it. The legacy 18-entry journal replays
+(`ok:true`, 18 applied records) but exceeds the budget in both engines; the TS
+oracle is 6.78 ms.
 
-**Remediation status:** `BENCH-04` is met by the ledger split. `BENCH-01`-
-`BENCH-03` (apply, preview, idempotent reuse) still need the per-command copy and
-limit-cost work with a measured WASM re-run; `BENCH-05` needs a WASM run of the
-committed 18-entry journal; `BENCH-06` needs an allocation pass and a WASM
-measurement. No budget is relaxed and no failing row is counted as passed.
+**Remediation status:** `BENCH-04` and `BENCH-06` are met. `BENCH-01`-`BENCH-03`
+share one blocker: each call validates, clones and serializes the full state. A
+per-session cache keyed by the serialized state can remove the repeated
+validation and cycle pass; the full-state response needs an ADR decision (state
+handle or diff) before apply can meet 1.50 ms. `BENCH-05` needs the per-command
+effect-graph cost cut; it is 2.4x over budget on a real 18-entry journal. A
+prefix profile shows the cost is per command, not the replay ledger: `bagUpdate`
+1.12 ms total, `claimSeat` increments 0.31-0.79 ms, `completeNightStep`
+increments 0.47-2.06 ms, final 18-entry median 15.16 ms. No budget is relaxed
+and no failing row is counted as passed. The 10,000-entry replay allocates
+52.8 MB of WASM linear memory; it is reported under `BENCH-07` and is neither a
+`BENCH-06` pass nor a fail.
 
-**Commands:** `cargo test --workspace --locked` 152 passed (104 domain, 27
+**Commands:** `cargo test --workspace --locked` 159 passed (111 domain, 27
 wire, 15 persistence, 6 conformance and wasm); `cargo clippy --workspace
 --all-targets -- -D warnings` clean;
-`cargo fmt --all --check` clean; native `engine-native-bench --op replay`
-and `--op effect` on the rows above.
+`cargo fmt --all --check` clean;
+`node benchmarks/engine-migration/measure.ts --wasm-only --skip-large --wasm
+<bindings> --native <engine-native-bench>` for apply, preview, replay and
+memory; `node benchmarks/engine-migration/adr.ts --wasm <bindings> --native
+<engine-native-bench>` for idempotent reuse and the legacy journal.
 
-**Unsupported and deferred:** no WASM parity row on this host; no 10,000-entry
-row in this section because the run did not complete within the measurement
-window.
+**Unsupported and deferred:** the browser startup rows and the retained JS-heap
+row are unverified on this host; `node --expose-gc` is not the default. The
+10,000-entry row is measured; its 52.8 MB WASM allocation is reported under
+`BENCH-07`.
 
 ## Disposition summary
 

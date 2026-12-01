@@ -179,6 +179,13 @@ blocker with measured evidence and a remediation plan.
 - **WHEN** the committed 18-entry journal fails
 - **THEN** the report names the exact entry, command, payload, ruleset, code and reason and does not use an obsolete slice explanation
 
+#### Scenario: Budget rows name their call shape
+
+- **WHEN** an apply, preview or idempotent-reuse row is recorded
+- **THEN** it names the boundary call shape (stateless or session handle), and a
+  stateless row is not counted as production evidence after the owner-approved
+  ADR 0006 Amendment 1
+
 ### Requirement: Mutation coverage expands with the fix
 
 Targeted mutation probes SHALL cover the shared validator, journal and ledger
