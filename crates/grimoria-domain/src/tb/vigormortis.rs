@@ -70,6 +70,12 @@ pub fn retained_actor(state: &State, role_id: &str) -> Option<Wtf16> {
         .find(|id| retains_ability(state, id))
 }
 
+/// The two legal poison targets for a Vigormortis-killed Minion, clockwise
+/// first. Shared with the outcome recorder.
+pub fn poison_choices(state: &State, minion: &Wtf16) -> Vec<Wtf16> {
+    neighbours_townsfolk(state, minion)
+}
+
 /// The nearest Townsfolk in each direction. Outsiders, Minions and
 /// Travellers are skipped; the dead count. The Storyteller picks one of these
 /// two (Vigormortis r3015).

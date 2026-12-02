@@ -2633,6 +2633,11 @@ pub fn complete_step(
                 format!("Защищён этой ночью: {target_name}."),
                 object(vec![("name", Value::String(target_value.clone()))]),
             ),
+            "monk" => (
+                Some("note.abilityFailed"),
+                "Способность не сработала: игрок отравлен или пьян.".to_string(),
+                Value::Null,
+            ),
             "chambermaid" => {
                 let mut count = f64::from(super::chambermaid::count(state, &targets));
                 if let Some(given) = model::get(&completed, "given") {
@@ -3659,6 +3664,29 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert!(model::is_alive(&state, &soldier));
+    }
+
+    #[test]
+    fn a_poisoned_monk_records_the_failed_ability_note() {
+        let (mut state, mut context) = character_state("monk", "one-other");
+        model::with_state_object(&mut state, |root| {
+            model::push(root, "effects", gambler_effect("poison"));
+        });
+        let options = object(vec![(
+            "targetIds",
+            Value::Array(vec![Value::String(Wtf16::from_utf8("2"))]),
+        )]);
+        let key = key_of(&state, "monk");
+        let step = complete_step(&mut state, &mut context, &key, &options).unwrap();
+        assert_eq!(
+            model::string(&step, "noteKey").and_then(|value| value.to_utf8().ok()),
+            Some("note.abilityFailed".to_string())
+        );
+        assert_eq!(
+            model::string(&step, "note").and_then(|value| value.to_utf8().ok()),
+            Some("Способность не сработала: игрок отравлен или пьян.".to_string())
+        );
+        assert_eq!(model::boolean(&step, "impaired"), Some(true));
     }
 
     fn zombuul_night(day: u32, night: u32) -> (State, ExecutionContext) {

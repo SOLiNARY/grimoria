@@ -1583,3 +1583,591 @@ mod tests {
         assert!(death::is_registered_death(&deaths[0]));
     }
 }
+
+/// Re-opens a seat's role handoff: the claim and its displayed name are cleared
+/// and the reason is appended to the correction history.
+pub fn recover_claim(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    player_id: &Wtf16,
+    reason: &str,
+) -> Result<(), DayProblem> {
+    if model::player(state, player_id).is_none() || reason.trim().is_empty() {
+        return Err(DayProblem::new(
+            "error.16",
+            "A player and reason are required.",
+        ));
+    }
+    model::with_player(state, player_id, |player| {
+        set(player, "claimed", Value::Bool(false));
+        set(player, "name", text_value(""));
+    });
+    model::with_state_object(state, |root| {
+        model::push(
+            root,
+            "corrections",
+            object(vec![
+                ("kind", text_value("claim")),
+                ("playerId", Value::String(player_id.clone())),
+                ("reason", text_value(reason)),
+                ("at", Value::String(context.at.clone())),
+            ]),
+        );
+    });
+    super::setup::add_setup_log(
+        state,
+        context,
+        "correction",
+        "Role handoff reopened",
+        reason,
+        Some(player_id),
+        true,
+    );
+    Ok(())
+}
+
+/// Why a madness penalty could not be recorded, or the choice the host must
+/// answer first.
+pub enum MadnessOutcome {
+    Allowed(Value),
+    Choice {
+        choice: Value,
+        error_code: Option<&'static str>,
+        reason: String,
+    },
+    Rejected(DayProblem),
+}
+
+fn day_or_night_guard(state: &State) -> Option<DayProblem> {
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return Some(DayProblem::new("error.6", "Игра уже окончена."));
+    }
+    if !matches!(model::phase(state).as_str(), "day" | "night") {
+        return Some(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    None
+}
+
+/// Records the Storyteller's madness decision. An `execute` decision resolves
+/// through the normal madness execution path; `none` records the review only.
+pub fn apply_madness_penalty(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    player_id: &Wtf16,
+    penalty: &str,
+    reason: &str,
+    effect_id: Option<&Wtf16>,
+) -> MadnessOutcome {
+    if let Some(problem) = day_or_night_guard(state) {
+        return MadnessOutcome::Rejected(problem);
+    }
+    let at = crate::effects::state_at(state);
+    let effect = crate::effects::active_effects(state, Some("madness"), at)
+        .into_iter()
+        .find(|effect| {
+            effect.target_id.as_ref() == Some(player_id)
+                && effect_id.is_none_or(|id| &effect.id == id)
+        });
+    let Some(effect) = effect else {
+        return MadnessOutcome::Rejected(DayProblem::new(
+            "error.62",
+            "У игрока нет активного безумия.",
+        ));
+    };
+    let start = model::get(&effect.raw, "start");
+    if model::phase(state) == "night"
+        && model::string_eq(&effect.raw, "madness", "cerenovus")
+        && start.is_some_and(|start| {
+            model::string_eq(start, "phase", "night")
+                && model::integer(start, "number") == Some(model::night_number(state))
+        })
+    {
+        return MadnessOutcome::Rejected(DayProblem::new(
+            "error.73",
+            "Безумие назначено этой ночью: решение принимается на следующий день или ночь.",
+        ));
+    }
+    const PENALTIES: [&str; 2] = ["execute", "none"];
+    if !PENALTIES.contains(&penalty) {
+        let options = Value::Array(PENALTIES.iter().map(|value| text_value(value)).collect());
+        return MadnessOutcome::Choice {
+            choice: object(vec![
+                ("kind", text_value("info")),
+                ("options", options.clone()),
+                ("context", object(vec![("options", options)])),
+            ]),
+            error_code: Some("error.63"),
+            reason: "Выберите законный штраф за безумие: казнь или без последствий.".to_string(),
+        };
+    }
+    let text = reason.trim();
+    if text.is_empty() {
+        return MadnessOutcome::Rejected(DayProblem::new(
+            "error.64",
+            "Укажите причину решения ведущего.",
+        ));
+    }
+    let number = model::day_number(state);
+    let decided_day = model::integer(&effect.raw, "decidedDay");
+    let decided_penalty =
+        model::string(&effect.raw, "decidedPenalty").and_then(|value| value.to_utf8().ok());
+    let can_upgrade = decided_day == Some(number)
+        && decided_penalty.as_deref() == Some("none")
+        && penalty == "execute";
+    if decided_day == Some(number) && !can_upgrade {
+        return MadnessOutcome::Rejected(DayProblem::new(
+            "error.65",
+            "Решение по этому безумию уже записано сегодня.",
+        ));
+    }
+    let mut death = Value::Null;
+    if penalty == "execute" {
+        match execute_by_madness(state, context, player_id) {
+            Ok(result) => {
+                death = model::get(&result, "death").cloned().unwrap_or(Value::Null);
+            }
+            Err(problem) => return MadnessOutcome::Rejected(problem),
+        }
+    }
+    let effect_id = effect.id.clone();
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(effects)) = model::field_mut(root, "effects")
+            && let Some(stored) = effects
+                .iter_mut()
+                .find(|stored| model::string(stored, "id").as_ref() == Some(&effect_id))
+        {
+            set(stored, "decidedDay", Value::Number(f64::from(number)));
+            set(stored, "decidedPenalty", text_value(penalty));
+            set(stored, "decidedReason", text_value(text));
+        }
+    });
+    let name = match model::player(state, player_id) {
+        Some(_) => model::name_of(state, player_id),
+        None => player_id.to_utf8().unwrap_or_default(),
+    };
+    let log = object(vec![
+        (
+            "id",
+            text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        (
+            "phase",
+            text_value(&match model::phase(state).as_str() {
+                "day" => format!("День {}", model::day_number(state).max(1)),
+                "night" => format!("Ночь {}", model::night_number(state).max(1)),
+                "over" => "Итог".to_string(),
+                _ => "Подготовка".to_string(),
+            }),
+        ),
+        ("kind", text_value("ability")),
+        ("title", text_value(&format!("Безумие: {name}"))),
+        (
+            "detail",
+            text_value(&format!(
+                "{}{text}",
+                if penalty == "execute" {
+                    "Ведущий казнил игрока. "
+                } else {
+                    "Ведущий не стал казнить. "
+                }
+            )),
+        ),
+        ("playerId", Value::String(player_id.clone())),
+        ("secret", Value::Bool(true)),
+        ("case", text_value("madness-penalty")),
+    ]);
+    model::add_log(state, log);
+    MadnessOutcome::Allowed(object(vec![
+        ("ok", Value::Bool(true)),
+        ("penalty", text_value(penalty)),
+        ("reason", text_value(text)),
+        ("death", death),
+    ]))
+}
+
+/// The madness execution: the day's single execution by day, and an
+/// out-of-day execution at night (States r1039).
+pub fn execute_by_madness(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    player_id: &Wtf16,
+) -> Result<Value, DayProblem> {
+    let phase_text = model::phase(state);
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return Err(DayProblem::new("error.6", "Игра уже окончена."));
+    }
+    if !matches!(phase_text.as_str(), "day" | "night") {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    let night = phase_text == "night";
+    if !night {
+        if day_value(state).is_some_and(|day| {
+            model::get(day, "execution").is_some_and(|value| !matches!(value, Value::Null))
+        }) {
+            return Err(DayProblem::new("error.23", "Сегодня уже была казнь."));
+        }
+        if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
+            return Err(DayProblem::new("error.8", "День уже завершён."));
+        }
+    }
+    if model::player(state, player_id).is_none() {
+        return Err(DayProblem::new("error.1", "Игрок не найден."));
+    }
+    let (phase, number) = if night {
+        ("night", model::night_number(state).max(1))
+    } else {
+        ("day", model::day_number(state).max(1))
+    };
+    if !night {
+        model::with_state_object(state, |root| {
+            if let Some(day) = model::field_mut(root, "day") {
+                set(
+                    day,
+                    "execution",
+                    object(vec![
+                        ("playerId", Value::String(player_id.clone())),
+                        ("cause", text_value("madness")),
+                        ("at", Value::String(context.at.clone())),
+                        ("nominationId", Value::Null),
+                        ("deathId", Value::Null),
+                    ]),
+                );
+                set(day, "ended", Value::Bool(true));
+                set(day, "open", Value::Bool(false));
+                set(day, "activeNominationId", Value::Null);
+            }
+        });
+    }
+    let living_before = model::living_ids(state).len();
+    let death = super::death::kill(state, context, player_id, "execution", phase, number);
+    let death_id = death
+        .as_ref()
+        .and_then(|death| model::string(death, "id"))
+        .map_or(Value::Null, Value::String);
+    model::with_state_object(state, |root| {
+        model::push(
+            root,
+            "executions",
+            object(vec![
+                ("playerId", Value::String(player_id.clone())),
+                ("cause", text_value("madness")),
+                ("at", Value::String(context.at.clone())),
+                ("deathId", death_id.clone()),
+            ]),
+        );
+        if !night
+            && let Some(day) = model::field_mut(root, "day")
+            && let Some(execution) = model::field_mut(day, "execution")
+        {
+            set(execution, "deathId", death_id);
+        }
+    });
+    let real_death = death
+        .as_ref()
+        .is_some_and(|death| !super::death::is_registered_death(death));
+    if real_death {
+        let role = model::player_role(state, player_id);
+        if role.as_deref().and_then(roles::team_of) == Some(Team::Demon) {
+            super::death::resolve_demon_death(
+                state,
+                context,
+                player_id,
+                "execution",
+                living_before,
+            );
+        }
+        trigger_minstrel(state, context, player_id);
+    }
+    if model::script_is_edition(state, "snv") {
+        super::nodashii::reconcile(state);
+    }
+    super::death::check_win(state, false, context);
+    if model::get(state.value(), "winner").is_none_or(|winner| matches!(winner, Value::Null))
+        && model::script_is_edition(state, "bmr")
+        && super::mastermind::extra_day(state)
+    {
+        let good = model::alignment_of_player(state, player_id) != Some("evil");
+        super::death::set_winner(
+            state,
+            if good { "evil" } else { "good" },
+            "mastermind",
+            context,
+        );
+    }
+    let seat_name = model::name_of(state, player_id);
+    let seat_name = if seat_name.is_empty() {
+        format!(
+            "Игрок {}",
+            model::integer(
+                model::player(state, player_id).unwrap_or(&Value::Null),
+                "seat"
+            )
+            .unwrap_or_default()
+        )
+    } else {
+        seat_name
+    };
+    super::setup::add_setup_log(
+        state,
+        context,
+        "execution",
+        &format!("Казнь: {seat_name}"),
+        if death.is_some() {
+            "Казнён и умер."
+        } else {
+            "Казнён, но смерть не наступила."
+        },
+        Some(player_id),
+        false,
+    );
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(log)) = model::field_mut(root, "log")
+            && let Some(latest) = log.last_mut()
+        {
+            set(
+                latest,
+                "consequence",
+                text_value(if death.is_some() {
+                    "death"
+                } else {
+                    "prevented"
+                }),
+            );
+        }
+    });
+    let execution = model::get(state.value(), "day")
+        .and_then(|day| model::get(day, "execution"))
+        .cloned()
+        .unwrap_or(Value::Null);
+    Ok(object(vec![
+        ("ok", Value::Bool(true)),
+        ("execution", execution),
+        ("death", death.unwrap_or(Value::Null)),
+    ]))
+}
+
+#[cfg(test)]
+mod command_tests {
+    use super::*;
+    use crate::command::{Inputs, apply};
+    use crate::state::{entries, field, text};
+    use crate::tb::model::{self as m, key};
+    use crate::tb::setup::tests_support::game;
+
+    fn inputs() -> Inputs {
+        Inputs::parse(r#"{"timestamp":"2026-12-02T00:00:00.000Z","seed":"s","id":"cmd-test"}"#)
+            .unwrap()
+    }
+
+    fn run(state: &mut State, command: &str) -> Value {
+        apply(state, &Value::parse(command).unwrap(), &inputs())
+    }
+
+    fn status(result: &Value) -> String {
+        text(field(entries(result).unwrap_or(&[]), "status"))
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default()
+    }
+
+    fn error_code(result: &Value) -> String {
+        text(field(entries(result).unwrap_or(&[]), "errorCode"))
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default()
+    }
+
+    fn day_state() -> State {
+        let mut state = game(5, &["chef", "empath", "tinker", "soldier", "imp"]);
+        model::with_player(&mut state, &key("3"), |player| {
+            set(player, "roleId", text_value("tinker"));
+        });
+        model::with_state_object(&mut state, |root| {
+            set(
+                root,
+                "script",
+                object(vec![
+                    ("id", text_value("custom")),
+                    ("name", text_value("Day test")),
+                    ("edition", text_value("custom")),
+                    (
+                        "roles",
+                        Value::Array(
+                            ["chef", "empath", "tinker", "soldier", "imp"]
+                                .iter()
+                                .map(|role| text_value(role))
+                                .collect(),
+                        ),
+                    ),
+                ]),
+            );
+            set(
+                root,
+                "day",
+                object(vec![
+                    ("number", Value::Number(2.0)),
+                    ("ended", Value::Bool(false)),
+                    ("open", Value::Bool(true)),
+                    ("nominations", Value::Array(Vec::new())),
+                    ("execution", Value::Null),
+                ]),
+            );
+            set(
+                root,
+                "night",
+                object(vec![
+                    ("number", Value::Number(2.0)),
+                    ("queue", Value::Array(Vec::new())),
+                ]),
+            );
+            set(root, "corrections", Value::Array(Vec::new()));
+            set(root, "effects", Value::Array(Vec::new()));
+            set(root, "deaths", Value::Array(Vec::new()));
+            set(root, "executions", Value::Array(Vec::new()));
+        });
+        model::set_text(&mut state, "phase", "day");
+        state
+    }
+
+    fn add_madness(state: &mut State, target: &str) {
+        let at = crate::effects::state_at(state);
+        let effect =
+            crate::effects::add_player_effect(state, "madness", &key("1"), &key(target), at, None);
+        let id = m::string(&effect, "id").unwrap_or_default();
+        model::with_state_object(state, |root| {
+            if let Some(Value::Array(effects)) = model::field_mut(root, "effects")
+                && let Some(stored) = effects
+                    .iter_mut()
+                    .find(|stored| m::string(stored, "id").as_ref() == Some(&id))
+            {
+                set(stored, "madness", text_value("mutant"));
+            }
+        });
+    }
+
+    #[test]
+    fn recover_claim_reopens_the_seat_and_records_the_reason() {
+        let mut state = day_state();
+        model::with_player(&mut state, &key("1"), |player| {
+            set(player, "claimed", Value::Bool(true));
+            set(player, "name", text_value("Аня"));
+        });
+        let result = run(
+            &mut state,
+            r#"{"id":"rc-1","type":"recoverClaim","payload":{"playerId":"1","reason":"wrong token"}}"#,
+        );
+        assert_eq!(status(&result), "allowed", "{}", result.to_wire());
+        assert!(!m::boolean(m::player(&state, &key("1")).unwrap(), "claimed").unwrap());
+        assert!(m::name_of(&state, &key("1")).is_empty());
+        assert_eq!(m::array(state.value(), "corrections").len(), 1);
+    }
+
+    #[test]
+    fn recover_claim_requires_a_reason() {
+        let mut state = day_state();
+        let result = run(
+            &mut state,
+            r#"{"id":"rc-2","type":"recoverClaim","payload":{"playerId":"1"}}"#,
+        );
+        assert_eq!(status(&result), "rejected");
+        assert_eq!(error_code(&result), "error.16");
+    }
+
+    #[test]
+    fn recover_claim_rejects_after_the_game_is_over() {
+        let mut state = day_state();
+        model::with_state_object(&mut state, |root| {
+            set(root, "winner", object(vec![("team", text_value("evil"))]));
+        });
+        model::set_text(&mut state, "phase", "over");
+        let result = run(
+            &mut state,
+            r#"{"id":"rc-3","type":"recoverClaim","payload":{"playerId":"1","reason":"x"}}"#,
+        );
+        assert_eq!(status(&result), "rejected");
+        assert_eq!(error_code(&result), "error.6");
+    }
+
+    #[test]
+    fn tinker_death_kills_the_tinker_by_day() {
+        let mut state = day_state();
+        let result = run(
+            &mut state,
+            r#"{"id":"tk-1","type":"tinkerDeath","payload":{"playerId":"3"}}"#,
+        );
+        assert_eq!(status(&result), "allowed");
+        assert!(!m::is_alive(&state, &key("3")));
+        assert_eq!(m::array(state.value(), "deaths").len(), 1);
+    }
+
+    #[test]
+    fn tinker_death_rejects_a_non_tinker() {
+        let mut state = day_state();
+        let result = run(
+            &mut state,
+            r#"{"id":"tk-2","type":"tinkerDeath","payload":{"playerId":"1"}}"#,
+        );
+        assert_eq!(status(&result), "rejected");
+        assert_eq!(error_code(&result), "error.58");
+    }
+
+    #[test]
+    fn madness_penalty_records_a_review_without_execution() {
+        let mut state = day_state();
+        add_madness(&mut state, "2");
+        let result = run(
+            &mut state,
+            r#"{"id":"mp-1","type":"madnessPenalty","payload":{"playerId":"2","penalty":"none","reason":"was mad enough"}}"#,
+        );
+        assert_eq!(status(&result), "allowed");
+        let effect = &m::array(state.value(), "effects")[0];
+        assert_eq!(m::string(effect, "decidedPenalty"), Some(key("none")));
+        assert!(m::is_alive(&state, &key("2")));
+    }
+
+    #[test]
+    fn madness_penalty_rejects_a_second_decision_the_same_day() {
+        let mut state = day_state();
+        add_madness(&mut state, "2");
+        let first = run(
+            &mut state,
+            r#"{"id":"mp-2","type":"madnessPenalty","payload":{"playerId":"2","penalty":"none","reason":"ok"}}"#,
+        );
+        assert_eq!(status(&first), "allowed");
+        let second = run(
+            &mut state,
+            r#"{"id":"mp-3","type":"madnessPenalty","payload":{"playerId":"2","penalty":"none","reason":"again"}}"#,
+        );
+        assert_eq!(status(&second), "rejected");
+        assert_eq!(error_code(&second), "error.65");
+    }
+
+    #[test]
+    fn madness_penalty_offers_the_legal_penalties_for_an_illegal_one() {
+        let mut state = day_state();
+        add_madness(&mut state, "2");
+        let result = run(
+            &mut state,
+            r#"{"id":"mp-4","type":"madnessPenalty","payload":{"playerId":"2","penalty":"kill","reason":"x"}}"#,
+        );
+        assert_eq!(status(&result), "requires-storyteller-choice");
+        assert_eq!(error_code(&result), "error.63");
+    }
+
+    #[test]
+    fn madness_penalty_executes_the_player_for_the_day() {
+        let mut state = day_state();
+        add_madness(&mut state, "2");
+        let result = run(
+            &mut state,
+            r#"{"id":"mp-5","type":"madnessPenalty","payload":{"playerId":"2","penalty":"execute","reason":"broke madness"}}"#,
+        );
+        assert_eq!(status(&result), "allowed", "{}", result.to_wire());
+        assert!(!m::is_alive(&state, &key("2")));
+        let execution = m::get(m::get(state.value(), "day").unwrap(), "execution").unwrap();
+        assert_eq!(m::string(execution, "cause"), Some(key("madness")));
+    }
+}

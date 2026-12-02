@@ -139,6 +139,33 @@ SHALL record environment and iterations; budgets SHALL be expressed in ADR 0006.
 - **WHEN** the harness measures `JSON.stringify` and its round trip
 - **THEN** those values are separate from command latency
 
+### Requirement: The Phase 7 engine surface is exercised by parity gates
+
+All 47 command discriminants, the 22 read-model queries, the four projections and
+the `pg.game.v4` import/export envelope SHALL execute in Rust and SHALL be
+covered by committed differential cases. A mismatch in result, state or canonical
+bytes SHALL fail the gate, and an injected divergence SHALL be detected. The
+TypeScript oracle SHALL remain the source of the compared expectations until
+cutover.
+
+**Source**: Issue #535
+**Tests**: `scripts/command-port-differential.ts`, `scripts/read-model-differential.ts`, `crates/grimoria-domain/tests/projection_save_parity.rs`
+
+#### Scenario: Command coverage
+
+- **WHEN** the boundary command list is compared with the registered Rust specs
+- **THEN** every command name resolves and no command is missing
+
+#### Scenario: Projection privacy
+
+- **WHEN** a public or player projection is produced
+- **THEN** no host note, player note or unrevealed role is present
+
+#### Scenario: Injected divergence
+
+- **WHEN** a differential result is altered
+- **THEN** the gate fails with identifiers and digests only, without a state body
+
 ### Requirement: Oracle and diagnostics roles are fixed
 
 The immutable v0.14.0 TypeScript oracle, the live TypeScript oracle and

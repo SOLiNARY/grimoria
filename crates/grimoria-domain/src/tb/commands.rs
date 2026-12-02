@@ -2389,6 +2389,522 @@ pub static RECORD_KLUTZ_CHOICE: CommandSpec = CommandSpec {
     lifecycle: crate::lifecycle::post_command_hook,
 };
 
+fn validate_recover_claim(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "playerId") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("playerId", "recoverClaim", "string")),
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("playerId") => {}
+            Ok("reason") => {
+                if !matches!(value, Value::String(_)) {
+                    return Err(prepared_payload_error("reason", "recoverClaim", "string"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "recoverClaim",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "recoverClaim", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_recover_claim(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return reject_with_code("error.6", "Игра уже окончена.");
+    }
+    if !matches!(
+        model::phase(state).as_str(),
+        "setup" | "deal" | "seat" | "night" | "day"
+    ) {
+        return reject_with_code("error.6", "Игра уже окончена.");
+    }
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let reason = text(field(fields, "reason"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::day::recover_claim(state, context, &player, &reason) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_madness_penalty(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for name in ["playerId", "penalty", "reason"] {
+        match field(fields, name) {
+            Some(Value::String(_)) => {}
+            _ => return Err(prepared_payload_error(name, "madnessPenalty", "string")),
+        }
+    }
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("playerId" | "penalty" | "reason") => {}
+            Ok("effectId") => {
+                if !matches!(value, Value::String(_)) {
+                    return Err(prepared_payload_error(
+                        "effectId",
+                        "madnessPenalty",
+                        "string",
+                    ));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "madnessPenalty",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "madnessPenalty", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_madness_penalty(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let penalty = text(field(fields, "penalty"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let reason = text(field(fields, "reason"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let effect = text(field(fields, "effectId"));
+    match super::day::apply_madness_penalty(
+        state,
+        context,
+        &player,
+        &penalty,
+        &reason,
+        effect.as_ref(),
+    ) {
+        super::day::MadnessOutcome::Allowed(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        super::day::MadnessOutcome::Choice {
+            choice,
+            error_code,
+            reason,
+        } => CommandOutcome::RequiresStorytellerChoice {
+            choice,
+            error_code,
+            reason,
+        },
+        super::day::MadnessOutcome::Rejected(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_tinker_death(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("tinkerDeath", &["playerId"], &[])(payload)
+}
+
+fn apply_tinker_death(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return reject_with_code("error.6", "Игра уже окончена.");
+    }
+    if !matches!(model::phase(state).as_str(), "day" | "night") {
+        return reject_with_code("error.7", "Сейчас не день.");
+    }
+    let player = text(field(entries(payload).unwrap_or(&[]), "playerId")).unwrap_or_default();
+    match super::tinker::kill(state, context, &player) {
+        Ok(super::tinker::Outcome::Died(death)) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true)), ("death", death)]),
+            follow_up: Value::Null,
+        },
+        Ok(super::tinker::Outcome::Protected) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true)), ("death", Value::Null)]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_manual_correction(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "change") {
+        Some(Value::Object(_)) => {}
+        _ => {
+            return Err(prepared_payload_error(
+                "change",
+                "manualCorrection",
+                "object",
+            ));
+        }
+    }
+    for (name, _) in fields {
+        if name.to_utf8().as_deref() != Ok("change") {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "manualCorrection",
+                "change",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_manual_correction(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let change = field(entries(payload).unwrap_or(&[]), "change")
+        .cloned()
+        .unwrap_or(Value::Null);
+    match super::corrections::manual_correction(state, context, &change) {
+        Ok(()) => CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_outcome_command(
+    command: &'static str,
+) -> impl Fn(&Value) -> Result<(), PrepareFailure> {
+    move |payload: &Value| {
+        let fields = entries(payload).expect("payload is an object");
+        match field(fields, "stepKey") {
+            Some(Value::String(_)) => {}
+            _ => return Err(prepared_payload_error("stepKey", command, "string")),
+        }
+        for (name, value) in fields {
+            match name.to_utf8().as_deref() {
+                Ok("stepKey") => {}
+                Ok("options") => {
+                    if !matches!(value, Value::Object(_)) {
+                        return Err(prepared_payload_error("options", command, "object"));
+                    }
+                }
+                Ok(_) => {
+                    return Err(prepared_payload_error(
+                        &name.to_utf8().unwrap_or_default(),
+                        command,
+                        "known fields",
+                    ));
+                }
+                Err(_) => return Err(prepared_payload_error("?", command, "UTF-8 field")),
+            }
+        }
+        Ok(())
+    }
+}
+
+fn validate_record_bmr_outcome(payload: &Value) -> Result<(), PrepareFailure> {
+    validate_outcome_command("recordBmrOutcome")(payload)
+}
+
+fn apply_record_bmr_outcome(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "stepKey"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let options = field(fields, "options")
+        .cloned()
+        .unwrap_or_else(|| Value::Object(Vec::new()));
+    match super::outcomes::record_bmr_outcome(state, context, &key, &options) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_record_sv_outcome(payload: &Value) -> Result<(), PrepareFailure> {
+    validate_outcome_command("recordSvOutcome")(payload)
+}
+
+fn apply_record_sv_outcome(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let key = text(field(fields, "stepKey"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let options = field(fields, "options")
+        .cloned()
+        .unwrap_or_else(|| Value::Object(Vec::new()));
+    match super::outcomes::record_sv_outcome(state, context, &key, &options) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_resurrect_player(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("resurrectPlayer", &["playerId"], &[])(payload)
+}
+
+fn apply_resurrect_player(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
+        return reject_with_code("error.6", "Игра уже окончена.");
+    }
+    if model::phase(state) != "night" {
+        return reject_with_code("error.78", "Сейчас не ночь.");
+    }
+    let player = text(field(entries(payload).unwrap_or(&[]), "playerId")).unwrap_or_default();
+    match super::outcomes::resurrect_player(state, context, &player) {
+        Some(player) => CommandOutcome::Allowed {
+            result: object(vec![
+                ("ok", Value::Bool(true)),
+                (
+                    "playerId",
+                    model::string(&player, "id").map_or(Value::Null, Value::String),
+                ),
+            ]),
+            follow_up: Value::Null,
+        },
+        None => CommandOutcome::Rejected {
+            reason: "Игрок не может вернуться.".to_string(),
+            error_code: None,
+            errors: Value::Null,
+        },
+    }
+}
+
+fn validate_set_winner(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    match field(fields, "team") {
+        Some(Value::String(team))
+            if matches!(team.to_utf8().as_deref(), Ok("good") | Ok("evil")) => {}
+        _ => return Err(prepared_payload_error("team", "setWinner", "alignment")),
+    }
+    match field(fields, "reason") {
+        Some(Value::String(_)) => {}
+        _ => return Err(prepared_payload_error("reason", "setWinner", "string")),
+    }
+    for (name, _) in fields {
+        if !matches!(name.to_utf8().as_deref(), Ok("team") | Ok("reason")) {
+            return Err(prepared_payload_error(
+                &name.to_utf8().unwrap_or_default(),
+                "setWinner",
+                "known fields",
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn apply_set_winner(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let team = text(field(fields, "team"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let reason = text(field(fields, "reason"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let winner = super::death::set_winner(state, &team, &reason, context);
+    CommandOutcome::Allowed {
+        result: winner,
+        follow_up: Value::Null,
+    }
+}
+
+fn validate_set_review_open(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).expect("payload is an object");
+    for (name, value) in fields {
+        match name.to_utf8().as_deref() {
+            Ok("open") => {
+                if !matches!(value, Value::Bool(_)) {
+                    return Err(prepared_payload_error("open", "setReviewOpen", "boolean"));
+                }
+            }
+            Ok(_) => {
+                return Err(prepared_payload_error(
+                    &name.to_utf8().unwrap_or_default(),
+                    "setReviewOpen",
+                    "known fields",
+                ));
+            }
+            Err(_) => return Err(prepared_payload_error("?", "setReviewOpen", "UTF-8 field")),
+        }
+    }
+    Ok(())
+}
+
+fn apply_set_review_open(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let open = matches!(
+        field(entries(payload).unwrap_or(&[]), "open"),
+        Some(Value::Bool(true))
+    );
+    model::set_bool(state, "reviewOpen", open);
+    CommandOutcome::Allowed {
+        result: object(vec![("ok", Value::Bool(true))]),
+        follow_up: Value::Null,
+    }
+}
+
+pub static RECOVER_CLAIM: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecoverClaim,
+    name: "recoverClaim",
+    undoable: true,
+    reset_history: false,
+    validate: validate_recover_claim,
+    apply: apply_recover_claim,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static MADNESS_PENALTY: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::MadnessPenalty,
+    name: "madnessPenalty",
+    undoable: true,
+    reset_history: false,
+    validate: validate_madness_penalty,
+    apply: apply_madness_penalty,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static TINKER_DEATH: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::TinkerDeath,
+    name: "tinkerDeath",
+    undoable: true,
+    reset_history: false,
+    validate: validate_tinker_death,
+    apply: apply_tinker_death,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static MANUAL_CORRECTION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ManualCorrection,
+    name: "manualCorrection",
+    undoable: true,
+    reset_history: false,
+    validate: validate_manual_correction,
+    apply: apply_manual_correction,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RECORD_BMR_OUTCOME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordBmrOutcome,
+    name: "recordBmrOutcome",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_bmr_outcome,
+    apply: apply_record_bmr_outcome,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RECORD_SV_OUTCOME: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordSvOutcome,
+    name: "recordSvOutcome",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_sv_outcome,
+    apply: apply_record_sv_outcome,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static RESURRECT_PLAYER: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ResurrectPlayer,
+    name: "resurrectPlayer",
+    undoable: true,
+    reset_history: false,
+    validate: validate_resurrect_player,
+    apply: apply_resurrect_player,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_WINNER: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetWinner,
+    name: "setWinner",
+    undoable: true,
+    reset_history: false,
+    validate: validate_set_winner,
+    apply: apply_set_winner,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+pub static SET_REVIEW_OPEN: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SetReviewOpen,
+    name: "setReviewOpen",
+    undoable: false,
+    reset_history: false,
+    validate: validate_set_review_open,
+    apply: apply_set_review_open,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2447,7 +2963,7 @@ mod tests {
             text(field(entries(&result).unwrap(), "errorCode"))
                 .and_then(|value| value.to_utf8().ok())
                 .as_deref(),
-            Some("command-payload")
+            Some("command-payload-unknown-field")
         );
     }
 
@@ -2661,5 +3177,95 @@ mod tests {
                 .as_deref(),
             Some("error.21")
         );
+    }
+}
+
+#[cfg(test)]
+mod ported_command_tests {
+    use super::*;
+    use crate::command::{Inputs, apply};
+    use crate::tb::model::{self as m, key};
+    use crate::tb::setup::tests_support::game;
+
+    fn inputs() -> Inputs {
+        Inputs::parse(r#"{"timestamp":"2026-12-02T00:00:00.000Z","seed":"s","id":"cmd-test"}"#)
+            .unwrap()
+    }
+
+    fn run(state: &mut State, command: &str) -> Value {
+        apply(state, &Value::parse(command).unwrap(), &inputs())
+    }
+
+    fn status(result: &Value) -> String {
+        text(field(entries(result).unwrap_or(&[]), "status"))
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default()
+    }
+
+    fn error_code(result: &Value) -> String {
+        text(field(entries(result).unwrap_or(&[]), "errorCode"))
+            .and_then(|value| value.to_utf8().ok())
+            .unwrap_or_default()
+    }
+
+    #[test]
+    fn set_winner_ends_the_game_and_closes_review() {
+        let mut state = game(5, &["chef", "empath", "monk", "soldier", "imp"]);
+        m::set_bool(&mut state, "reviewOpen", true);
+        m::set_text(&mut state, "phase", "day");
+        let result = run(
+            &mut state,
+            r#"{"id":"win-1","type":"setWinner","payload":{"team":"evil","reason":"two-alive"}}"#,
+        );
+        assert_eq!(status(&result), "allowed");
+        assert_eq!(m::phase(&state), "over");
+        assert!(!m::boolean(state.value(), "reviewOpen").unwrap_or(true));
+        let winner = m::get(&result, "result")
+            .and_then(|result| m::string(result, "team"))
+            .and_then(|team| team.to_utf8().ok());
+        assert_eq!(winner.as_deref(), Some("evil"));
+        assert_eq!(
+            key("evil"),
+            m::string(m::get(state.value(), "winner").unwrap(), "team").unwrap()
+        );
+    }
+
+    #[test]
+    fn set_winner_rejects_an_unknown_team() {
+        let mut state = game(5, &["chef", "empath", "monk", "soldier", "imp"]);
+        let result = run(
+            &mut state,
+            r#"{"id":"win-2","type":"setWinner","payload":{"team":"neutral","reason":"x"}}"#,
+        );
+        assert_eq!(status(&result), "rejected");
+        assert_eq!(error_code(&result), "command-payload-type");
+    }
+
+    #[test]
+    fn set_review_open_toggles_the_public_review() {
+        let mut state = game(5, &["chef", "empath", "monk", "soldier", "imp"]);
+        let opened = run(
+            &mut state,
+            r#"{"id":"review-1","type":"setReviewOpen","payload":{"open":true}}"#,
+        );
+        assert_eq!(status(&opened), "allowed");
+        assert!(m::boolean(state.value(), "reviewOpen").unwrap_or(false));
+        let closed = run(
+            &mut state,
+            r#"{"id":"review-2","type":"setReviewOpen","payload":{}}"#,
+        );
+        assert_eq!(status(&closed), "allowed");
+        assert!(!m::boolean(state.value(), "reviewOpen").unwrap_or(true));
+    }
+
+    #[test]
+    fn set_review_open_rejects_a_non_boolean_open() {
+        let mut state = game(5, &["chef", "empath", "monk", "soldier", "imp"]);
+        let result = run(
+            &mut state,
+            r#"{"id":"review-3","type":"setReviewOpen","payload":{"open":"yes"}}"#,
+        );
+        assert_eq!(status(&result), "rejected");
+        assert_eq!(error_code(&result), "command-payload-type");
     }
 }

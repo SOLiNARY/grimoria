@@ -376,6 +376,8 @@ function workspace(): string {
   for (const name of ["roles.json", "jinxes.json"]) {
     cpSync(join(ROOT, "docs/official", name), join(dir, "docs/official", name));
   }
+  mkdirSync(join(dir, "contracts"), { recursive: true });
+  cpSync(join(ROOT, "contracts/engine-boundary.json"), join(dir, "contracts/engine-boundary.json"));
   mkdirSync(join(dir, "src/core/engine"), { recursive: true });
   cpSync(join(ROOT, "src/core/engine/fixtures"), join(dir, "src/core/engine/fixtures"), {
     recursive: true,

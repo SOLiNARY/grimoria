@@ -1682,6 +1682,141 @@
       "name": "the adapter preserves the identity a legacy caller supplied"
     },
     {
+      "key": "src/application/engine/errors.test.ts::every lifecycle code round-trips through the typed error",
+      "file": "src/application/engine/errors.test.ts",
+      "name": "every lifecycle code round-trips through the typed error"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::a loader rejection fails initialization and is not retried",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "a loader rejection fails initialization and is not retried"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::a mismatched asset hash is a contract violation",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "a mismatched asset hash is a contract violation"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::a mismatched handle version is a contract violation",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "a mismatched handle version is a contract violation"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::a mismatched wire version is a contract violation",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "a mismatched wire version is a contract violation"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::a second start after failure reports unavailable without loading again",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "a second start after failure reports unavailable without loading again"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::a throwing version surface is a contract violation",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "a throwing version surface is a contract violation"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::one load reaches ready once and every start returns the same engine",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "one load reaches ready once and every start returns the same engine"
+    },
+    {
+      "key": "src/application/engine/lifecycle.test.ts::the default timeout is 5000 ms and a late resolve cannot install the engine",
+      "file": "src/application/engine/lifecycle.test.ts",
+      "name": "the default timeout is 5000 ms and a late resolve cannot install the engine"
+    },
+    {
+      "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the TypeScript engine",
+      "file": "src/application/engine/mode.test.ts",
+      "name": "an absent pg.engine selection defaults to the TypeScript engine"
+    },
+    {
+      "key": "src/application/engine/mode.test.ts::an explicit ts selection stays on the TypeScript engine",
+      "file": "src/application/engine/mode.test.ts",
+      "name": "an explicit ts selection stays on the TypeScript engine"
+    },
+    {
+      "key": "src/application/engine/mode.test.ts::an unknown selection is rejected and never falls back to ts",
+      "file": "src/application/engine/mode.test.ts",
+      "name": "an unknown selection is rejected and never falls back to ts"
+    },
+    {
+      "key": "src/application/engine/mode.test.ts::wasm is denied with a stable engine-unavailable message",
+      "file": "src/application/engine/mode.test.ts",
+      "name": "wasm is denied with a stable engine-unavailable message"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a handle-version failure response keeps its stable code",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a handle-version failure response keeps its stable code"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a malformed apply response is a contract violation and closes the handle",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a malformed apply response is a contract violation and closes the handle"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a malformed open response is a contract violation",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a malformed open response is a contract violation"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a malformed query response is a contract violation",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a malformed query response is a contract violation"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a mismatched module handle version fails before opening a handle",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a mismatched module handle version fails before opening a handle"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a rejected apply returns the result without exporting or closing",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a rejected apply returns the result without exporting or closing"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a response with an unknown status is a contract violation",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a response with an unknown status is a contract violation"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::a session opens one handle and forwards apply with the checked version",
+      "file": "src/application/engine/session.test.ts",
+      "name": "a session opens one handle and forwards apply with the checked version"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::an open rejection maps to a contract violation",
+      "file": "src/application/engine/session.test.ts",
+      "name": "an open rejection maps to a contract violation"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::export returns the state and close releases the handle once",
+      "file": "src/application/engine/session.test.ts",
+      "name": "export returns the state and close releases the handle once"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::preview and validate forward the handle and keep their result status",
+      "file": "src/application/engine/session.test.ts",
+      "name": "preview and validate forward the handle and keep their result status"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::query returns the projection for the open handle",
+      "file": "src/application/engine/session.test.ts",
+      "name": "query returns the projection for the open handle"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::using a closed session reports engine-unavailable",
+      "file": "src/application/engine/session.test.ts",
+      "name": "using a closed session reports engine-unavailable"
+    },
+    {
+      "key": "src/application/engine/session.test.ts::wireVersion and handleVersion report the loaded module values",
+      "file": "src/application/engine/session.test.ts",
+      "name": "wireVersion and handleVersion report the loaded module values"
+    },
+    {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",
       "file": "src/application/read-models/read-models.test.ts",
       "name": "the player snapshot exposes only the shown role of one seat"

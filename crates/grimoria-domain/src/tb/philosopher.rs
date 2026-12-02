@@ -14,7 +14,7 @@
 //! Philosopher may skip the step. A drunk or poisoned Philosopher spends the
 //! ability without effect.
 
-use grimoria_wire::Wtf16;
+use grimoria_wire::{Value, Wtf16};
 
 use crate::state::State;
 
@@ -69,6 +69,112 @@ pub fn held(state: &State, actor: &Wtf16) -> Option<String> {
 /// Whether the once-per-game ability is already spent.
 pub fn spent(state: &State, actor: &Wtf16) -> bool {
     model::used_flag(state, actor, "philosopher")
+}
+
+/// Recomputes which character holder is drunk because a Philosopher borrowed
+/// that ability. A holder leaving play ends the drink; a new holder starts it.
+pub fn reconcile_drunk(state: &mut State) {
+    let mut wanted: Vec<(Wtf16, Wtf16)> = Vec::new();
+    for (id, player) in model::ordered(state) {
+        if model::role_of(&player).as_deref() != Some("philosopher") {
+            continue;
+        }
+        let Some(ability) = model::get(&player, "used")
+            .and_then(|used| model::string(used, "philosopherAbility"))
+            .and_then(|value| value.to_utf8().ok())
+        else {
+            continue;
+        };
+        let Some((owner, _)) = model::ordered(state)
+            .into_iter()
+            .find(|(_, holder)| model::role_of(holder).as_deref() == Some(ability.as_str()))
+        else {
+            continue;
+        };
+        wanted.push((id.clone(), owner.clone()));
+    }
+    model::with_state_object(state, |root| {
+        let Some(effects) = model::array_mut(root, "effects") else {
+            return;
+        };
+        for effect in effects.iter_mut() {
+            if !model::boolean(effect, "philosopher").unwrap_or(false) {
+                continue;
+            }
+            let id = model::string(effect, "id").unwrap_or_default();
+            let keep = wanted.iter().any(|(philosopher, owner)| {
+                id.to_utf8().ok() == Some(effect_id(philosopher, owner))
+            });
+            if !keep {
+                model::set(effect, "active", Value::Bool(false));
+            }
+        }
+    });
+    let at = crate::effects::state_at(state);
+    for (philosopher, owner) in wanted {
+        let id = effect_id(&philosopher, &owner);
+        let existing = model::array(state.value(), "effects")
+            .iter()
+            .position(|effect| model::string_eq(effect, "id", &id));
+        if let Some(index) = existing {
+            model::with_state_object(state, |root| {
+                if let Some(Value::Array(effects)) = model::field_mut(root, "effects")
+                    && let Some(effect) = effects.get_mut(index)
+                {
+                    model::set(effect, "active", Value::Bool(true));
+                    model::set(effect, "targetId", Value::String(owner.clone()));
+                    model::set(
+                        effect,
+                        "start",
+                        object(vec![
+                            (
+                                "phase",
+                                text_value(match at.phase {
+                                    crate::effects::AtPhase::Night => "night",
+                                    crate::effects::AtPhase::Day => "day",
+                                }),
+                            ),
+                            ("number", Value::Number(f64::from(at.number))),
+                        ]),
+                    );
+                }
+            });
+        } else {
+            let effect = object(vec![
+                ("id", Value::String(Wtf16::from_utf8(&id))),
+                ("kind", text_value("drunk")),
+                ("philosopher", Value::Bool(true)),
+                ("sourceId", Value::String(philosopher.clone())),
+                ("targetId", Value::String(owner.clone())),
+                (
+                    "start",
+                    object(vec![
+                        (
+                            "phase",
+                            text_value(match at.phase {
+                                crate::effects::AtPhase::Night => "night",
+                                crate::effects::AtPhase::Day => "day",
+                            }),
+                        ),
+                        ("number", Value::Number(f64::from(at.number))),
+                    ]),
+                ),
+                ("expires", Value::Null),
+                ("active", Value::Bool(true)),
+            ]);
+            model::with_state_object(state, |root| {
+                model::push(root, "effects", effect);
+            });
+        }
+    }
+}
+
+fn effect_id(philosopher: &Wtf16, owner: &Wtf16) -> String {
+    format!(
+        "eff-philosopher-{}-{}",
+        philosopher.to_utf8().unwrap_or_default(),
+        owner.to_utf8().unwrap_or_default()
+    )
 }
 
 /// Whether any seat already holds the chosen character.

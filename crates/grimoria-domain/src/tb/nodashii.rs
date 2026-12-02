@@ -86,8 +86,24 @@ pub fn reconcile(state: &mut State) {
         if revive(state, &source, &target, at) {
             continue;
         }
-        let effect = effects::add_player_effect(state, "poison", &source, &target, at, None);
-        mark(state, &effect);
+        let effect = model::object(vec![
+            (
+                "id",
+                model::text_value(&format!(
+                    "eff-nodashii-{}-{}",
+                    source.to_utf8().unwrap_or_default(),
+                    target.to_utf8().unwrap_or_default()
+                )),
+            ),
+            ("kind", model::text_value("poison")),
+            (MARKER, Value::Bool(true)),
+            ("sourceId", Value::String(source)),
+            ("targetId", Value::String(target)),
+            ("start", at_value(at)),
+            ("expires", Value::Null),
+            ("active", Value::Bool(true)),
+        ]);
+        model::with_state_object(state, |root| model::push(root, "effects", effect));
     }
 }
 
@@ -127,7 +143,14 @@ fn is_townsfolk(state: &State, id: &Wtf16) -> bool {
 }
 
 fn is_nodashii_poison(effect: &Value) -> bool {
-    model::string_eq(effect, "kind", "poison") && model::boolean(effect, MARKER).unwrap_or(false)
+    if !model::string_eq(effect, "kind", "poison")
+        || model::boolean(effect, "permanent").unwrap_or(false)
+    {
+        return false;
+    }
+    model::boolean(effect, MARKER).unwrap_or(false)
+        || model::string(effect, "id")
+            .is_some_and(|id| id.to_utf8().is_ok_and(|id| id.starts_with("eff-nodashii-")))
 }
 
 /// Reactivates an existing record for this source and target. The start is
@@ -155,24 +178,6 @@ fn revive(state: &mut State, source: &Wtf16, target: &Wtf16, at: DeadAt) -> bool
         }
     });
     found
-}
-
-/// Marks a freshly added effect as a No Dashii poison.
-fn mark(state: &mut State, effect: &Value) {
-    let Some(id) = model::string(effect, "id") else {
-        return;
-    };
-    model::with_state_object(state, |root| {
-        let Some(effects) = model::array_mut(root, "effects") else {
-            return;
-        };
-        if let Some(stored) = effects
-            .iter_mut()
-            .find(|stored| model::string(stored, "id").as_ref() == Some(&id))
-        {
-            model::set(stored, MARKER, Value::Bool(true));
-        }
-    });
 }
 
 fn at_value(at: DeadAt) -> Value {

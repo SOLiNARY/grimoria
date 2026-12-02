@@ -30,8 +30,50 @@
 - [x] 5.3 Replace manifest regex parsing with `cargo metadata` and cover renamed, target, dev, build, optional and workspace-inherited dependencies.
 - [x] 5.4 Record exact error-code and ruleset identities and assign every core error code to one layer.
 
+## 6. Phase 7: EnginePort and read models
+
+- [x] 6.1 Port the remaining 9 command discriminants so all 47 execute in Rust.
+- [x] 6.2 Implement the 22 read-model queries through the handle surface.
+- [x] 6.3 Port the 4 projections and the v4 import/export envelope.
+- [x] 6.4 Prove TS-vs-Rust parity for every ported surface with committed fixtures.
+
+## 7. Phase 8: production adapter
+
+- [ ] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
+- [ ] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback.
+- [ ] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
+- [ ] 7.4 Add offline precache of the hashed asset and failure containment.
+
+## 8. Phase 9: cutover evidence
+
+- [ ] 8.1 Prove 0 divergence over at least 10,000 generated steps.
+- [ ] 8.2 Measure the adapter against every ADR 0006 budget.
+- [ ] 8.3 Prove rollback without save corruption.
+- [ ] 8.4 Prepare the release acceptance package for owner authorization.
+
 ## Evidence
 
+- Phase 7 commands: RED 25 tests failed `command-unknown`; GREEN `cargo test
+  --workspace` 559 passed. `node scripts/command-port-differential.ts
+  --module … --inject-divergence` passes 22 committed cases; every one of the
+  47 boundary command names resolves to a Rust spec.
+- Phase 7 queries: `node scripts/read-model-differential.ts --module …` passes
+  88 committed cases byte-for-byte over all 22 query names, including the BMR
+  and S&V information notes; handle and stateless results match.
+- Phase 7 projections and saves: `cargo test -p grimoria-domain --test
+  projection_save_parity` passes 6 tests; the 8 committed cases compare
+  `publicGameView`, `projectSeats`, `handoffSession`, `revealedSeat`,
+  `exportGame` bytes, `importGame` state and `journalIntegrity` with TypeScript;
+  privacy tests reject planted host and player secrets.
+- `cargo fmt --all --check`, `cargo clippy --workspace --all-targets -- -D
+  warnings` and `cargo test --workspace` pass; the wasm differential suite
+  passes wire 15/6, setNotes 53, commands 22, TB, effects 9367, queries 88 and
+  kernel 121 checks with injected-divergence detection.
+- `npm run verify` reaches `npm test`, where `scripts/archive-index.test.ts`
+  fails creating a symlink with `EPERM`; the same test fails on `dev`, so it is
+  a pre-existing Windows environment limit, not a regression. The remaining
+  verify stages (`build`, `fallback`, `offline`, type policy and every script
+  gate except that test) pass.
 - RED: the benchmark warmed on measured identities; the graph test accepted an
   extra edge through a renamed, target, dev, build, optional or workspace
   declaration; the boundary named no exact error or ruleset identity.

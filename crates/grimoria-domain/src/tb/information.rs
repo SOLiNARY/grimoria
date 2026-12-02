@@ -331,11 +331,19 @@ fn fortune_info(
     impaired: bool,
     registrations: &Registrations,
 ) -> Info {
-    let herring = get(state.value(), "herringId")
-        .or_else(|| get(state.value(), "setup").and_then(|setup| get(setup, "herringId")))
+    // `informationFacts` prefers a truthy `setup.herringId` and falls back to
+    // the top-level `herringId`; legacy saves keep both fields.
+    let setup_herring = get(state.value(), "setup").and_then(|setup| get(setup, "herringId"));
+    let herring = setup_herring
         .and_then(|value| match value {
-            Value::String(value) => Some(value.clone()),
+            Value::String(value) if !value.as_code_units().is_empty() => Some(value.clone()),
             _ => None,
+        })
+        .or_else(|| {
+            get(state.value(), "herringId").and_then(|value| match value {
+                Value::String(value) if !value.as_code_units().is_empty() => Some(value.clone()),
+                _ => None,
+            })
         });
     let value = targets.iter().any(|id| {
         registration::registers_as_demon(state, id, registrations) || herring.as_ref() == Some(id)
@@ -668,6 +676,40 @@ mod tests {
         let step = object(vec![("roleId", text_value("fortuneteller"))]);
         assert_eq!(
             info_for_step(&state, &step, &[imp], &Vec::new()),
+            Info::YesNo {
+                value: true,
+                impaired: false
+            }
+        );
+    }
+
+    #[test]
+    fn a_legacy_setup_herring_wins_over_a_null_top_level_herring() {
+        let mut state = dealt(
+            8,
+            &[
+                "washerwoman",
+                "librarian",
+                "investigator",
+                "chef",
+                "empath",
+                "butler",
+                "poisoner",
+                "imp",
+            ],
+        );
+        let target = find_role(&state, "chef");
+        model::with_state_object(&mut state, |root| {
+            model::set(root, "herringId", Value::Null);
+            model::set(
+                root,
+                "setup",
+                object(vec![("herringId", Value::String(target.clone()))]),
+            );
+        });
+        let step = object(vec![("roleId", text_value("fortuneteller"))]);
+        assert_eq!(
+            info_for_step(&state, &step, &[target], &Vec::new()),
             Info::YesNo {
                 value: true,
                 impaired: false

@@ -6,7 +6,7 @@
 
 use wasm_bindgen::prelude::*;
 
-use grimoria_wire::{Operation, Request, Value, WIRE_VERSION, WireError};
+use grimoria_wire::{Operation, Request, Value, WIRE_VERSION, WireError, Wtf16};
 
 /// Version of the wire contract.
 #[wasm_bindgen]
@@ -90,6 +90,134 @@ pub fn handle_validate(version: u32, handle: u64, command_json: &str, inputs_jso
             .borrow_mut()
             .validate(version, handle, command_json, inputs_json)
     })
+}
+
+/// Runs one TS-shaped read-model query against a full state.
+///
+/// `name` is the exact camelCase engine query name; see
+/// `grimoria_domain::query` for the argument names each query accepts.
+#[wasm_bindgen]
+pub fn query_state(state_json: &str, name: &str, args_json: &str) -> String {
+    grimoria_domain::query::query_json(state_json, name, args_json)
+}
+
+/// Runs one TS-shaped read-model query against an open handle.
+#[wasm_bindgen]
+pub fn handle_query(version: u32, handle: u64, name: &str, args_json: &str) -> String {
+    let exported = HANDLES.with(|table| table.borrow().export(version, handle));
+    let value = match Value::parse(&exported) {
+        Ok(value) => value,
+        Err(error) => return error.to_failure_json(),
+    };
+    let Value::Object(fields) = &value else {
+        return exported;
+    };
+    if !matches!(
+        fields
+            .iter()
+            .find(|(field, _)| field.to_utf8().as_deref() == Ok("ok"))
+            .map(|(_, value)| value),
+        Some(Value::Bool(true))
+    ) {
+        return exported;
+    }
+    let Some(state) = fields
+        .iter()
+        .find(|(field, _)| field.to_utf8().as_deref() == Ok("state"))
+        .map(|(_, value)| value)
+    else {
+        return exported;
+    };
+    grimoria_domain::query::query_json(&state.to_wire(), name, args_json)
+}
+
+/// Runs one projection by its TypeScript name against a full state.
+#[wasm_bindgen]
+pub fn projection_state(state_json: &str, name: &str, args_json: &str) -> String {
+    grimoria_domain::projection::projection_json(state_json, name, args_json)
+}
+
+/// Runs one projection against an open handle.
+#[wasm_bindgen]
+pub fn handle_projection(version: u32, handle: u64, name: &str, args_json: &str) -> String {
+    match state_for_handle(version, handle) {
+        Ok(state) => {
+            grimoria_domain::projection::projection_json(&state.to_json(), name, args_json)
+        }
+        Err(failure) => failure,
+    }
+}
+
+/// Returns the pretty `pg.game.v4` export text for a full state.
+#[wasm_bindgen]
+pub fn export_save_state(state_json: &str, exported_at: &str) -> String {
+    let state = match parse_state(state_json) {
+        Ok(state) => state,
+        Err(failure) => return failure,
+    };
+    grimoria_domain::save::export_save_text(&state, &Wtf16::from_utf8(exported_at))
+}
+
+/// Returns the pretty `pg.game.v4` export text for an open handle.
+#[wasm_bindgen]
+pub fn handle_export_save(version: u32, handle: u64, exported_at: &str) -> String {
+    match state_for_handle(version, handle) {
+        Ok(state) => {
+            grimoria_domain::save::export_save_text(&state, &Wtf16::from_utf8(exported_at))
+        }
+        Err(failure) => failure,
+    }
+}
+
+/// Imports a `pg.game.v4` save and returns `{ok, state}` or the TS failure.
+#[wasm_bindgen]
+pub fn import_save_state(save_json: &str, at: &str) -> String {
+    match grimoria_domain::save::import_save_text(save_json, &Wtf16::from_utf8(at)) {
+        Ok(state) => Value::Object(vec![
+            (Wtf16::from_utf8("ok"), Value::Bool(true)),
+            (Wtf16::from_utf8("state"), state.to_value()),
+        ])
+        .to_wire(),
+        Err(error) => error.to_value().to_wire(),
+    }
+}
+
+/// Imports a `pg.game.v4` save into a new handle, or returns the TS failure.
+#[wasm_bindgen]
+pub fn handle_import_save(version: u32, save_json: &str, at: &str) -> String {
+    match grimoria_domain::save::import_save_text(save_json, &Wtf16::from_utf8(at)) {
+        Ok(state) => HANDLES.with(|table| table.borrow_mut().open(version, &state.to_json())),
+        Err(error) => error.to_value().to_wire(),
+    }
+}
+
+fn parse_state(state_json: &str) -> Result<grimoria_domain::State, String> {
+    grimoria_domain::State::parse(state_json).map_err(|error| error.to_failure_json())
+}
+
+fn state_for_handle(version: u32, handle: u64) -> Result<grimoria_domain::State, String> {
+    let exported = HANDLES.with(|table| table.borrow().export(version, handle));
+    let value = Value::parse(&exported).map_err(|error| error.to_failure_json())?;
+    let Value::Object(fields) = &value else {
+        return Err(exported);
+    };
+    if !matches!(
+        fields
+            .iter()
+            .find(|(field, _)| field.to_utf8().as_deref() == Ok("ok"))
+            .map(|(_, value)| value),
+        Some(Value::Bool(true))
+    ) {
+        return Err(exported);
+    }
+    let Some(state) = fields
+        .iter()
+        .find(|(field, _)| field.to_utf8().as_deref() == Ok("state"))
+        .map(|(_, value)| value)
+    else {
+        return Err(exported);
+    };
+    parse_state(&state.to_wire())
 }
 
 /// Parses and re-serializes a request in wire order.
@@ -552,6 +680,31 @@ mod tests {
         assert!(rejected.contains("unsupported wireVersion 2"));
         let unknown = dispatch(WIRE_VERSION, "no_such_operation", "{}", command, inputs);
         assert!(unknown.contains("unknown operation: no_such_operation"));
+    }
+
+    #[test]
+    fn a_handle_query_matches_the_stateless_query() {
+        let state = include_str!("../../../src/core/engine/fixtures/legacy-setup-zero-game.json");
+        let opened = handle_open(handle_version(), state);
+        let Value::Object(fields) = Value::parse(&opened).expect("open parses") else {
+            panic!("open must be an object");
+        };
+        let handle = fields
+            .iter()
+            .find(|(key, _)| key.to_utf8().as_deref() == Ok("handle"))
+            .and_then(|(_, value)| match value {
+                Value::Number(handle) => Some(*handle as u64),
+                _ => None,
+            })
+            .expect("handle exists");
+        let via_handle = handle_query(handle_version(), handle, "stepProgress", "{}");
+        let stateless = query_state(state, "stepProgress", "{}");
+        assert_eq!(via_handle, stateless);
+        let unknown = query_state(state, "noSuchQuery", "{}");
+        assert!(unknown.contains("unknown query: noSuchQuery"));
+        let missing = handle_query(handle_version(), handle + 100, "stepProgress", "{}");
+        assert!(missing.contains("handle-unknown"));
+        handle_close(handle_version(), handle);
     }
 
     #[test]

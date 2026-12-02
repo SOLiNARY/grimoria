@@ -331,6 +331,38 @@ pub fn script_roles(state: &State) -> Vec<String> {
         .unwrap_or_default()
 }
 
+pub fn script_edition(state: &State) -> String {
+    get(state.value(), "script")
+        .and_then(|script| string(script, "edition"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default()
+}
+
+/// Whether the script declares an edition either directly or through one of
+/// its roles, matching `isBmrScript`/`isSnvScript` in the reference engine.
+pub fn script_is_edition(state: &State, edition: &str) -> bool {
+    if script_edition(state) == edition {
+        return true;
+    }
+    script_roles(state).into_iter().any(|role| {
+        crate::registry::character(&role)
+            .is_some_and(|character| character.edition.as_str() == edition)
+    })
+}
+
+pub fn script_has_role(state: &State, role_id: &str) -> bool {
+    script_roles(state).into_iter().any(|role| role == role_id)
+}
+
+/// The registry edition of a role, used to classify a queued night step.
+pub fn role_edition(role_id: &str) -> Option<crate::registry::Edition> {
+    crate::registry::character(role_id).map(|character| character.edition)
+}
+
+pub fn role_is_supported(role_id: &str) -> bool {
+    crate::registry::character(role_id).is_some()
+}
+
 pub fn log_count(state: &State) -> usize {
     array(state.value(), "log").len()
 }
