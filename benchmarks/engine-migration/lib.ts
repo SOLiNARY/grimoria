@@ -120,26 +120,15 @@ export type WasmKernel = {
   effect_graph: (state: string, at: string) => string;
   handle_version: () => number;
   handle_open: (version: number, state: string) => string;
-  handle_export: (version: number, handle: number) => string;
-  handle_close: (version: number, handle: number) => string;
-  handle_apply: (
-    version: number,
-    handle: number,
-    command: string,
-    inputs: string,
-  ) => string;
-  handle_preview: (
-    version: number,
-    handle: number,
-    command: string,
-    inputs: string,
-  ) => string;
-  handle_validate: (
-    version: number,
-    handle: number,
-    command: string,
-    inputs: string,
-  ) => string;
+  handle_export: (version: number, handle: bigint) => string;
+  handle_export_save: (version: number, handle: bigint, exportedAt: string) => string;
+  handle_import_save: (version: number, save: string, at: string) => string;
+  import_save_state: (save: string, at: string) => string;
+  export_save_state: (state: string, exportedAt: string) => string;
+  handle_close: (version: number, handle: bigint) => string;
+  handle_apply: (version: number, handle: bigint, command: string, inputs: string) => string;
+  handle_preview: (version: number, handle: bigint, command: string, inputs: string) => string;
+  handle_validate: (version: number, handle: bigint, command: string, inputs: string) => string;
 };
 
 export type LoadedWasm = {

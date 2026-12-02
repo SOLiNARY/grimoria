@@ -97,8 +97,18 @@ node --expose-gc benchmarks/engine-migration/adr.ts \
 ```
 
 The committed legacy journal contains commands outside the Rust setNotes slice,
-so its WASM/native ADR row is UNVERIFIED. A synthetic 18-entry setNotes journal
-is measured separately and never substitutes for the ADR workload.
+so its stateless WASM/native ADR row is UNVERIFIED. A synthetic 18-entry setNotes
+journal is measured separately and never substitutes for the ADR workload.
+
+The ADR 0006 Amendment 1 handle adapter is measured separately:
+
+```sh
+npm run bench:engine:handle
+```
+
+It defaults to `.work/wasm-node/grimoria_wasm.js` (build it with `run-all.ts`);
+pass `--wasm` or `--out` to override. The npm script supplies `--expose-gc` for
+the retained-memory rows. Results go to `results/adr-handle.json`.
 
 ## Method
 
@@ -145,9 +155,9 @@ node benchmarks/engine-migration/profile-summary.ts \
 - Ledger compaction is an optimization direction, not a permission to prune
   `state.applied`, change its identity representation or drop historical ids.
   Every existing identity and idempotent re-apply must keep working.
-- Parsed state handles and delta transport are architectural proposals. They
-  need a separate owner-approved ADR or OpenSpec change and are not implemented
-  here.
+- Session state handles are implemented (ADR 0006 Amendment 1) and measured by
+  `adr-handle.ts`; the stateless rows in `adr.ts` are conformance diagnostics.
+  Delta transport remains a proposal.
 
 ## Limits
 

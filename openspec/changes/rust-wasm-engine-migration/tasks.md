@@ -45,7 +45,7 @@
 - [ ] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
 - [ ] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback.
 - [ ] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
-- [ ] 7.4 Add offline precache of the hashed asset and failure containment.
+- [x] 7.4 Add offline precache of the hashed asset and failure containment.
 
 ## 8. Phase 9: cutover evidence
 

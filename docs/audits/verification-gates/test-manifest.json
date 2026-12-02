@@ -182,6 +182,26 @@
       "name": "the target tree, not a working anchor, exempts an introduced archive"
     },
     {
+      "key": "scripts/build-engine-asset.test.ts::a mismatched wasm-bindgen version fails explicitly",
+      "file": "scripts/build-engine-asset.test.ts",
+      "name": "a mismatched wasm-bindgen version fails explicitly"
+    },
+    {
+      "key": "scripts/build-engine-asset.test.ts::a missing wasm-bindgen fails explicitly",
+      "file": "scripts/build-engine-asset.test.ts",
+      "name": "a missing wasm-bindgen fails explicitly"
+    },
+    {
+      "key": "scripts/build-engine-asset.test.ts::a missing wasm32 target fails explicitly",
+      "file": "scripts/build-engine-asset.test.ts",
+      "name": "a missing wasm32 target fails explicitly"
+    },
+    {
+      "key": "scripts/build-engine-asset.test.ts::the build emits a hashed asset, glue and a manifest of the pinned versions",
+      "file": "scripts/build-engine-asset.test.ts",
+      "name": "the build emits a hashed asset, glue and a manifest of the pinned versions"
+    },
+    {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
       "file": "scripts/build-official-roles.test.ts",
       "name": "a missing How to Run fails the build"
@@ -225,6 +245,26 @@
       "key": "scripts/build-official-roles.test.ts::wake state comes from the official reminders",
       "file": "scripts/build-official-roles.test.ts",
       "name": "wake state comes from the official reminders"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a cached engine asset is served before the network",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a cached engine asset is served before the network"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a mismatched hash replies failure and caches nothing",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a mismatched hash replies failure and caches nothing"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a verified hash fills the engine cache and replies success",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a verified hash fills the engine cache and replies success"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::the precache excludes every engine asset and keeps the shell",
+      "file": "scripts/build-offline.test.ts",
+      "name": "the precache excludes every engine asset and keeps the shell"
     },
     {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
@@ -785,6 +825,11 @@
       "key": "scripts/documentation-inventory.test.ts::reports an empty tree and rejects malformed input instead of undercounting",
       "file": "scripts/documentation-inventory.test.ts",
       "name": "reports an empty tree and rejects malformed input instead of undercounting"
+    },
+    {
+      "key": "scripts/engine-asset-import.test.ts::importing the loader requests no engine asset",
+      "file": "scripts/engine-asset-import.test.ts",
+      "name": "importing the loader requests no engine asset"
     },
     {
       "key": "scripts/engine-benchmark.test.ts::apply and preview workloads use disjoint command identities",
@@ -1725,6 +1770,81 @@
       "key": "src/application/engine/lifecycle.test.ts::the default timeout is 5000 ms and a late resolve cannot install the engine",
       "file": "src/application/engine/lifecycle.test.ts",
       "name": "the default timeout is 5000 ms and a late resolve cannot install the engine"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a failed hash posts no engine cache request",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a failed hash posts no engine cache request"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a failed version check posts no engine cache request",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a failed version check posts no engine cache request"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a handle version mismatch is a contract violation",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a handle version mismatch is a contract violation"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a malformed manifest is a contract violation",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a malformed manifest is a contract violation"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a manifest with a mismatched contract version is a contract violation",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a manifest with a mismatched contract version is a contract violation"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a missing manifest fails initialization",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a missing manifest fails initialization"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a non-200 asset response fails initialization",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a non-200 asset response fails initialization"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a non-200 manifest response fails initialization",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a non-200 manifest response fails initialization"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a valid manifest, hash and module load the engine with its asset hash",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a valid manifest, hash and module load the engine with its asset hash"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a verified load posts one engine cache request with the verified URLs and hash",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a verified load posts one engine cache request with the verified URLs and hash"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a wasm hash mismatch is a contract violation and never imports the glue",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a wasm hash mismatch is a contract violation and never imports the glue"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::a wire version mismatch is a contract violation",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "a wire version mismatch is a contract violation"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::an import rejection fails initialization",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "an import rejection fails initialization"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::an unavailable service worker does not fail a verified load",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "an unavailable service worker does not fail a verified load"
+    },
+    {
+      "key": "src/application/engine/loader.test.ts::TS-only mode requests no engine asset",
+      "file": "src/application/engine/loader.test.ts",
+      "name": "TS-only mode requests no engine asset"
     },
     {
       "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the TypeScript engine",

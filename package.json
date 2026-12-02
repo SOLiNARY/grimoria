@@ -22,6 +22,8 @@
     "register:check": "node scripts/engine-hardening-register.ts",
     "rust:kernel-mutation": "node scripts/rust-kernel-mutation.ts",
     "bench:engine": "node --expose-gc scripts/engine-benchmark.ts",
+    "bench:engine:handle": "node --expose-gc benchmarks/engine-migration/adr-handle.ts",
+    "engine:build": "node scripts/build-engine-asset.ts",
     "openspec:reconcile": "node scripts/openspec-reconcile.ts",
     "release:preflight": "node scripts/release-provenance.ts",
     "verification:build": "node scripts/verification/test-index.ts && node scripts/verification/build-trace.ts && node scripts/verification/build-uncovered.ts && node scripts/verification/render-matrix.ts",

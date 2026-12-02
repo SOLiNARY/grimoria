@@ -1,0 +1,301 @@
+{
+  "measuredAt": "2026-12-02T23:31:50.059Z",
+  "environment": {
+    "node": "v26.13.0",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "12th Gen Intel(R) Core(TM) i7-12700F",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "cargo": "cargo 1.98.1 (797e8a9bc 2026-08-05)",
+    "exposeGc": true,
+    "wasm": "F:\\Programming\\grimoria\\grimoria-p8-assets\\benchmarks\\engine-migration\\.work\\wasm-node\\grimoria_wasm.js"
+  },
+  "stateBytes": 112492,
+  "iterations": {
+    "apply": 500,
+    "preview": 500,
+    "reuse": 500,
+    "export": 300,
+    "import": 300,
+    "fresh": 100,
+    "replay": 200,
+    "syntheticReplay": 50,
+    "stringify": 300
+  },
+  "wasmSize": {
+    "bytes": 1613066,
+    "gzipBytes": 538334,
+    "brotliBytes": 396702
+  },
+  "budgets": [
+    {
+      "metric": "apply setNotes (persistent handle)",
+      "stage": "apply",
+      "median": 0.21469999999999345,
+      "p95": 0.29539999999997235,
+      "budget": 1.5,
+      "unit": "ms",
+      "verdict": "PASS"
+    },
+    {
+      "metric": "preview setNotes (persistent handle)",
+      "stage": "apply/preview",
+      "median": 0.06990000000007512,
+      "p95": 0.09169999999994616,
+      "budget": 0.25,
+      "unit": "ms",
+      "verdict": "PASS"
+    },
+    {
+      "metric": "idempotent reuse (persistent handle)",
+      "stage": "apply/reuse",
+      "median": 0.010699999999928878,
+      "p95": 0.013900000000035106,
+      "budget": 0.03,
+      "unit": "ms",
+      "verdict": "PASS"
+    },
+    {
+      "metric": "JSON.stringify state",
+      "stage": "host",
+      "median": 0.10190000000056898,
+      "p95": 0.1190999999998894,
+      "budget": 0.3,
+      "unit": "ms",
+      "verdict": "PASS"
+    },
+    {
+      "metric": "export (handle_export)",
+      "stage": "export",
+      "median": 1.01299999999992,
+      "p95": 1.2355999999999767,
+      "budget": 0.7,
+      "unit": "ms",
+      "verdict": "FAIL"
+    },
+    {
+      "metric": "import (handle_import_save)",
+      "stage": "parse+open",
+      "median": 5.971699999999146,
+      "p95": 6.4582000000000335,
+      "budget": 1.5,
+      "unit": "ms",
+      "verdict": "FAIL"
+    },
+    {
+      "metric": "18-entry legacy replay (stateless replay)",
+      "stage": "replay",
+      "median": 4.1141999999999825,
+      "p95": 4.834800000000541,
+      "budget": 6,
+      "unit": "ms",
+      "verdict": "PASS"
+    },
+    {
+      "metric": "WASM artifact (brotli)",
+      "stage": "asset",
+      "median": null,
+      "p95": 396702,
+      "budget": 256000,
+      "unit": "bytes",
+      "verdict": "FAIL"
+    },
+    {
+      "metric": "retained memory / 100 states",
+      "stage": "open/parse",
+      "median": null,
+      "p95": 82754064,
+      "budget": 20775924,
+      "unit": "bytes",
+      "verdict": "FAIL",
+      "note": "ratio 5.97x"
+    },
+    {
+      "metric": "WASM linear memory growth / 100 handles",
+      "stage": "open/parse",
+      "median": null,
+      "p95": 82640896,
+      "budget": 16777216,
+      "unit": "bytes",
+      "verdict": "FAIL",
+      "note": "linear memory never shrinks; growth is an upper bound, not live bytes"
+    },
+    {
+      "metric": "18-entry legacy replay (handle per-entry)",
+      "stage": "replay",
+      "median": 12.697000000000116,
+      "p95": 14.546000000000276,
+      "budget": 6,
+      "unit": "ms",
+      "verdict": "FAIL",
+      "note": "exported state differs from TS replay (applied ledger followUp entries); see parity.legacyReplayDetail"
+    }
+  ],
+  "metrics": {
+    "applyPersistentHandle": {
+      "iterations": 500,
+      "median": 0.21469999999999345,
+      "p95": 0.29539999999997235,
+      "mean": 0.22549639999999885,
+      "min": 0.19659999999998945,
+      "max": 0.4955999999999676
+    },
+    "previewPersistentHandle": {
+      "iterations": 500,
+      "median": 0.06990000000007512,
+      "p95": 0.09169999999994616,
+      "mean": 0.07396019999999658,
+      "min": 0.0665000000000191,
+      "max": 0.2645999999999731
+    },
+    "idempotentReuse": {
+      "iterations": 500,
+      "median": 0.010699999999928878,
+      "p95": 0.013900000000035106,
+      "mean": 0.012263400000002093,
+      "min": 0.010199999999940701,
+      "max": 0.2858999999999696
+    },
+    "jsonStringifyState": {
+      "iterations": 300,
+      "median": 0.10190000000056898,
+      "p95": 0.1190999999998894,
+      "mean": 0.10761266666668234,
+      "min": 0.09609999999975116,
+      "max": 0.4216000000005806
+    },
+    "exportHandle": {
+      "iterations": 300,
+      "median": 1.01299999999992,
+      "p95": 1.2355999999999767,
+      "mean": 1.0442576666666643,
+      "min": 0.9257000000000062,
+      "max": 1.6141999999999825
+    },
+    "exportHandleKernelOnly": {
+      "iterations": 300,
+      "median": 0.8688999999999396,
+      "p95": 1.008100000000013,
+      "mean": 0.8840949999999953,
+      "min": 0.7737000000000762,
+      "max": 1.2594000000000278
+    },
+    "exportHandleBoundaryParse": {
+      "iterations": 300,
+      "median": 0.13450000000000273,
+      "p95": 0.18020000000001346,
+      "mean": 0.14325666666666506,
+      "min": 0.12750000000005457,
+      "max": 0.4693000000000893
+    },
+    "exportSaveHandle": {
+      "iterations": 300,
+      "median": 4.940099999999802,
+      "p95": 5.530999999999949,
+      "mean": 5.006767999999998,
+      "min": 4.5715999999999894,
+      "max": 7.94190000000026
+    },
+    "importHandle": {
+      "iterations": 300,
+      "median": 5.971699999999146,
+      "p95": 6.4582000000000335,
+      "mean": 6.0185149999999705,
+      "min": 5.653599999999642,
+      "max": 8.074200000000019
+    },
+    "importSaveState": {
+      "iterations": 300,
+      "median": 2.619999999999891,
+      "p95": 3.0579999999999927,
+      "mean": 2.668489666666686,
+      "min": 2.4395000000004075,
+      "max": 3.80370000000039
+    },
+    "freshHandlePerIteration": {
+      "iterations": 100,
+      "median": 0.5212999999994281,
+      "p95": 0.7516999999998006,
+      "mean": 0.5548129999999765,
+      "min": 0.49129999999968277,
+      "max": 0.8265999999994165
+    },
+    "legacyJournal18": {
+      "entries": 18,
+      "types": [
+        "bagUpdate",
+        "dealGame",
+        "claimSeat",
+        "autoSecrets",
+        "startNight",
+        "setSetupInfoZero",
+        "completeNightStep"
+      ],
+      "statelessReplay": {
+        "iterations": 200,
+        "median": 4.1141999999999825,
+        "p95": 4.834800000000541,
+        "mean": 4.168519500000002,
+        "min": 3.6370999999999185,
+        "max": 6.106399999999667
+      },
+      "handlePerEntry": {
+        "supported": true,
+        "sample": {
+          "iterations": 200,
+          "median": 12.697000000000116,
+          "p95": 14.546000000000276,
+          "mean": 12.910950000000062,
+          "min": 12.020900000000438,
+          "max": 18.995899999999892
+        },
+        "parity": {
+          "ok": false,
+          "message": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    abnormal: [],\n    applied: {\n      'zero-1': {\n        at: '2026-11-17T00:00:00.000Z',\n...\n        at: '2026-11-17T00:00:00.000Z',\n+       followUp: {\n+         actorId: null,\n+         actorIds: [\n+           '6'\n+         ],\n+         completedAt: null,\n+         demonId: '7',\n+         done: false,\n+         given: null,\n+         infoKind: 'minion-info',\n+         key: 'n1-0-minioninfo-all',\n+         kind: 'system',\n+         note: null,\n+         order: 0,\n+         pending: null,\n+         result: null,\n+         roleId: null,\n+         skipped: false,\n+         system: 'minioninfo',\n+         targetIds: [],\n+         targetMode: 'none'\n+       },\n-       followUp: null,\n        identity: '8eca"
+        }
+      }
+    },
+    "syntheticJournal18": {
+      "statelessReplay": {
+        "iterations": 50,
+        "median": 1.8883000000005268,
+        "p95": 2.353399999999965,
+        "mean": 1.920655999999799,
+        "min": 1.6554999999989377,
+        "max": 2.7278000000005704
+      },
+      "handlePerEntry": {
+        "supported": true,
+        "sample": {
+          "iterations": 50,
+          "median": 4.254399999999805,
+          "p95": 4.731700000000274,
+          "mean": 4.317370000000156,
+          "min": 3.965299999999843,
+          "max": 5.818100000000413
+        },
+        "entries": 18
+      }
+    }
+  },
+  "retainedMemory": {
+    "scope": "100 parsed states",
+    "baselineHeapDeltaBytes": 13850616,
+    "handleHeapDeltaBytes": 113168,
+    "wasmMemoryBeforeBytes": 3932160,
+    "wasmMemoryAfterBytes": 86573056,
+    "wasmMemoryGrowthBytes": 82640896,
+    "handleRetainedUpperBoundBytes": 82754064,
+    "ratioToBaseline": 5.974756934998415
+  },
+  "parity": {
+    "streamState": true,
+    "firstApplyResult": true,
+    "previewResult": true,
+    "saveRoundTrip": true,
+    "importSaveState": true,
+    "syntheticReplay": true,
+    "legacyReplay": false,
+    "legacyReplayDetail": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    abnormal: [],\n    applied: {\n      'zero-1': {\n        at: '2026-11-17T00:00:00.000Z',\n...\n        at: '2026-11-17T00:00:00.000Z',\n+       followUp: {\n+         actorId: null,\n+         actorIds: [\n+           '6'\n+         ],\n+         completedAt: null,\n+         demonId: '7',\n+         done: false,\n+         given: null,\n+         infoKind: 'minion-info',\n+         key: 'n1-0-minioninfo-all',\n+         kind: 'system',\n+         note: null,\n+         order: 0,\n+         pending: null,\n+         result: null,\n+         roleId: null,\n+         skipped: false,\n+         system: 'minioninfo',\n+         targetIds: [],\n+         targetMode: 'none'\n+       },\n-       followUp: null,\n        identity: '8eca"
+  }
+}
