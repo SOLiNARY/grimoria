@@ -139,6 +139,28 @@ SHALL record environment and iterations; budgets SHALL be expressed in ADR 0006.
 - **WHEN** the harness measures `JSON.stringify` and its round trip
 - **THEN** those values are separate from command latency
 
+### Requirement: The setup and catalog surface is parity-tested
+
+The script predicates, bag, bluff and swap helpers, presets, support entries,
+host-choice constants, ability predicates and role labels SHALL execute in Rust
+and SHALL be compared with the TypeScript oracle over committed cases. A
+mismatch in a value, a label or an ordered list SHALL fail the catalog
+differential; the TypeScript oracle remains the source of the compared
+expectations until cutover.
+
+**Source**: Issue #535
+**Tests**: `scripts/catalog-differential.ts`, `crates/grimoria-domain/tests/catalog_parity.rs`, `src/core/model/rules.test.ts`
+
+#### Scenario: Preset bag
+
+- **WHEN** a committed preset is built for any edition
+- **THEN** the Rust bag, counts and support entries equal the TypeScript result
+
+#### Scenario: Unknown role label
+
+- **WHEN** a role id outside the catalog is labelled
+- **THEN** both engines return the documented fallback
+
 ### Requirement: The Phase 7 engine surface is exercised by parity gates
 
 All 47 command discriminants, the 22 read-model queries, the four projections and

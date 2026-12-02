@@ -1,5 +1,6 @@
 //! Deterministic rules domain. Phase 2 implements only the `setNotes` slice.
 
+pub mod catalog;
 pub mod command;
 pub mod effects;
 pub mod invariants;

@@ -137,6 +137,18 @@ pub fn projection_state(state_json: &str, name: &str, args_json: &str) -> String
     grimoria_domain::projection::projection_json(state_json, name, args_json)
 }
 
+/// Runs one state-independent setup/catalog helper by its TypeScript name.
+#[wasm_bindgen]
+pub fn catalog_state(name: &str, args_json: &str) -> String {
+    grimoria_domain::catalog::catalog_json(name, args_json)
+}
+
+/// Runs one state-taking ability predicate by its TypeScript name.
+#[wasm_bindgen]
+pub fn ability_state(state_json: &str, name: &str, args_json: &str) -> String {
+    grimoria_domain::catalog::ability_json(state_json, name, args_json)
+}
+
 /// Runs one projection against an open handle.
 #[wasm_bindgen]
 pub fn handle_projection(version: u32, handle: u64, name: &str, args_json: &str) -> String {
