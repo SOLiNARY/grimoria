@@ -118,7 +118,7 @@ export const MUTANTS: Mutant[] = [
     name: "disconnected lifecycle",
     test: "command::tests::invalid_drafts_are_rejected_by_the_shared_lifecycle",
     file: "crates/grimoria-domain/src/command.rs",
-    from: `    if let Err(failure) = (prepared.spec.lifecycle)(state, &draft) {`,
+    from: `    if let Err(failure) = lifecycle(state, &draft) {`,
     to: `    if let Err(failure) = Ok::<(), crate::lifecycle::LifecycleFailure>(()) {`,
   },
   {

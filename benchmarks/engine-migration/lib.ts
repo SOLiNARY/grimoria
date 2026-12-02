@@ -118,6 +118,28 @@ export type WasmKernel = {
   set_notes_replay: (state: string) => string;
   state_roundtrip: (state: string) => string;
   effect_graph: (state: string, at: string) => string;
+  handle_version: () => number;
+  handle_open: (version: number, state: string) => string;
+  handle_export: (version: number, handle: number) => string;
+  handle_close: (version: number, handle: number) => string;
+  handle_apply: (
+    version: number,
+    handle: number,
+    command: string,
+    inputs: string,
+  ) => string;
+  handle_preview: (
+    version: number,
+    handle: number,
+    command: string,
+    inputs: string,
+  ) => string;
+  handle_validate: (
+    version: number,
+    handle: number,
+    command: string,
+    inputs: string,
+  ) => string;
 };
 
 export type LoadedWasm = {

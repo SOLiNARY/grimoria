@@ -33,6 +33,65 @@ pub fn dispatch(
     grimoria_domain::command::dispatch(version, operation, state_json, command_json, inputs_json)
 }
 
+thread_local! {
+    static HANDLES: std::cell::RefCell<grimoria_domain::command::HandleTable> =
+        std::cell::RefCell::new(grimoria_domain::command::HandleTable::new());
+}
+
+/// Version of the session handle surface.
+#[wasm_bindgen]
+pub fn handle_version() -> u32 {
+    grimoria_domain::command::HANDLE_VERSION
+}
+
+/// Opens a session handle for a full state.
+#[wasm_bindgen]
+pub fn handle_open(version: u32, state_json: &str) -> String {
+    HANDLES.with(|table| table.borrow_mut().open(version, state_json))
+}
+
+/// Exports the current state for a handle.
+#[wasm_bindgen]
+pub fn handle_export(version: u32, handle: u64) -> String {
+    HANDLES.with(|table| table.borrow().export(version, handle))
+}
+
+/// Closes a handle.
+#[wasm_bindgen]
+pub fn handle_close(version: u32, handle: u64) -> String {
+    HANDLES.with(|table| table.borrow_mut().close(version, handle))
+}
+
+/// Applies a command to an open handle.
+#[wasm_bindgen]
+pub fn handle_apply(version: u32, handle: u64, command_json: &str, inputs_json: &str) -> String {
+    HANDLES.with(|table| {
+        table
+            .borrow_mut()
+            .apply(version, handle, command_json, inputs_json)
+    })
+}
+
+/// Previews a command on an open handle.
+#[wasm_bindgen]
+pub fn handle_preview(version: u32, handle: u64, command_json: &str, inputs_json: &str) -> String {
+    HANDLES.with(|table| {
+        table
+            .borrow_mut()
+            .preview(version, handle, command_json, inputs_json)
+    })
+}
+
+/// Validates a command on an open handle.
+#[wasm_bindgen]
+pub fn handle_validate(version: u32, handle: u64, command_json: &str, inputs_json: &str) -> String {
+    HANDLES.with(|table| {
+        table
+            .borrow_mut()
+            .validate(version, handle, command_json, inputs_json)
+    })
+}
+
 /// Parses and re-serializes a request in wire order.
 #[wasm_bindgen]
 pub fn wire_bytes(input: &str) -> Result<String, String> {

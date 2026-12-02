@@ -852,6 +852,11 @@
       "name": "the serialization and lifecycle contracts are explicit"
     },
     {
+      "key": "scripts/engine-boundary.test.ts::the session handle surface is catalogued",
+      "file": "scripts/engine-boundary.test.ts",
+      "name": "the session handle surface is catalogued"
+    },
+    {
       "key": "scripts/engine-hardening-register.test.ts::a duplicate finding id fails the register check",
       "file": "scripts/engine-hardening-register.test.ts",
       "name": "a duplicate finding id fails the register check"

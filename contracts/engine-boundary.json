@@ -647,5 +647,22 @@
     "commands": 47,
     "errorCodes": 108,
     "rulesetVersions": 15
+  },
+  "handles": {
+    "version": 1,
+    "operations": [
+      "open_state",
+      "export_state",
+      "close_state",
+      "apply_on_handle",
+      "preview_on_handle",
+      "validate_on_handle"
+    ],
+    "failureCategories": [
+      "handle-unknown",
+      "handle-version",
+      "handle-limit"
+    ],
+    "statelessContract": "unchanged"
   }
 }

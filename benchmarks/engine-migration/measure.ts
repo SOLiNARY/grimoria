@@ -216,6 +216,124 @@ function measureValidate(kernel: WasmKernel | null) {
   return { typescript, rust };
 }
 
+function summarizeTimes(values: number[]) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (index: number) => sorted[Math.min(Math.max(index, 0), sorted.length - 1)]!;
+  return {
+    iterations: sorted.length,
+    median: at(Math.floor(sorted.length / 2)),
+    p95: at(Math.floor((sorted.length * 95) / 100)),
+    mean: sorted.reduce((sum, value) => sum + value, 0) / sorted.length,
+    min: sorted[0]!,
+    max: sorted[sorted.length - 1]!,
+  };
+}
+
+function measureHandle(kernel: WasmKernel | null) {
+  if (!kernel) return null;
+  const count = iterations(1000, 10);
+  const warmup = 100;
+  const stateJson = JSON.stringify(createGame(7));
+  const measured = workload("bench-handle-measured-", count);
+  const warmCommands = workload("bench-handle-warmup-", 20);
+  const version = kernel.handle_version();
+  const measuredJson = measured.commands.map((command) => JSON.stringify(command));
+  const measuredInputs = measured.commands.map((command) => inputs(command.id));
+  const warmJson = warmCommands.commands.map((command) => JSON.stringify(command));
+  const warmInputs = warmCommands.commands.map((command) => inputs(command.id));
+  const firstJson = measuredJson[0]!;
+  const firstInputs = measuredInputs[0]!;
+
+  const open = () => {
+    const response = parse<{ ok: boolean; handle: number }>(
+      kernel.handle_open(version, stateJson),
+    );
+    if (!response.ok) throw new Error("handle open failed");
+    return response.handle;
+  };
+  const close = (handle: number) => kernel.handle_close(version, BigInt(handle));
+  const applyJson = (handle: number, json: string, inputsJson: string) =>
+    parse<{ result: CommandResult }>(
+      kernel.handle_apply(version, BigInt(handle), json, inputsJson),
+    );
+  const previewJson = (handle: number, json: string, inputsJson: string) =>
+    parse<CommandResult>(
+      kernel.handle_preview(version, BigInt(handle), json, inputsJson),
+    );
+
+  const timedApply = () => {
+    const handle = open();
+    const warmHandle = open();
+    for (let index = 0; index < warmJson.length; index += 1) {
+      allowed(
+        applyJson(warmHandle, warmJson[index]!, warmInputs[index]!).result,
+      );
+    }
+    close(warmHandle);
+    const values: number[] = [];
+    for (let index = 0; index < measuredJson.length; index += 1) {
+      const start = performance.now();
+      allowed(
+        applyJson(handle, measuredJson[index]!, measuredInputs[index]!).result,
+      );
+      values.push(performance.now() - start);
+    }
+    close(handle);
+    return summarizeTimes(values);
+  };
+
+  const timedPreview = () => {
+    const handle = open();
+    for (let index = 0; index < warmup; index += 1) {
+      allowed(previewJson(handle, firstJson, firstInputs));
+    }
+    const values: number[] = [];
+    for (let index = 0; index < count; index += 1) {
+      const start = performance.now();
+      allowed(previewJson(handle, firstJson, firstInputs));
+      values.push(performance.now() - start);
+    }
+    close(handle);
+    return summarizeTimes(values);
+  };
+
+  const timedIdempotent = () => {
+    const handle = open();
+    allowed(applyJson(handle, firstJson, firstInputs).result);
+    for (let index = 0; index < warmup; index += 1) {
+      allowed(applyJson(handle, firstJson, firstInputs).result);
+    }
+    const values: number[] = [];
+    for (let index = 0; index < count; index += 1) {
+      const start = performance.now();
+      allowed(applyJson(handle, firstJson, firstInputs).result);
+      values.push(performance.now() - start);
+    }
+    close(handle);
+    return summarizeTimes(values);
+  };
+
+  const applySample = timedApply();
+  const previewSample = timedPreview();
+  const idempotent = timedIdempotent();
+  const exportStart = performance.now();
+  const handle = open();
+  const exported = parse<{ ok: boolean; state: GameState }>(
+    kernel.handle_export(version, BigInt(handle)),
+  );
+  const exportMs = performance.now() - exportStart;
+  close(handle);
+  if (!exported.ok) throw new Error("handle export failed");
+  return {
+    algorithm: "grimoria-state-handle-v1",
+    apply: applySample,
+    preview: previewSample,
+    idempotent,
+    exportMs,
+    stateBytes: Buffer.byteLength(stateJson),
+  };
+}
+
 function measurePreview(kernel: WasmKernel | null) {
   const measured = Array.from({ length: iterations(500, 20) }, (_, index) =>
     command("bench-preview-measured-", index),
@@ -774,6 +892,7 @@ async function main(): Promise<void> {
   const validate = measureValidate(kernel);
   const preview = measurePreview(kernel);
   const apply = measureApply(kernel);
+  const handle = measureHandle(kernel);
   collectGarbage();
   const applyMemory = memory();
   const canonical = measureCanonical(kernel, apply.stateJson);
@@ -848,6 +967,7 @@ async function main(): Promise<void> {
         stateBytes: Buffer.byteLength(apply.stateJson),
         players: Object.keys(apply.state.players).length,
       },
+      handle,
       canonical,
       effects,
       replay: replayMetrics,

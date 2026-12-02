@@ -69,6 +69,17 @@ test("the boundary records its invariants and the conformance pilot status", () 
     assert.ok(existsSync(resolve(ROOT, boundary.conformancePilot.fixture)));
 });
 
+test("the session handle surface is catalogued", () => {
+  assert.equal(boundary.handles.version, 1);
+  assert.deepEqual(boundary.handles.failureCategories, [
+    "handle-unknown",
+    "handle-version",
+    "handle-limit",
+  ]);
+  assert.ok(boundary.handles.operations.includes("apply_on_handle"));
+  assert.equal(boundary.handles.statelessContract, "unchanged");
+});
+
 test("the inventory counts match the live sources", () => {
   const exports = engineExports();
   const commands = commandNames();

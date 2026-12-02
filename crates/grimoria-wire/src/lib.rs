@@ -18,6 +18,7 @@ pub const CANONICAL_ENCODING_VERSION: &str = "grimoria-canonical-v1";
 pub const LEGACY_CANONICAL_VERSION: &str = "grimoria-legacy-canonical-v0.14.0";
 
 /// Wire contract version shared with `contracts/engine-boundary.json`.
+pub const HANDLE_VERSION: u32 = 1;
 pub const CONTRACT_VERSION: &str = "1";
 
 /// Identity string a future WASM adapter reports at initialization.

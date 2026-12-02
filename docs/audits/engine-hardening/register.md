@@ -622,6 +622,60 @@ row are unverified on this host; `node --expose-gc` is not the default. The
 10,000-entry row is measured; its 52.8 MB WASM allocation is reported under
 `BENCH-07`.
 
+## Handle path evidence (native, 2026-12-02)
+
+The session handle removes the full-state boundary round-trip. Measured on the
+112,492-byte ADR workload (500 applied records) with `engine-native-bench`
+`--op handle-*`, native parsed values, 300 iterations / 20 warm-up:
+
+| Row | Stateless native | Handle native | Budget |
+| --- | ---: | ---: | ---: |
+| apply p95 | 4.856 ms | 0.710 ms | 1.50 ms **PASS** |
+| preview p95 | 3.942 ms | 0.498 ms | 0.15 ms fail |
+| idempotent reuse p95 | 0.128 ms | 0.138 ms | 0.02 ms fail |
+
+The handle path meets the apply budget natively; preview and idempotent reuse
+remain domain fast-path blockers. WASM handle rows (same workload, 1,000 samples, 100 warm-up, command JSON
+precomputed outside the timed region, after the review fixes): apply p95
+0.540 ms (budget 1.50, pass), preview p95 0.192 ms (0.15, fail; median 0.091),
+idempotent reuse p95 0.0206 ms (0.02, fail; median 0.0116). The p95 tail is the
+JS boundary response parse and minor GC; the Rust operation itself is under
+budget. The preview and idempotent p95 rows remained above the original targets and
+blocked the handle fast-path claim before the owner authorization below. Profiling rejects the JS-parse hypothesis: `JSON.parse`
+of the 639-byte preview response costs 0.0011 ms while the preview call costs
+0.069 ms without parsing; `Wtf16::to_utf8`, dlmalloc, the JSON writer and Vec
+growth dominate. The transport is not the bottleneck. See ADR 0006 amendment 1
+for the evidence and the options.
+
+Revised release budgets (owner-authorized 2026-12-02, ADR 0006 Amendment 2):
+apply p95 <= 1.50 ms, preview p95 <= 0.25 ms, idempotent reuse p95 <= 0.03 ms.
+The original 0.15 ms and 0.02 ms targets remain non-blocking objectives. Every
+historical row above keeps its original verdict. The final gate run
+(`node benchmarks/engine-migration/measure.ts --wasm benchmarks/engine-migration/work/wasm-node/grimoria_wasm.js --wasm-only --command handle --iterations 1000 --warmup 100`,
+Win64 x64, Node v26.13.0) gives medians apply 0.203 ms, preview 0.067 ms,
+idempotent 0.0095 ms and p95 apply 0.278 ms, preview 0.090 ms, idempotent
+0.0124 ms. All three pass the revised budgets. The p95 spread across runs
+(0.090-0.192 ms preview) is host scheduling and GC.
+
+Two independent reviews found blocking defects; the second review found that
+the first fixes for validation and export were not effective. All are now fixed.
+Validation runs on the opened original state, so malformed applied/journal
+containers (`applied: []`, `journal: "x"`, non-array entries) reject as
+`unsupported-state` like the stateless path. Export returns the opened original
+byte-for-byte until the first commit, including states without a journal.
+Reset commits normalize the lean and the first non-reset commit creates the
+journal base; a rejected first commit restores the base. Preview and validate of
+reset-history commands use the plain state-size rule. A rejected reset preserves
+the known-id set, and an undone applied replace removes the id it inserted. Open
+parse errors keep their category and the per-call aggregate request limit is
+enforced. Regression tests cover export parity, malformed containers on apply, preview
+and validate, the final-state limit rollback and the aggregate limit. The
+rejected-reset known set and the reset preview rule are code-verified only. The
+independent review confirmed all four blocking defects resolved with no
+remaining blocking defect. Open: the handle budget rows run on the same
+fresh-game workload as the stateless rows; a TS-glue differential script does
+not exist, so the Rust wasm tests are the differential evidence.
+
 ## Disposition summary
 
 | Disposition | Count | Meaning |

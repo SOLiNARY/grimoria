@@ -25,6 +25,20 @@ pub fn post_command_hook(_before: &State, after: &State) -> Result<(), Lifecycle
     post_command(after)
 }
 
+/// Runs the structural invariants without rebuilding the effect graph.
+pub fn invariants_only(_before: &State, after: &State) -> Result<(), LifecycleFailure> {
+    let errors = check_invariants(after);
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(LifecycleFailure {
+            error_code: INVARIANT_VIOLATION,
+            reason: INVARIANT_REASON.to_string(),
+            errors,
+        })
+    }
+}
+
 /// Runs effect resolution and structural invariants on the committed draft.
 pub fn post_command(state: &State) -> Result<(), LifecycleFailure> {
     match effect_graph(state, state_at(state)) {

@@ -141,6 +141,105 @@ fn main() {
     let command_json = read_optional(argument(&args, "--command"));
     let inputs_json = read_optional(argument(&args, "--inputs"));
 
+    if op.starts_with("handle-") {
+        let source = state_json.as_deref().expect("--state");
+        let command_source = command_json.as_deref().expect("--command");
+        let inputs_source = inputs_json.as_deref().expect("--inputs");
+        let mut table = command::HandleTable::new();
+        let open = |table: &mut command::HandleTable| -> u64 {
+            let response = table.open(command::HANDLE_VERSION, source);
+            let value = Value::parse(&response).expect("open response parses");
+            match object_field(&value, "handle") {
+                Some(Value::Number(handle)) => *handle as u64,
+                _ => panic!("open response has no handle"),
+            }
+        };
+        match op.as_str() {
+            "handle-apply" => {
+                for _ in 0..warmup {
+                    let handle = open(&mut table);
+                    black_box(table.apply(
+                        command::HANDLE_VERSION,
+                        handle,
+                        command_source,
+                        inputs_source,
+                    ));
+                    black_box(table.close(command::HANDLE_VERSION, handle));
+                }
+                let mut values = Vec::with_capacity(iterations);
+                for _ in 0..iterations {
+                    let handle = open(&mut table);
+                    let start = Instant::now();
+                    black_box(table.apply(
+                        command::HANDLE_VERSION,
+                        handle,
+                        command_source,
+                        inputs_source,
+                    ));
+                    values.push(elapsed_ms(start));
+                    black_box(table.close(command::HANDLE_VERSION, handle));
+                }
+                print_stats(&op, stats(values), &format!(",\"stateBytes\":{}", source.len()));
+            }
+            "handle-preview" => {
+                let handle = open(&mut table);
+                for _ in 0..warmup {
+                    black_box(table.preview(
+                        command::HANDLE_VERSION,
+                        handle,
+                        command_source,
+                        inputs_source,
+                    ));
+                }
+                let mut values = Vec::with_capacity(iterations);
+                for _ in 0..iterations {
+                    let start = Instant::now();
+                    black_box(table.preview(
+                        command::HANDLE_VERSION,
+                        handle,
+                        command_source,
+                        inputs_source,
+                    ));
+                    values.push(elapsed_ms(start));
+                }
+                black_box(table.close(command::HANDLE_VERSION, handle));
+                print_stats(&op, stats(values), &format!(",\"stateBytes\":{}", source.len()));
+            }
+            "handle-idempotent" => {
+                let handle = open(&mut table);
+                black_box(table.apply(
+                    command::HANDLE_VERSION,
+                    handle,
+                    command_source,
+                    inputs_source,
+                ));
+                for _ in 0..warmup {
+                    black_box(table.apply(
+                        command::HANDLE_VERSION,
+                        handle,
+                        command_source,
+                        inputs_source,
+                    ));
+                }
+                let mut values = Vec::with_capacity(iterations);
+                for _ in 0..iterations {
+                    let start = Instant::now();
+                    black_box(table.apply(
+                        command::HANDLE_VERSION,
+                        handle,
+                        command_source,
+                        inputs_source,
+                    ));
+                    values.push(elapsed_ms(start));
+                }
+                black_box(table.close(command::HANDLE_VERSION, handle));
+                print_stats(&op, stats(values), &format!(",\"stateBytes\":{}", source.len()));
+            }
+            _ => unreachable!("known handle operation"),
+        }
+        return;
+    }
+
     if op == "shape" {
         let state = State::parse(state_json.as_deref().expect("--state")).expect("parse state");
         let (journal, applied) = state_shape(&state);
