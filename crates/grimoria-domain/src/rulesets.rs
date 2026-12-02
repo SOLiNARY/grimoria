@@ -17,8 +17,11 @@ pub const FIRST_NIGHT_TINKER: &str = "tb-bmr-snv-2026-11-21";
 pub const EVIL_TWIN_SHOWN: &str = "tb-bmr-snv-2026-11-21.1";
 pub const DEMON_ATTACK_SOURCE: &str = "tb-bmr-snv-2026-11-23";
 pub const STEP_CHOICE_LOG: &str = "tb-bmr-snv-2026-11-24";
+/// The first ruleset that persists the resolved script definition on a new
+/// game or a script change. Older journals keep their canonical bytes.
+pub const FROZEN_DEFINITION: &str = "tb-bmr-snv-2026-12-02";
 
-pub const ALL: [&str; 15] = [
+pub const ALL: [&str; 16] = [
     LEGACY,
     ANY_ROLE_ZERO,
     REPEATED_DEMON_WAKE,
@@ -34,7 +37,11 @@ pub const ALL: [&str; 15] = [
     EVIL_TWIN_SHOWN,
     DEMON_ATTACK_SOURCE,
     STEP_CHOICE_LOG,
+    FROZEN_DEFINITION,
 ];
+
+/// The current ruleset identity recorded by resolved script definitions.
+pub const CURRENT: &str = STEP_CHOICE_LOG;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RulesetVersion {
@@ -107,6 +114,34 @@ pub fn records_demon_attack_source(version: RulesetVersion) -> bool {
 
 pub fn records_step_choice(version: RulesetVersion) -> bool {
     version.index >= 14
+}
+
+pub fn freezes_script_definition(version: RulesetVersion) -> bool {
+    version.index >= 15
+}
+
+/// From the frozen-definition ruleset on, an in-play Philosopher choice keeps
+/// the drunk alive while the source lives and is unimpaired.
+pub fn keeps_philosopher_drunk(version: RulesetVersion) -> bool {
+    version.index >= 15
+}
+
+/// From the frozen-definition ruleset on, the Vigormortis completion requires
+/// the Storyteller to pick one of the two Townsfolk neighbours.
+pub fn chooses_vigormortis_poison(version: RulesetVersion) -> bool {
+    version.index >= 15
+}
+
+/// From the frozen-definition ruleset on, an impaired Cerenovus records the
+/// failed-ability warning instead of silently finishing.
+pub fn warns_impaired_cerenovus(version: RulesetVersion) -> bool {
+    version.index >= 15
+}
+
+/// From the frozen-definition ruleset on, a created first-night "start
+/// knowing" character wakes at the point of creation (INFO-006).
+pub fn requeues_created_first_night(version: RulesetVersion) -> bool {
+    version.index >= 15
 }
 
 pub fn predicates_value(version: RulesetVersion) -> Value {
@@ -185,7 +220,7 @@ mod tests {
 
     #[test]
     fn every_runtime_version_is_pinned_once() {
-        assert_eq!(ALL.len(), 15);
+        assert_eq!(ALL.len(), 16);
         for (index, version) in ALL.iter().enumerate() {
             let parsed = RulesetVersion::parse(version).unwrap();
             assert_eq!(parsed.index, index);
@@ -218,9 +253,15 @@ mod tests {
     #[test]
     fn the_current_version_is_the_last_identity() {
         assert_eq!(
-            RulesetVersion::parse(STEP_CHOICE_LOG).unwrap().index,
+            RulesetVersion::parse(FROZEN_DEFINITION).unwrap().index,
             ALL.len() - 1
         );
+        assert!(freezes_script_definition(
+            RulesetVersion::parse(FROZEN_DEFINITION).unwrap()
+        ));
+        assert!(!freezes_script_definition(
+            RulesetVersion::parse(STEP_CHOICE_LOG).unwrap()
+        ));
         assert!(ruleset_before_seat_order_is_restricted());
     }
 

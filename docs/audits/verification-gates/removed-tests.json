@@ -30,6 +30,7 @@
     "src/core/model/support.test.ts::a jinx lookup names the pair, or marks an unknown character unsupported": "#475: renamed to 'a jinx lookup names the pair, or the verdict marks an unknown character unsupported': the membership-only lookup is gone; the interaction registry and compatibility verdict answer instead.",
     "src/core/engine/mixed.test.ts::a mixed pool with an unimplemented jinx needs the explicit manual fallback (MIXED-SAFETY-01)": "#475: renamed to 'an unknown character stays explicitly unsupported (MIXED-SAFETY-01)': all seven official jinxes are now behavior-tested, so the unsupported fixture is an unknown character.",
     "scripts/role-ownership.test.ts::a role that moved only its answer still reports the legacy step that wakes it": "#475: renamed to 'a role that moved its answer and step owns both on capabilities': the Undertaker's legacy night step now lives on a night-step capability.",
-    "src/core/model/script-definition.test.ts::a registered jinx without implemented behavior is unsupported, not a host choice": "#475: replaced by 'a registered jinx with an asserting behavior is verified and automatic': all seven official pairs now have a behavior and a test."
+    "src/core/model/script-definition.test.ts::a registered jinx without implemented behavior is unsupported, not a host choice": "#475: replaced by 'a registered jinx with an asserting behavior is verified and automatic': all seven official pairs now have a behavior and a test.",
+    "src/core/engine/persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities": "Renamed to \"the corpus covers every accepted ruleset identity\": the accepted ruleset contract now has sixteen versions (the frozen-definition version is unreleased)."
   }
 }

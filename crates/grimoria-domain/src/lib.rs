@@ -3,9 +3,12 @@
 pub mod command;
 pub mod effects;
 pub mod invariants;
+pub mod jinx;
 pub mod kernel;
 pub mod lifecycle;
+pub mod registry;
 pub mod rulesets;
+pub mod script;
 pub mod state;
 pub mod tb;
 

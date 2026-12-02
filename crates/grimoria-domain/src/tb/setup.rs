@@ -8,7 +8,7 @@ use crate::state::State;
 use super::model::{
     self, array, boolean, get, key, object, set, string, text_value, with_player, with_state_object,
 };
-use super::roles::{self, composition_for};
+use super::roles::{self, composition_for_shift};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Problem {
@@ -40,10 +40,10 @@ fn roles_in_play(state: &State) -> Vec<String> {
     model::setup_roles(state)
 }
 
-fn bag_counts(roles: &[String]) -> [u32; 4] {
+fn bag_counts(state: &State, roles: &[String]) -> [u32; 4] {
     let mut counts = [0; 4];
     for id in roles {
-        match roles::team_of(id) {
+        match crate::script::team_in(state, id) {
             Some(roles::Team::Townsfolk) => counts[0] += 1,
             Some(roles::Team::Outsider) => counts[1] += 1,
             Some(roles::Team::Minion) => counts[2] += 1,
@@ -80,7 +80,7 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
         problems.push(Problem::new("duplicate", "Одна роль выбрана дважды."));
     }
     for id in &roles {
-        if !roles::is_tb(id) {
+        if !crate::script::role_is_known(state, id) {
             problems.push(Problem::new("unknown", format!("Неизвестная роль: {id}.")));
         } else if !script.iter().any(|candidate| candidate == id) {
             problems.push(Problem::new(
@@ -89,8 +89,9 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
             ));
         }
     }
-    if let Some(required) = composition_for(count, &roles) {
-        let have = bag_counts(&roles);
+    let godfather_shift = super::godfather::setup_outsider_shift(state);
+    if let Some(required) = composition_for_shift(count, &roles, godfather_shift) {
+        let have = bag_counts(state, &roles);
         if required != have {
             problems.push(Problem::new(
                 "composition",
@@ -107,6 +108,26 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
                 ),
             ));
         }
+    } else {
+        // The TypeScript oracle names the modifier that cannot apply: a
+        // Godfather minus-one at a base row with no Outsider (setup spec
+        // "Godfather minus"), and every other negative shift generically.
+        let base_outsiders = roles::composition(count).map_or(0, |value| value[1]);
+        if godfather_shift < 0 && base_outsiders == 0 && roles.iter().any(|id| id == "godfather") {
+            problems.push(Problem::new(
+                "godfather-minus",
+                format!(
+                    "Крёстный Отец не может убрать Изгоя: в базовом составе для {count} игроков их нет."
+                ),
+            ));
+        } else {
+            problems.push(Problem::new(
+                "composition-impossible",
+                format!(
+                    "Модификаторы состава невозможны: в базовом составе для {count} игроков не хватает ролей для выбранных сдвигов."
+                ),
+            ));
+        }
     }
     if roles.iter().any(|id| id == "drunk") {
         let mask = setup_object(state)
@@ -114,7 +135,7 @@ pub fn setup_problems(state: &State) -> Vec<Problem> {
             .and_then(|value| value.to_utf8().ok());
         let valid = mask
             .as_deref()
-            .is_some_and(|id| roles::team_of(id) == Some(roles::Team::Townsfolk))
+            .is_some_and(|id| crate::registry::team_of(id) == Some(roles::Team::Townsfolk))
             && mask
                 .as_deref()
                 .is_some_and(|id| !roles.iter().any(|role| role == id));
@@ -215,7 +236,10 @@ fn pick_pair(state: &State, team: roles::Team, actor_role: &str) -> Option<Value
     let members: Vec<Wtf16> = players
         .iter()
         .filter(|(_, player)| {
-            model::role_of(player).as_deref().and_then(roles::team_of) == Some(team)
+            model::role_of(player)
+                .as_deref()
+                .and_then(crate::registry::team_of)
+                == Some(team)
         })
         .map(|(id, _)| id.clone())
         .collect();
@@ -256,7 +280,7 @@ pub fn auto_secrets(state: &mut State, only_missing: bool) {
                 model::role_of(player).as_deref() != Some("fortuneteller")
                     && model::role_of(player)
                         .as_deref()
-                        .and_then(roles::team_of)
+                        .and_then(crate::registry::team_of)
                         .is_some_and(roles::Team::is_good)
             })
             .map(|(id, _)| id.clone())
@@ -274,7 +298,9 @@ pub fn auto_secrets(state: &mut State, only_missing: bool) {
         let outsiders = model::ordered(state)
             .into_iter()
             .filter(|(_, player)| {
-                model::role_of(player).as_deref().and_then(roles::team_of)
+                model::role_of(player)
+                    .as_deref()
+                    .and_then(crate::registry::team_of)
                     == Some(roles::Team::Outsider)
             })
             .count();
@@ -469,6 +495,8 @@ pub fn set_roster(state: &mut State, count: u32) {
     let storage = model::get(state.value(), "storageError")
         .cloned()
         .unwrap_or(Value::Null);
+    let script = model::get(state.value(), "script").cloned();
+    let script_id = model::get(state.value(), "scriptId").cloned();
     let migrated = model::get(state.value(), "migratedFrom")
         .cloned()
         .unwrap_or(Value::Null);
@@ -491,6 +519,12 @@ pub fn set_roster(state: &mut State, count: u32) {
         ("migratedFrom", migrated),
     ] {
         model::set(&mut fresh, name, value);
+    }
+    if let Some(script) = script {
+        model::set(&mut fresh, "script", script);
+    }
+    if let Some(script_id) = script_id {
+        model::set(&mut fresh, "scriptId", script_id);
     }
     *state = State::from_value(fresh).expect("roster state is an object");
 }
@@ -535,7 +569,8 @@ pub fn deal_game(
             if !model::id_of(state, &player_id).is_some() {
                 return Err(format!("Место {player_id} не найдено."));
             }
-            if !roles::is_tb(&role) || !model::script_roles(state).contains(&role) {
+            if !crate::registry::is_registered(&role) || !model::script_roles(state).contains(&role)
+            {
                 return Err(format!("Роль не входит в сценарий: {role}"));
             }
         }
@@ -598,7 +633,7 @@ pub fn deal_game(
             Some(role) => text_value(role),
             None => Value::Null,
         };
-        let team = role.as_deref().and_then(roles::team_of);
+        let team = role.as_deref().and_then(crate::registry::team_of);
         with_player(state, id, |player| {
             set(player, "roleId", role_value);
             set(player, "shownRoleId", shown);
@@ -612,6 +647,28 @@ pub fn deal_game(
             set(player, "changedFrom", Value::Null);
             set(player, "deadAt", Value::Null);
             set(player, "notes", text_value(""));
+        });
+    }
+
+    // Pin the twin pair to player ids at deal (Evil Twin r3101): later
+    // character swaps must not break the win condition.
+    if let Some(evil) = ordered
+        .iter()
+        .find(|id| model::player_role(state, id).as_deref() == Some("eviltwin"))
+    {
+        let good = ordered
+            .iter()
+            .find(|id| {
+                *id != evil && model::team_of_player(state, id).is_some_and(|team| team.is_good())
+            })
+            .cloned();
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                set(setup, "evilTwinPlayerId", Value::String(evil.clone()));
+                if let Some(good) = good {
+                    set(setup, "evilTwinGoodPlayerId", Value::String(good));
+                }
+            }
         });
     }
 
@@ -930,6 +987,69 @@ pub mod tests_support {
                 .iter()
                 .any(|problem| problem.code == "composition")
         );
+    }
+
+    #[test]
+    fn the_godfather_minus_without_a_base_outsider_is_named() {
+        let mut state = game(
+            7,
+            &[
+                "washerwoman",
+                "librarian",
+                "investigator",
+                "chef",
+                "empath",
+                "godfather",
+                "imp",
+            ],
+        );
+        with_state_object(&mut state, |root| {
+            if let Some(script) = model::field_mut(root, "script") {
+                let mut list = model::array(script, "roles").to_vec();
+                list.push(text_value("godfather"));
+                model::set(script, "roles", Value::Array(list));
+            }
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "godfatherOutsider", Value::Number(-1.0));
+            }
+        });
+        let problems = setup_problems(&state);
+        assert!(
+            problems
+                .iter()
+                .any(|problem| problem.code == "godfather-minus"),
+            "{problems:?}"
+        );
+    }
+
+    #[test]
+    fn the_setup_modifiers_compose_in_any_script_order() {
+        let ordered = roles::composition_for_shift(
+            9,
+            &[
+                "godfather".to_string(),
+                "fanggu".to_string(),
+                "vigormortis".to_string(),
+            ],
+            1,
+        )
+        .unwrap();
+        let reversed = roles::composition_for_shift(
+            9,
+            &[
+                "vigormortis".to_string(),
+                "fanggu".to_string(),
+                "godfather".to_string(),
+            ],
+            1,
+        )
+        .unwrap();
+        assert_eq!(ordered, reversed);
+        let base = roles::composition(9).unwrap();
+        // Godfather +1 and Fang Gu +1 with the Vigormortis -1: one extra
+        // Outsider and one fewer Townsfolk.
+        assert_eq!(ordered[1], base[1] + 1);
+        assert_eq!(ordered[0], base[0] - 1);
     }
 
     #[test]

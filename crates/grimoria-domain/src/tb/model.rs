@@ -215,8 +215,32 @@ pub fn player_effective_role(state: &State, id: &Wtf16) -> Option<String> {
     player(state, id).and_then(effective_role)
 }
 
+/// The player's current alignment. A changed `team` (the Goon) wins over the
+/// character's printed team, matching `realTeamOf` in the reference engine.
+pub fn alignment_of_player(state: &State, id: &Wtf16) -> Option<&'static str> {
+    if let Some(player) = player(state, id)
+        && let Some(team) = string(player, "team").and_then(|value| value.to_utf8().ok())
+    {
+        match team.as_str() {
+            "good" => return Some("good"),
+            "evil" => return Some("evil"),
+            _ => {}
+        }
+    }
+    team_of_player(state, id).map(|team| if team.is_good() { "good" } else { "evil" })
+}
+
 pub fn team_of_player(state: &State, id: &Wtf16) -> Option<Team> {
-    player_role(state, id).as_deref().and_then(roles::team_of)
+    let role = player_role(state, id)?;
+    let printed = roles::team_of(&role);
+    let stored = player(state, id)
+        .and_then(|player| string(player, "team"))
+        .and_then(|value| value.to_utf8().ok());
+    match (stored.as_deref(), printed) {
+        (Some("evil"), Some(team)) if team.is_good() => Some(Team::Minion),
+        (Some("good"), Some(team)) if !team.is_good() => Some(Team::Outsider),
+        _ => printed,
+    }
 }
 
 pub fn is_alive(state: &State, id: &Wtf16) -> bool {
@@ -377,6 +401,95 @@ pub fn execution_death(state: &State, day: u32) -> Option<&Value> {
     })
 }
 
+fn alignment(team: Team) -> &'static str {
+    if team.is_good() { "good" } else { "evil" }
+}
+
+fn write_role(state: &mut State, id: &Wtf16, role_id: &str, team: &str, previous: Option<&str>) {
+    with_player(state, id, |player| {
+        set(
+            player,
+            "changedFrom",
+            previous.map_or(Value::Null, text_value),
+        );
+        set(player, "roleId", text_value(role_id));
+        set(player, "shownRoleId", text_value(role_id));
+        set(player, "team", text_value(team));
+        set(player, "used", Value::Object(Vec::new()));
+    });
+}
+
+/// Replaces a seat's character and alignment from the registry, resets its
+/// once-per-game use, and re-queues the new wake when it is still ahead.
+pub fn replace_role(state: &mut State, id: &Wtf16, new_role: &str) -> bool {
+    let Some(character) = crate::registry::character(new_role) else {
+        return false;
+    };
+    let Some(previous) = player_role(state, id) else {
+        return false;
+    };
+    if previous == new_role {
+        return true;
+    }
+    write_role(
+        state,
+        id,
+        character.id,
+        alignment(character.team),
+        Some(previous.as_str()),
+    );
+    super::night::requeue_after_role_change(state, id);
+    true
+}
+
+/// Swaps two seats' characters and their current alignments.
+pub fn swap_roles(state: &mut State, first: &Wtf16, second: &Wtf16) -> bool {
+    if first == second {
+        return false;
+    }
+    let Some(first_role) = player_role(state, first) else {
+        return false;
+    };
+    let Some(second_role) = player_role(state, second) else {
+        return false;
+    };
+    if first_role == second_role {
+        return false;
+    }
+    let Some(first_team) = alignment_of_player(state, first) else {
+        return false;
+    };
+    let Some(second_team) = alignment_of_player(state, second) else {
+        return false;
+    };
+    write_role(
+        state,
+        first,
+        &second_role,
+        second_team,
+        Some(first_role.as_str()),
+    );
+    write_role(
+        state,
+        second,
+        &first_role,
+        first_team,
+        Some(second_role.as_str()),
+    );
+    super::night::requeue_after_role_change(state, first);
+    super::night::requeue_after_role_change(state, second);
+    true
+}
+
+/// Changes only a seat's alignment; the character and its used flags stay.
+pub fn set_alignment(state: &mut State, id: &Wtf16, team: &str) -> bool {
+    if !matches!(team, "good" | "evil") || player(state, id).is_none() {
+        return false;
+    }
+    with_player(state, id, |player| set(player, "team", text_value(team)));
+    true
+}
+
 pub fn mark_used(state: &mut State, id: &Wtf16, field_name: &str) {
     with_player(state, id, |player| {
         let mut used = get(player, "used")
@@ -402,6 +515,164 @@ pub fn id_at(state: &State, index: usize) -> Option<Wtf16> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tb::night::{build_queue, night_queue};
+    use crate::tb::setup::tests_support::game;
+
+    fn night_state() -> State {
+        let mut state = game(5, &["poisoner", "imp", "chef", "soldier", "mayor"]);
+        for (id, role, team) in [
+            ("1", "poisoner", "evil"),
+            ("2", "imp", "evil"),
+            ("3", "chef", "good"),
+            ("4", "soldier", "good"),
+            ("5", "mayor", "good"),
+        ] {
+            with_player(&mut state, &key(id), |player| {
+                set(player, "roleId", text_value(role));
+                set(player, "team", text_value(team));
+            });
+        }
+        set_text(&mut state, "phase", "night");
+        with_state_object(&mut state, |root| {
+            set(
+                root,
+                "night",
+                object(vec![
+                    ("number", Value::Number(2.0)),
+                    ("queue", Value::Array(Vec::new())),
+                    ("currentIndex", Value::Number(0.0)),
+                    ("demonChanged", Value::Bool(false)),
+                ]),
+            );
+        });
+        let queue = build_queue(&state);
+        with_state_object(&mut state, |root| {
+            if let Some(night) = field_mut(root, "night") {
+                set(night, "queue", Value::Array(queue));
+            }
+        });
+        state
+    }
+
+    fn finish_step(state: &mut State, role_id: &str) {
+        with_state_object(state, |root| {
+            if let Some(Value::Array(queue)) =
+                field_mut(root, "night").and_then(|night| field_mut(night, "queue"))
+                && let Some(step) = queue
+                    .iter_mut()
+                    .find(|step| string_eq(step, "roleId", role_id))
+            {
+                set(step, "done", Value::Bool(true));
+            }
+        });
+    }
+
+    fn team_text(state: &State, id: &Wtf16) -> Option<String> {
+        player(state, id)
+            .and_then(|player| string(player, "team"))
+            .and_then(|value| value.to_utf8().ok())
+    }
+
+    fn living_demons(state: &State) -> usize {
+        living_ids(state)
+            .into_iter()
+            .filter(|id| team_of_player(state, id) == Some(Team::Demon))
+            .count()
+    }
+
+    #[test]
+    fn replace_role_takes_the_registry_team_and_resets_use() {
+        let mut state = night_state();
+        let first = key("1");
+        mark_used(&mut state, &first, "poisoner");
+        assert!(replace_role(&mut state, &first, "empath"));
+
+        let player = player(&state, &first).unwrap();
+        assert_eq!(role_of(player).as_deref(), Some("empath"));
+        assert_eq!(team_text(&state, &first).as_deref(), Some("good"));
+        assert_eq!(
+            changed_from(&state, &first).as_deref(),
+            Some("poisoner"),
+            "the previous character is recorded"
+        );
+        assert_eq!(
+            get(player, "used")
+                .and_then(entries)
+                .map(|entries| entries.len()),
+            Some(0),
+            "the new character starts with fresh once-per-game use"
+        );
+        assert_eq!(alignment_of_player(&state, &first), Some("good"));
+    }
+
+    #[test]
+    fn replace_role_requeues_only_a_later_wake() {
+        let mut state = night_state();
+        finish_step(&mut state, "poisoner");
+        let first = key("1");
+        assert!(replace_role(&mut state, &first, "empath"));
+        assert!(
+            night_queue(&state)
+                .iter()
+                .any(|step| string_eq(step, "roleId", "empath")
+                    && string(step, "actorId").as_ref() == Some(&first)
+                    && !boolean(step, "done").unwrap_or(false)),
+            "the Empath's slot is later tonight"
+        );
+
+        let second = key("2");
+        assert!(replace_role(&mut state, &second, "monk"));
+        assert!(
+            !night_queue(&state)
+                .iter()
+                .any(|step| string_eq(step, "roleId", "monk")),
+            "an earlier slot is not retroactive"
+        );
+    }
+
+    #[test]
+    fn replacing_with_a_demon_changes_the_demon_count() {
+        let mut state = night_state();
+        let chef = key("3");
+        assert_eq!(living_demons(&state), 1);
+        assert!(replace_role(&mut state, &chef, "fanggu"));
+        assert_eq!(team_text(&state, &chef).as_deref(), Some("evil"));
+        assert_eq!(living_demons(&state), 2);
+    }
+
+    #[test]
+    fn swap_roles_exchanges_characters_and_teams() {
+        let mut state = night_state();
+        let poisoner = key("1");
+        let chef = key("3");
+        mark_used(&mut state, &poisoner, "poisoner");
+        assert!(swap_roles(&mut state, &poisoner, &chef));
+
+        assert_eq!(player_role(&state, &poisoner).as_deref(), Some("chef"));
+        assert_eq!(team_text(&state, &poisoner).as_deref(), Some("good"));
+        assert_eq!(player_role(&state, &chef).as_deref(), Some("poisoner"));
+        assert_eq!(team_text(&state, &chef).as_deref(), Some("evil"));
+        assert_eq!(changed_from(&state, &poisoner).as_deref(), Some("poisoner"));
+        assert_eq!(changed_from(&state, &chef).as_deref(), Some("chef"));
+        assert!(!used_flag(&state, &poisoner, "poisoner"));
+    }
+
+    #[test]
+    fn set_alignment_changes_only_the_team() {
+        let mut state = night_state();
+        let chef = key("3");
+        assert!(set_alignment(&mut state, &chef, "evil"));
+        assert_eq!(player_role(&state, &chef).as_deref(), Some("chef"));
+        assert_eq!(team_text(&state, &chef).as_deref(), Some("evil"));
+        assert_eq!(alignment_of_player(&state, &chef), Some("evil"));
+        assert!(!set_alignment(&mut state, &chef, "purple"));
+    }
+
+    fn changed_from(state: &State, id: &Wtf16) -> Option<String> {
+        player(state, id)
+            .and_then(|player| string(player, "changedFrom"))
+            .and_then(|value| value.to_utf8().ok())
+    }
 
     #[test]
     fn a_player_field_round_trips() {

@@ -5572,9 +5572,9 @@
       "name": "the 18-entry legacy journal is present and replays"
     },
     {
-      "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers all fifteen accepted ruleset identities",
+      "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers every accepted ruleset identity",
       "file": "src/core/engine/persistence-corpus.test.ts",
-      "name": "the corpus covers all fifteen accepted ruleset identities"
+      "name": "the corpus covers every accepted ruleset identity"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
@@ -7490,6 +7490,26 @@
       "key": "src/core/model/rules.test.ts::modifier and mask problems name the count and the shown role",
       "file": "src/core/model/rules.test.ts",
       "name": "modifier and mask problems name the count and the shown role"
+    },
+    {
+      "key": "src/core/model/script-definition-freeze.test.ts::a game with a frozen definition validates",
+      "file": "src/core/model/script-definition-freeze.test.ts",
+      "name": "a game with a frozen definition validates"
+    },
+    {
+      "key": "src/core/model/script-definition-freeze.test.ts::a malformed definition rejects instead of falling back",
+      "file": "src/core/model/script-definition-freeze.test.ts",
+      "name": "a malformed definition rejects instead of falling back"
+    },
+    {
+      "key": "src/core/model/script-definition-freeze.test.ts::import and export preserve the frozen definition bytes",
+      "file": "src/core/model/script-definition-freeze.test.ts",
+      "name": "import and export preserve the frozen definition bytes"
+    },
+    {
+      "key": "src/core/model/script-definition-freeze.test.ts::only the frozen-definition version persists the definition",
+      "file": "src/core/model/script-definition-freeze.test.ts",
+      "name": "only the frozen-definition version persists the definition"
     },
     {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",

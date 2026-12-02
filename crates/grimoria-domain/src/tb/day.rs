@@ -2,7 +2,7 @@
 
 use grimoria_wire::{Value, Wtf16};
 
-use crate::effects::is_impaired;
+use crate::effects::{is_impaired, state_at};
 use crate::kernel::ExecutionContext;
 use crate::state::State;
 
@@ -88,7 +88,7 @@ fn nominator_allowed(state: &State, actor: &Wtf16) -> bool {
         return false;
     };
     if model::boolean(player, "alive").unwrap_or(false) {
-        return true;
+        return registration::registers_alive(state, actor);
     }
     model::boolean(player, "voteToken").unwrap_or(false)
 }
@@ -156,6 +156,9 @@ pub fn nominate(
         ));
     }
 
+    // Captured before any Virgin death so the curse is still spent at the
+    // three-alive boundary (Witch r2682).
+    let curse = super::witch::active_curse(state, nominator);
     let virgin = model::player_role(state, nominee).as_deref() == Some("virgin")
         && !model::used_flag(state, nominee, "virgin")
         && registered_team(state, nominator, registrations) == Some("good");
@@ -200,6 +203,9 @@ pub fn nominate(
             "day",
             model::day_number(state),
         );
+        if let Some(curse) = curse.as_ref() {
+            super::witch::trigger_effect(state, context, nominator, curse);
+        }
         set_execution(state, context, nominator, "virgin", None, &death);
         let recorded = object(vec![
             ("playerId", Value::String(nominator.clone())),
@@ -251,7 +257,7 @@ pub fn nominate(
     }
 
     let living = model::living_ids(state).len();
-    let nomination = object(vec![
+    let mut nomination = object(vec![
         (
             "id",
             text_value(&format!(
@@ -310,6 +316,30 @@ pub fn nominate(
         Some(nominee),
         false,
     );
+    // The curse kills the nominator after the nomination is recorded, so the
+    // vote still runs. The threshold follows the new living count.
+    if let Some(curse) = curse.as_ref()
+        && super::witch::trigger_effect(state, context, nominator, curse).is_some()
+    {
+        let living_after = model::living_ids(state).len();
+        set(
+            &mut nomination,
+            "threshold",
+            Value::Number(f64::from(execution_threshold(living_after))),
+        );
+        update_nomination(state, nomination.clone());
+        death::check_win(state, false, context);
+        if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null))
+        {
+            model::with_state_object(state, |root| {
+                if let Some(day) = model::field_mut(root, "day") {
+                    set(day, "ended", Value::Bool(true));
+                    set(day, "open", Value::Bool(false));
+                    set(day, "activeNominationId", Value::Null);
+                }
+            });
+        }
+    }
     Ok(NominationResult {
         virgin_triggered: false,
         virgin_death: None,
@@ -570,6 +600,76 @@ pub fn leader(state: &State) -> Leader {
     }
 }
 
+fn pacifist_allows(state: &State, nominee: &Wtf16) -> bool {
+    if !model::team_of_player(state, nominee).is_some_and(crate::registry::Team::is_good) {
+        return false;
+    }
+    let at = state_at(state);
+    model::living_ids(state).into_iter().any(|id| {
+        model::player_role(state, &id).as_deref() == Some("pacifist")
+            && !is_impaired(state, &id, at)
+    })
+}
+
+fn trigger_minstrel(state: &mut State, context: &mut ExecutionContext, dead: &Wtf16) {
+    if model::player_role(state, dead)
+        .as_deref()
+        .and_then(crate::registry::team_of)
+        != Some(Team::Minion)
+    {
+        return;
+    }
+    let at = state_at(state);
+    let Some(minstrel) = model::living_ids(state).into_iter().find(|id| {
+        model::player_role(state, id).as_deref() == Some("minstrel") && !is_impaired(state, id, at)
+    }) else {
+        return;
+    };
+    let day = model::day_number(state);
+    let expires = object(vec![
+        ("phase", text_value("night")),
+        ("number", Value::Number(f64::from(day + 2))),
+    ]);
+    let targets: Vec<Wtf16> = model::ordered(state)
+        .into_iter()
+        .map(|(id, _)| id)
+        .filter(|id| id != &minstrel)
+        .collect();
+    for target in targets {
+        let effect = object(vec![
+            (
+                "id",
+                text_value(&format!(
+                    "eff-{}-{}",
+                    model::array(state.value(), "effects").len() + 1,
+                    context.next_id_suffix(4)
+                )),
+            ),
+            ("kind", text_value("drunk")),
+            ("sourceId", Value::String(minstrel.clone())),
+            ("targetId", Value::String(target)),
+            (
+                "start",
+                object(vec![
+                    ("phase", text_value("day")),
+                    ("number", Value::Number(f64::from(day))),
+                ]),
+            ),
+            ("expires", expires.clone()),
+            ("active", Value::Bool(true)),
+        ]);
+        model::with_state_object(state, |root| model::push(root, "effects", effect));
+    }
+    add_day_log(
+        state,
+        context,
+        "ability",
+        "Менестрель: все пьяны",
+        "Приспешник казнён. Все остальные игроки пьяны до заката завтрашнего дня.",
+        Some(&minstrel),
+    );
+}
+
 fn finish_execution(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -618,13 +718,19 @@ fn finish_execution(
         }
         model::push(root, "executions", recorded.clone());
     });
-    if death.is_some() {
+    let real_death = death
+        .as_ref()
+        .is_some_and(|death| !death::is_registered_death(death));
+    if real_death {
         let role = model::player_role(state, player_id);
         if role.as_deref().and_then(roles::team_of) == Some(Team::Demon) {
             death::resolve_demon_death(state, context, player_id, "execution", living_before);
         }
+        trigger_minstrel(state, context, player_id);
     }
     death::check_win(state, false, context);
+    // Mastermind r2993: an execution on the extra day decides the game.
+    super::mastermind::resolve_after_execution(state, player_id, context);
     let death_value = death.clone().unwrap_or(Value::Null);
     let consequence = if death.is_some() {
         "death"
@@ -672,12 +778,6 @@ pub fn execute(
     if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
         return Err(DayProblem::new("error.8", "День уже завершён."));
     }
-    if survives {
-        return Err(DayProblem::new(
-            "error.57",
-            "Выжить при казни может только добрый игрок при живом и здоровом Пацифисте.",
-        ));
-    }
     let leader = leader(state);
     let Some(nomination) = leader.nomination else {
         return Err(DayProblem::new("error.24", "Нет номинации с голосами."));
@@ -702,7 +802,13 @@ pub fn execute(
         ));
     }
     let nominee = model::string(&nomination, "nomineeId").unwrap_or_default();
-    finish_execution(state, context, Some(nomination), &nominee, false)
+    if survives && !pacifist_allows(state, &nominee) {
+        return Err(DayProblem::new(
+            "error.57",
+            "Выжить при казни может только добрый игрок при живом и здоровом Пацифисте.",
+        ));
+    }
+    finish_execution(state, context, Some(nomination), &nominee, survives)
 }
 
 pub fn execute_by_decision(
@@ -711,8 +817,23 @@ pub fn execute_by_decision(
     player_id: &Wtf16,
     survives: bool,
 ) -> Result<Value, DayProblem> {
+    if model::phase(state) != "day" {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
     if day_value(state).is_some_and(|day| model::boolean(day, "ended").unwrap_or(false)) {
         return Err(DayProblem::new("error.8", "День уже завершён."));
+    }
+    if day_value(state)
+        .and_then(|day| model::get(day, "execution"))
+        .is_some_and(|execution| !matches!(execution, Value::Null))
+    {
+        return Err(DayProblem::new("error.8", "Казнь уже была сегодня."));
+    }
+    if survives && !pacifist_allows(state, player_id) {
+        return Err(DayProblem::new(
+            "error.57",
+            "Выжить при казни может только добрый игрок при живом и здоровом Пацифисте.",
+        ));
     }
     finish_execution(state, context, None, player_id, survives)
 }
@@ -855,7 +976,9 @@ pub fn use_slayer(
         model::day_number(state),
     );
     let mut inheritance = None;
-    if death.is_some()
+    if death
+        .as_ref()
+        .is_some_and(|death| !death::is_registered_death(death))
         && model::player_role(state, target)
             .as_deref()
             .and_then(super::roles::team_of)
@@ -881,9 +1004,74 @@ pub fn use_slayer(
     ]))
 }
 
-pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {
+/// Records today's public Gossip statement and whether it was true. The
+/// statement is judged now; its consequence waits for the night.
+pub fn gossip_statement(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    truth: bool,
+) -> Result<Value, DayProblem> {
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    let Some(day) = day_value(state) else {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    };
+    if model::boolean(day, "ended").unwrap_or(false) {
+        return Err(DayProblem::new("error.8", "День уже завершён."));
+    }
+    let Some(gossip) = super::gossip::living_holder(state) else {
+        return Err(DayProblem::new("error.29", "Сплетницы нет в игре."));
+    };
+    let number = model::day_number(state);
+    if super::gossip::statement_day(state) == Some(number) {
+        return Err(DayProblem::new(
+            "error.29",
+            "Заявление уже записано на этот день.",
+        ));
+    }
+    let record = object(vec![
+        ("day", Value::Number(f64::from(number))),
+        ("truth", Value::Bool(truth)),
+        ("playerId", Value::String(gossip)),
+    ]);
+    model::with_state_object(state, |root| set(root, "gossip", record.clone()));
+    let detail = if truth {
+        "Заявление истинно. Ночью ведущий разрешает последствие."
+    } else {
+        "Заявление ложно. Ночью ведущий разрешает последствие."
+    };
+    let log = object(vec![
+        (
+            "id",
+            text_value(&format!(
+                "log-{}-{}",
+                model::log_count(state) + 1,
+                context.next_id_suffix(5)
+            )),
+        ),
+        ("at", Value::String(context.at.clone())),
+        ("phase", text_value(&format!("День {}", number.max(1)))),
+        ("kind", text_value("ability")),
+        ("title", text_value("Сплетница делает заявление")),
+        ("detail", text_value(detail)),
+        ("playerId", Value::Null),
+        ("secret", Value::Bool(true)),
+    ]);
+    model::add_log(state, log);
+    Ok(object(vec![("ok", Value::Bool(true)), ("gossip", record)]))
+}
+
+pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {
+    super::juggler::remember_day(state);
+    if model::phase(state) != "day" {
+        return Err(DayProblem::new("error.7", "Сейчас не день."));
+    }
+    // Mastermind r2993: no execution on the extra day means good wins.
+    if super::mastermind::resolve_without_execution(state, context) {
+        return Ok(model::get(state.value(), "winner")
+            .cloned()
+            .unwrap_or(Value::Null));
     }
     let had_execution = day_value(state)
         .and_then(|day| model::get(day, "execution"))
@@ -1038,6 +1226,95 @@ mod tests {
     use super::*;
     use crate::tb::setup::tests_support::{finish_night_queue, game, with_bluffs};
 
+    #[test]
+    fn a_minion_execution_makes_everyone_else_drunk() {
+        let mut state = game(5, &["minstrel", "chef", "empath", "poisoner", "imp"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "minstrel", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "poisoner", "evil");
+        assign(&mut state, "5", "imp", "evil");
+        model::set_text(&mut state, "phase", "day");
+        model::with_state_object(&mut state, |root| {
+            if let Some(day) = model::field_mut(root, "day") {
+                model::set(day, "number", Value::Number(1.0));
+            } else {
+                model::set(root, "day", object(vec![("number", Value::Number(1.0))]));
+            }
+        });
+        let mut context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        trigger_minstrel(&mut state, &mut context, &Wtf16::from_utf8("4"));
+        let effects = model::array(state.value(), "effects");
+        assert_eq!(effects.len(), 4);
+        for effect in effects {
+            assert_eq!(
+                model::string(effect, "kind"),
+                Some(Wtf16::from_utf8("drunk"))
+            );
+            assert_ne!(
+                model::string(effect, "targetId"),
+                Some(Wtf16::from_utf8("1")),
+                "the Minstrel is not drunk"
+            );
+            let expires = model::get(effect, "expires").expect("expiry");
+            assert_eq!(model::integer(expires, "number"), Some(3));
+        }
+    }
+
+    #[test]
+    fn the_pacifist_spares_a_good_execution() {
+        let mut state = game(5, &["pacifist", "chef", "empath", "poisoner", "imp"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "pacifist", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "poisoner", "evil");
+        assign(&mut state, "5", "imp", "evil");
+        model::set_text(&mut state, "phase", "day");
+        model::with_state_object(&mut state, |root| {
+            if let Some(day) = model::field_mut(root, "day") {
+                model::set(day, "number", Value::Number(1.0));
+            } else {
+                model::set(root, "day", object(vec![("number", Value::Number(1.0))]));
+            }
+        });
+        let mut context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        assert!(
+            execute_by_decision(&mut state, &mut context, &Wtf16::from_utf8("4"), true).is_err(),
+            "the Pacifist cannot spare an evil player"
+        );
+        let result = execute_by_decision(&mut state, &mut context, &Wtf16::from_utf8("2"), true)
+            .expect("the good execution is spared");
+        assert!(matches!(
+            model::get(&result, "death"),
+            Some(Value::Null) | None
+        ));
+        assert!(model::is_alive(&state, &Wtf16::from_utf8("2")));
+    }
+
     fn started(count: u32, bag: &[&str]) -> (State, ExecutionContext) {
         let mut state = game(count, bag);
         with_bluffs(&mut state);
@@ -1155,5 +1432,154 @@ mod tests {
         let result = nominate(&mut state, &mut context, &spy, &virgin, &registrations).unwrap();
         assert!(result.virgin_triggered);
         assert!(!model::is_alive(&state, &spy));
+    }
+
+    fn zombuul_day() -> (State, ExecutionContext) {
+        let mut state = game(5, &["zombuul", "chef", "empath", "soldier", "mayor"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "zombuul", "evil");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "soldier", "good");
+        assign(&mut state, "5", "mayor", "good");
+        model::with_state_object(&mut state, |root| {
+            model::set(
+                root,
+                "script",
+                object(vec![
+                    ("id", text_value("bmr")),
+                    ("name", text_value("Blood on the Clocktower")),
+                    ("edition", text_value("bmr")),
+                    (
+                        "roles",
+                        Value::Array(
+                            ["zombuul", "chef", "empath", "soldier", "mayor"]
+                                .iter()
+                                .map(|role| text_value(role))
+                                .collect(),
+                        ),
+                    ),
+                ]),
+            );
+            model::set(root, "night", object(vec![("number", Value::Number(2.0))]));
+            model::set(
+                root,
+                "day",
+                object(vec![
+                    ("number", Value::Number(2.0)),
+                    ("morning", Value::Array(Vec::new())),
+                    ("nominations", Value::Array(Vec::new())),
+                    ("activeNominationId", Value::Null),
+                    ("execution", Value::Null),
+                    ("ended", Value::Bool(false)),
+                    ("open", Value::Bool(true)),
+                ]),
+            );
+            model::set(root, "deaths", Value::Array(Vec::new()));
+            model::set(root, "executions", Value::Array(Vec::new()));
+            model::set(root, "effects", Value::Array(Vec::new()));
+        });
+        model::set_text(&mut state, "phase", "day");
+        model::with_player(&mut state, &Wtf16::from_utf8("1"), |player| {
+            model::set(player, "registeredDead", Value::Bool(true));
+            model::set(player, "voteToken", Value::Bool(true));
+        });
+        let context = ExecutionContext::new(
+            Wtf16::from_utf8("cmd"),
+            Wtf16::from_utf8("2026-11-30T00:00:00.000Z"),
+            Wtf16::from_utf8(crate::command::RULESET_VERSION),
+            &Wtf16::from_utf8("fp"),
+            &state,
+        );
+        (state, context)
+    }
+
+    #[test]
+    fn a_registered_dead_zombuul_cannot_nominate_but_votes_once() {
+        let (mut state, mut context) = zombuul_day();
+        let zombuul = Wtf16::from_utf8("1");
+        let nominee = Wtf16::from_utf8("2");
+        let rejected = match nominate(&mut state, &mut context, &zombuul, &nominee, &Vec::new()) {
+            Ok(_) => panic!("the registered-dead Zombuul nominated"),
+            Err(rejected) => rejected,
+        };
+        assert_eq!(rejected.error_code, "error.10");
+
+        nominate(
+            &mut state,
+            &mut context,
+            &Wtf16::from_utf8("3"),
+            &nominee,
+            &Vec::new(),
+        )
+        .unwrap();
+        let id = model::string(&nominations(&state)[0], "id")
+            .unwrap()
+            .to_utf8()
+            .unwrap_or_default();
+        let vote = record_votes(
+            &mut state,
+            &mut context,
+            &id,
+            std::slice::from_ref(&zombuul),
+            &Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(model::integer(&vote, "count"), Some(1));
+        assert_eq!(
+            model::boolean(model::player(&state, &zombuul).unwrap(), "voteToken"),
+            Some(false)
+        );
+
+        nominate(
+            &mut state,
+            &mut context,
+            &Wtf16::from_utf8("4"),
+            &Wtf16::from_utf8("5"),
+            &Vec::new(),
+        )
+        .unwrap();
+        let second_id = model::string(&nominations(&state)[1], "id")
+            .unwrap()
+            .to_utf8()
+            .unwrap_or_default();
+        let second = record_votes(
+            &mut state,
+            &mut context,
+            &second_id,
+            std::slice::from_ref(&zombuul),
+            &Vec::new(),
+        )
+        .unwrap();
+        assert_eq!(model::integer(&second, "count"), Some(0));
+    }
+
+    #[test]
+    fn the_slayer_hits_a_zombuul_and_the_first_death_is_registered() {
+        let (mut state, mut context) = zombuul_day();
+        let zombuul = Wtf16::from_utf8("1");
+        let slayer = Wtf16::from_utf8("4");
+        model::with_player(&mut state, &zombuul, |player| {
+            model::set(player, "registeredDead", Value::Bool(false));
+        });
+        model::with_player(&mut state, &slayer, |player| {
+            model::set(player, "roleId", text_value("slayer"));
+            model::set(player, "team", text_value("good"));
+        });
+        let result = use_slayer(&mut state, &mut context, &slayer, &zombuul, &Vec::new()).unwrap();
+        assert_eq!(model::boolean(&result, "hit"), Some(true));
+        assert!(model::is_alive(&state, &zombuul));
+        assert_eq!(
+            model::boolean(model::player(&state, &zombuul).unwrap(), "registeredDead"),
+            Some(true)
+        );
+        let deaths = model::array(state.value(), "deaths");
+        assert_eq!(deaths.len(), 1);
+        assert!(death::is_registered_death(&deaths[0]));
     }
 }

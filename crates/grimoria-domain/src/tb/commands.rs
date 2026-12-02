@@ -1669,16 +1669,23 @@ fn apply_complete_night_step(
     let key = text(field(fields, "key"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
+    // Forward every accepted answer. The Vigormortis poison choice and the
+    // Pit-Hag deaths are read by the step; dropping them makes the required
+    // choice unanswerable.
     let mut options = Vec::new();
-    for name in ["targetIds", "redirectId", "registrations", "given"] {
-        if let Some(value) = field(fields, name) {
-            options.push((name, value.clone()));
+    for (name, value) in fields {
+        let Ok(name) = name.to_utf8() else {
+            continue;
+        };
+        if name == "key" {
+            continue;
         }
+        options.push((name, value.clone()));
     }
     let options = Value::Object(
         options
             .into_iter()
-            .map(|(name, value)| (model::key(name), value))
+            .map(|(name, value)| (model::key(&name), value))
             .collect(),
     );
     match super::night::complete_step(state, context, &key, &options) {
@@ -1790,6 +1797,13 @@ fn apply_new_game(
         })
         .unwrap_or(8);
     *state = super::setup::create_game(count, &context.at);
+    if crate::rulesets::freezes_script_definition(context.ruleset)
+        && let Some(script) = state
+            .get("script")
+            .and_then(|value| crate::script::parse_script(value).ok())
+    {
+        crate::script::set_frozen_definition(state, &script, context.ruleset.as_str());
+    }
     CommandOutcome::Allowed {
         result: object(vec![("ok", Value::Bool(true))]),
         follow_up: Value::Null,
@@ -1836,7 +1850,12 @@ fn apply_import_game(
     else {
         return reject_with_code("error.import", "В сохранении нет игры.");
     };
-    *state = crate::state::State::from_value(game.clone()).expect("a validated game is an object");
+    let imported =
+        crate::state::State::from_value(game.clone()).expect("a validated game is an object");
+    if let Err(error) = crate::script::validate_frozen(&imported) {
+        return reject_with_code(error.code, &error.message);
+    }
+    *state = imported;
     CommandOutcome::Allowed {
         result: object(vec![("ok", Value::Bool(true))]),
         follow_up: Value::Null,
@@ -1864,11 +1883,61 @@ fn validate_bag_update(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_bag_update(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let patch = field(entries(payload).unwrap_or(&[]), "patch")
         .cloned()
         .unwrap_or(Value::Null);
+    if let Some(shift) = model::get(&patch, "godfatherOutsider").and_then(|value| match value {
+        Value::Number(number) => Some(*number),
+        _ => None,
+    }) {
+        let shift = if shift < 0.0 { -1.0 } else { 1.0 };
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "godfatherOutsider", Value::Number(shift));
+            }
+        });
+    }
+    let parsed_script = match model::get(&patch, "script") {
+        Some(script_value) => match crate::script::parse_script(script_value) {
+            Ok(script) => Some(script),
+            Err(error) => {
+                return CommandOutcome::Rejected {
+                    reason: error.message,
+                    error_code: Some(error.code),
+                    errors: Value::Null,
+                };
+            }
+        },
+        None => None,
+    };
+    let script_roles = match &parsed_script {
+        Some(script) => script.roles.clone(),
+        None => model::script_roles(state),
+    };
+    for (name, code) in [
+        ("roles", "error.outside-script"),
+        ("bluffs", "error.bluffs-outside-script"),
+    ] {
+        if let Some(Value::Array(items)) = model::get(&patch, name) {
+            for item in items {
+                let Value::String(role) = item else {
+                    continue;
+                };
+                let Ok(role) = role.to_utf8() else {
+                    continue;
+                };
+                if !script_roles.iter().any(|known| known == &role) {
+                    return CommandOutcome::Rejected {
+                        reason: format!("Role not in script: {role}"),
+                        error_code: Some(code),
+                        errors: Value::Null,
+                    };
+                }
+            }
+        }
+    }
     let count = model::get(&patch, "count")
         .and_then(|value| match value {
             Value::Number(value) => Some(*value as u32),
@@ -1879,6 +1948,15 @@ fn apply_bag_update(
         || model::get(&patch, "count").is_some();
     if reset {
         super::setup::set_roster(state, count);
+    }
+    if let Some(script) = parsed_script {
+        model::with_state_object(state, |root| {
+            model::set(root, "script", script.to_value());
+            model::set(root, "scriptId", model::text_value(&script.id));
+        });
+        if crate::rulesets::freezes_script_definition(context.ruleset) {
+            crate::script::set_frozen_definition(state, &script, context.ruleset.as_str());
+        }
     }
     if let Some(roles) =
         model::get(&patch, "roles").filter(|value| matches!(value, Value::Array(_)))
@@ -1967,6 +2045,346 @@ pub static BAG_UPDATE: CommandSpec = CommandSpec {
     reset_history: false,
     validate: validate_bag_update,
     apply: apply_bag_update,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_gossip_statement(payload: &Value) -> Result<(), PrepareFailure> {
+    let fields = entries(payload).unwrap_or(&[]);
+    match field(fields, "truth") {
+        Some(Value::Bool(_)) => Ok(()),
+        _ => Err(prepared_payload_error(
+            "truth",
+            "gossipStatement",
+            "boolean",
+        )),
+    }
+}
+
+fn apply_gossip_statement(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let truth = matches!(field(fields, "truth"), Some(Value::Bool(true)));
+    match super::day::gossip_statement(state, context, truth) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static GOSSIP_STATEMENT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::GossipStatement,
+    name: "gossipStatement",
+    undoable: true,
+    reset_history: false,
+    validate: validate_gossip_statement,
+    apply: apply_gossip_statement,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_artist_question(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("artistQuestion", &["playerId", "question", "answer"], &[])(payload)
+}
+
+fn apply_artist_question(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let question = text(field(fields, "question"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let answer = text(field(fields, "answer"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::artist::day_answer_for(state, context, &player, &question, &answer) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static ARTIST_QUESTION: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::ArtistQuestion,
+    name: "artistQuestion",
+    undoable: true,
+    reset_history: false,
+    validate: validate_artist_question,
+    apply: apply_artist_question,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_savant_visit(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("savantVisit", &["playerId", "truth"], &["statements"])(payload)
+}
+
+fn apply_savant_visit(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let truth_text = text(field(fields, "truth"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let truth = match truth_text.as_str() {
+        "first" => super::savant::Truth::First,
+        "second" => super::savant::Truth::Second,
+        "both" => super::savant::Truth::Both,
+        "neither" => super::savant::Truth::Neither,
+        _ => {
+            return CommandOutcome::Rejected {
+                reason: "Ответ ведущего: first, second, both или neither.".to_string(),
+                error_code: Some("error.61"),
+                errors: Value::Null,
+            };
+        }
+    };
+    let statements: Vec<String> = match field(fields, "statements") {
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|item| text(Some(item)))
+            .filter_map(|value| value.to_utf8().ok())
+            .collect(),
+        _ => Vec::new(),
+    };
+    if statements.len() != 2 {
+        return CommandOutcome::Rejected {
+            reason: "Нужны два утверждения.".to_string(),
+            error_code: Some("error.61"),
+            errors: Value::Null,
+        };
+    }
+    match super::savant::visit(
+        state,
+        context,
+        &player,
+        [statements[0].as_str(), statements[1].as_str()],
+        truth,
+    ) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static SAVANT_VISIT: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::SavantVisit,
+    name: "savantVisit",
+    undoable: true,
+    reset_history: false,
+    validate: validate_savant_visit,
+    apply: apply_savant_visit,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_juggler_guess(payload: &Value) -> Result<(), PrepareFailure> {
+    let Some(fields) = entries(payload) else {
+        return Err(prepared_payload_error("payload", "jugglerGuess", "object"));
+    };
+    if let Some(guesses) = field(fields, "guesses") {
+        let Value::Array(items) = guesses else {
+            return Err(prepared_payload_error("guesses", "jugglerGuess", "array"));
+        };
+        for item in items {
+            let Some(entry) = entries(item) else {
+                return Err(prepared_payload_error("guesses", "jugglerGuess", "objects"));
+            };
+            if text(field(entry, "playerId")).is_none() || text(field(entry, "roleId")).is_none() {
+                return Err(prepared_payload_error(
+                    "guesses",
+                    "jugglerGuess",
+                    "playerId and roleId",
+                ));
+            }
+        }
+    } else if text(field(fields, "playerId")).is_none() || text(field(fields, "roleId")).is_none() {
+        return Err(prepared_payload_error("playerId", "jugglerGuess", "string"));
+    }
+    Ok(())
+}
+
+fn apply_juggler_guess(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let mut guesses = Vec::new();
+    if let Some(Value::Array(items)) = field(fields, "guesses") {
+        for item in items {
+            let item_fields = entries(item).unwrap_or(&[]);
+            let player = text(field(item_fields, "playerId")).unwrap_or_default();
+            let role = text(field(item_fields, "roleId")).unwrap_or_default();
+            guesses.push(super::juggler::Guess {
+                player_id: player,
+                role_id: role.to_utf8().unwrap_or_default(),
+            });
+        }
+    } else if let (Some(player), Some(role)) = (field(fields, "playerId"), field(fields, "roleId"))
+    {
+        guesses.push(super::juggler::Guess {
+            player_id: text(Some(player)).unwrap_or_default(),
+            role_id: text(Some(role))
+                .and_then(|value| value.to_utf8().ok())
+                .unwrap_or_default(),
+        });
+    }
+    match super::juggler::record(state, &guesses) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static JUGGLER_GUESS: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::JugglerGuess,
+    name: "jugglerGuess",
+    undoable: true,
+    reset_history: false,
+    validate: validate_juggler_guess,
+    apply: apply_juggler_guess,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_moonchild_choice(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("moonchildChoice", &["targetId"], &[])(payload)
+}
+
+fn apply_moonchild_choice(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let target = text(field(fields, "targetId")).unwrap_or_default();
+    match super::moonchild::choose(state, context, &target) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason().to_string(),
+            error_code: Some(problem.error_code()),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static MOONCHILD_CHOICE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::MoonchildChoice,
+    name: "moonchildChoice",
+    undoable: true,
+    reset_history: false,
+    validate: validate_moonchild_choice,
+    apply: apply_moonchild_choice,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_record_abnormal(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("recordAbnormal", &["playerId", "reason"], &[])(payload)
+}
+
+fn apply_record_abnormal(
+    state: &mut State,
+    payload: &Value,
+    _context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let player = text(field(fields, "playerId")).unwrap_or_default();
+    let reason = text(field(fields, "reason"))
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    match super::mathematician::record(state, &player, &reason) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason,
+            error_code: Some(problem.error_code),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static RECORD_ABNORMAL: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordAbnormal,
+    name: "recordAbnormal",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_abnormal,
+    apply: apply_record_abnormal,
+    events: crate::tb::events::derive,
+    lifecycle: crate::lifecycle::post_command_hook,
+};
+
+fn validate_record_klutz_choice(payload: &Value) -> Result<(), PrepareFailure> {
+    required_string_field("recordKlutzChoice", &["targetId"], &[])(payload)
+}
+
+fn apply_record_klutz_choice(
+    state: &mut State,
+    payload: &Value,
+    context: &mut ExecutionContext,
+) -> CommandOutcome {
+    let fields = entries(payload).unwrap_or(&[]);
+    let target = text(field(fields, "targetId")).unwrap_or_default();
+    match super::klutz::choose(state, context, &target) {
+        Ok(result) => CommandOutcome::Allowed {
+            result,
+            follow_up: Value::Null,
+        },
+        Err(problem) => CommandOutcome::Rejected {
+            reason: problem.reason().to_string(),
+            error_code: Some(problem.error_code()),
+            errors: Value::Null,
+        },
+    }
+}
+
+pub static RECORD_KLUTZ_CHOICE: CommandSpec = CommandSpec {
+    kind: crate::command::CommandKind::RecordKlutzChoice,
+    name: "recordKlutzChoice",
+    undoable: true,
+    reset_history: false,
+    validate: validate_record_klutz_choice,
+    apply: apply_record_klutz_choice,
     events: crate::tb::events::derive,
     lifecycle: crate::lifecycle::post_command_hook,
 };

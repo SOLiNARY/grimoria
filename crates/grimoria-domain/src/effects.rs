@@ -14,7 +14,7 @@ pub const UNSUPPORTED_EFFECT_IDENTITY: &str = "UNSUPPORTED_EFFECT_IDENTITY";
 
 /// Role-specific retention is deliberately deferred to character migration.
 pub fn deferred_effect_semantics(effect: &EffectRecord) -> Option<&'static str> {
-    if effect.vigormortis || matches!(effect.kind.as_str(), "witch" | "madness") {
+    if effect.vigormortis {
         Some(DEFERRED_VIGORMORTIS_RETENTION)
     } else {
         None
@@ -58,6 +58,8 @@ pub struct EffectRecord {
     pub kind: String,
     pub source_id: Option<Wtf16>,
     pub target_id: Option<Wtf16>,
+    /// A script role instead of a seat, for character-scoped effects.
+    pub character_id: Option<Wtf16>,
     pub start: Option<DeadAt>,
     pub expires: Option<DeadAt>,
     pub active: bool,
@@ -83,6 +85,7 @@ impl EffectRecord {
                 .unwrap_or_default(),
             source_id: text(field(fields, "sourceId")),
             target_id: text(field(fields, "targetId")),
+            character_id: text(field(fields, "characterId")),
             start: field(fields, "start").and_then(dead_at_value),
             expires: field(fields, "expires").and_then(dead_at_value),
             active: !matches!(field(fields, "active"), Some(Value::Bool(false))),
@@ -436,6 +439,8 @@ fn state_effects(state: &State) -> Vec<EffectRecord> {
 struct PlayerRecord {
     id: Wtf16,
     role_id: String,
+    /// The role the player experiences: a Drunk is their shown character.
+    effective_role: String,
     alive: bool,
 }
 
@@ -446,11 +451,20 @@ fn players(state: &State) -> Vec<PlayerRecord> {
                 .iter()
                 .filter_map(|(id, value)| {
                     let fields = entries(value)?;
+                    let role_id = text(field(fields, "roleId"))
+                        .and_then(|role| role.to_utf8().ok())
+                        .unwrap_or_default();
+                    let effective_role = if role_id == "drunk" {
+                        text(field(fields, "shownRoleId"))
+                            .and_then(|role| role.to_utf8().ok())
+                            .unwrap_or_else(|| role_id.clone())
+                    } else {
+                        role_id.clone()
+                    };
                     Some(PlayerRecord {
                         id: id.clone(),
-                        role_id: text(field(fields, "roleId"))
-                            .and_then(|role| role.to_utf8().ok())
-                            .unwrap_or_default(),
+                        role_id,
+                        effective_role,
                         alive: !matches!(field(fields, "alive"), Some(Value::Bool(false))),
                     })
                 })
@@ -479,6 +493,14 @@ fn valid_source(effect: &EffectRecord, players: &[PlayerRecord]) -> bool {
     };
     if source.role_id == "drunk" {
         return false;
+    }
+    if let Some(minion_id) = crate::tb::model::string(&effect.raw, "minionId") {
+        let Some(minion) = players.iter().find(|player| player.id == minion_id) else {
+            return false;
+        };
+        if crate::registry::team_of(&minion.role_id) != Some(crate::registry::Team::Minion) {
+            return false;
+        }
     }
     if effect.permanent {
         return true;
@@ -577,6 +599,17 @@ fn resolve_at(at: DeadAt, candidates: &[EffectRecord], players: &[PlayerRecord])
         }
         if let Some(target) = &effect.target_id {
             impaired.insert(target.clone());
+        }
+        if let Some(character) = effect
+            .character_id
+            .as_ref()
+            .and_then(|character| character.to_utf8().ok())
+        {
+            for player in players {
+                if player.effective_role == character {
+                    impaired.insert(player.id.clone());
+                }
+            }
         }
     }
     GraphResult::Ok(EffectGraph {
@@ -688,6 +721,111 @@ pub fn effect_graph(state: &State, at: DeadAt) -> GraphResult {
     resolve_at(at, &current, &players)
 }
 
+/// Adds an effect scoped to a character (`characterId`) rather than a seat.
+pub fn add_player_effect(
+    state: &mut State,
+    kind: &str,
+    source_id: &Wtf16,
+    target_id: &Wtf16,
+    start: DeadAt,
+    expires: Option<DeadAt>,
+) -> Value {
+    use crate::tb::model;
+    let id = Wtf16::from_utf8(&format!(
+        "eff-{}-{}",
+        model::array(state.value(), "effects").len() + 1,
+        target_id.to_utf8().unwrap_or_default()
+    ));
+    let at = |at: DeadAt| {
+        model::object(vec![
+            (
+                "phase",
+                model::text_value(match at.phase {
+                    AtPhase::Night => "night",
+                    AtPhase::Day => "day",
+                }),
+            ),
+            ("number", Value::Number(f64::from(at.number))),
+        ])
+    };
+    let effect = model::object(vec![
+        ("id", Value::String(id)),
+        ("kind", model::text_value(kind)),
+        ("sourceId", Value::String(source_id.clone())),
+        ("targetId", Value::String(target_id.clone())),
+        ("start", at(start)),
+        ("expires", expires.map_or(Value::Null, at)),
+        ("active", Value::Bool(true)),
+    ]);
+    model::with_state_object(state, |root| {
+        model::push(root, "effects", effect.clone());
+    });
+    effect
+}
+
+/// Adds a poison with no expiry and the `permanent` marker. The Snake Charmer
+/// leaves the new Demon poisoned for the rest of the game.
+pub fn add_permanent_poison(
+    state: &mut State,
+    source_id: &Wtf16,
+    target_id: &Wtf16,
+    start: DeadAt,
+) -> Value {
+    use crate::tb::model;
+    let mut effect = add_player_effect(state, "poison", source_id, target_id, start, None);
+    model::set(&mut effect, "permanent", Value::Bool(true));
+    let id = model::string(&effect, "id").unwrap_or_default();
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(effects)) = model::field_mut(root, "effects")
+            && let Some(stored) = effects
+                .iter_mut()
+                .find(|stored| model::string(stored, "id").as_ref() == Some(&id))
+        {
+            model::set(stored, "permanent", Value::Bool(true));
+        }
+    });
+    effect
+}
+
+pub fn add_character_effect(
+    state: &mut State,
+    kind: &str,
+    source_id: &Wtf16,
+    character_id: &Wtf16,
+    start: DeadAt,
+    expires: Option<DeadAt>,
+) -> Value {
+    use crate::tb::model;
+    let id = Wtf16::from_utf8(&format!(
+        "eff-{}-{}",
+        model::array(state.value(), "effects").len() + 1,
+        character_id.to_utf8().unwrap_or_default()
+    ));
+    let at = |at: DeadAt| {
+        model::object(vec![
+            (
+                "phase",
+                model::text_value(match at.phase {
+                    AtPhase::Night => "night",
+                    AtPhase::Day => "day",
+                }),
+            ),
+            ("number", Value::Number(f64::from(at.number))),
+        ])
+    };
+    let effect = model::object(vec![
+        ("id", Value::String(id)),
+        ("kind", model::text_value(kind)),
+        ("sourceId", Value::String(source_id.clone())),
+        ("characterId", Value::String(character_id.clone())),
+        ("start", at(start)),
+        ("expires", expires.map_or(Value::Null, at)),
+        ("active", Value::Bool(true)),
+    ]);
+    model::with_state_object(state, |root| model::push(root, "effects", effect.clone()));
+    effect
+}
+
 pub fn effect_by_id(state: &State, id: &Wtf16) -> Option<EffectRecord> {
     state_effects(state)
         .into_iter()
@@ -739,10 +877,61 @@ pub fn effect_active(
     let Some(source) = players.iter().find(|player| &player.id == source_id) else {
         return false;
     };
-    if !source.alive {
+    if !source.alive && !retained_by_vigormortis(state, source_id) {
         return false;
     }
     !resolved.impaired.contains(source_id)
+}
+
+fn retained_by_vigormortis(state: &State, source_id: &Wtf16) -> bool {
+    let retained = crate::tb::model::array(state.value(), "deaths")
+        .iter()
+        .rev()
+        .find(|death| crate::tb::model::string(death, "playerId").as_ref() == Some(source_id))
+        .is_some_and(crate::tb::death::retains_ability);
+    if !retained {
+        return false;
+    }
+    crate::tb::model::ordered(state)
+        .into_iter()
+        .any(|(id, player)| {
+            crate::tb::model::role_of(&player).as_deref() == Some("vigormortis")
+                && crate::tb::model::is_alive(state, &id)
+        })
+}
+
+/// Whether a player is currently mad about a character.
+pub fn is_mad_about(state: &State, player_id: &Wtf16, character_id: &Wtf16, at: DeadAt) -> bool {
+    active_effects(state, Some("madness"), at)
+        .iter()
+        .any(|effect| {
+            effect.target_id.as_ref() == Some(player_id)
+                && effect.character_id.as_ref() == Some(character_id)
+        })
+}
+
+/// Whether a player carries a permanent poison: a `poison` effect with no
+/// expiry and the `permanent` marker (the Snake Charmer's new Demon).
+pub fn is_permanently_poisoned(state: &State, player_id: &Wtf16, at: DeadAt) -> bool {
+    active_effects(state, Some("poison"), at)
+        .iter()
+        .any(|effect| {
+            effect.target_id.as_ref() == Some(player_id)
+                && effect.permanent
+                && effect.expires.is_none()
+        })
+}
+
+/// The Vortox's false-information requirement: a living, unimpaired Vortox is
+/// in play, so Townsfolk information must be false.
+pub fn information_must_be_false(state: &State) -> bool {
+    let at = state_at(state);
+    let GraphResult::Ok(graph) = effect_graph(state, at) else {
+        return false;
+    };
+    players(state).iter().any(|player| {
+        player.role_id == "vortox" && player.alive && !graph.impaired.contains(&player.id)
+    })
 }
 
 pub fn active_effects(state: &State, kind: Option<&str>, at: DeadAt) -> Vec<EffectRecord> {
@@ -921,6 +1110,134 @@ mod tests {
         .unwrap();
         let effect = EffectRecord::from_value(&value).unwrap();
         assert_eq!(effect.to_value().to_wire(), value.to_wire());
+    }
+
+    #[test]
+    fn character_effects_round_trip_their_scope() {
+        let value = Value::parse(
+            r#"{"id":"p","kind":"drunk","sourceId":"1","characterId":"chef","start":{"phase":"night","number":1},"expires":{"phase":"day","number":2},"active":true}"#,
+        )
+        .unwrap();
+        let effect = EffectRecord::from_value(&value).unwrap();
+        assert_eq!(effect.character_id, Some(w("chef")));
+        assert_eq!(effect.target_id, None);
+        assert_eq!(effect.to_value().to_wire(), value.to_wire());
+
+        let malformed = Value::parse(
+            r#"{"id":"m","kind":"drunk","sourceId":"1","characterId":7,"active":true}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            EffectRecord::from_value(&malformed).unwrap().character_id,
+            None,
+            "a non-string character scope is ignored, not an identity"
+        );
+    }
+
+    #[test]
+    fn madness_records_round_trip_and_detect_the_character() {
+        let value = Value::parse(
+            r#"{"id":"mad","kind":"madness","sourceId":"1","targetId":"3","characterId":"chef","day":2,"start":{"phase":"night","number":2},"active":true}"#,
+        )
+        .unwrap();
+        let effect = EffectRecord::from_value(&value).unwrap();
+        assert_eq!(effect.character_id, Some(w("chef")));
+        assert_eq!(effect.day, Some(2));
+        assert_eq!(effect.to_value().to_wire(), value.to_wire());
+
+        let state = state(
+            r#"[{"id":"mad","kind":"madness","sourceId":"1","targetId":"3","characterId":"chef","day":2,"start":{"phase":"night","number":2},"active":true}]"#,
+        );
+        assert!(is_mad_about(
+            &state,
+            &w("3"),
+            &w("chef"),
+            at(AtPhase::Night, 2)
+        ));
+        assert!(!is_mad_about(
+            &state,
+            &w("3"),
+            &w("imp"),
+            at(AtPhase::Night, 2)
+        ));
+        assert!(!is_mad_about(
+            &state,
+            &w("2"),
+            &w("chef"),
+            at(AtPhase::Night, 2)
+        ));
+    }
+
+    #[test]
+    fn a_permanent_poison_has_no_expiry_and_survives_its_source() {
+        let state = state(
+            r#"[{"id":"snake","kind":"poison","sourceId":"1","targetId":"3","start":{"phase":"night","number":1},"permanent":true,"active":true},{"id":"suppress","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true},{"id":"dated","kind":"poison","sourceId":"1","targetId":"4","start":{"phase":"night","number":1},"expires":{"phase":"night","number":3},"permanent":true,"active":true}]"#,
+        );
+        assert!(is_permanently_poisoned(
+            &state,
+            &w("3"),
+            at(AtPhase::Night, 2)
+        ));
+        assert!(
+            !is_permanently_poisoned(&state, &w("4"), at(AtPhase::Night, 2)),
+            "a permanent marker does not remove the expiry"
+        );
+
+        let mut created = self::state("[]");
+        let effect = add_permanent_poison(&mut created, &w("1"), &w("3"), at(AtPhase::Night, 2));
+        let id = crate::tb::model::string(&effect, "id").unwrap();
+        let stored = effect_by_id(&created, &id).unwrap();
+        assert!(stored.permanent);
+        assert!(stored.expires.is_none());
+        assert!(is_permanently_poisoned(
+            &created,
+            &w("3"),
+            at(AtPhase::Night, 2)
+        ));
+    }
+
+    #[test]
+    fn a_living_unimpaired_vortox_forces_false_information() {
+        let state = State::parse(
+            r#"{"v":4,"phase":"day","day":{"number":2},"players":{"1":{"id":"1","roleId":"vortox","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"effects":[]}"#,
+        )
+        .unwrap();
+        assert!(information_must_be_false(&state));
+
+        let impaired = State::parse(
+            r#"{"v":4,"phase":"day","day":{"number":2},"players":{"1":{"id":"1","roleId":"vortox","alive":true},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"effects":[{"id":"p","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true}]}"#,
+        )
+        .unwrap();
+        assert!(
+            !information_must_be_false(&impaired),
+            "an impaired Vortox says nothing"
+        );
+
+        let dead = State::parse(
+            r#"{"v":4,"phase":"day","day":{"number":2},"players":{"1":{"id":"1","roleId":"vortox","alive":false},"2":{"id":"2","roleId":"poisoner","alive":true}},"order":["1","2"],"effects":[]}"#,
+        )
+        .unwrap();
+        assert!(!information_must_be_false(&dead));
+    }
+
+    #[test]
+    fn add_character_effect_writes_the_scope_and_lifetime() {
+        let mut state = state("[]");
+        let value = add_character_effect(
+            &mut state,
+            "drunk",
+            &w("1"),
+            &w("chef"),
+            at(AtPhase::Night, 2),
+            Some(at(AtPhase::Day, 3)),
+        );
+        let id = crate::tb::model::string(&value, "id").unwrap();
+        let stored = effect_by_id(&state, &id).unwrap();
+        assert_eq!(stored.kind, "drunk");
+        assert_eq!(stored.character_id, Some(w("chef")));
+        assert_eq!(stored.start, Some(at(AtPhase::Night, 2)));
+        assert_eq!(stored.expires, Some(at(AtPhase::Day, 3)));
+        assert!(stored.active);
     }
 
     #[test]

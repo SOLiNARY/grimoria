@@ -31,7 +31,7 @@ pub const KERNEL_MAX_LENGTH: u32 = 64;
 pub const KERNEL_SWEEP_MAX_COUNT: u32 = 1_000_000;
 
 /// Every historical ruleset the TypeScript engine accepts.
-pub const SUPPORTED_RULESET_VERSIONS: [&str; 15] = crate::rulesets::ALL;
+pub const SUPPORTED_RULESET_VERSIONS: [&str; 16] = crate::rulesets::ALL;
 
 /// Host-supplied deterministic inputs. `seed` is reserved for later slices.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -98,6 +98,13 @@ pub enum CommandKind {
     ExecuteByDecision,
     EndDay,
     UseSlayer,
+    GossipStatement,
+    ArtistQuestion,
+    SavantVisit,
+    JugglerGuess,
+    MoonchildChoice,
+    RecordAbnormal,
+    RecordKlutzChoice,
     DealGame,
     SetOrder,
     SetHerring,
@@ -202,6 +209,13 @@ pub fn command_spec(name: &str) -> Option<&'static CommandSpec> {
         "executeByDecision" => Some(&crate::tb::commands::EXECUTE_BY_DECISION),
         "endDay" => Some(&crate::tb::commands::END_DAY),
         "useSlayer" => Some(&crate::tb::commands::USE_SLAYER),
+        "gossipStatement" => Some(&crate::tb::commands::GOSSIP_STATEMENT),
+        "artistQuestion" => Some(&crate::tb::commands::ARTIST_QUESTION),
+        "savantVisit" => Some(&crate::tb::commands::SAVANT_VISIT),
+        "jugglerGuess" => Some(&crate::tb::commands::JUGGLER_GUESS),
+        "moonchildChoice" => Some(&crate::tb::commands::MOONCHILD_CHOICE),
+        "recordAbnormal" => Some(&crate::tb::commands::RECORD_ABNORMAL),
+        "recordKlutzChoice" => Some(&crate::tb::commands::RECORD_KLUTZ_CHOICE),
         "dealGame" => Some(&crate::tb::commands::DEAL_GAME),
         "setOrder" => Some(&crate::tb::commands::SET_ORDER),
         "setHerring" => Some(&crate::tb::commands::SET_HERRING),
@@ -2737,28 +2751,14 @@ fn structural_state_errors(state: &State) -> Option<Vec<Wtf16>> {
 }
 
 fn unsupported_semantics_errors(state: &State) -> Option<Vec<Wtf16>> {
-    let Some(Value::Array(effects)) = state.get("effects") else {
+    if !matches!(state.get("effects"), Some(Value::Array(_))) {
         return None;
-    };
-    if let Some(id) = crate::effects::deferred_state_effect(state) {
-        let mut errors = vec![Wtf16::from_utf8(
-            "state.effects: deferred character semantics are unsupported",
-        )];
-        errors.push(id);
-        return Some(errors);
     }
-    let unsupported = effects.iter().any(|effect| {
-        let fields = entries(effect).unwrap_or(&[]);
-        text(field(fields, "kind"))
-            .and_then(|kind| kind.to_utf8().ok())
-            .as_deref()
-            == Some("pukka-death")
-    });
-    unsupported.then(|| {
-        vec![Wtf16::from_utf8(
-            "state.effects: Pukka effects are unsupported until the character migration",
-        )]
-    })
+    let id = crate::effects::deferred_state_effect(state)?;
+    Some(vec![
+        Wtf16::from_utf8("state.effects: deferred character semantics are unsupported"),
+        id,
+    ])
 }
 
 fn invariant_state_errors(state: &State) -> Vec<Wtf16> {
@@ -4671,6 +4671,24 @@ mod tests {
     fn effect_identity_validation_preserves_wtf16() {
         let state = State::parse(
             r#"{"v":4,"effects":[{"id":"\ud800","kind":"poison"},{"id":"\\uD800","kind":"poison"}]}"#,
+        )
+        .unwrap();
+        assert!(query_state_errors(&state).is_none());
+    }
+
+    #[test]
+    fn the_official_pukka_effect_kind_is_accepted() {
+        let state = State::parse(
+            r#"{"v":4,"effects":[{"id":"pukka-1","kind":"pukka-death","sourceId":"1","characterId":"goon","start":{"phase":"night","number":1},"active":true}]}"#,
+        )
+        .unwrap();
+        assert!(query_state_errors(&state).is_none());
+    }
+
+    #[test]
+    fn the_madness_effect_kind_is_accepted() {
+        let state = State::parse(
+            r#"{"v":4,"effects":[{"id":"mad-1","kind":"madness","sourceId":"1","targetId":"2","characterId":"artist","day":2,"start":{"phase":"night","number":2},"active":true}]}"#,
         )
         .unwrap();
         assert!(query_state_errors(&state).is_none());

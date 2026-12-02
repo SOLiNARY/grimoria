@@ -6,81 +6,6 @@ use grimoria_wire::{Value, Wtf16};
 
 use crate::state::{State, entries, field};
 
-const SUPPORTED_ROLE_IDS: [&str; 72] = [
-    "washerwoman",
-    "librarian",
-    "investigator",
-    "chef",
-    "empath",
-    "fortuneteller",
-    "undertaker",
-    "monk",
-    "ravenkeeper",
-    "virgin",
-    "slayer",
-    "soldier",
-    "mayor",
-    "butler",
-    "drunk",
-    "recluse",
-    "saint",
-    "poisoner",
-    "spy",
-    "scarletwoman",
-    "baron",
-    "imp",
-    "chambermaid",
-    "courtier",
-    "exorcist",
-    "fool",
-    "gambler",
-    "gossip",
-    "grandmother",
-    "innkeeper",
-    "minstrel",
-    "pacifist",
-    "professor",
-    "sailor",
-    "tealady",
-    "goon",
-    "lunatic",
-    "moonchild",
-    "tinker",
-    "assassin",
-    "devilsadvocate",
-    "godfather",
-    "mastermind",
-    "po",
-    "pukka",
-    "shabaloth",
-    "zombuul",
-    "artist",
-    "clockmaker",
-    "dreamer",
-    "flowergirl",
-    "juggler",
-    "mathematician",
-    "oracle",
-    "philosopher",
-    "sage",
-    "savant",
-    "seamstress",
-    "snakecharmer",
-    "towncrier",
-    "barber",
-    "klutz",
-    "mutant",
-    "sweetheart",
-    "cerenovus",
-    "eviltwin",
-    "pithag",
-    "witch",
-    "fanggu",
-    "nodashii",
-    "vigormortis",
-    "vortox",
-];
-
 fn field_units(value: Option<&Value>) -> Option<Wtf16> {
     match value {
         Some(Value::String(text)) => Some(text.clone()),
@@ -163,9 +88,9 @@ pub fn check_invariants(state: &State) -> Vec<Wtf16> {
             errors.push(append_id("Роль вне сценария: ", id));
         }
         if let Some(shown) = field_units(field(fields, "shownRoleId"))
-            && !SUPPORTED_ROLE_IDS
-                .iter()
-                .any(|role| Wtf16::from_utf8(role) == shown)
+            && !shown
+                .to_utf8()
+                .is_ok_and(|role| crate::registry::all().iter().any(|item| item.id == role))
         {
             errors.push(append_id("Показанная роль неизвестна: ", id));
         }

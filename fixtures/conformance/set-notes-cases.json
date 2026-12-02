@@ -56,7 +56,7 @@
       "id": "unsupported-command",
       "command": {
         "id": "slice-unsupported",
-        "type": "gossipStatement",
+        "type": "notACommand",
         "payload": {},
         "at": "2026-11-28T00:05:00.000Z"
       },

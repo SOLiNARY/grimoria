@@ -37,14 +37,52 @@ pub fn kill(
     phase: &str,
     number: u32,
 ) -> Option<Value> {
+    kill_with(state, context, player_id, cause, phase, number, false)
+}
+
+pub fn kill_with(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    player_id: &Wtf16,
+    cause: &str,
+    phase: &str,
+    number: u32,
+    bypass: bool,
+) -> Option<Value> {
     let player = model::player(state, player_id)?.clone();
     if !model::boolean(&player, "alive").unwrap_or(false) {
+        return None;
+    }
+    if cause == "execution" && !bypass && devil_advocate_protects(state, player_id, state_at(state))
+    {
+        return None;
+    }
+    if !bypass && sailor_safe(state, player_id, state_at(state)) {
+        return None;
+    }
+    if !bypass && tealady_protects(state, player_id, state_at(state)) {
+        return None;
+    }
+    if !bypass && innkeeper_safe(state, player_id, state_at(state)) {
+        return None;
+    }
+    if !bypass && fool_survives(state, player_id, state_at(state)) {
+        model::with_player(state, player_id, |player| {
+            if let Some(used) = model::field_mut(player, "used") {
+                model::set(used, "fool", Value::Bool(true));
+            } else {
+                model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
+            }
+        });
         return None;
     }
     let living_before = model::living_ids(state).len();
     let impaired = is_impaired(state, player_id, state_at(state));
     let role_id = model::role_of(&player);
-    let death = object(vec![
+    let registered_dead = model::boolean(&player, "registeredDead").unwrap_or(false);
+    let zombuul_registers_death =
+        role_id.as_deref() == Some("zombuul") && !impaired && !registered_dead;
+    let mut death = object(vec![
         (
             "id",
             text_value(&format!(
@@ -67,8 +105,15 @@ pub fn kill(
         ("impaired", Value::Bool(impaired)),
         ("livingBefore", Value::Number(living_before as f64)),
     ]);
+    if zombuul_registers_death {
+        set(&mut death, "registeredDead", Value::Bool(true));
+    }
     model::with_player(state, player_id, |player| {
-        set(player, "alive", Value::Bool(false));
+        if zombuul_registers_death {
+            set(player, "registeredDead", Value::Bool(true));
+        } else {
+            set(player, "alive", Value::Bool(false));
+        }
         set(
             player,
             "deadAt",
@@ -81,8 +126,31 @@ pub fn kill(
         set(player, "voteToken", Value::Bool(true));
     });
     model::with_state_object(state, |root| model::push(root, "deaths", death.clone()));
-    if phase == "night" && role_id.as_deref() == Some("ravenkeeper") {
-        super::night::insert_death_step(state, "ravenkeeper", player_id);
+    if !zombuul_registers_death
+        && phase == "night"
+        && let Some(role @ ("ravenkeeper" | "sweetheart")) = role_id.as_deref()
+    {
+        super::night::insert_death_step(state, role, player_id);
+    }
+    // Barber r1757: a sober death tonight queues the Demon's swap. A death
+    // during the day is picked up by the next night's queue.
+    if !zombuul_registers_death && phase == "night" {
+        super::barber::on_death(state, player_id);
+    }
+    // Klutz r1758: the death is the trigger. The public choice is recorded as
+    // soon as the player learns of it and completes this step.
+    if !zombuul_registers_death && role_id.as_deref() == Some("klutz") {
+        super::night::insert_death_step(state, "klutz", player_id);
+    }
+    // "If the Demon kills you, you learn that it is 1 of 2 players" (Sage
+    // r3009). Only the Demon's own attack carries this cause; execution and
+    // other ability deaths never wake the Sage.
+    if !zombuul_registers_death
+        && phase == "night"
+        && cause == "demon"
+        && model::effective_role(&player).as_deref() == Some("sage")
+    {
+        super::sage::on_demon_kill(state, player_id);
     }
     let role_label = role_id
         .as_deref()
@@ -105,6 +173,88 @@ pub fn kill(
         }
     });
     Some(death)
+}
+
+/// A death the Storyteller announces without the player actually dying: the
+/// Zombuul's first death.
+pub fn is_registered_death(death: &Value) -> bool {
+    model::boolean(death, "registeredDead").unwrap_or(false)
+}
+
+/// The Vigormortis marker: this dead Minion keeps its ability.
+pub fn retains_ability(death: &Value) -> bool {
+    model::boolean(death, "retainAbility").unwrap_or(false)
+}
+
+/// Marks the player's latest death as retaining its ability. Returns whether a
+/// death record was found.
+pub fn mark_ability_retained(state: &mut State, player_id: &Wtf16) -> bool {
+    let mut found = false;
+    model::with_state_object(state, |root| {
+        let position = match model::get(root, "deaths") {
+            Some(Value::Array(deaths)) => deaths
+                .iter()
+                .rposition(|death| model::string(death, "playerId").as_ref() == Some(player_id)),
+            _ => None,
+        };
+        let Some(position) = position else {
+            return;
+        };
+        if let Some(Value::Array(deaths)) = model::field_mut(root, "deaths")
+            && let Some(death) = deaths.get_mut(position)
+        {
+            model::set(death, "retainAbility", Value::Bool(true));
+            found = true;
+        }
+    });
+    found
+}
+
+/// Clears a player's ability-use state so the ability may be used again:
+/// every `used` flag and every impairment effect targeting the player.
+pub fn reset_ability(state: &mut State, player: &Wtf16) {
+    // Professor r1775 and Shabaloth r1790 restore the once-per-game abilities
+    // only; impairment and last-target memory stay untouched.
+    const RESTORED: &[&str] = &[
+        "professor",
+        "assassin",
+        "courtier",
+        "fool",
+        "zombuul",
+        "moonchildTarget",
+        "moonchildTargetEvil",
+        "moonchildResolved",
+    ];
+    model::with_player(state, player, |player| {
+        if let Some(used) = model::field_mut(player, "used")
+            && let Value::Object(entries) = used
+        {
+            entries.retain(|(key, _)| {
+                let name = key.to_utf8().unwrap_or_default();
+                !RESTORED.contains(&name.as_str())
+            });
+        }
+    });
+}
+
+/// Brings a dead (or registered-dead) player back to life. Death records stay
+/// in history; only the player's current state and ability use are reset.
+pub fn resurrect(state: &mut State, player: &Wtf16) -> bool {
+    let Some(target) = model::player(state, player) else {
+        return false;
+    };
+    let alive = model::boolean(target, "alive").unwrap_or(false);
+    let registered_dead = model::boolean(target, "registeredDead").unwrap_or(false);
+    if alive && !registered_dead {
+        return false;
+    }
+    model::with_player(state, player, |target| {
+        model::set(target, "alive", Value::Bool(true));
+        model::set(target, "registeredDead", Value::Bool(false));
+        model::set(target, "deadAt", Value::Null);
+    });
+    reset_ability(state, player);
+    true
 }
 
 fn minions(state: &State) -> Vec<Wtf16> {
@@ -223,6 +373,9 @@ pub fn resolve_demon_death(
     cause: &str,
     living_before: usize,
 ) -> Inheritance {
+    if model::player_role(state, victim).as_deref() == Some("zombuul") {
+        return Inheritance::None;
+    }
     let scarlet = model::living_ids(state).into_iter().find(|id| {
         model::player_role(state, id).as_deref() == Some("scarletwoman")
             && !is_impaired(state, id, state_at(state))
@@ -277,6 +430,63 @@ pub fn resolve_demon_death(
     Inheritance::None
 }
 
+fn fool_survives(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    if model::player_role(state, target).as_deref() != Some("fool") {
+        return false;
+    }
+    if is_impaired(state, target, at) {
+        return false;
+    }
+    let used = model::player(state, target)
+        .and_then(|player| model::get(player, "used"))
+        .and_then(|used| model::get(used, "fool"));
+    !matches!(used, Some(Value::Bool(true)))
+}
+
+fn sailor_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    model::player_role(state, target).as_deref() == Some("sailor")
+        && !is_impaired(state, target, at)
+}
+
+fn devil_advocate_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    crate::effects::active_effects(state, Some("survives-execution"), at)
+        .iter()
+        .any(|effect| effect.target_id.as_ref() == Some(target))
+}
+
+fn innkeeper_safe(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    crate::effects::active_effects(state, Some("safe"), at)
+        .iter()
+        .any(|effect| effect.target_id.as_ref() == Some(target))
+}
+
+fn tealady_protects(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    let Some(tealady) = model::living_ids(state).into_iter().find(|id| {
+        model::player_role(state, id).as_deref() == Some("tealady") && !is_impaired(state, id, at)
+    }) else {
+        return false;
+    };
+    let neighbours = crate::tb::registration::alive_neighbors(state, &tealady);
+    if !neighbours.iter().any(|id| id == target) {
+        return false;
+    }
+    neighbours.iter().all(|id| {
+        crate::tb::registration::registers_alive(state, id)
+            && model::team_of_player(state, id).is_some_and(super::roles::Team::is_good)
+    })
+}
+
+/// Whether a Demon's attack on this player is prevented before any death is
+/// recorded. The Fool is handled separately because surviving spends its
+/// once-per-game marker.
+pub fn attack_prevented(state: &State, target: &Wtf16, at: crate::effects::DeadAt) -> bool {
+    protection_for(state, target, at).is_some()
+        || soldier_safe(state, target, at)
+        || sailor_safe(state, target, at)
+        || tealady_protects(state, target, at)
+        || innkeeper_safe(state, target, at)
+}
+
 /// Resolves one Demon attack, including the Mayor redirect choice.
 pub fn resolve_attack(
     state: &mut State,
@@ -285,17 +495,49 @@ pub fn resolve_attack(
     target: &Wtf16,
     redirect: Option<&Wtf16>,
 ) -> Attack {
+    resolve_attack_with(state, context, attacker, target, redirect, false)
+}
+
+pub fn resolve_attack_with(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    attacker: &Wtf16,
+    target: &Wtf16,
+    redirect: Option<&Wtf16>,
+    bypass: bool,
+) -> Attack {
     if is_impaired(state, attacker, state_at(state)) {
         return Attack::NoDeath("Демон отравлен или пьян: смерти нет.".to_string());
     }
     if !model::is_alive(state, target) {
         return Attack::NoDeath("Игрок уже мёртв: повторной смерти нет.".to_string());
     }
-    if protection_for(state, target, state_at(state)).is_some() {
-        return Attack::NoDeath("Цель защищена Монахом.".to_string());
-    }
-    if soldier_safe(state, target, state_at(state)) {
-        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+    if !bypass {
+        if protection_for(state, target, state_at(state)).is_some() {
+            return Attack::NoDeath("Цель защищена Монахом.".to_string());
+        }
+        if soldier_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+        }
+        if sailor_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Моряк не может умереть.".to_string());
+        }
+        if tealady_protects(state, target, state_at(state)) {
+            return Attack::NoDeath("Сосед Чайной Леди не может умереть.".to_string());
+        }
+        if innkeeper_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Гостинник защитил цель.".to_string());
+        }
+        if fool_survives(state, target, state_at(state)) {
+            model::with_player(state, target, |player| {
+                if let Some(used) = model::field_mut(player, "used") {
+                    model::set(used, "fool", Value::Bool(true));
+                } else {
+                    model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
+                }
+            });
+            return Attack::NoDeath("Шут выживает в первый раз.".to_string());
+        }
     }
     if mayor_redirects(state, target, state_at(state)) && redirect.is_none() {
         return Attack::NeedsRedirect(
@@ -352,14 +594,19 @@ pub fn resolve_attack(
         .and_then(super::roles::team_of)
         == Some(super::roles::Team::Demon);
     let living_before = model::living_ids(state).len();
-    let cause = if self_kill { "imp-self-kill" } else { "demon" };
-    let Some(mut death) = kill(
+    let cause = if self_kill && model::player_role(state, attacker).as_deref() == Some("imp") {
+        "imp-self-kill"
+    } else {
+        "demon"
+    };
+    let Some(mut death) = kill_with(
         state,
         context,
         &victim,
         cause,
         "night",
         model::night_number(state).max(1),
+        bypass,
     ) else {
         return Attack::NoDeath("Смерти нет.".to_string());
     };
@@ -379,7 +626,10 @@ pub fn resolve_attack(
             }
         });
     }
-    let inheritance = if was_demon {
+    // "If the Demon kills them, you die too" (Grandmother r2978). Only the
+    // Demon's own attack, and only when the victim is the stored grandchild.
+    super::grandmother::on_demon_kill(state, context, attacker, &victim);
+    let inheritance = if was_demon && !is_registered_death(&death) {
         resolve_demon_death(state, context, &victim, cause, living_before)
     } else {
         Inheritance::None
@@ -423,8 +673,30 @@ pub fn check_win(
     if model::get(state.value(), "winner").is_some_and(|winner| !matches!(winner, Value::Null)) {
         return model::get(state.value(), "winner").cloned();
     }
+    // Klutz r1758: "When you learn that you died, publicly choose 1 alive
+    // player: if they are evil, your team loses." The recorded choice ends the
+    // game immediately and overrides the usual Demon and two-alive checks.
+    if let Some(team) = super::klutz::loss(state) {
+        return Some(set_winner(state, team, "klutz", context));
+    }
     if check_win_guard(state) {
         return None;
+    }
+    // Mastermind r2993 suspends every win until the extra day resolves.
+    if super::mastermind::active(state) {
+        return None;
+    }
+    // Evil Twin r3101: "If the good player is executed, evil wins." The
+    // execution is resolved before its death, so the pair is read first; an
+    // execution of an already dead player still names its target.
+    let executed = model::get(state.value(), "day")
+        .and_then(|day| model::get(day, "execution"))
+        .filter(|execution| model::string_eq(execution, "cause", "execution"))
+        .and_then(|execution| model::string(execution, "playerId"));
+    if let Some(executed) = executed
+        && super::eviltwin::good_twin_executed(state, &executed)
+    {
+        return Some(set_winner(state, "evil", "evil-twin", context));
     }
     let phase = model::phase(state);
     let at = state_at(state);
@@ -450,11 +722,21 @@ pub fn check_win(
             context,
         ));
     }
+    // Vortox r3017: "Each day, if no-one is executed, evil wins." An execution
+    // that was survived still counts, and a dead or impaired Vortox says
+    // nothing.
+    if end_of_day && phase == "day" && !has_execution_today(state) && super::vortox::alive(state) {
+        return Some(set_winner(state, super::vortox::WINNER, "vortox", context));
+    }
     if end_of_day && phase == "day" && !has_execution_today(state) && living.len() == 3 {
         let mayor = living.iter().any(|id| mayor_redirects(state, id, at));
         if mayor {
             return Some(set_winner(state, "good", "mayor", context));
         }
+    }
+    // A real Demon execution with a living Mastermind continues the game.
+    if super::mastermind::arm(state, context) {
+        return None;
     }
     let demon_alive = living.iter().any(|id| {
         model::player_role(state, id)
@@ -463,6 +745,14 @@ pub fn check_win(
             == Some(super::roles::Team::Demon)
     });
     if !demon_alive {
+        // Evil Twin r3101: "Good can't win if you both live." The separate
+        // two-alive evil win is not suspended.
+        if super::eviltwin::blocks_good_win(state) {
+            if living.len() <= 2 {
+                return Some(set_winner(state, "evil", "two-alive", context));
+            }
+            return None;
+        }
         return Some(set_winner(state, "good", "demon-dead", context));
     }
     if living.len() <= 2 {
@@ -474,7 +764,9 @@ pub fn check_win(
 fn has_execution_today(state: &State) -> bool {
     model::get(state.value(), "day")
         .and_then(|day| model::get(day, "execution"))
-        .is_some_and(|execution| !matches!(execution, Value::Null))
+        .is_some_and(|execution| {
+            !matches!(execution, Value::Null) && model::string_eq(execution, "cause", "execution")
+        })
 }
 
 fn array_last(state: &State, field: &str) -> Option<Value> {
@@ -497,6 +789,13 @@ pub fn set_winner(
         "saint" => "Святой казнён, и его способность действовала.",
         "mayor" => "Мэр жив, в городе ровно три игрока и казни не было.",
         "two-alive" => "В живых осталось двое.",
+        "vortox" => "День закончился без казни, а Вортокс жив.",
+        "mastermind" => "Кукловод продлил игру на один день.",
+        "mastermind-no-execution" => {
+            "Кукловод продлил игру, но в дополнительный день никого не казнили."
+        }
+        "klutz" => "Растяпа публично выбрал злого игрока, и его команда проигрывает.",
+        "evil-twin" => "Казнён добрый Близнец, и зло побеждает.",
         _ => "",
     };
     let winner = object(vec![
@@ -548,6 +847,26 @@ mod tests {
     }
 
     #[test]
+    fn the_retain_ability_marker_round_trips_on_the_latest_death() {
+        let mut state = State::parse(
+            r#"{"v":4,"deaths":[{"id":"killed-minion","playerId":"2","retainAbility":true},{"id":"killed-town","playerId":"3"}]}"#,
+        )
+        .unwrap();
+        let (minion, town) = (Wtf16::from_utf8("2"), Wtf16::from_utf8("3"));
+        let latest = model::array(state.value(), "deaths")[0].clone();
+        assert!(retains_ability(&latest));
+        assert!(!retains_ability(&model::array(state.value(), "deaths")[1]));
+
+        assert!(mark_ability_retained(&mut state, &town));
+        assert!(retains_ability(&model::array(state.value(), "deaths")[1]));
+        assert!(mark_ability_retained(&mut state, &minion));
+        assert!(!mark_ability_retained(
+            &mut state,
+            &Wtf16::from_utf8("no-death")
+        ));
+    }
+
+    #[test]
     fn an_imp_attack_kills_an_unprotected_player() {
         let mut state = dealt(
             8,
@@ -578,6 +897,213 @@ mod tests {
             Attack::Death { player_id, .. } => assert_eq!(player_id, target),
             other => panic!("unexpected {other:?}"),
         }
+        assert!(!model::is_alive(&state, &target));
+    }
+
+    #[test]
+    fn the_fool_survives_once_then_dies() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"fool-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"fool-mixed","name":"Fool","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","fool","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","fool","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let response = crate::apply(&mut state, &bag, &inputs("fool-1"));
+        assert_eq!(
+            model::string(&response, "status")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed"),
+            "{}",
+            response.to_wire()
+        );
+        let start = Value::parse(r#"{"id":"fool-2","type":"startGame","payload":{}}"#).unwrap();
+        let response = crate::apply(&mut state, &start, &inputs("fool-2"));
+        assert_eq!(
+            model::string(&response, "status")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed"),
+            "{}",
+            response.to_wire()
+        );
+        let imp = find_role(&state, "imp");
+        let fool = find_role(&state, "fool");
+        let mut context = context(&state);
+        match resolve_attack(&mut state, &mut context, &imp, &fool, None) {
+            Attack::NoDeath(_) => {}
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(model::is_alive(&state, &fool));
+        model::with_state_object(&mut state, |root| {
+            if let Some(night) = model::field_mut(root, "night") {
+                model::set(night, "number", Value::Number(2.0));
+            }
+        });
+        model::set_text(&mut state, "phase", "night");
+        match resolve_attack(&mut state, &mut context, &imp, &fool, None) {
+            Attack::Death { player_id, .. } => assert_eq!(player_id, fool),
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(!model::is_alive(&state, &fool));
+    }
+
+    #[test]
+    fn the_fool_survives_an_execution_once() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"fool-x1","type":"bagUpdate","payload":{"patch":{"script":{"id":"fool-mixed-x","name":"Fool","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","fool","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","fool","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("fool-x1"));
+        let start = Value::parse(r#"{"id":"fool-x2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("fool-x2"));
+        let fool = find_role(&state, "fool");
+        let mut context = context(&state);
+        assert!(kill(&mut state, &mut context, &fool, "execution", "day", 1).is_none());
+        assert!(model::is_alive(&state, &fool));
+        assert!(kill(&mut state, &mut context, &fool, "execution", "day", 1).is_some());
+        assert!(!model::is_alive(&state, &fool));
+    }
+
+    #[test]
+    fn the_sailor_cannot_die() {
+        use crate::command::Inputs;
+        use grimoria_wire::Wtf16;
+
+        let mut state =
+            crate::tb::setup::create_game(7, &Wtf16::from_utf8("2026-11-28T00:00:00.000Z"));
+        let bag = Value::parse(
+            r#"{"id":"sailor-1","type":"bagUpdate","payload":{"patch":{"script":{"id":"sailor-mixed","name":"Sailor","edition":"custom","source":"file","roles":["chef","empath","soldier","monk","sailor","poisoner","imp","washerwoman","librarian","investigator"]},"count":7,"resetRoster":true,"roles":["chef","empath","soldier","monk","sailor","poisoner","imp"],"bluffs":["washerwoman","librarian","investigator"]}}}"#,
+        )
+        .unwrap();
+        let inputs = |id: &str| {
+            Inputs::parse(&format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"{id}"}}"#
+            ))
+            .unwrap()
+        };
+        let _ = crate::apply(&mut state, &bag, &inputs("sailor-1"));
+        let start = Value::parse(r#"{"id":"sailor-2","type":"startGame","payload":{}}"#).unwrap();
+        let _ = crate::apply(&mut state, &start, &inputs("sailor-2"));
+        let imp = find_role(&state, "imp");
+        let sailor = find_role(&state, "sailor");
+        let mut context = context(&state);
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &imp, &sailor, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &sailor));
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &imp, &sailor, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &sailor));
+        assert!(kill(&mut state, &mut context, &sailor, "execution", "day", 1).is_none());
+        assert!(model::is_alive(&state, &sailor));
+    }
+
+    #[test]
+    fn the_tealady_protects_good_neighbours() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut state = game(5, &["tealady", "chef", "imp", "empath", "soldier"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "tealady", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "imp", "evil");
+        assign(&mut state, "4", "empath", "good");
+        assign(&mut state, "5", "soldier", "good");
+        let target = Wtf16::from_utf8("2");
+        let imp = Wtf16::from_utf8("3");
+        let mut context = context(&state);
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &imp, &target, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &target));
+        assert!(kill(&mut state, &mut context, &target, "execution", "day", 1).is_none());
+        assert!(model::is_alive(&state, &target));
+    }
+
+    #[test]
+    fn the_assassin_bypasses_the_sailor() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut state = game(5, &["sailor", "chef", "assassin", "empath", "soldier"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "sailor", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "assassin", "evil");
+        assign(&mut state, "4", "empath", "good");
+        assign(&mut state, "5", "soldier", "good");
+        let assassin = Wtf16::from_utf8("3");
+        let sailor = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        assert!(matches!(
+            resolve_attack_with(&mut state, &mut context, &assassin, &sailor, None, true),
+            Attack::Death { .. }
+        ));
+        assert!(!model::is_alive(&state, &sailor));
+    }
+
+    #[test]
+    fn the_assassin_bypasses_the_tealady_protection() {
+        use crate::tb::setup::tests_support::game;
+
+        let mut state = game(5, &["tealady", "chef", "assassin", "empath", "soldier"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "tealady", "good");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "assassin", "evil");
+        assign(&mut state, "4", "empath", "good");
+        assign(&mut state, "5", "soldier", "good");
+        let assassin = Wtf16::from_utf8("3");
+        let target = Wtf16::from_utf8("2");
+        let mut context = context(&state);
+        assert!(matches!(
+            resolve_attack(&mut state, &mut context, &assassin, &target, None),
+            Attack::NoDeath(_)
+        ));
+        assert!(model::is_alive(&state, &target));
+        assert!(matches!(
+            resolve_attack_with(&mut state, &mut context, &assassin, &target, None, true),
+            Attack::Death { .. }
+        ));
         assert!(!model::is_alive(&state, &target));
     }
 
@@ -706,5 +1232,191 @@ mod tests {
             other => panic!("unexpected {other:?}"),
         }
         assert_eq!(model::player_role(&state, &scarlet).as_deref(), Some("imp"));
+    }
+
+    fn resurrection_state() -> State {
+        State::parse(
+            r#"{"v":4,"phase":"night","night":{"number":2},"players":{"1":{"id":"1","roleId":"imp","alive":false,"used":{"imp":true,"fool":true},"deadAt":{"phase":"night","number":1}},"2":{"id":"2","roleId":"chef","alive":true}},"order":["1","2"],"effects":[{"id":"e1","kind":"poison","sourceId":"2","targetId":"1","start":{"phase":"night","number":1},"active":true},{"id":"e2","kind":"poison","sourceId":"1","targetId":"2","start":{"phase":"night","number":1},"active":true}],"deaths":[{"id":"d1","playerId":"1","roleId":"imp"}]}"#,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn resurrect_restores_the_once_per_game_abilities_only() {
+        let mut state = resurrection_state();
+        let imp = Wtf16::from_utf8("1");
+        assert!(resurrect(&mut state, &imp));
+        assert!(model::is_alive(&state, &imp));
+        let player = model::player(&state, &imp).unwrap();
+        assert_eq!(model::boolean(player, "registeredDead"), Some(false));
+        assert_eq!(model::get(player, "deadAt"), Some(&Value::Null));
+        let used = model::get(player, "used").expect("used");
+        assert_eq!(model::boolean(used, "imp"), Some(true));
+        assert_eq!(model::get(used, "fool"), None);
+        let effects = model::array(state.value(), "effects");
+        assert_eq!(model::boolean(&effects[0], "active"), Some(true));
+        assert_eq!(model::boolean(&effects[1], "active"), Some(true));
+        assert_eq!(model::array(state.value(), "deaths").len(), 1);
+        assert!(
+            !resurrect(&mut state, &imp),
+            "an alive player is not resurrected again"
+        );
+    }
+
+    #[test]
+    fn resurrect_clears_a_registered_death() {
+        let mut state = resurrection_state();
+        let imp = Wtf16::from_utf8("1");
+        model::with_player(&mut state, &imp, |player| {
+            model::set(player, "alive", Value::Bool(true));
+            model::set(player, "registeredDead", Value::Bool(true));
+        });
+        assert!(resurrect(&mut state, &imp));
+        assert!(model::is_alive(&state, &imp));
+        assert_eq!(
+            model::player(&state, &imp).and_then(|player| model::boolean(player, "registeredDead")),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn resurrect_ignores_an_unknown_player() {
+        let mut state = resurrection_state();
+        assert!(!resurrect(&mut state, &Wtf16::from_utf8("9")));
+    }
+
+    fn zombuul_state() -> State {
+        let mut state = game(5, &["zombuul", "chef", "empath", "soldier", "mayor"]);
+        let assign = |state: &mut State, id: &str, role: &str, team: &str| {
+            model::with_player(state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", text_value(role));
+                model::set(player, "team", text_value(team));
+            });
+        };
+        assign(&mut state, "1", "zombuul", "evil");
+        assign(&mut state, "2", "chef", "good");
+        assign(&mut state, "3", "empath", "good");
+        assign(&mut state, "4", "soldier", "good");
+        assign(&mut state, "5", "mayor", "good");
+        model::with_state_object(&mut state, |root| {
+            model::set(root, "night", object(vec![("number", Value::Number(2.0))]));
+            model::set(root, "deaths", Value::Array(Vec::new()));
+            model::set(root, "executions", Value::Array(Vec::new()));
+            model::set(root, "effects", Value::Array(Vec::new()));
+        });
+        model::set_text(&mut state, "phase", "night");
+        state
+    }
+
+    fn is_registered_dead(state: &State, id: &Wtf16) -> bool {
+        model::player(state, id)
+            .and_then(|player| model::boolean(player, "registeredDead"))
+            .unwrap_or(false)
+    }
+
+    #[test]
+    fn the_first_zombuul_death_from_an_attack_is_only_registered() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        let attack = resolve_attack(&mut state, &mut context, &zombuul, &zombuul, None);
+        assert!(matches!(attack, Attack::Death { .. }), "{attack:?}");
+        assert!(model::is_alive(&state, &zombuul));
+        assert!(is_registered_dead(&state, &zombuul));
+        let deaths = model::array(state.value(), "deaths");
+        assert_eq!(deaths.len(), 1);
+        assert!(is_registered_death(&deaths[0]));
+    }
+
+    #[test]
+    fn the_first_zombuul_execution_is_only_registered() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        let death = kill(&mut state, &mut context, &zombuul, "execution", "day", 1);
+        assert!(death.as_ref().is_some_and(is_registered_death));
+        assert!(model::is_alive(&state, &zombuul));
+        assert!(is_registered_dead(&state, &zombuul));
+        assert_eq!(model::array(state.value(), "deaths").len(), 1);
+    }
+
+    #[test]
+    fn the_second_zombuul_death_is_real_and_good_wins() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let mut context = context(&state);
+        assert!(
+            kill(&mut state, &mut context, &zombuul, "execution", "day", 1)
+                .as_ref()
+                .is_some_and(is_registered_death)
+        );
+        let second = kill(&mut state, &mut context, &zombuul, "execution", "day", 2);
+        assert!(
+            second
+                .as_ref()
+                .is_some_and(|death| !is_registered_death(death))
+        );
+        assert!(!model::is_alive(&state, &zombuul));
+        let winner = check_win(&mut state, false, &mut context).unwrap();
+        assert_eq!(
+            model::string(&winner, "team")
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("good")
+        );
+    }
+
+    #[test]
+    fn the_assassin_does_not_bypass_the_zombuul_replacement() {
+        let mut state = zombuul_state();
+        let zombuul = Wtf16::from_utf8("1");
+        let assassin = Wtf16::from_utf8("2");
+        let mut context = context(&state);
+        let attack = resolve_attack_with(&mut state, &mut context, &assassin, &zombuul, None, true);
+        assert!(matches!(attack, Attack::Death { .. }), "{attack:?}");
+        assert!(model::is_alive(&state, &zombuul));
+        assert!(is_registered_dead(&state, &zombuul));
+    }
+
+    #[test]
+    fn an_impaired_zombuul_dies_for_real() {
+        for kind in ["poison", "drunk"] {
+            let mut state = zombuul_state();
+            let zombuul = Wtf16::from_utf8("1");
+            let source = Wtf16::from_utf8("2");
+            let effect = object(vec![
+                ("id", text_value("eff-1")),
+                ("kind", text_value(kind)),
+                ("sourceId", Value::String(source)),
+                ("targetId", Value::String(zombuul.clone())),
+                (
+                    "start",
+                    object(vec![
+                        ("phase", text_value("night")),
+                        ("number", Value::Number(1.0)),
+                    ]),
+                ),
+                ("active", Value::Bool(true)),
+            ]);
+            model::with_state_object(&mut state, |root| {
+                model::set(root, "effects", Value::Array(vec![effect]));
+            });
+            let mut context = context(&state);
+            let death = kill(&mut state, &mut context, &zombuul, "execution", "day", 1);
+            assert!(
+                death
+                    .as_ref()
+                    .is_some_and(|death| !is_registered_death(death)),
+                "a {kind} Zombuul dies for real"
+            );
+            assert!(!model::is_alive(&state, &zombuul));
+            let winner = check_win(&mut state, false, &mut context).unwrap();
+            assert_eq!(
+                model::string(&winner, "team")
+                    .and_then(|value| value.to_utf8().ok())
+                    .as_deref(),
+                Some("good")
+            );
+        }
     }
 }

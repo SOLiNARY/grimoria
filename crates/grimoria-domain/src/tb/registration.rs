@@ -46,12 +46,16 @@ pub fn alignment_of(
 }
 
 pub fn registers_as_demon(state: &State, id: &Wtf16, registrations: &Registrations) -> bool {
-    if model::player_role(state, id).as_deref() == Some("imp") {
-        return true;
-    }
-    model::player_role(state, id).as_deref() == Some("recluse")
+    if model::player_role(state, id).as_deref() == Some("recluse")
         && registration_applies(state, id)
         && registration_for(registrations, id) == Some("demon")
+    {
+        return true;
+    }
+    model::player_role(state, id)
+        .as_deref()
+        .and_then(crate::registry::character)
+        .is_some_and(|character| character.team == Team::Demon)
 }
 
 pub fn may_register_as(
@@ -113,6 +117,12 @@ pub fn registers_as(
     }
 }
 
+/// Whether a character is both in the current script and in the registry.
+pub fn character_in_script(state: &State, id: &str) -> bool {
+    crate::registry::character(id).is_some()
+        && model::script_roles(state).iter().any(|role| role == id)
+}
+
 /// The characters a seat may be shown as. An impaired actor may be shown any
 /// character; an impaired Spy or Recluse has no registration to offer.
 pub fn character_choices(state: &State, target_id: &Wtf16, actor_impaired: bool) -> Vec<String> {
@@ -150,13 +160,24 @@ pub fn character_choices(state: &State, target_id: &Wtf16, actor_impaired: bool)
     }
 }
 
+/// Whether a player registers as alive: still breathing and not the Zombuul's
+/// registered death.
+pub fn registers_alive(state: &State, id: &Wtf16) -> bool {
+    model::is_alive(state, id)
+        && !model::player(state, id)
+            .is_some_and(|player| model::boolean(player, "registeredDead").unwrap_or(false))
+}
+
 /// The two nearest living neighbours, clockwise then counter-clockwise.
 pub fn alive_neighbors(state: &State, id: &Wtf16) -> Vec<Wtf16> {
     let order = model::order(state);
     let Some(at) = order.iter().position(|candidate| candidate == id) else {
         return Vec::new();
     };
-    let living: Vec<Wtf16> = model::living_ids(state);
+    let living: Vec<Wtf16> = model::living_ids(state)
+        .into_iter()
+        .filter(|candidate| registers_alive(state, candidate))
+        .collect();
     let mut found = Vec::new();
     for direction in [-1isize, 1] {
         for step in 1..order.len() {
@@ -292,5 +313,29 @@ mod tests {
             character_choices(&state, &spy, false),
             vec!["spy".to_string()]
         );
+    }
+
+    #[test]
+    fn a_registered_dead_player_is_not_an_alive_neighbour() {
+        let mut state = game(5, &["tealady", "zombuul", "imp", "chef", "soldier"]);
+        for (id, role, team) in [
+            ("1", "tealady", "good"),
+            ("2", "zombuul", "evil"),
+            ("3", "imp", "evil"),
+            ("4", "chef", "good"),
+            ("5", "soldier", "good"),
+        ] {
+            model::with_player(&mut state, &Wtf16::from_utf8(id), |player| {
+                model::set(player, "roleId", model::text_value(role));
+                model::set(player, "team", model::text_value(team));
+            });
+        }
+        let tealady = Wtf16::from_utf8("1");
+        let zombuul = Wtf16::from_utf8("2");
+        assert!(alive_neighbors(&state, &tealady).contains(&zombuul));
+        model::with_player(&mut state, &zombuul, |player| {
+            model::set(player, "registeredDead", grimoria_wire::Value::Bool(true));
+        });
+        assert!(!alive_neighbors(&state, &tealady).contains(&zombuul));
     }
 }

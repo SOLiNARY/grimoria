@@ -28,7 +28,7 @@
     "commands": 47,
     "rules": 172,
     "roles": 72,
-    "rulesetVersions": 15,
+    "rulesetVersions": 16,
     "errorCodes": 108,
     "engineCallables": 123,
     "engineTypes": 4,
@@ -417,7 +417,8 @@
       "tb-bmr-snv-2026-11-21",
       "tb-bmr-snv-2026-11-21.1",
       "tb-bmr-snv-2026-11-23",
-      "tb-bmr-snv-2026-11-24"
+      "tb-bmr-snv-2026-11-24",
+      "tb-bmr-snv-2026-12-02"
     ]
   },
   "ownership": {

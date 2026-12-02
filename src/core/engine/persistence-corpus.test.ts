@@ -86,7 +86,7 @@ test("every committed released save replays to its canonical state", () => {
   }
 });
 
-test("the corpus covers all fifteen accepted ruleset identities", () => {
+test("the corpus covers every accepted ruleset identity", () => {
   assert.deepEqual(
     VERSIONS.versions.map((entry) => entry.version),
     [...SUPPORTED_RULESET_VERSIONS],

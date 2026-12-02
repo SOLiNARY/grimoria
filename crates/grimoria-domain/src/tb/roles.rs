@@ -1,31 +1,9 @@
 //! Trouble Brewing role catalog and official night order.
 //!
-//! Data mirrors the pinned TypeScript oracle (`src/core/model/rules.ts`). Only
-//! Trouble Brewing roles are registered here; another edition is rejected by
-//! `team_of` returning `None`.
+//! The records live in the global registry; this module exposes the
+//! Trouble Brewing view.
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Team {
-    Townsfolk,
-    Outsider,
-    Minion,
-    Demon,
-}
-
-impl Team {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Townsfolk => "townsfolk",
-            Self::Outsider => "outsider",
-            Self::Minion => "minion",
-            Self::Demon => "demon",
-        }
-    }
-
-    pub fn is_good(self) -> bool {
-        matches!(self, Self::Townsfolk | Self::Outsider)
-    }
-}
+pub use crate::registry::Team;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Role<'a> {
@@ -124,38 +102,14 @@ pub const OTHER_NIGHT: [&str; 10] = [
 ];
 
 pub fn role(id: &str) -> Option<Role<'_>> {
-    let (name, team, first, other, setup) = match id {
-        "washerwoman" => ("Washerwoman", Team::Townsfolk, Some(51), None, false),
-        "librarian" => ("Librarian", Team::Townsfolk, Some(52), None, false),
-        "investigator" => ("Investigator", Team::Townsfolk, Some(53), None, false),
-        "chef" => ("Chef", Team::Townsfolk, Some(54), None, false),
-        "empath" => ("Empath", Team::Townsfolk, Some(55), Some(75), false),
-        "fortuneteller" => ("Fortune Teller", Team::Townsfolk, Some(56), Some(76), false),
-        "undertaker" => ("Undertaker", Team::Townsfolk, None, Some(77), false),
-        "monk" => ("Monk", Team::Townsfolk, None, Some(23), false),
-        "ravenkeeper" => ("Ravenkeeper", Team::Townsfolk, None, Some(74), false),
-        "virgin" => ("Virgin", Team::Townsfolk, None, None, false),
-        "slayer" => ("Slayer", Team::Townsfolk, None, None, false),
-        "soldier" => ("Soldier", Team::Townsfolk, None, None, false),
-        "mayor" => ("Mayor", Team::Townsfolk, None, None, false),
-        "butler" => ("Butler", Team::Outsider, Some(57), Some(90), false),
-        "drunk" => ("Drunk", Team::Outsider, None, None, true),
-        "recluse" => ("Recluse", Team::Outsider, None, None, false),
-        "saint" => ("Saint", Team::Outsider, None, None, false),
-        "poisoner" => ("Poisoner", Team::Minion, Some(32), Some(16), false),
-        "spy" => ("Spy", Team::Minion, Some(71), Some(91), false),
-        "scarletwoman" => ("Scarlet Woman", Team::Minion, None, Some(32), false),
-        "baron" => ("Baron", Team::Minion, None, None, true),
-        "imp" => ("Imp", Team::Demon, None, Some(39), false),
-        _ => return None,
-    };
+    let character = crate::registry::character(id)?;
     Some(Role {
-        id,
-        name,
-        team,
-        first_night: first,
-        other_night: other,
-        setup,
+        id: character.id,
+        name: character.name,
+        team: character.team,
+        first_night: character.first_night,
+        other_night: character.other_night,
+        setup: character.setup,
     })
 }
 
@@ -183,6 +137,7 @@ pub fn label_ru(id: &str) -> &'static str {
         "scarletwoman" => "Блудница",
         "baron" => "Барон",
         "imp" => "Чёрт",
+        "vigormortis" => "Вигормортис",
         _ => "Ночной шаг",
     }
 }
@@ -192,7 +147,8 @@ pub fn team_of(id: &str) -> Option<Team> {
 }
 
 pub fn is_tb(id: &str) -> bool {
-    role(id).is_some()
+    crate::registry::character(id)
+        .is_some_and(|character| character.edition == crate::registry::Edition::Tb)
 }
 
 pub fn composition(count: u32) -> Option<[u32; 4]> {
@@ -202,21 +158,60 @@ pub fn composition(count: u32) -> Option<[u32; 4]> {
         .map(|(_, composition)| *composition)
 }
 
-/// Composition after the setup characters in the bag shift Outsiders.
-pub fn composition_for(count: u32, roles: &[String]) -> Option<[u32; 4]> {
+/// Composition after the setup characters in the bag shift Outsiders. The
+/// Godfather direction is the Storyteller's setup choice.
+pub fn composition_for_shift(
+    count: u32,
+    roles: &[String],
+    godfather_shift: i32,
+) -> Option<[u32; 4]> {
     let mut value = composition(count)?;
     let has = |id: &str| roles.iter().any(|role| role == id);
-    let base_outsiders = value[1];
+    let base_outsiders = i32::try_from(value[1]).ok()?;
     let mut outsiders = base_outsiders;
     if has("baron") {
         outsiders += 2;
     }
-    let shift = outsiders - base_outsiders;
-    if shift > value[0] {
-        return None;
+    if has("godfather") {
+        outsiders += godfather_shift;
     }
-    value[0] -= shift;
-    value[1] = outsiders;
+    if has("fanggu") {
+        outsiders += 1;
+    }
+    // Vigormortis r3015: "[-1 Outsider]". With no Outsider token to remove,
+    // the Townsfolk count does not change.
+    if has("vigormortis") && outsiders > 0 {
+        outsiders -= 1;
+    }
+    let shift = outsiders - base_outsiders;
+    let townsfolk = i32::try_from(value[0]).ok()? - shift;
+    value[0] = u32::try_from(townsfolk).ok()?;
+    value[1] = u32::try_from(outsiders).ok()?;
+    Some(value)
+}
+
+/// Composition after the setup characters in the bag shift Outsiders.
+pub fn composition_for(count: u32, roles: &[String]) -> Option<[u32; 4]> {
+    let mut value = composition(count)?;
+    let has = |id: &str| roles.iter().any(|role| role == id);
+    let base_outsiders = i32::try_from(value[1]).ok()?;
+    let mut outsiders = base_outsiders;
+    if has("baron") {
+        outsiders += 2;
+    }
+    // Fang Gu r2974: "There is an extra Outsider in play."
+    if has("fanggu") {
+        outsiders += 1;
+    }
+    // Vigormortis r3015: "[-1 Outsider]". With no Outsider token to remove,
+    // the Townsfolk count does not change.
+    if has("vigormortis") && outsiders > 0 {
+        outsiders -= 1;
+    }
+    let shift = outsiders - base_outsiders;
+    let townsfolk = i32::try_from(value[0]).ok()? - shift;
+    value[0] = u32::try_from(townsfolk).ok()?;
+    value[1] = u32::try_from(outsiders).ok()?;
     Some(value)
 }
 
@@ -268,8 +263,21 @@ mod tests {
     }
 
     #[test]
-    fn roles_of_another_edition_are_not_registered() {
-        assert!(role("pukka").is_none());
+    fn teams_resolve_for_every_registered_edition() {
+        assert_eq!(team_of("snakecharmer"), Some(Team::Townsfolk));
+        assert_eq!(team_of("mutant"), Some(Team::Outsider));
+        assert_eq!(team_of("cerenovus"), Some(Team::Minion));
+        assert_eq!(team_of("vortox"), Some(Team::Demon));
+        assert_eq!(team_of("imp"), Some(Team::Demon));
+        assert_eq!(night_order("snakecharmer", false), Some(1));
+        assert_eq!(label_ru("vortox"), "Ночной шаг");
+    }
+
+    #[test]
+    fn is_tb_stays_bound_to_the_trouble_brewing_edition() {
+        assert!(is_tb("imp"));
         assert!(!is_tb("fanggu"));
+        assert!(!is_tb("pukka"));
+        assert!(role("pukka").is_some(), "the catalog sees other editions");
     }
 }

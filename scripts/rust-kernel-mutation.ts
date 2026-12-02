@@ -178,12 +178,12 @@ export const MUTANTS: Mutant[] = [
     name: "soldier protection bypass",
     test: "tb::death::tests::the_soldier_survives_a_demon_attack",
     file: "crates/grimoria-domain/src/tb/death.rs",
-    from: `    if soldier_safe(state, target, state_at(state)) {
-        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
-    }`,
-    to: `    if false {
-        return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
-    }`,
+    from: `        if soldier_safe(state, target, state_at(state)) {
+            return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+        }`,
+    to: `        if false {
+            return Attack::NoDeath("Солдат не может умереть от Демона.".to_string());
+        }`,
   },
   {
     name: "virgin never triggers",
@@ -212,12 +212,8 @@ export const MUTANTS: Mutant[] = [
     name: "demon registration lost",
     test: "tb::information::tests::the_fortune_teller_says_yes_for_the_imp",
     file: "crates/grimoria-domain/src/tb/registration.rs",
-    from: `    if model::player_role(state, id).as_deref() == Some("imp") {
-        return true;
-    }`,
-    to: `    if model::player_role(state, id).as_deref() == Some("imp") {
-        return false;
-    }`,
+    from: `        .is_some_and(|character| character.team == Team::Demon)`,
+    to: `        .is_some_and(|character| character.team == Team::Minion)`,
   },
   {
     name: "surrogate name lost",
@@ -261,6 +257,36 @@ export const MUTANTS: Mutant[] = [
     from: `        if crate::rulesets::records_demon_attack_source(context.ruleset) {`,
     to: `        if false {`,
     replaceAll: true,
+  },
+  {
+    name: "fool protection dropped",
+    test: "tb::death::tests::the_fool_survives_once_then_dies",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `    !matches!(used, Some(Value::Bool(true)))`,
+    to: `    false`,
+  },
+  {
+    name: "tea lady protection dropped",
+    test: "tb::death::tests::the_tealady_protects_good_neighbours",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `            && model::team_of_player(state, id).is_some_and(super::roles::Team::is_good)`,
+    to: `            && false`,
+  },
+  {
+    name: "assassin bypass ignored",
+    test: "script::tests::the_assassin_bypasses_protection_once",
+    file: "crates/grimoria-domain/src/tb/death.rs",
+    from: `    if !bypass {
+        if protection_for(state, target, state_at(state)).is_some() {`,
+    to: `    if true {
+        if protection_for(state, target, state_at(state)).is_some() {`,
+  },
+  {
+    name: "script patch discarded",
+    test: "script::tests::a_script_definition_sets_and_runs_without_code_changes",
+    file: "crates/grimoria-domain/src/tb/commands.rs",
+    from: `    if let Some(script) = parsed_script {`,
+    to: `    if let Some(script) = None::<crate::script::ScriptDefinition> {`,
   },
 ];
 
@@ -346,6 +372,10 @@ function workspace(): string {
   cpSync(join(ROOT, "Cargo.lock"), join(dir, "Cargo.lock"));
   cpSync(join(ROOT, "rust-toolchain.toml"), join(dir, "rust-toolchain.toml"));
   cpSync(join(ROOT, "crates"), join(dir, "crates"), { recursive: true });
+  mkdirSync(join(dir, "docs/official"), { recursive: true });
+  for (const name of ["roles.json", "jinxes.json"]) {
+    cpSync(join(ROOT, "docs/official", name), join(dir, "docs/official", name));
+  }
   mkdirSync(join(dir, "src/core/engine"), { recursive: true });
   cpSync(join(ROOT, "src/core/engine/fixtures"), join(dir, "src/core/engine/fixtures"), {
     recursive: true,
