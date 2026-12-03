@@ -307,3 +307,23 @@ state copies SHALL keep the exported bytes exact.
 
 - **WHEN** a state is opened without a preserved original copy
 - **THEN** `handle_export` returns the exact imported bytes
+
+### Requirement: Release acceptance is recorded with verdicts and blockers
+
+The release acceptance package SHALL list every merged slice with its evidence,
+the acceptance matrix, every performance budget verdict including failures, and
+the open blockers, without relaxing a budget. The package SHALL live at
+`docs/audits/engine-hardening/acceptance-phase7-9.md`.
+
+**Source**: Issue #535
+**Tests**: `docs/audits/engine-hardening/acceptance-phase7-9.md`
+
+#### Scenario: Budget failure
+
+- **WHEN** a budget row fails
+- **THEN** the package records the result and names it a cutover blocker
+
+#### Scenario: Owner sign-off
+
+- **WHEN** the owner authorizes cutover
+- **THEN** the package records the authorization and the selection change
