@@ -1,9 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import type { CommandResult, GameState } from "../../core/model/types.ts";
+import { validatedFromUnknown } from "../../core/model/validated.ts";
 import { EngineError } from "./errors.ts";
 import { HANDLE_VERSION, type EngineModule } from "./session.ts";
 import { createWasmEnginePort } from "./wasm-port.ts";
+
+function gameState(value: Record<string, unknown>): GameState {
+  const outcome = validatedFromUnknown(value, () => []);
+  if (!outcome.ok) throw new Error("the test state is rejected");
+  return outcome.state;
+}
 
 const STATE = { v: 4, notes: "old" } as GameState;
 
@@ -18,12 +25,12 @@ const ENTRY = {
 };
 
 function journalState() {
-  return {
+  return gameState({
     v: 4,
     notes: "old",
     applied: {},
-    journal: { base: { v: 4, notes: "base" } as GameState, entries: [ENTRY] },
-  } as unknown as GameState;
+    journal: { base: { v: 4, notes: "base" }, entries: [ENTRY] },
+  });
 }
 
 function fakeModule(overrides: Partial<EngineModule> = {}) {
@@ -191,7 +198,7 @@ test("replay reports a journal dependency and closes when an entry is rejected",
 test("replay without a base journal reports journal-invalid without opening a handle", () => {
   const fake = fakeModule();
   const port = createWasmEnginePort(fake.module);
-  const state = { v: 4, journal: { base: null, entries: [] } } as unknown as GameState;
+  const state = gameState({ v: 4, journal: { base: null, entries: [] } });
 
   const replayed = port.replay(state);
 
