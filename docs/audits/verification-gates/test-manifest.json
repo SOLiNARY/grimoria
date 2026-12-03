@@ -252,14 +252,34 @@
       "name": "a cached engine asset is served before the network"
     },
     {
+      "key": "scripts/build-offline.test.ts::a deploy is fetched, verified and stored as one set before the manifest is served",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a deploy is fetched, verified and stored as one set before the manifest is served"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::a failed deploy fetch keeps the previous engine set intact",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a failed deploy fetch keeps the previous engine set intact"
+    },
+    {
       "key": "scripts/build-offline.test.ts::a mismatched hash replies failure and caches nothing",
       "file": "scripts/build-offline.test.ts",
       "name": "a mismatched hash replies failure and caches nothing"
     },
     {
+      "key": "scripts/build-offline.test.ts::a new engine asset set retires the previous release from the cache",
+      "file": "scripts/build-offline.test.ts",
+      "name": "a new engine asset set retires the previous release from the cache"
+    },
+    {
       "key": "scripts/build-offline.test.ts::a verified hash fills the engine cache and replies success",
       "file": "scripts/build-offline.test.ts",
       "name": "a verified hash fills the engine cache and replies success"
+    },
+    {
+      "key": "scripts/build-offline.test.ts::an offline engine manifest falls back to the cached copy",
+      "file": "scripts/build-offline.test.ts",
+      "name": "an offline engine manifest falls back to the cached copy"
     },
     {
       "key": "scripts/build-offline.test.ts::the precache excludes every engine asset and keeps the shell",
@@ -1857,14 +1877,14 @@
       "name": "TS-only mode requests no engine asset"
     },
     {
-      "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the TypeScript engine",
+      "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the Rust/WASM engine",
       "file": "src/application/engine/mode.test.ts",
-      "name": "an absent pg.engine selection defaults to the TypeScript engine"
+      "name": "an absent pg.engine selection defaults to the Rust/WASM engine"
     },
     {
-      "key": "src/application/engine/mode.test.ts::an explicit ts selection stays on the TypeScript engine",
+      "key": "src/application/engine/mode.test.ts::an explicit ts selection is the rollback path",
       "file": "src/application/engine/mode.test.ts",
-      "name": "an explicit ts selection stays on the TypeScript engine"
+      "name": "an explicit ts selection is the rollback path"
     },
     {
       "key": "src/application/engine/mode.test.ts::an unknown selection is rejected and never falls back to ts",
@@ -1872,9 +1892,9 @@
       "name": "an unknown selection is rejected and never falls back to ts"
     },
     {
-      "key": "src/application/engine/mode.test.ts::wasm is denied with a stable engine-unavailable message",
+      "key": "src/application/engine/mode.test.ts::wasm resolves after the owner-approved cutover",
       "file": "src/application/engine/mode.test.ts",
-      "name": "wasm is denied with a stable engine-unavailable message"
+      "name": "wasm resolves after the owner-approved cutover"
     },
     {
       "key": "src/application/engine/session.test.ts::a handle-version failure response keeps its stable code",
@@ -9042,16 +9062,6 @@
       "name": "the Witch wakes only while more than three players live (SNV-WITCH-01)"
     },
     {
-      "key": "src/entry/engine.test.ts::an absent or ts selection resolves to the TypeScript engine port",
-      "file": "src/entry/engine.test.ts",
-      "name": "an absent or ts selection resolves to the TypeScript engine port"
-    },
-    {
-      "key": "src/entry/engine.test.ts::the wasm selection stays denied and never returns a port",
-      "file": "src/entry/engine.test.ts",
-      "name": "the wasm selection stays denied and never returns a port"
-    },
-    {
       "key": "src/entry/notes-lifecycle.test.ts::a hidden or departing page commits a pending note once and can retry a failed write",
       "file": "src/entry/notes-lifecycle.test.ts",
       "name": "a hidden or departing page commits a pending note once and can retry a failed write"
@@ -10084,9 +10094,24 @@
       "name": "drunk-slayer"
     },
     {
+      "key": "scripts/browser-check.ts::engine-offline",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-offline"
+    },
+    {
       "key": "scripts/browser-check.ts::engine-parity",
       "file": "scripts/browser-check.ts",
       "name": "engine-parity"
+    },
+    {
+      "key": "scripts/browser-check.ts::engine-selection",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-selection"
+    },
+    {
+      "key": "scripts/browser-check.ts::engine-startup",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-startup"
     },
     {
       "key": "scripts/browser-check.ts::evil-twin-introduction",

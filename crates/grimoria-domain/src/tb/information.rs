@@ -524,7 +524,25 @@ pub fn accept_given(
     }
 }
 
+/// A player name when one is set, else the seat label (TypeScript describeGiven).
+fn player_label(state: &State, id: &grimoria_wire::Wtf16) -> String {
+    let name = model::name_of(state, id);
+    if name.is_empty() {
+        format!("Игрок {}", model::seat_of(state, id))
+    } else {
+        name
+    }
+}
+
 pub fn describe_value(state: &State, given: &Value) -> String {
+    // A host's own wording wins over the computed summary (TypeScript
+    // describeGiven); a blank string falls through.
+    if let Some(text) = model::string(given, "answerText")
+        .and_then(|value| value.to_utf8().ok())
+        .filter(|text| !text.trim().is_empty())
+    {
+        return text;
+    }
     match model::string(given, "kind")
         .and_then(|value| value.to_utf8().ok())
         .as_deref()
@@ -537,7 +555,7 @@ pub fn describe_value(state: &State, given: &Value) -> String {
             let names: Vec<String> = model::array(given, "pair")
                 .iter()
                 .filter_map(|value| match value {
-                    Value::String(id) => Some(format!("Игрок {}", model::seat_of(state, id))),
+                    Value::String(id) => Some(player_label(state, id)),
                     _ => None,
                 })
                 .collect();
@@ -575,7 +593,7 @@ pub fn describe_given(state: &State, info: &Info) -> String {
             let names: Vec<String> = pair
                 .iter()
                 .flatten()
-                .map(|id| format!("Игрок {}", model::seat_of(state, id)))
+                .map(|id| player_label(state, id))
                 .collect();
             format!(
                 "{}: {}",

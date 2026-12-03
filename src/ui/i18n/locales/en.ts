@@ -660,6 +660,7 @@ export default {
   mayorRedirectDead: "No one dies ({name} is already dead)",
   mayorRedirectProtected: "No one dies ({name} is protected)",
   screenLoading: "Loading…",
+  engineFailed: "The game engine could not load.",
   screenFailed: "This screen could not load.",
   "winReason.demon-dead": "No living Demon remains after inheritance.",
   "winReason.saint": "The healthy Saint died by execution.",

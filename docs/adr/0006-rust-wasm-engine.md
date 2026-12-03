@@ -388,3 +388,57 @@ is achieved, unless profiling finds a material production regression.
 
 No historical result is rewritten. The measurements recorded against the
 original thresholds keep their original pass/fail verdicts.
+
+
+## Amendment 3: revised release budgets (2026-12-03)
+
+- Status: accepted by the owner on 2026-12-03.
+- Issue: [#535](https://github.com/hose1021/grimoria/issues/535)
+
+The owner authorized revised release acceptance budgets after the semantic,
+conformance, rollback and browser work completed. The original thresholds stay
+recorded as optimization objectives, and every historical measurement keeps its
+original verdict; this amendment only changes the release gate.
+
+| Metric | Revised release gate | Original target |
+| --- | ---: | ---: |
+| apply p95 | 1.50 ms | 1.50 ms |
+| preview p95 | 0.25 ms | 0.15 ms |
+| idempotent reuse p95 | 0.05 ms | 0.02 ms |
+| state export p95, including boundary | 1.50 ms | 0.70 ms |
+| import p95 | 15 ms | 1.50 ms |
+| 18-entry replay p95 | 50 ms | 6.0 ms |
+| WASM brotli | 512 KB | 250 KB |
+| combined production bundle brotli | 800 KB | 550 KB |
+| WASM linear-memory growth, 100 handles | 64 MB | 16 MB |
+
+Preserved without change: 1,000-entry replay (≤ 1,200 ms and ≤ 1.2 ms per
+entry), startup ready ≤ 250 ms p95, first contentful paint ≤ 100 ms, JSON
+serialization ≤ 0.30 ms, and every semantic, compatibility, privacy, offline,
+determinism and rollback guarantee.
+
+**Retained-memory methodology.** The former 1.5× retained-heap row is retired
+as a release gate because it compared incomparable heaps. The release gate now
+distinguishes four observations and records all of them:
+
+- live Rust allocations for the open handles;
+- allocated WASM linear memory, which is a high-water mark and never shrinks;
+- peak memory during a representative workload;
+- allocator reuse after close, shown by repeating open/apply/export/close cycles
+  and checking that live allocations return and linear memory reaches a plateau.
+
+A leak or unbounded growth across repeated cycles remains a failure. The
+adapter's real lifecycle is verified: one handle per store, close before
+reopen, export on save points and unload, and no persisted handle id.
+
+**Rationale.** Functional parity, browser dual-run and rollback are complete.
+The remaining gaps are the applied-ledger representation and binary size; their
+measured production effect is far below a frame and the owner deferred the
+compact-ledger and size redesign rather than start a speculative optimization
+phase. Export is reported as total (kernel plus JS parse) with the kernel row
+kept separate.
+
+**Consequences.** Only the revised handle/harness rows gate cutover. Stateless
+rows remain conformance diagnostics. A measurement outside a revised gate still
+blocks cutover.
+

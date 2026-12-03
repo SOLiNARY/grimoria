@@ -41,17 +41,35 @@ fn holder(state: &State) -> Option<Wtf16> {
         .map(|(id, _)| id)
 }
 
+/// The TypeScript retention predicate: a Minion the Vigormortis killed keeps
+/// its ability while a sober, healthy Vigormortis lives.
 fn keeps_ability(state: &State, player_id: &Wtf16) -> bool {
-    let retained = model::array(state.value(), "deaths")
-        .iter()
-        .rev()
-        .find(|death| model::string(death, "playerId").as_ref() == Some(player_id))
-        .is_some_and(super::death::retains_ability);
-    if !retained {
+    let Some(role) = model::player_role(state, player_id) else {
+        return false;
+    };
+    if super::roles::team_of(&role) != Some(super::roles::Team::Minion) {
+        return false;
+    }
+    let at = crate::effects::state_at(state);
+    let graph = crate::effects::effect_graph(state, at);
+    if crate::effects::is_impaired_with_graph(&graph, player_id) {
+        return false;
+    }
+    let killed = model::array(state.value(), "deaths").iter().any(|death| {
+        let player = model::string(death, "playerId");
+        let matches_player = player.as_ref() == Some(player_id);
+        let demon = model::boolean(death, "demon").unwrap_or(false);
+        let ability = model::string(death, "ability").and_then(|value| value.to_utf8().ok());
+        let fake = model::boolean(death, "fake").unwrap_or(false);
+        matches_player && !fake && demon && ability.as_deref() == Some("vigormortis")
+    });
+    if !killed {
         return false;
     }
     model::ordered(state).into_iter().any(|(id, player)| {
-        model::role_of(&player).as_deref() == Some("vigormortis") && model::is_alive(state, &id)
+        model::role_of(&player).as_deref() == Some("vigormortis")
+            && model::boolean(&player, "alive").unwrap_or(false)
+            && !crate::effects::is_impaired_with_graph(&graph, &id)
     })
 }
 
@@ -77,6 +95,35 @@ pub fn pair(state: &State) -> Option<Pair> {
         return None;
     }
     Some(Pair { good, evil })
+}
+
+/// True while the holder works and the stored pair is missing or illegal.
+/// The night cannot end until the Storyteller names both players.
+pub fn partner_missing(state: &State) -> bool {
+    let Some(holder) = holder(state) else {
+        return false;
+    };
+    let works = model::is_alive(state, &holder) || keeps_ability(state, &holder);
+    if !works {
+        return false;
+    }
+    // Only the Storyteller's stored pair clears the gate; the character
+    // fallback is not a chosen pair (TypeScript evilTwinPartnerMissing).
+    let Some(good) = stored(state, "evilTwinGoodPlayerId") else {
+        return true;
+    };
+    let Some(evil) = stored(state, "evilTwinPlayerId") else {
+        return true;
+    };
+    if good == evil {
+        return true;
+    }
+    if model::alignment_of_player(state, &good) != Some("good")
+        || model::alignment_of_player(state, &evil) != Some("evil")
+    {
+        return true;
+    }
+    holder != good && holder != evil
 }
 
 /// The pair while the Evil Twin's ability works: the holder is alive, or is the
@@ -110,8 +157,14 @@ pub fn blocks_good_win(state: &State) -> bool {
     })
 }
 
+/// The Russian label the journal text carries (TypeScript `roleLabel`).
 fn label(role_id: &str) -> String {
-    crate::registry::character(role_id).map_or_else(|| role_id.to_string(), |c| c.name.to_string())
+    let russian = super::roles::label_ru(role_id);
+    if russian == "—" {
+        role_id.to_string()
+    } else {
+        russian.to_string()
+    }
 }
 
 /// The first-night introduction: the two players and the character the Good

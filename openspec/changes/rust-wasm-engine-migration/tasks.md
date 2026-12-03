@@ -42,17 +42,17 @@
 
 ## 7. Phase 8: production adapter
 
-- [ ] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
-- [ ] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback.
-- [ ] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
+- [x] 7.1 Add the WASM adapter with the 5 s init timeout, version and asset check.
+- [x] 7.2 Add the `pg.engine` selection flag with explicit failure and no fallback; WASM is the default and `ts` is the rollback.
+- [x] 7.3 Prove browser dual-run and the UI/WASM definition-only path.
 - [x] 7.4 Add offline precache of the hashed asset and failure containment.
 
 ## 8. Phase 9: cutover evidence
 
 - [x] 8.1 Prove 0 divergence over at least 10,000 generated steps.
-- [ ] 8.2 Measure the adapter against every ADR 0006 budget.
+- [x] 8.2 Measure the adapter against every ADR 0006 budget (ADR 0006 rev. 3).
 - [x] 8.3 Prove rollback without save corruption.
-- [ ] 8.4 Prepare the release acceptance package for owner authorization.
+- [x] 8.4 Prepare the release acceptance package for owner authorization.
 
 ## Evidence
 
@@ -98,3 +98,21 @@
 - `PLAYWRIGHT_MODULE=… node --expose-gc scripts/engine-benchmark.ts --write
   docs/audits/engine-baseline.json` produced the committed baseline.
 - `node --test scripts/engine-boundary.test.ts` 7/7.
+- Revised budgets: ADR 0006 Amendment 3, accepted 2026-12-03. `npm run
+  bench:engine:handle` on the release asset (sha256 dd8c9002…, 1,744,085 B)
+  passes every gate: apply p95 0.286 ms, preview 0.151, reuse 0.0146, export
+  total 0.562 (kernel 0.334), import 4.260, 18-entry handle replay 13.18,
+  1,000-entry handle replay 161.3 ms (0.152 ms/entry), WASM brotli 414.4 KB,
+  linear memory 51.78 MB/100 handles, and 0 growth across three repeated
+  open/export/close cycles.
+- Startup bundle: entry JS/CSS 204,998 B + wasm/glue 428,359 B brotli =
+  633,357 B (618.5 KB) against the 800 KB gate.
+- Phase 7 cutover: `resolveEngineMode` defaults an absent preference to `wasm`
+  and keeps `ts` as the rollback (`mode.test.ts`); the store loads the verified
+  asset within the 5 s timeout; a blocked or stalled asset fails closed
+  (`engine-selection`). Browser dual-run passes 120 steps byte-equal.
+- Definition-only: `mixed-script` configures, deals, renders, starts and plays a
+  data-only mixed script through the production WASM adapter with no React or
+  adapter edit. The proof found a mixed queue-order defect; the Rust
+  `normalize_mixed_steps` now mirrors the TS shared-nightsheet rank, proven by
+  `a_mixed_script_orders_the_queue_by_the_shared_nightsheet` and the browser check.

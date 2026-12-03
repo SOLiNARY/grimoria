@@ -5886,6 +5886,108 @@ mod tests {
             Some("handle-version")
         );
     }
+
+    #[test]
+    fn a_handle_lifecycle_releases_every_closed_handle() {
+        use crate::tb::setup::tests_support::game;
+
+        let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
+        let state_json = base.to_json();
+        let mut table = HandleTable::new();
+        let mut last = 0;
+        for cycle in 0..300 {
+            let opened = Value::parse(&table.open(HANDLE_VERSION, &state_json)).unwrap();
+            let handle = match field(entries(&opened).unwrap(), "handle") {
+                Some(Value::Number(value)) => *value as u64,
+                other => panic!("missing handle: {other:?}"),
+            };
+            assert_eq!(table.slots.len(), 1, "cycle {cycle} opened an extra handle");
+
+            let command_json = format!(
+                r#"{{"id":"cycle-{cycle}","type":"setNotes","payload":{{"notes":"notes-{cycle}"}}}}"#
+            );
+            let inputs_json = format!(
+                r#"{{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"cycle-{cycle}"}}"#
+            );
+            let applied =
+                Value::parse(&table.apply(HANDLE_VERSION, handle, &command_json, &inputs_json))
+                    .unwrap();
+            let result = field(entries(&applied).unwrap(), "result").unwrap();
+            assert_eq!(
+                result_status(result).as_deref(),
+                Some("allowed"),
+                "cycle {cycle}"
+            );
+
+            let exported = Value::parse(&table.export(HANDLE_VERSION, handle)).unwrap();
+            assert_eq!(
+                result_field_bool(&exported, "ok"),
+                Some(true),
+                "cycle {cycle}"
+            );
+
+            let closed = Value::parse(&table.close(HANDLE_VERSION, handle)).unwrap();
+            assert_eq!(
+                result_field_bool(&closed, "closed"),
+                Some(true),
+                "cycle {cycle}"
+            );
+            assert!(table.slots.is_empty(), "cycle {cycle} leaked a handle");
+            last = handle;
+        }
+        assert!(
+            table.slots.is_empty(),
+            "closed handles remained in the table"
+        );
+
+        let missing = Value::parse(&table.export(HANDLE_VERSION, last)).unwrap();
+        assert_eq!(result_field_bool(&missing, "ok"), Some(false));
+        assert_eq!(
+            text(field(entries(&missing).unwrap(), "category"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("handle-unknown")
+        );
+
+        let opened = Value::parse(&table.open(HANDLE_VERSION, &state_json)).unwrap();
+        let handle = match field(entries(&opened).unwrap(), "handle") {
+            Some(Value::Number(value)) => *value as u64,
+            other => panic!("missing handle: {other:?}"),
+        };
+        let rejected = Value::parse(&table.apply(
+            HANDLE_VERSION,
+            handle,
+            r#"{"id":"bad","type":"notACommand","payload":{}}"#,
+            r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"bad"}"#,
+        ))
+        .unwrap();
+        let result = field(entries(&rejected).unwrap(), "result").unwrap();
+        assert_eq!(result_status(result).as_deref(), Some("rejected"));
+        assert_eq!(
+            text(field(entries(result).unwrap(), "errorCode"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("command-unknown")
+        );
+        assert_eq!(table.slots.len(), 1, "a rejected apply mutated the table");
+
+        let applied = Value::parse(&table.apply(
+            HANDLE_VERSION,
+            handle,
+            r#"{"id":"after-bad","type":"setNotes","payload":{"notes":"still-open"}}"#,
+            r#"{"timestamp":"2026-11-28T00:00:00.000Z","seed":"seed","id":"after-bad"}"#,
+        ))
+        .unwrap();
+        let result = field(entries(&applied).unwrap(), "result").unwrap();
+        assert_eq!(result_status(result).as_deref(), Some("allowed"));
+        assert_eq!(table.slots.len(), 1);
+
+        let exported = Value::parse(&table.export(HANDLE_VERSION, handle)).unwrap();
+        assert_eq!(result_field_bool(&exported, "ok"), Some(true));
+        let closed = Value::parse(&table.close(HANDLE_VERSION, handle)).unwrap();
+        assert_eq!(result_field_bool(&closed, "closed"), Some(true));
+        assert!(table.slots.is_empty());
+    }
 }
 
 #[cfg(test)]

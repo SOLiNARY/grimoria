@@ -21,8 +21,9 @@ use crate::state::State;
 use super::model::{self, object};
 use super::roles::Team;
 
-/// The step note key shared with the pinned text (`note.sv.pithag`).
-pub const NOTE_KEY: &str = "note.sv.pithag";
+/// The completed step note key (TypeScript `note.characterBecame`). The
+/// informational prompt keeps `note.sv.pithag` as the step given.
+pub const NOTE_KEY: &str = "note.characterBecame";
 /// The legal no-op when the chosen character is already in play.
 pub const IN_PLAY_KEY: &str = "note.pithagInPlay";
 
@@ -56,8 +57,14 @@ pub fn resolve(
         return Some(Outcome::InPlay);
     }
     let alignment = model::alignment_of_player(state, target)?;
-    if !model::replace_role(state, target, character) {
+    // A created Demon never takes its own wake: its deaths are resolved on
+    // the Pit-Hag step (r2998), so the change requeues nothing.
+    if !model::replace_role_with(state, target, character, role.team != Team::Demon) {
         return None;
+    }
+    // A created Demon opens no wake and retires the seat's old step.
+    if role.team == Team::Demon {
+        super::night::requeue_for_role(state, target, true);
     }
     // `replace_role` takes the registry team; the Pit-Hag leaves the player's
     // alignment alone, so restore what it was before the change.
@@ -89,9 +96,10 @@ pub fn note(
         ),
         Outcome::Changed { created_demon } => {
             let name = model::name_of(state, target);
+            let label = super::roles::label_ru(character);
             let mut text = format!("{name} становится: {label}.");
             if created_demon {
-                text.push_str(" Создан Демон: смерти этой ночи выбирает ведущий.");
+                text.push_str(" Смерти этой ночью выбирает ведущий.");
             }
             (
                 Some(NOTE_KEY),
@@ -99,7 +107,6 @@ pub fn note(
                 object(vec![
                     ("name", Value::String(model::name_value(state, target))),
                     ("role", model::text_value(character)),
-                    ("createdDemon", Value::Bool(created_demon)),
                 ]),
             )
         }
@@ -348,8 +355,19 @@ mod tests {
             ),
             ("deathIds", Value::Array(vec![text_value("5")])),
         ]);
-        complete_step(&mut state, &mut context, &key, &options).unwrap();
-
+        let step = complete_step(&mut state, &mut context, &key, &options).unwrap();
+        // r2998: the created Demon opens the arbitrary deaths; they are
+        // recorded on this step's outcome, exactly as the TypeScript engine
+        // does, so the journal replay stays byte-identical.
+        assert!(model::boolean(&step, "canKill").unwrap_or(false));
+        let outcome = super::super::outcomes::record_sv_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![("deathIds", Value::Array(vec![text_value("5")]))]),
+        )
+        .expect("the outcome records the death");
+        assert_eq!(model::array(&outcome, "deaths").len(), 1);
         assert!(
             !model::is_alive(&state, &w("5")),
             "the Storyteller's arbitrary death lands"
@@ -359,7 +377,7 @@ mod tests {
             .expect("the death is recorded");
         assert_eq!(
             model::string(death, "cause").and_then(|value| value.to_utf8().ok()),
-            Some("pithag".to_string())
+            Some("ability".to_string())
         );
         assert!(
             night_queue(&state)

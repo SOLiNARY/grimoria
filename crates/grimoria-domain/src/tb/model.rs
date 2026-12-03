@@ -454,6 +454,12 @@ fn write_role(state: &mut State, id: &Wtf16, role_id: &str, team: &str, previous
 /// Replaces a seat's character and alignment from the registry, resets its
 /// once-per-game use, and re-queues the new wake when it is still ahead.
 pub fn replace_role(state: &mut State, id: &Wtf16, new_role: &str) -> bool {
+    replace_role_with(state, id, new_role, true)
+}
+
+/// The same change without a queued wake. The Pit-Hag's created Demon is
+/// resolved by the step's arbitrary deaths, never by its own turn (r2998).
+pub fn replace_role_with(state: &mut State, id: &Wtf16, new_role: &str, requeue: bool) -> bool {
     let Some(character) = crate::registry::character(new_role) else {
         return false;
     };
@@ -470,7 +476,9 @@ pub fn replace_role(state: &mut State, id: &Wtf16, new_role: &str) -> bool {
         alignment(character.team),
         Some(previous.as_str()),
     );
-    super::night::requeue_after_role_change(state, id);
+    if requeue {
+        super::night::requeue_after_role_change(state, id);
+    }
     true
 }
 

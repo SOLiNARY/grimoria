@@ -14,7 +14,8 @@ Issue: #535
 - [x] 0.8 History: persist the resolved definition, registry revision/hash and per-role oldids; `rulesetVersion` precedence; new ruleset versions for every gate that changes observable semantics (K2-K6); version-gate the deferred-effect removal; old-bytes and replay-after-table-change tests; night-order tie-break and script-id rules.
 - [x] 0.9 Setup capabilities: modifiers applied in script role order, clamped to legal composition, contradictions rejected; host choice for `+0/+1`.
 - [x] 0.10 Al vs Al: record the ten-character capability matrix; add a synthetic 24-role fixture expecting the three-state verdict (registered, known-unregistered unsupported, unknown rejected); keep carousel pins as proposals until owner approval.
-- [ ] 0.11 UI/WASM proof (moved to Phase 8): the new script renders and runs through the production WASM adapter without React or adapter edits; registry-driven localization keys. Mandatory before production cutover and release acceptance; not satisfied by the wasm-bindgen tests. See owner decision 2026-12-02.
+- [x] 0.11 UI/WASM proof (moved to Phase 8): the new script renders and runs through the production WASM adapter without React or adapter edits; registry-driven localization keys. Mandatory before production cutover and release acceptance; not satisfied by the wasm-bindgen tests. See owner decision 2026-12-02.
+  - Evidence: `PG_ENGINE_PARITY=1 node scripts/browser-check.ts mixed-script` with WASM as the production default configures, deals, renders, starts and plays a data-only mixed script through the real adapter, and asserts the engine asset loaded. The proof found a mixed queue-order defect; the fix is `normalize_mixed_steps` in `crates/grimoria-domain/src/tb/night.rs`, proven by `a_mixed_script_orders_the_queue_by_the_shared_nightsheet` and the same browser check.
 
 ## 1. Kernel gates
 

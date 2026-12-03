@@ -396,7 +396,7 @@ fn outsider_shift(roles: &[String], godfather_outsider: i32) -> i32 {
     shift
 }
 
-fn required_bluffs(count: u32) -> u32 {
+pub(crate) fn required_bluffs(count: u32) -> u32 {
     if count >= 7 { 3 } else { 0 }
 }
 
@@ -543,6 +543,16 @@ fn ordered_script_roles(roles: &[String], night: u32) -> Vec<String> {
         .collect()
 }
 
+/// The official shared nightsheet rank of one role, for a mixed script.
+pub fn official_night_rank(role_id: &str, night: u32) -> Option<usize> {
+    let order = if night == 1 {
+        NIGHT_FIRST_ORDER
+    } else {
+        NIGHT_OTHER_ORDER
+    };
+    order.iter().position(|id| *id == role_id)
+}
+
 // ---------------------------------------------------------------------------
 // Bag helpers
 
@@ -554,7 +564,7 @@ fn dedupe(list: &[String]) -> Vec<String> {
         .collect()
 }
 
-fn bluff_candidates(
+pub(crate) fn bluff_candidates(
     pool: &[String],
     roles: &[String],
     drunk_shown: Option<&str>,
@@ -1184,6 +1194,23 @@ fn shuffle(list: &[String], rng: &mut Rng<'_>) -> Result<Vec<String>, String> {
         out.swap(index, other);
     }
     Ok(out)
+}
+
+pub(crate) fn draw_pool(
+    pool: &[String],
+    count: usize,
+    mut next: impl FnMut() -> f64,
+) -> Option<Vec<String>> {
+    if pool.len() < count {
+        return None;
+    }
+    let mut out = pool.to_vec();
+    for index in (1..out.len()).rev() {
+        let other = (next() * (index + 1) as f64).floor() as usize;
+        out.swap(index, other);
+    }
+    out.truncate(count);
+    Some(out)
 }
 
 fn take(pool: &[String], count: usize, rng: &mut Rng<'_>) -> Result<Vec<String>, String> {

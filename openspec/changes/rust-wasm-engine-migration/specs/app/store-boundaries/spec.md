@@ -34,7 +34,7 @@ SHALL implement the same contract over the handle surface, and a failure SHALL
 surface with no fallback and no partial state or write.
 
 **Source**: Issue #535
-**Tests**: `src/application/engine/wasm-port.test.ts`, `src/application/store/engine-port.test.ts`, `src/entry/engine.test.ts`
+**Tests**: `src/application/engine/wasm-port.test.ts`, `src/application/store/engine-port.test.ts`, `src/application/engine/mode.test.ts`
 
 #### Scenario: Injected engine
 

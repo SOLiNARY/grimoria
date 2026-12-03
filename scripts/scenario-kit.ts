@@ -36,6 +36,13 @@ export async function bootScenario({
   await context.addInitScript(() => {
     // The page resolves this specifier at runtime; the harness never bundles it.
     window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
+    // These scenarios assert rules, not the engine choice, and the CI job builds
+    // without a Rust toolchain, so they pin the TypeScript rollback selection.
+    try {
+      localStorage.setItem("pg.engine", "ts");
+    } catch {
+      /* storage can be unavailable before the document runs */
+    }
   });
   const page = await context.newPage();
   const errors: string[] = [];

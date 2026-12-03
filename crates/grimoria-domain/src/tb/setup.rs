@@ -231,6 +231,208 @@ fn info_pair(role_id: &str, pair: [&Wtf16; 2]) -> Value {
     ])
 }
 
+/// Mirrors the TypeScript normalizeBag: the bag keeps only legal derived
+/// masks and bluffs, so a reload validates the same state the host saw.
+pub fn normalize_bag(state: &mut State) {
+    let roles = model::setup_roles(state);
+    let script_roles = model::script_roles(state);
+    let has = |role: &str| roles.iter().any(|id| id == role);
+    let demon = roles
+        .iter()
+        .find(|id| crate::registry::team_of(id) == Some(roles::Team::Demon));
+    let first_demon = script_roles
+        .iter()
+        .find(|id| crate::registry::team_of(id) == Some(roles::Team::Demon));
+    let stored_shift = model::get(state.value(), "setup")
+        .and_then(|setup| model::number(setup, "godfatherOutsider"));
+    let godfather_shift =
+        (!has("godfather") || !matches!(stored_shift, Some(-1.0) | Some(1.0))).then_some(1.0);
+    let mut evil_twin_good: Option<Option<String>> = None;
+    if !has("eviltwin") {
+        evil_twin_good = Some(None);
+    } else {
+        let current = model::get(state.value(), "setup")
+            .and_then(|setup| model::string(setup, "evilTwinGoodId"))
+            .and_then(|value| value.to_utf8().ok());
+        let legal = current.clone().filter(|id| {
+            id != "eviltwin"
+                && roles.iter().any(|role| role == id)
+                && matches!(
+                    crate::registry::team_of(id),
+                    Some(roles::Team::Townsfolk) | Some(roles::Team::Outsider)
+                )
+        });
+        if legal != current {
+            evil_twin_good = Some(legal);
+        }
+    }
+    let mut drunk: Option<Option<String>> = None;
+    if !has("drunk") {
+        drunk = Some(None);
+    } else {
+        let current = model::get(state.value(), "setup")
+            .and_then(|setup| model::string(setup, "drunkShownId"))
+            .and_then(|value| value.to_utf8().ok());
+        let legal = current.clone().filter(|id| {
+            script_roles.iter().any(|role| role == id)
+                && crate::registry::team_of(id) == Some(roles::Team::Townsfolk)
+                && !roles.iter().any(|role| role == id)
+        });
+        let fallback = script_roles
+            .iter()
+            .find(|id| {
+                crate::registry::team_of(id) == Some(roles::Team::Townsfolk)
+                    && !roles.iter().any(|role| &role == id)
+            })
+            .cloned();
+        let next = legal.or(fallback);
+        if next != current {
+            drunk = Some(next);
+        }
+    }
+    let mut lunatic_shown: Option<Option<String>> = None;
+    let mut lunatic_explicit = None;
+    let mut lunatic_bluffs: Option<Vec<String>> = None;
+    if !has("lunatic") {
+        lunatic_shown = Some(None);
+        lunatic_explicit = Some(false);
+        lunatic_bluffs = Some(Vec::new());
+    } else {
+        let explicit = model::get(state.value(), "setup")
+            .and_then(|setup| model::boolean(setup, "lunaticShownExplicit"))
+            .unwrap_or(false);
+        let current = model::get(state.value(), "setup")
+            .and_then(|setup| model::string(setup, "lunaticShownId"))
+            .and_then(|value| value.to_utf8().ok());
+        let legal_current = current
+            .as_ref()
+            .is_some_and(|id| crate::registry::team_of(id) == Some(roles::Team::Demon));
+        if !explicit || !legal_current {
+            let next = demon.cloned().or_else(|| first_demon.cloned());
+            if next != current {
+                lunatic_shown = Some(next);
+            }
+            lunatic_explicit = Some(false);
+        }
+        let eligible = crate::catalog::bluff_candidates(&script_roles, &roles, None, "lunatic");
+        let stored: Vec<String> = model::get(state.value(), "setup")
+            .map(|setup| model::array(setup, "lunaticBluffs"))
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|value| {
+                crate::state::text(Some(value)).and_then(|text| text.to_utf8().ok())
+            })
+            .collect();
+        let mut seen = Vec::new();
+        let filtered: Vec<String> = stored
+            .into_iter()
+            .filter(|id| {
+                if !eligible.contains(id) || seen.contains(id) {
+                    return false;
+                }
+                seen.push(id.clone());
+                true
+            })
+            .take(3)
+            .collect();
+        let current_bluffs: Vec<String> = model::get(state.value(), "setup")
+            .map(|setup| model::array(setup, "lunaticBluffs"))
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|value| {
+                crate::state::text(Some(value)).and_then(|text| text.to_utf8().ok())
+            })
+            .collect();
+        if filtered != current_bluffs {
+            lunatic_bluffs = Some(filtered);
+        }
+    }
+    let drunk_shown = model::get(state.value(), "setup")
+        .and_then(|setup| model::string(setup, "drunkShownId"))
+        .and_then(|value| value.to_utf8().ok());
+    let needed = crate::catalog::required_bluffs(model::setup_count(state)) > 0;
+    let eligible_bluffs =
+        crate::catalog::bluff_candidates(&script_roles, &roles, drunk_shown.as_deref(), "demon");
+    let stored_bluffs: Vec<String> = model::get(state.value(), "setup")
+        .map(|setup| model::array(setup, "bluffs"))
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|value| crate::state::text(Some(value)).and_then(|text| text.to_utf8().ok()))
+        .collect();
+    let mut seen_bluffs = Vec::new();
+    let next_bluffs: Vec<String> = if needed {
+        stored_bluffs
+            .clone()
+            .into_iter()
+            .filter(|id| {
+                if !eligible_bluffs.contains(id) || seen_bluffs.contains(id) {
+                    return false;
+                }
+                seen_bluffs.push(id.clone());
+                true
+            })
+            .take(3)
+            .collect()
+    } else {
+        Vec::new()
+    };
+    let bluffs_changed = next_bluffs != stored_bluffs;
+    model::with_state_object(state, |root| {
+        if let Some(setup) = model::field_mut(root, "setup") {
+            if let Some(shift) = godfather_shift {
+                model::set(setup, "godfatherOutsider", Value::Number(shift));
+            }
+            if let Some(value) = evil_twin_good {
+                model::set(
+                    setup,
+                    "evilTwinGoodId",
+                    value.map_or(Value::Null, |id| model::text_value(&id)),
+                );
+            }
+            if let Some(value) = drunk {
+                model::set(
+                    setup,
+                    "drunkShownId",
+                    value.map_or(Value::Null, |id| model::text_value(&id)),
+                );
+            }
+            if let Some(value) = lunatic_shown {
+                model::set(
+                    setup,
+                    "lunaticShownId",
+                    value.map_or(Value::Null, |id| model::text_value(&id)),
+                );
+            }
+            if let Some(value) = lunatic_explicit
+                && model::get(setup, "lunaticShownExplicit").is_some()
+            {
+                model::set(setup, "lunaticShownExplicit", Value::Bool(value));
+            }
+            if let Some(value) = lunatic_bluffs
+                && model::get(setup, "lunaticBluffs").is_some()
+            {
+                model::set(
+                    setup,
+                    "lunaticBluffs",
+                    Value::Array(value.into_iter().map(|id| model::text_value(&id)).collect()),
+                );
+            }
+            if bluffs_changed {
+                model::set(
+                    setup,
+                    "bluffs",
+                    Value::Array(
+                        next_bluffs
+                            .into_iter()
+                            .map(|id| model::text_value(&id))
+                            .collect(),
+                    ),
+                );
+            }
+        }
+    });
+}
+
 fn pick_pair(state: &State, team: roles::Team, actor_role: &str) -> Option<Value> {
     let players = model::ordered(state);
     let members: Vec<Wtf16> = players

@@ -559,8 +559,107 @@ fn insert_built_step(steps: &mut Vec<Value>, step: Value) {
     steps.insert(at, step);
 }
 
+fn mixed_script(state: &State) -> bool {
+    let mut edition = None;
+    for role in model::script_roles(state) {
+        let Some(character) = crate::registry::character(&role) else {
+            continue;
+        };
+        match edition {
+            None => edition = Some(character.edition),
+            Some(previous) if previous != character.edition => return true,
+            Some(_) => {}
+        }
+    }
+    false
+}
+
+fn key_rank(step: &Value) -> f64 {
+    model::string(step, "key")
+        .and_then(|value| value.to_utf8().ok())
+        .and_then(|key| {
+            key.split('-')
+                .nth(1)
+                .and_then(|value| value.parse::<f64>().ok())
+        })
+        .unwrap_or(0.0)
+}
+
+fn step_edition(step: &Value) -> f64 {
+    let Some(role) = model::string(step, "roleId").and_then(|value| value.to_utf8().ok()) else {
+        return 0.0;
+    };
+    match crate::registry::character(&role).map(|character| character.edition) {
+        Some(crate::registry::Edition::Bmr) => 1.0,
+        Some(crate::registry::Edition::Snv) => 2.0,
+        _ => 0.0,
+    }
+}
+
+/// Mirrors the TypeScript mixedStepRank: system introductions and every
+/// printed role use the shared nightsheet position; an unprinted step keeps a
+/// stable position after the printed ones.
+fn mixed_rank(step: &Value, night: u32) -> f64 {
+    if let Some(system) = model::string(step, "system").and_then(|value| value.to_utf8().ok()) {
+        if system == "minioninfo" || system == "demoninfo" {
+            return crate::catalog::official_night_rank(&system, 1)
+                .map_or(1000.0, |rank| rank as f64);
+        }
+        if system == "demonchange" {
+            return model::number(step, "order").unwrap_or(1000.0);
+        }
+    }
+    if let Some(role) = model::string(step, "roleId").and_then(|value| value.to_utf8().ok())
+        && let Some(rank) = crate::catalog::official_night_rank(&role, night)
+    {
+        return rank as f64;
+    }
+    1000.0 + step_edition(step) * 100.0 + key_rank(step) / 100.0
+}
+
+/// Keeps the edition-local step keys and rewrites the order to the shared
+/// nightsheet rank, exactly like normalizeMixedQueue in the TypeScript oracle.
+fn normalize_mixed_steps(steps: &[Value], night: u32) -> Vec<Value> {
+    let mut ranked: Vec<(f64, f64, String, Value)> = steps
+        .iter()
+        .map(|step| {
+            let rank = mixed_rank(step, night);
+            let order = model::number(step, "order").unwrap_or(0.0);
+            let key = model::string(step, "key")
+                .and_then(|value| value.to_utf8().ok())
+                .unwrap_or_default();
+            (rank, order, key, step.clone())
+        })
+        .collect();
+    ranked.sort_by(|left, right| {
+        left.0
+            .partial_cmp(&right.0)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then(
+                left.1
+                    .partial_cmp(&right.1)
+                    .unwrap_or(std::cmp::Ordering::Equal),
+            )
+            .then(left.2.cmp(&right.2))
+    });
+    ranked
+        .into_iter()
+        .map(|(rank, _, _, mut step)| {
+            set(&mut step, "order", Value::Number(rank));
+            step
+        })
+        .collect()
+}
+
 /// Builds the queue for the current night number.
 pub fn build_queue(state: &State) -> Vec<Value> {
+    if model::boolean(
+        model::get(state.value(), "script").unwrap_or(&Value::Null),
+        "manualOnly",
+    ) == Some(true)
+    {
+        return Vec::new();
+    }
     let night = model::night_number(state).max(1);
     let first = night == 1;
     let shape = edition_shape(state);
@@ -929,6 +1028,9 @@ pub fn build_queue(state: &State) -> Vec<Value> {
             insert_built_step(&mut steps, step);
         }
     }
+    if mixed_script(state) {
+        return normalize_mixed_steps(&steps, night);
+    }
     steps
 }
 
@@ -1148,6 +1250,12 @@ pub fn insert_resurrected_step(state: &mut State, actor: &Wtf16, after_order: f6
 /// is retired, and the new character's step is added when its printed slot is
 /// still ahead of the current one. A slot already passed is not retroactive.
 pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
+    requeue_for_role(state, actor, false);
+}
+
+/// The shared requeue. `suppress_insert` still retires the actor opened steps
+/// for the previous character, but adds no wake for the new one.
+pub fn requeue_for_role(state: &mut State, actor: &Wtf16, suppress_insert: bool) {
     if model::phase(state) != "night" || !model::is_alive(state, actor) {
         return;
     }
@@ -1179,6 +1287,9 @@ pub fn requeue_after_role_change(state: &mut State, actor: &Wtf16) {
     let Some(index) = sequence.iter().position(|role| role == &role_id) else {
         return;
     };
+    if suppress_insert {
+        return;
+    }
     let Some(current_order) = current_order else {
         return;
     };
@@ -1553,7 +1664,9 @@ pub fn complete_step(
     // ability of the night resolves (No Dashii r3158).
     super::nodashii::reconcile(state);
     let targets = parse_ids(model::get(options, "targetIds"));
-    let given = model::get(options, "given").cloned();
+    let given = model::get(options, "given")
+        .filter(|value| !matches!(value, Value::Null))
+        .cloned();
     let registrations = parse_registrations(model::get(options, "registrations"));
     let redirect = parse_id(model::get(options, "redirectId"));
     let poison = parse_id(model::get(options, "poisonId"));
@@ -2337,12 +2450,10 @@ pub fn complete_step(
                     insert_created_first_night_step(state, target, after_order);
                 }
                 if created_demon {
-                    // A created Demon does not also take its normal wake.
+                    // A created Demon does not also take its normal wake; the
+                    // arbitrary deaths are recorded on this step outcome.
                     suppress_queued_step(state, target, &character);
-                    let night = model::night_number(state).max(1);
-                    for id in &death_ids {
-                        super::death::kill(state, context, id, "pithag", "night", night);
-                    }
+                    update_step_fields(state, key, vec![("canKill", Value::Bool(true))]);
                 }
                 let (note_key, note_text, note_vars) =
                     super::pithag::note(state, target, &character, outcome);
@@ -2429,28 +2540,8 @@ pub fn complete_step(
                     super::death::kill(state, context, actor, "gambler", "night", number);
                 }
             }
-            "tinker" => {
-                let deaths = super::tinker::deaths_on_step(state, context, actor, &death_ids)
-                    .map_err(|problem| StepProblem::rejected(problem.error_code, problem.reason))?;
-                let note = if deaths.is_empty() {
-                    "Тинкер не погиб.".to_string()
-                } else {
-                    let names: Vec<String> = deaths
-                        .iter()
-                        .filter_map(|death| model::string(death, "playerId"))
-                        .map(|id| model::name_of(state, &id))
-                        .collect();
-                    format!("Погибли: {}.", names.join(", "))
-                };
-                update_step_fields(
-                    state,
-                    key,
-                    vec![
-                        ("note", text_value(&note)),
-                        ("noteKey", text_value(super::tinker::NOTE_KEY)),
-                    ],
-                );
-            }
+            // Tinker r1782: the step resolves to nothing (TypeScript role
+            // module "no-effect"); the host marks the death on the outcome.
             "professor" => {
                 if model::used_flag(state, actor, "professor") {
                     return Err(StepProblem::rejected(
@@ -2813,7 +2904,7 @@ pub fn complete_step(
                             (attack, note, "death", Some(death), pending)
                         }
                     };
-                    let (attack, note, consequence, _death, pending) = attack;
+                    let (attack, note, consequence, death, pending) = attack;
                     let completed = mark_step(state, context, key, &[], None, pending, false, None)
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
@@ -2827,16 +2918,16 @@ pub fn complete_step(
                             "note.impKilled"
                         };
                         fields.push(("noteKey", text_value(note_key)));
+                        let victim = death
+                            .as_ref()
+                            .and_then(|death| model::string(death, "playerId"))
+                            .or_else(|| targets.first().cloned())
+                            .unwrap_or_default();
                         fields.push((
                             "noteVars",
                             object(vec![(
                                 "name",
-                                Value::String(
-                                    targets
-                                        .first()
-                                        .map(|id| model::name_value(state, id))
-                                        .unwrap_or_default(),
-                                ),
+                                Value::String(model::name_value(state, &victim)),
                             )]),
                         ));
                     }
@@ -3161,13 +3252,6 @@ pub fn complete_step(
                     )
                 })
             }
-            "tinker" => (
-                Some(super::tinker::NOTE_KEY),
-                model::string(&completed, "note")
-                    .and_then(|value| value.to_utf8().ok())
-                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
-                Value::Null,
-            ),
             "gossip" => (
                 Some("note.bmr.gossip"),
                 model::string(&completed, "note")
@@ -3973,6 +4057,12 @@ pub fn end_night(state: &mut State, context: &mut ExecutionContext) -> Result<()
             reason: format!("Остались ночные шаги: {unfinished}."),
         });
     }
+    if super::eviltwin::partner_missing(state) {
+        return Err(StepProblem::rejected(
+            "error.77",
+            "Выберите партнёра Злого Близнеца: без него ночь не завершится.",
+        ));
+    }
     if let Some(mutant) = living_with_role(state, "mutant") {
         // The Mutant is mad about being an Outsider each day (Mutant r1755).
         super::mutant::mark_mad(state, &mutant);
@@ -4718,6 +4808,32 @@ mod tests {
                 .and_then(|value| value.to_utf8().ok())
                 .as_deref(),
             Some("2")
+        );
+    }
+
+    #[test]
+    fn a_mixed_script_orders_the_queue_by_the_shared_nightsheet() {
+        let json = r#"{"v":4,"phase":"night","night":{"number":1,"queue":[],"blocked":[],"woke":[]},"players":{"1":{"id":"1","seat":1,"name":"","roleId":"soldier","alive":true},"2":{"id":"2","seat":2,"name":"","roleId":"monk","alive":true},"3":{"id":"3","seat":3,"name":"","roleId":"sailor","alive":true},"4":{"id":"4","seat":4,"name":"","roleId":"courtier","alive":true},"5":{"id":"5","seat":5,"name":"","roleId":"clockmaker","alive":true},"6":{"id":"6","seat":6,"name":"","roleId":"poisoner","alive":true},"7":{"id":"7","seat":7,"name":"","roleId":"imp","alive":true}},"order":["1","2","3","4","5","6","7"],"script":{"id":"mixed","name":"Mixed","edition":"custom","source":"file","roles":["soldier","monk","sailor","courtier","clockmaker","poisoner","imp","ravenkeeper","oracle","tealady"]}}"#;
+        let state = State::parse(json).unwrap();
+        let queue = build_queue(&state);
+        let ids: Vec<String> = queue
+            .iter()
+            .filter_map(|step| {
+                model::string(step, "roleId")
+                    .or_else(|| model::string(step, "system"))
+                    .and_then(|value| value.to_utf8().ok())
+            })
+            .collect();
+        assert_eq!(
+            ids,
+            [
+                "minioninfo",
+                "demoninfo",
+                "sailor",
+                "poisoner",
+                "courtier",
+                "clockmaker"
+            ]
         );
     }
 

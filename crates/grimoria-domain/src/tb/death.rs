@@ -55,15 +55,19 @@ pub fn kill_with(
     }
     if cause == "execution" && !bypass && devil_advocate_protects(state, player_id, state_at(state))
     {
+        log_prevented(state, context, player_id, cause, "devilsadvocate");
         return None;
     }
     if !bypass && sailor_safe(state, player_id, state_at(state)) {
+        log_prevented(state, context, player_id, cause, "sailor");
         return None;
     }
     if !bypass && tealady_protects(state, player_id, state_at(state)) {
+        log_prevented(state, context, player_id, cause, "tea-lady");
         return None;
     }
     if !bypass && innkeeper_safe(state, player_id, state_at(state)) {
+        log_prevented(state, context, player_id, cause, "innkeeper");
         return None;
     }
     if !bypass && fool_survives(state, player_id, state_at(state)) {
@@ -74,6 +78,7 @@ pub fn kill_with(
                 model::set(player, "used", object(vec![("fool", Value::Bool(true))]));
             }
         });
+        log_prevented(state, context, player_id, cause, "fool");
         return None;
     }
     let living_before = model::living_ids(state).len();
@@ -177,6 +182,33 @@ pub fn kill_with(
 
 /// Appends the TS kill-option fields to a recorded death and to the stored
 /// record, preserving the reference engine's field order.
+/// Records the shared "death prevented" log line and its consequence.
+pub(crate) fn log_prevented(
+    state: &mut State,
+    context: &mut ExecutionContext,
+    player_id: &Wtf16,
+    cause: &str,
+    protection: &str,
+) {
+    let name = model::name_of(state, player_id);
+    super::setup::add_setup_log(
+        state,
+        context,
+        "death",
+        &format!("{name}: смерть предотвращена"),
+        &format!("Причина: {cause}. Защита: {protection}."),
+        Some(player_id),
+        true,
+    );
+    model::with_state_object(state, |root| {
+        if let Some(Value::Array(log)) = model::field_mut(root, "log")
+            && let Some(latest) = log.last_mut()
+        {
+            set(latest, "consequence", text_value("prevented"));
+        }
+    });
+}
+
 pub fn annotate_death(state: &mut State, death: &mut Value, fields: &[(&str, Value)]) {
     for (name, value) in fields {
         model::set(death, name, value.clone());
@@ -586,10 +618,8 @@ pub fn resolve_attack_with(
     let mut self_kill = victim == *attacker;
     if mayor_redirects(state, target, state_at(state))
         && let Some(redirect) = redirect
+        && redirect.to_utf8().as_deref() != Ok("none")
     {
-        if redirect.to_utf8().as_deref() == Ok("none") {
-            return Attack::NoDeath("Мэр погибает.".to_string());
-        }
         let Some(player) = model::player(state, redirect) else {
             return Attack::NoDeath("Перенаправление отменено.".to_string());
         };
@@ -1219,6 +1249,36 @@ mod tests {
             .unwrap();
         assert_eq!(model::string(&death, "attackerId").as_ref(), Some(&imp));
         assert_eq!(model::boolean(&death, "demon"), Some(true));
+    }
+
+    #[test]
+    fn a_mayor_kept_alive_by_the_host_dies_at_night() {
+        // Mayor r2995: the host may let the Mayor die instead of redirecting.
+        let mut state = dealt(
+            8,
+            &[
+                "washerwoman",
+                "soldier",
+                "virgin",
+                "slayer",
+                "mayor",
+                "butler",
+                "poisoner",
+                "imp",
+            ],
+        );
+        let imp = find_role(&state, "imp");
+        let mayor = find_role(&state, "mayor");
+        model::set_text(&mut state, "phase", "night");
+        let mut context = context(&state);
+        let chosen = Wtf16::from_utf8("none");
+        let attack = resolve_attack(&mut state, &mut context, &imp, &mayor, Some(&chosen));
+        match attack {
+            Attack::Death { player_id, .. } => assert_eq!(player_id, mayor),
+            other => panic!("unexpected {other:?}"),
+        }
+        assert!(!model::is_alive(&state, &mayor));
+        assert_eq!(model::array(state.value(), "deaths").len(), 1);
     }
 
     #[test]

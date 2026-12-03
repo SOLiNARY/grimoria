@@ -114,6 +114,8 @@ jobs:
         run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js
       - name: Verify kernel parity detects injected divergence
         run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js --inject-divergence
+      - name: Prove the cross-engine rollback drill
+        run: node --test scripts/rollback-drill.test.ts
 
   lint:
     name: Lint and format
@@ -146,6 +148,10 @@ jobs:
         with:
           node-version: 26
       - run: node --test "src/**/*.test.ts"
+      # The offline-cache, asset-import and conformance self-test proofs skip the
+      # Rust build and the browser; they must not rest on a manual run. The
+      # rollback drill needs the WASM bindings and runs in the wasm32 job.
+      - run: node --test scripts/build-offline.test.ts scripts/engine-asset-import.test.ts scripts/generated-conformance.test.ts
       - run: node scripts/check-acceptance.ts
 
   browser:
@@ -159,6 +165,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - name: Install pinned Rust and target
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.98.1
+      - name: Install the matching wasm-bindgen
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - name: Fetch the locked Rust dependencies for the offline asset build
+        run: cargo fetch --locked
       - run: npm ci
       - name: Install Playwright and Chromium
         run: |
@@ -171,7 +185,23 @@ jobs:
       - name: Run browser regression checks
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
         run: node scripts/browser-check.ts
+      - name: Measure the WASM startup budgets
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
+        run: node scripts/browser-check.ts engine-startup
+      - name: Prove the production WASM selection
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
+        run: node scripts/browser-check.ts engine-selection
+      - name: Prove the offline engine on a cold first visit
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
+          PG_ENGINE_PARITY: "1"
+        run: node scripts/browser-check.ts engine-offline
 
   scenarios:
     name: Full-game scenarios

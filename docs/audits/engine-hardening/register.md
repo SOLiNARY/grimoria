@@ -1,8 +1,8 @@
 # Phase 5H engine hardening register
 
-Status: plan accepted; Slices 1-3 implemented. Slice 2 and Slice 3 carry
-independent-review corrections. Slice 4 (verification) and Slice 5 (release
-evidence) are not started. The register contains 95 finding rows; the summary
+Status: plan accepted; Slices 1-3 implemented, with independent-review
+corrections. Slice 4 (verification) and Slice 5 (release evidence) informed the
+Phase 7-9 acceptance package. The register contains 95 finding rows; the summary
 counts are derived from the tables.
 
 - Baseline: `origin/dev` `e8b2209bd2b75304cd6d04c814b92a0a1e157f3e`.
@@ -235,7 +235,7 @@ frozen inputs. Phase 6 may add typed fields and arms; it does not rebuild them.
 
 | ID | Sev | Owner | Pri | Disposition | Regression test | Acceptance criterion |
 | --- | --- | --- | --- | --- | --- | --- |
-| WD-01 | High | integration | P3 | defer-phase7-8 | `T-WD-01` selection gate | `pg.engine=wasm` is denied while compatibility or any ADR budget fails; no silent fallback |
+| WD-01 | High | integration | P3 | defer-phase7-8 | `T-WD-01` selection gate | `pg.engine=wasm` is the production default after the owner-approved cutover (`docs/adr/0006` Amendment 3, `docs/audits/engine-hardening/acceptance-phase7-9.md`); an unknown or failed selection throws with no silent fallback |
 | WD-02 | High | integration | P3 | defer-phase7-8 | `T-WD-02` compatibility manifest | 47/47 commands, 72/72 roles, 172/172 rules, 15/15 rulesets, saves and projections complete before selection |
 | WD-03 | Medium | integration | P3 | defer-phase7-8 | `T-WD-03` TS-only network capture | TS-only mode requests zero engine assets; WASM is fetched and cached only on selection |
 | WD-04 | Medium | integration | P3 | defer-phase7-8 | `T-WD-04` loader lifecycle | Timeout, abort, late resolve and double install cannot create a store or install an engine |

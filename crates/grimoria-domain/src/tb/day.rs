@@ -424,6 +424,20 @@ pub fn trigger_virgin(
         model::day_number(state),
     );
     set_execution(state, context, nominator, "virgin", None, &death);
+    // The TypeScript oracle appends the same record to the execution ledger.
+    let recorded = object(vec![
+        ("playerId", Value::String(nominator.clone())),
+        ("cause", text_value("virgin")),
+        ("at", Value::String(context.at.clone())),
+        (
+            "deathId",
+            death
+                .as_ref()
+                .and_then(|death| model::string(death, "id"))
+                .map_or(Value::Null, Value::String),
+        ),
+    ]);
+    model::with_state_object(state, |root| model::push(root, "executions", recorded));
     death::check_win(state, false, context);
     Ok(death.unwrap_or(Value::Null))
 }
@@ -908,8 +922,17 @@ pub fn use_slayer(
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));
     }
-    if model::player_role(state, slayer).as_deref() != Some("slayer") {
+    let effective = model::player(state, slayer)
+        .and_then(model::effective_role)
+        .unwrap_or_default();
+    if effective != "slayer" && model::player_role(state, slayer).as_deref() != Some("slayer") {
         return Err(DayProblem::new("error.17", "Этот игрок не Истребитель."));
+    }
+    if !model::is_alive(state, slayer) {
+        return Err(DayProblem::new(
+            "error.29",
+            "Истребитель не может действовать.",
+        ));
     }
     if model::used_flag(state, slayer, "slayer") {
         return Err(DayProblem::new("error.18", "Способность уже использована."));
@@ -1070,6 +1093,19 @@ pub fn gossip_statement(
 }
 
 pub fn end_day(state: &mut State, context: &mut ExecutionContext) -> Result<Value, DayProblem> {
+    let due = crate::query::run(state, "madnessReviewsDue", &Value::Null)
+        .ok()
+        .and_then(|value| match value {
+            Value::Array(items) => Some(items),
+            _ => None,
+        })
+        .unwrap_or_default();
+    if !due.is_empty() {
+        return Err(DayProblem::new(
+            "error.66",
+            &format!("Проверьте безумие у игроков: {}.", due.len()),
+        ));
+    }
     super::juggler::remember_day(state);
     if model::phase(state) != "day" {
         return Err(DayProblem::new("error.7", "Сейчас не день."));

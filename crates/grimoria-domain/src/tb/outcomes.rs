@@ -83,7 +83,6 @@ fn can_kill(step: &Value, role: &str) -> bool {
                 | "vigormortis"
                 | "vortox"
                 | "zombuul"
-                | "pithag"
         )
 }
 

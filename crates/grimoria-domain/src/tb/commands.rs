@@ -1144,6 +1144,9 @@ fn apply_set_order(
             model::set(player, "seat", Value::Number((index + 1) as f64));
         });
     }
+    if model::phase(state) == "deal" {
+        model::set_text(state, "phase", "seat");
+    }
     CommandOutcome::Allowed {
         result: object(vec![("ok", Value::Bool(true))]),
         follow_up: Value::Null,
@@ -1243,13 +1246,75 @@ fn apply_set_setup_info(
         return reject_with_code("error.22", "У этой роли нет настраиваемой информации.");
     }
     let info = field(fields, "info").cloned().unwrap_or(Value::Null);
+    if !matches!(info, Value::Object(_)) {
+        return reject_with_code("error.22", "Некорректная информация.");
+    }
+    if model::boolean(&info, "zero") == Some(true) {
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                if !matches!(model::get(setup, "info"), Some(Value::Object(_))) {
+                    model::set(setup, "info", Value::Object(Vec::new()));
+                }
+                if let Some(info_map) = model::field_mut(setup, "info") {
+                    model::set(
+                        info_map,
+                        &role,
+                        model::object(vec![
+                            ("zero", Value::Bool(true)),
+                            ("pair", Value::Array(Vec::new())),
+                        ]),
+                    );
+                }
+            }
+        });
+        return CommandOutcome::Allowed {
+            result: object(vec![("ok", Value::Bool(true))]),
+            follow_up: Value::Null,
+        };
+    }
+    // A partial edit keeps the stored role and pair, matching the TypeScript
+    // merge: the screen sends a role alone, then a pair alone.
+    let current = model::get(state.value(), "setup")
+        .and_then(|setup| model::get(setup, "info"))
+        .and_then(|info| model::get(info, &role))
+        .cloned()
+        .unwrap_or(Value::Null);
+    let pair = match model::get(&info, "pair") {
+        Some(Value::Array(items))
+            if items.len() == 2 && items.iter().all(|item| matches!(item, Value::String(_))) =>
+        {
+            Value::Array(items.clone())
+        }
+        _ => model::get(&current, "pair").cloned().unwrap_or(Value::Null),
+    };
+    let chosen = match model::get(&info, "roleId") {
+        Some(Value::String(value)) => value.to_utf8().ok(),
+        _ => model::string(&current, "roleId").and_then(|value| value.to_utf8().ok()),
+    };
+    let mut next = model::object(vec![
+        (
+            "roleId",
+            chosen.map_or(Value::String(grimoria_wire::Wtf16::from_utf8("")), |role| {
+                Value::String(grimoria_wire::Wtf16::from_utf8(&role))
+            }),
+        ),
+        ("pair", pair),
+    ]);
+    for name in ["matchIndex", "forDrunk"] {
+        let value = model::get(&info, name)
+            .or_else(|| model::get(&current, name))
+            .cloned();
+        if let Some(value) = value {
+            model::set(&mut next, name, value);
+        }
+    }
     model::with_state_object(state, |root| {
         if let Some(setup) = model::field_mut(root, "setup") {
             if !matches!(model::get(setup, "info"), Some(Value::Object(_))) {
                 model::set(setup, "info", Value::Object(Vec::new()));
             }
             if let Some(info_map) = model::field_mut(setup, "info") {
-                model::set(info_map, &role, info);
+                model::set(info_map, &role, next.clone());
             }
         }
     });
@@ -1286,21 +1351,11 @@ fn validate_set_setup_info_zero(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_set_setup_info_zero(
     state: &mut State,
     payload: &Value,
-    context: &mut ExecutionContext,
+    _context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let role = text(field(entries(payload).unwrap_or(&[]), "roleId"))
         .and_then(|value| value.to_utf8().ok())
         .unwrap_or_default();
-    let version = crate::rulesets::RulesetVersion::parse(
-        &context.ruleset_version.to_utf8().unwrap_or_default(),
-    )
-    .unwrap_or_else(|| {
-        crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG)
-            .expect("current ruleset is supported")
-    });
-    if role != "librarian" && !crate::rulesets::answers_zero_for_any_role(version) {
-        return reject_with_code("error.22", "Ноль доступен только Библиотекарю.");
-    }
     model::with_state_object(state, |root| {
         if let Some(setup) = model::field_mut(root, "setup") {
             if !matches!(model::get(setup, "info"), Some(Value::Object(_))) {
@@ -1432,6 +1487,15 @@ fn apply_set_dead_vote(
     if model::player(state, &player).is_none() {
         return reject_with_code("error.1", "Игрок не найден.");
     }
+    // TypeScript records an empty vote ledger before spending the token, so a
+    // replay produces the same day object.
+    model::with_state_object(state, |root| {
+        if let Some(day) = model::field_mut(root, "day")
+            && !matches!(model::get(day, "voteCounts"), Some(Value::Object(_)))
+        {
+            model::set(day, "voteCounts", Value::Object(Vec::new()));
+        }
+    });
     model::with_player(state, &player, |player| {
         model::set(player, "voteToken", Value::Bool(!used));
     });
@@ -2034,6 +2098,106 @@ fn apply_bag_update(
                 }
             });
         }
+    }
+    // The Lunatic mask: an explicit shown role wins, and a shown id the host
+    // clears falls back to following the Demon (TypeScript bagUpdate).
+    if let Some(value) = model::get(&patch, "lunaticShownId") {
+        let explicit_undefined = model::get(&patch, "lunaticShownExplicit").is_none();
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "lunaticShownId", value.clone());
+                if explicit_undefined && model::get(setup, "lunaticShownExplicit").is_some() {
+                    model::set(
+                        setup,
+                        "lunaticShownExplicit",
+                        Value::Bool(!matches!(value, Value::Null)),
+                    );
+                }
+            }
+        });
+    }
+    if let Some(value) = model::get(&patch, "lunaticShownExplicit") {
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, "lunaticShownExplicit", value.clone());
+            }
+        });
+    }
+    if let Some(Value::Array(items)) = model::get(&patch, "lunaticBluffs") {
+        let bluffs: Vec<Value> = items.clone();
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup")
+                && model::get(setup, "lunaticBluffs").is_some()
+            {
+                model::set(setup, "lunaticBluffs", Value::Array(bluffs.clone()));
+            }
+        });
+    }
+    super::setup::normalize_bag(state);
+    // The shuffle draws from the same seeded stream as the TypeScript oracle:
+    // candidates, then a Fisher-Yates draw per index. It runs after the bag is
+    // normalized so both engines filter the same pool (TypeScript bagUpdate).
+    if let Some(Value::String(recipient)) = model::get(&patch, "shuffleBluffs") {
+        let recipient = recipient.to_utf8().unwrap_or_default();
+        if recipient != "demon" && recipient != "lunatic" {
+            return CommandOutcome::Rejected {
+                reason: "Unknown bluff recipient.".to_string(),
+                error_code: Some("error.bluffs-recipient"),
+                errors: Value::Null,
+            };
+        }
+        let roles = model::setup_roles(state);
+        let count = model::setup_count(state);
+        if recipient == "demon" && crate::catalog::required_bluffs(count) == 0 {
+            return CommandOutcome::Rejected {
+                reason: "The Demon receives bluffs only with seven or more players.".to_string(),
+                error_code: Some("error.bluffs-small-game"),
+                errors: Value::Null,
+            };
+        }
+        if recipient == "lunatic" && !roles.iter().any(|id| id == "lunatic") {
+            return CommandOutcome::Rejected {
+                reason: "The bag has no Lunatic.".to_string(),
+                error_code: Some("error.lunatic-missing"),
+                errors: Value::Null,
+            };
+        }
+        let script_roles = model::script_roles(state);
+        let drunk_shown = model::get(state.value(), "setup")
+            .and_then(|setup| model::string(setup, "drunkShownId"))
+            .and_then(|value| value.to_utf8().ok());
+        let candidates = crate::catalog::bluff_candidates(
+            &script_roles,
+            &roles,
+            drunk_shown.as_deref(),
+            &recipient,
+        );
+        let Some(selected) = crate::catalog::draw_pool(&candidates, 3, || context.next_random())
+        else {
+            return CommandOutcome::Rejected {
+                reason: "The script has too few good roles for three bluffs.".to_string(),
+                error_code: Some("error.bluffs-pool"),
+                errors: Value::Null,
+            };
+        };
+        let field_name = if recipient == "lunatic" {
+            "lunaticBluffs"
+        } else {
+            "bluffs"
+        };
+        let value = Value::Array(
+            selected
+                .into_iter()
+                .map(|id| model::text_value(id.as_str()))
+                .collect(),
+        );
+        model::with_state_object(state, |root| {
+            if let Some(setup) = model::field_mut(root, "setup") {
+                model::set(setup, field_name, value);
+            } else if field_name == "bluffs" {
+                model::set(root, "bluffs", value);
+            }
+        });
     }
     if matches!(model::get(&patch, "phase"), Some(Value::String(_))) && reset {
         model::set_text(state, "phase", "setup");
@@ -2965,6 +3129,56 @@ mod tests {
     fn inputs() -> Inputs {
         Inputs::parse(r#"{"timestamp":"2026-11-30T00:00:00.000Z","seed":"s","id":"cmd-1"}"#)
             .unwrap()
+    }
+
+    #[test]
+    fn a_bluff_shuffle_draws_the_typescript_oracle_roles() {
+        // The same base state and command id as the TypeScript oracle run; the
+        // expected roles come from applyCommand on that engine.
+        let mut state = State::parse(r#"{"v":4,"scriptId":"tb","script":{"id":"tb","name":"Trouble Brewing","edition":"tb","source":"official","roles":["washerwoman","librarian","investigator","chef","empath","fortuneteller","undertaker","monk","ravenkeeper","virgin","slayer","soldier","mayor","butler","drunk","recluse","saint","poisoner","spy","scarletwoman","baron","imp"]},"createdAt":"2026-12-03T18:10:50.486Z","updatedAt":"2026-12-03T18:10:50.487Z","phase":"setup","setup":{"count":8,"roles":["undertaker","soldier","chef","drunk","recluse","saint","baron","imp"],"bluffs":["monk","ravenkeeper","butler"],"drunkShownId":"empath","lunaticShownId":null,"lunaticShownExplicit":false,"lunaticBluffs":[],"godfatherOutsider":1,"grandmotherId":null,"evilTwinGoodId":null,"evilTwinGoodPlayerId":null,"evilTwinPlayerId":null,"herringId":null,"info":{"washerwoman":null,"librarian":null,"investigator":null},"ready":false},"order":["1","2","3","4","5","6","7","8"],"players":{"1":{"id":"1","seat":1,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"2":{"id":"2","seat":2,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"3":{"id":"3","seat":3,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"4":{"id":"4","seat":4,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"5":{"id":"5","seat":5,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"6":{"id":"6","seat":6,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"7":{"id":"7","seat":7,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""},"8":{"id":"8","seat":8,"name":"","roleId":null,"shownRoleId":null,"team":null,"alive":true,"claimed":false,"reminders":[],"used":{},"voteToken":true,"butlerMasterId":null,"changedFrom":null,"deadAt":null,"notes":""}},"bluffs":[],"herringId":null,"gossip":null,"juggler":null,"jugglers":{},"artist":null,"savant":null,"abnormal":[],"lastDay":null,"mastermind":null,"fangguJumped":false,"night":{"number":0,"queue":[],"currentIndex":0,"demonChanged":false},"day":{"number":0,"morning":[],"nominations":[],"activeNominationId":null,"execution":null,"ended":false,"open":false},"deaths":[],"executions":[],"effects":[],"corrections":[],"log":[],"notes":"","winner":null,"reviewOpen":false,"publicRevealed":false,"storageError":null,"migratedFrom":null}"#).unwrap();
+        let result = apply(
+            &mut state,
+            &Value::parse(
+                r#"{"id":"b2","type":"bagUpdate","payload":{"patch":{"shuffleBluffs":"demon"}}}"#,
+            )
+            .unwrap(),
+            &Inputs::parse(r#"{"timestamp":"2026-12-03T18:06:41.197Z","seed":"s","id":"b2"}"#)
+                .unwrap(),
+        );
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "status"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("allowed")
+        );
+        let bluffs: Vec<String> = model::get(state.value(), "setup")
+            .map(|setup| model::array(setup, "bluffs"))
+            .unwrap_or_default()
+            .iter()
+            .filter_map(|value| {
+                crate::state::text(Some(value)).and_then(|text| text.to_utf8().ok())
+            })
+            .collect();
+        assert_eq!(bluffs, vec!["fortuneteller", "ravenkeeper", "slayer"]);
+    }
+
+    #[test]
+    fn a_bluff_shuffle_rejects_a_small_game() {
+        let mut state = game(5, &["chef", "empath", "monk", "poisoner", "imp"]);
+        let before = state.to_json();
+        let result = apply(
+            &mut state,
+            &Value::parse(r#"{"id":"cmd-1","type":"bagUpdate","payload":{"patch":{"shuffleBluffs":"demon"}}}"#)
+                .unwrap(),
+            &inputs(),
+        );
+        assert_eq!(state.to_json(), before);
+        assert_eq!(
+            text(field(entries(&result).unwrap(), "errorCode"))
+                .and_then(|value| value.to_utf8().ok())
+                .as_deref(),
+            Some("error.bluffs-small-game")
+        );
     }
 
     #[test]

@@ -126,11 +126,17 @@ export interface Page {
   waitForURL(pattern: string | RegExp, options?: { timeout?: number }): Promise<unknown>;
 }
 
+export interface Route {
+  abort(): Promise<void>;
+  request(): { url(): string };
+}
+
 export interface BrowserContext {
-  addInitScript(pageFunction: () => void): Promise<void>;
+  addInitScript<A>(pageFunction: (arg: A) => void, arg?: A): Promise<void>;
   close(): Promise<void>;
   newPage(): Promise<Page>;
   on(event: "page", listener: (page: Page) => void): void;
+  route(pattern: string | RegExp, handler: (route: Route) => Promise<void> | void): Promise<void>;
   setOffline(offline: boolean): Promise<void>;
 }
 

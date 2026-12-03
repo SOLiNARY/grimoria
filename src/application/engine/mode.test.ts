@@ -1,12 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { EngineError } from "./errors.ts";
-import {
-  UNKNOWN_SELECTION_MESSAGE,
-  WASM_SELECTION_APPROVED,
-  WASM_SELECTION_MESSAGE,
-  resolveEngineMode,
-} from "./mode.ts";
+import { UNKNOWN_SELECTION_MESSAGE, WASM_SELECTION_APPROVED, resolveEngineMode } from "./mode.ts";
 
 function unavailable(run: () => unknown) {
   assert.throws(run, (error: unknown) => {
@@ -16,26 +11,18 @@ function unavailable(run: () => unknown) {
   });
 }
 
-test("an absent pg.engine selection defaults to the TypeScript engine", () => {
-  assert.equal(resolveEngineMode(undefined), "ts");
-  assert.equal(resolveEngineMode(null), "ts");
+test("an absent pg.engine selection defaults to the Rust/WASM engine", () => {
+  assert.equal(resolveEngineMode(undefined), "wasm");
+  assert.equal(resolveEngineMode(null), "wasm");
 });
 
-test("an explicit ts selection stays on the TypeScript engine", () => {
+test("an explicit ts selection is the rollback path", () => {
   assert.equal(resolveEngineMode("ts"), "ts");
 });
 
-test("wasm is denied with a stable engine-unavailable message", () => {
-  assert.equal(WASM_SELECTION_APPROVED, false);
-  assert.throws(
-    () => resolveEngineMode("wasm"),
-    (error: unknown) => {
-      assert.ok(error instanceof EngineError);
-      assert.equal(error.code, "engine-unavailable");
-      assert.equal(error.message, WASM_SELECTION_MESSAGE);
-      return true;
-    },
-  );
+test("wasm resolves after the owner-approved cutover", () => {
+  assert.equal(WASM_SELECTION_APPROVED, true);
+  assert.equal(resolveEngineMode("wasm"), "wasm");
 });
 
 test("an unknown selection is rejected and never falls back to ts", () => {

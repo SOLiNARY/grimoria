@@ -127,9 +127,20 @@ pub fn deaths_on_step(
     let mut deaths = Vec::new();
     for id in death_ids {
         if is_protected(state, id) {
+            death::log_prevented(state, context, id, "ability", "protection");
             continue;
         }
-        if let Some(death) = death::kill(state, context, id, "ability", "night", number) {
+        if let Some(mut death) = death::kill(state, context, id, "ability", "night", number) {
+            death::annotate_death(
+                state,
+                &mut death,
+                &[
+                    ("ability", model::text_value("tinker")),
+                    ("bmr", Value::Bool(true)),
+                    ("bypassProtection", Value::Bool(false)),
+                    ("demon", Value::Bool(false)),
+                ],
+            );
             deaths.push(death);
         }
     }
@@ -151,9 +162,7 @@ fn is_protected(state: &State, id: &Wtf16) -> bool {
 mod tests {
     use super::*;
     use crate::tb::model::{self, object, set, text_value};
-    use crate::tb::night::{
-        StepProblem, build_queue, complete_step, night_queue, start_night, woke_tonight,
-    };
+    use crate::tb::night::{build_queue, complete_step, night_queue, start_night, woke_tonight};
     use crate::tb::setup::tests_support::{finish_night_queue, game};
 
     const BASE: [&str; 5] = ["chambermaid", "gossip", "tinker", "sailor", "po"];
@@ -320,11 +329,26 @@ mod tests {
         assert_eq!(model::string(&step, "targetMode"), Some(w("none")));
 
         let key = tinker_key(&state);
-        let completed = complete_step(&mut state, &mut context, &key, &death_ids(&["3"])).unwrap();
+        // The step itself resolves to nothing: the host marks the death on the
+        // outcome, exactly as the TypeScript role module does.
+        let completed = complete_step(&mut state, &mut context, &key, &object(Vec::new())).unwrap();
 
-        assert!(!model::is_alive(&state, &w("3")));
+        assert!(model::is_alive(&state, &w("3")));
         assert!(model::boolean(&completed, "done").unwrap());
-        assert_eq!(model::string(&completed, "noteKey"), Some(w(NOTE_KEY)));
+        let outcome = crate::tb::outcomes::record_bmr_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &death_ids(&["3"]),
+        )
+        .expect("the outcome records the death");
+        assert_eq!(model::array(&outcome, "deaths").len(), 1);
+        assert!(!model::is_alive(&state, &w("3")));
+        // TS finishStep replaces the step note: the outcome carries the record.
+        assert_eq!(
+            model::string(&completed, "noteKey"),
+            Some(w("note.finished"))
+        );
     }
 
     #[test]
@@ -344,13 +368,15 @@ mod tests {
         start_night(&mut state, &mut context).unwrap();
         let key = tinker_key(&state);
 
-        let problem =
-            complete_step(&mut state, &mut context, &key, &death_ids(&["4"])).unwrap_err();
-
-        match problem {
-            StepProblem::Rejected { error_code, .. } => assert_eq!(error_code, "error.51"),
-            other => panic!("expected a rejection, got {other:?}"),
-        }
+        complete_step(&mut state, &mut context, &key, &object(Vec::new())).unwrap();
+        let problem = crate::tb::outcomes::record_bmr_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &death_ids(&["4"]),
+        )
+        .unwrap_err();
+        assert_eq!(problem.error_code, "error.51");
         assert!(model::is_alive(&state, &w("4")));
     }
 

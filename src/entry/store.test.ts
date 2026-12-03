@@ -42,6 +42,7 @@ async function store(
   initial?: unknown,
 ): Promise<{ module: StoreModule; values: Map<string, string> }> {
   const values = new Map<string, string>(initial ? [[STORAGE_KEY, JSON.stringify(initial)]] : []);
+  values.set("pg.engine", "ts");
   globalThis.localStorage = fakeStorage(values);
   // Each case needs a fresh module instance with its own store, so the query
   // string forces a reload; a static import would be cached.
@@ -181,6 +182,7 @@ test("a v3 save migrates to v4 with the Trouble Brewing script (SYS-STATE-05)", 
   v3.scriptId = "tb";
   Reflect.deleteProperty(v3, "script");
   const values = new Map<string, string>([["pg.game.v3", JSON.stringify(v3)]]);
+  values.set("pg.engine", "ts");
   globalThis.localStorage = fakeStorage(values);
   const module = (await import("./store.ts?test=" + ++instance)) as StoreModule;
   assert.equal(module.state.v, 4);
