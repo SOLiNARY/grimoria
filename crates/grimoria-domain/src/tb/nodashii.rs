@@ -282,12 +282,19 @@ mod tests {
             .find(|step| model::string_eq(step, "roleId", "nodashii"))
             .expect("the No Dashii wakes after the first night");
         let key = model::string(&step, "key").unwrap().to_utf8().unwrap();
-        complete_step(
-            state,
-            context,
-            &key,
-            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
-        )
+        let options = object(vec![
+            ("targetIds", Value::Array(vec![text_value(target)])),
+            ("deathIds", Value::Array(vec![text_value(target)])),
+        ]);
+        let completed = complete_step(state, context, &key, &options)?;
+        // TS completeNightStep records the marked death after the step.
+        super::super::outcomes::record_sv_outcome(state, context, &key, &options).map_err(
+            |problem| crate::tb::night::StepProblem::Rejected {
+                error_code: problem.error_code,
+                reason: problem.reason,
+            },
+        )?;
+        Ok(completed)
     }
 
     fn active_poisons(state: &State) -> Vec<Wtf16> {
@@ -313,11 +320,7 @@ mod tests {
         );
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some("note.impKilled".to_string())
-        );
-        assert_eq!(
-            model::string(&completed, "note").and_then(|note| note.to_utf8().ok()),
-            Some("Погиб: P4.".to_string())
+            Some("note.finished".to_string())
         );
     }
 

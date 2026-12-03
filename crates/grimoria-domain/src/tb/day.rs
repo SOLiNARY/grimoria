@@ -159,11 +159,18 @@ pub fn nominate(
     // Captured before any Virgin death so the curse is still spent at the
     // three-alive boundary (Witch r2682).
     let curse = super::witch::active_curse(state, nominator);
+    // TS marks the Virgin spent on any nomination while alive and unused,
+    // whether or not the nominator triggers the execution.
     let virgin = model::player_role(state, nominee).as_deref() == Some("virgin")
-        && !model::used_flag(state, nominee, "virgin")
-        && registered_team(state, nominator, registrations) == Some("good");
+        && model::is_alive(state, nominee)
+        && !model::used_flag(state, nominee, "virgin");
     if virgin {
         model::mark_used(state, nominee, "virgin");
+    }
+    let triggers = virgin
+        && registered_team(state, nominator, registrations) == Some("good")
+        && !crate::effects::is_impaired(state, nominee, crate::effects::state_at(state));
+    if triggers {
         if model::player_role(state, nominator).as_deref() == Some("spy")
             && registration::registration_for(registrations, nominator) == Some("good")
         {

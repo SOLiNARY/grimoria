@@ -370,11 +370,16 @@ mod tests {
         state: &mut State,
         context: &mut ExecutionContext,
     ) -> Result<Value, StepProblem> {
-        let key = model::string(&step(state), "key")
-            .unwrap()
-            .to_utf8()
-            .unwrap();
-        complete_step(state, context, &key, &model::object(Vec::new()))
+        let step = step(state);
+        let key = model::string(&step, "key").unwrap().to_utf8().unwrap();
+        // TS sets the step target from the public day choice (`bmr.ts:339`).
+        let targets = model::array(&step, "targetIds").to_vec();
+        complete_step(
+            state,
+            context,
+            &key,
+            &model::object(vec![("targetIds", Value::Array(targets))]),
+        )
     }
 
     #[test]
@@ -486,23 +491,24 @@ mod tests {
         let (mut state, mut context) = moonchild_day();
         choose(&mut state, &mut context, &id("2")).unwrap();
         start_night(&mut state, &mut context).unwrap();
-        let key = model::string(&step(&state), "key")
-            .unwrap()
-            .to_utf8()
-            .unwrap();
+        // bmr.ts:339 copies the public choice onto the night step, so the host
+        // cannot point it at a different player.
+        let step = step(&state);
+        assert_eq!(
+            model::string_ids(model::array(&step, "targetIds")),
+            vec![id("2")]
+        );
+        let key = model::string(&step, "key").unwrap().to_utf8().unwrap();
 
-        let error = complete_step(
+        complete_step(
             &mut state,
             &mut context,
             &key,
             &model::object(vec![("targetIds", Value::Array(vec![text_value("3")]))]),
         )
-        .unwrap_err();
-
-        match error {
-            StepProblem::Rejected { error_code, .. } => assert_eq!(error_code, "error.39"),
-            other => panic!("expected a rejection, got {other:?}"),
-        }
+        .unwrap();
+        // The stored public choice resolves; the payload cannot redirect it.
+        assert!(!model::is_alive(&state, &id("2")));
         assert!(model::is_alive(&state, &id("3")));
     }
 

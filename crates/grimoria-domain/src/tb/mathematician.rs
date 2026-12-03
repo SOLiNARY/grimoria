@@ -418,14 +418,16 @@ mod tests {
         let completed = complete(&mut state, &mut context);
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
-        let vars = model::get(&completed, "noteVars").expect("the note carries the number");
-        assert_eq!(model::number(vars, "value"), Some(2.0));
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
         let text = model::string(&completed, "note")
             .and_then(|value| value.to_utf8().ok())
             .unwrap();
-        assert_eq!(text, "Способности сработали некорректно: 2.");
+        assert_eq!(text, "Шаг выполнен.");
     }
 
     #[test]

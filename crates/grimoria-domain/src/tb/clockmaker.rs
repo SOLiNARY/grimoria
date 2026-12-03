@@ -321,14 +321,20 @@ mod tests {
 
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
-        let vars = model::get(&completed, "noteVars").expect("the note carries the number");
-        assert_eq!(model::number(vars, "value"), Some(1.0));
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
         let text = model::string(&completed, "note")
             .and_then(|value| value.to_utf8().ok())
             .unwrap();
-        assert_eq!(text, "Расстояние от Демона до ближайшего Приспешника: 1.");
+        assert_eq!(text, "Шаг выполнен.");
+        assert!(!matches!(
+            model::get(&completed, "given"),
+            None | Some(Value::Null)
+        ));
     }
 
     #[test]

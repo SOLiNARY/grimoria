@@ -266,7 +266,7 @@ mod tests {
         assert_eq!(model::boolean(given, "value"), Some(true));
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(SAME_KEY.to_string())
+            Some("note.finished".to_string())
         );
         assert!(spent(&state, &w("1")));
     }
@@ -290,7 +290,7 @@ mod tests {
         assert_eq!(model::boolean(given, "value"), Some(false));
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(DIFFERENT_KEY.to_string())
+            Some("note.finished".to_string())
         );
     }
 
@@ -391,7 +391,7 @@ mod tests {
         assert_eq!(model::boolean(given, "value"), Some(false));
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(DIFFERENT_KEY.to_string())
+            Some("note.finished".to_string())
         );
     }
 

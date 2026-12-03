@@ -292,14 +292,16 @@ mod tests {
 
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
         let text = model::string(&completed, "note")
             .and_then(|text| text.to_utf8().ok())
             .unwrap();
-        assert!(text.contains("P1"), "{text}");
-        assert!(text.contains("P2"), "{text}");
-        assert!(text.contains("Clockmaker"), "{text}");
+        assert_eq!(text, "Шаг выполнен.");
+        assert!(!matches!(
+            model::get(&completed, "given"),
+            None | Some(Value::Null)
+        ));
         assert_eq!(
             pair(&state),
             Some(Pair {

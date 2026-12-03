@@ -343,7 +343,11 @@ mod tests {
         kill(&mut state, &mut context, "1", "demon", "night", 2);
 
         let step = sage_step(&state).expect("the Demon kill wakes the Sage");
-        assert_eq!(model::boolean(&step, "deadTonight"), Some(true));
+        assert_eq!(
+            model::boolean(&step, "deadTonight"),
+            None,
+            "TS adds no deadTonight to the Sage wake"
+        );
         let info = info(&state, Some(&id("1")));
         let options = options(&info);
         assert!(!options.is_empty());
@@ -458,19 +462,15 @@ mod tests {
         )
         .unwrap();
 
-        assert_eq!(model::string(&completed, "noteKey"), Some(id(NOTE_KEY)));
-        let text = model::string(&completed, "note")
-            .and_then(|text| text.to_utf8().ok())
-            .unwrap();
-        assert!(text.contains("Демон убил Мудреца"), "{text}");
-        let vars = model::get(&completed, "noteVars").unwrap();
-        let pair = model::array(vars, "pair");
+        assert_eq!(
+            model::string(&completed, "noteKey"),
+            Some(id("note.finished"))
+        );
+        let stored = model::get(&completed, "given").unwrap();
+        assert_eq!(model::string(stored, "kind"), Some(id("player-pair")));
+        let pair = model::array(stored, "pair");
         assert_eq!(pair.len(), 2);
         assert_eq!(pair[0], Value::String(id("1")));
         assert_eq!(pair[1], Value::String(id("3")));
-        let names = model::string(vars, "names")
-            .and_then(|names| names.to_utf8().ok())
-            .unwrap();
-        assert!(names.contains("P1") && names.contains("P3"), "{names}");
     }
 }

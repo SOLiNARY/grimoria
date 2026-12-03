@@ -421,9 +421,16 @@ mod tests {
         let completed =
             complete_step(&mut state, &mut context, &key, &Value::Object(Vec::new())).unwrap();
         assert!(model::boolean(&completed, "done").unwrap());
-        assert_eq!(model::string(&completed, "noteKey"), Some(w(NOTE_KEY)));
-        let vars = model::get(&completed, "noteVars").expect("the answer carries its value");
-        assert_eq!(model::number(vars, "value"), Some(2.0));
+        assert_eq!(
+            model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
+            Some("note.finished".to_string())
+        );
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
+        let given = model::get(&completed, "given").expect("the answer is recorded");
+        assert_eq!(model::number(given, "value"), Some(2.0));
         assert!(model::used_flag(&state, &w("1"), "juggler"));
 
         // Once per game: rebuilding the same night's queue omits the step.
@@ -479,7 +486,7 @@ mod tests {
         let key = juggler_key(&state);
         let completed =
             complete_step(&mut state, &mut context, &key, &Value::Object(Vec::new())).unwrap();
-        let vars = model::get(&completed, "noteVars").expect("the answer carries its value");
-        assert_eq!(model::number(vars, "value"), Some(0.0));
+        let given = model::get(&completed, "given").expect("the answer is recorded");
+        assert_eq!(model::number(given, "value"), Some(0.0));
     }
 }

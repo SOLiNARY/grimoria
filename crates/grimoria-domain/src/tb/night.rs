@@ -41,6 +41,157 @@ fn make_system_step(night: u32, index: usize, system: &str) -> Value {
     ])
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EditionShape {
+    Tb,
+    Bmr,
+    Snv,
+}
+
+fn edition_shape(state: &State) -> EditionShape {
+    if model::script_is_edition(state, "bmr") {
+        EditionShape::Bmr
+    } else if model::script_is_edition(state, "snv") {
+        EditionShape::Snv
+    } else {
+        EditionShape::Tb
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct StepMeta {
+    optional: bool,
+    can_kill: bool,
+    can_resurrect: bool,
+    note_key: Option<&'static str>,
+    min: Option<usize>,
+    max: Option<usize>,
+}
+
+fn bounds(target_mode: &str, meta: StepMeta) -> (usize, usize) {
+    let default = match target_mode {
+        "none" => 0,
+        "two" => 2,
+        _ => 1,
+    };
+    (meta.min.unwrap_or(default), meta.max.unwrap_or(default))
+}
+
+fn bmr_step_meta(role_id: &str, night: u32) -> StepMeta {
+    match role_id {
+        "assassin" => StepMeta {
+            optional: true,
+            can_kill: true,
+            note_key: Some("note.bmr.assassin"),
+            ..StepMeta::default()
+        },
+        "courtier" => StepMeta {
+            optional: true,
+            note_key: Some("note.bmr.courtier"),
+            ..StepMeta::default()
+        },
+        "devilsadvocate" => StepMeta {
+            note_key: Some(if night == 1 {
+                "note.bmr.devilAdvocateFirst"
+            } else {
+                "note.bmr.devilAdvocateOther"
+            }),
+            ..StepMeta::default()
+        },
+        "exorcist" => StepMeta {
+            note_key: Some("note.bmr.exorcist"),
+            ..StepMeta::default()
+        },
+        "gambler" => StepMeta {
+            note_key: Some("note.bmr.gambler"),
+            ..StepMeta::default()
+        },
+        "godfather" if night > 1 => StepMeta {
+            can_kill: true,
+            note_key: Some("note.bmr.godfather"),
+            ..StepMeta::default()
+        },
+        "gossip" => StepMeta {
+            can_kill: true,
+            note_key: Some("note.bmr.gossip"),
+            ..StepMeta::default()
+        },
+        "grandmother" if night > 1 => StepMeta {
+            note_key: Some("note.bmr.grandmotherDeath"),
+            ..StepMeta::default()
+        },
+        "innkeeper" => StepMeta {
+            note_key: Some("note.bmr.innkeeper"),
+            ..StepMeta::default()
+        },
+        "lunatic" if night > 1 => StepMeta {
+            note_key: Some("note.bmr.lunatic"),
+            ..StepMeta::default()
+        },
+        "moonchild" => StepMeta {
+            can_kill: true,
+            note_key: Some("note.bmr.moonchild"),
+            ..StepMeta::default()
+        },
+        "po" => StepMeta {
+            can_kill: true,
+            note_key: Some("note.bmr.po"),
+            min: Some(0),
+            max: Some(3),
+            ..StepMeta::default()
+        },
+        "professor" => StepMeta {
+            optional: true,
+            can_resurrect: true,
+            note_key: Some("note.bmr.professor"),
+            ..StepMeta::default()
+        },
+        "pukka" => StepMeta {
+            note_key: Some("note.bmr.pukka"),
+            ..StepMeta::default()
+        },
+        "sailor" => StepMeta {
+            note_key: Some("note.bmr.sailor"),
+            ..StepMeta::default()
+        },
+        "shabaloth" => StepMeta {
+            can_kill: true,
+            can_resurrect: true,
+            note_key: Some("note.bmr.shabaloth"),
+            ..StepMeta::default()
+        },
+        "tinker" => StepMeta {
+            can_kill: true,
+            note_key: Some("note.bmr.tinker"),
+            ..StepMeta::default()
+        },
+        "zombuul" => StepMeta {
+            can_kill: true,
+            note_key: Some("note.bmr.zombuul"),
+            ..StepMeta::default()
+        },
+        _ => StepMeta::default(),
+    }
+}
+
+fn sv_step_meta(role_id: &str) -> StepMeta {
+    match role_id {
+        "fanggu" | "nodashii" | "vigormortis" | "vortox" => StepMeta {
+            can_kill: true,
+            ..StepMeta::default()
+        },
+        "barber" | "philosopher" | "seamstress" => StepMeta {
+            optional: true,
+            ..StepMeta::default()
+        },
+        "moonchild" => StepMeta {
+            can_kill: true,
+            ..StepMeta::default()
+        },
+        _ => StepMeta::default(),
+    }
+}
+
 fn make_role_step(
     state: &State,
     night: u32,
@@ -51,25 +202,85 @@ fn make_role_step(
     target_mode: &str,
 ) -> Value {
     let actor_name = model::name_value(state, actor);
+    let key = text_value(&format!(
+        "n{night}-{index}-{role_id}-{}",
+        actor.to_utf8().unwrap_or_default()
+    ));
+    let shape = edition_shape(state);
+    if shape == EditionShape::Tb {
+        return object(vec![
+            ("key", key),
+            ("kind", text_value("role")),
+            ("roleId", text_value(role_id)),
+            ("actorId", Value::String(actor.clone())),
+            ("actorName", Value::String(actor_name)),
+            ("actorAlive", Value::Bool(model::is_alive(state, actor))),
+            ("order", Value::Number(index as f64)),
+            ("targetMode", text_value(target_mode)),
+            ("infoKind", text_value(info_kind)),
+            ("targetIds", Value::Array(Vec::new())),
+            ("redirectId", Value::Null),
+            ("registrations", Value::Object(Vec::new())),
+            ("given", Value::Null),
+            ("result", Value::Null),
+            ("note", Value::Null),
+            ("pending", Value::Null),
+            ("done", Value::Bool(false)),
+            ("skipped", Value::Bool(false)),
+            ("completedAt", Value::Null),
+        ]);
+    }
+    let meta = match shape {
+        EditionShape::Bmr => bmr_step_meta(role_id, night),
+        EditionShape::Snv => sv_step_meta(role_id),
+        EditionShape::Tb => StepMeta::default(),
+    };
+    let (min, max) = bounds(target_mode, meta);
+    if shape == EditionShape::Bmr {
+        return object(vec![
+            ("key", key),
+            ("kind", text_value("role")),
+            ("bmr", Value::Bool(true)),
+            ("roleId", text_value(role_id)),
+            ("actorId", Value::String(actor.clone())),
+            ("actorName", Value::String(actor_name)),
+            ("actorAlive", Value::Bool(model::is_alive(state, actor))),
+            ("order", Value::Number(index as f64)),
+            ("targetMode", text_value(target_mode)),
+            ("minTargets", Value::Number(min as f64)),
+            ("maxTargets", Value::Number(max as f64)),
+            ("infoKind", text_value(info_kind)),
+            ("optional", Value::Bool(meta.optional)),
+            ("canKill", Value::Bool(meta.can_kill)),
+            ("canResurrect", Value::Bool(meta.can_resurrect)),
+            ("note", Value::Null),
+            ("noteKey", meta.note_key.map_or(Value::Null, text_value)),
+            ("targetIds", Value::Array(Vec::new())),
+            ("registrations", Value::Object(Vec::new())),
+            ("given", Value::Null),
+            ("result", Value::Null),
+            ("pending", Value::Null),
+            ("done", Value::Bool(false)),
+            ("skipped", Value::Bool(false)),
+            ("completedAt", Value::Null),
+        ]);
+    }
     object(vec![
-        (
-            "key",
-            text_value(&format!(
-                "n{night}-{index}-{role_id}-{}",
-                actor.to_utf8().unwrap_or_default()
-            )),
-        ),
+        ("key", key),
         ("kind", text_value("role")),
+        ("sv", Value::Bool(true)),
         ("roleId", text_value(role_id)),
         ("actorId", Value::String(actor.clone())),
         ("actorName", Value::String(actor_name)),
         ("actorAlive", Value::Bool(model::is_alive(state, actor))),
         ("order", Value::Number(index as f64)),
         ("targetMode", text_value(target_mode)),
+        ("minTargets", Value::Number(min as f64)),
+        ("maxTargets", Value::Number(max as f64)),
         ("infoKind", text_value(info_kind)),
+        ("optional", Value::Bool(meta.optional)),
+        ("canKill", Value::Bool(meta.can_kill)),
         ("targetIds", Value::Array(Vec::new())),
-        ("redirectId", Value::Null),
-        ("registrations", Value::Object(Vec::new())),
         ("given", Value::Null),
         ("result", Value::Null),
         ("note", Value::Null),
@@ -96,9 +307,9 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // abnormally since dawn" (Mathematician r3153); it reads the ledger
         // and takes no target.
         "mathematician" => ("number", "none"),
-        "sailor" => ("note", "one-any"),
-        "innkeeper" => ("note", "two"),
-        "devilsadvocate" => ("note", "one-any"),
+        "sailor" => ("none", "one-any"),
+        "innkeeper" => ("none", "two"),
+        "devilsadvocate" => ("none", "one-any"),
         "assassin" => ("none", "one-any"),
         "professor" => ("none", "one-any"),
         "shabaloth" => ("none", "two"),
@@ -112,33 +323,34 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         // night is excluded by the registry's missing `first_night`.
         "vortox" => ("none", "one-any"),
         "nodashii" => ("none", "one-any"),
-        "gambler" => ("none", "player-character"),
+        "gambler" => ("none", "one-any"),
         "gossip" => ("none", "one-any"),
         // The first night is information; every later wake takes a victim.
         "godfather" if night > 1 => ("none", "one-any"),
         "godfather" => ("note", "none"),
-        "exorcist" => ("note", "one-any"),
+        "exorcist" => ("none", "one-any"),
         // "Each night, choose a player: if they nominate tomorrow, they die"
         // (Witch r2682). Any seat may be cursed, dead or alive.
         "witch" => ("note", "one-any"),
-        "courtier" => ("none", "one-character"),
+        "courtier" => ("none", "none"),
         // "Each night, choose an alive player" (Snake Charmer r2905).
         "snakecharmer" => ("note", "one-any"),
         // "Each night, choose a player & a good character" (Cerenovus r3048).
         "cerenovus" => ("note", "one-any"),
         "chambermaid" => ("number", "two"),
-        "lunatic" => ("note", "one-any"),
+        "lunatic" if night == 1 => ("note", "none"),
+        "lunatic" => ("none", "one-any"),
         "grandmother" => ("character", "one-any"),
-        "moonchild" => ("note", "none"),
+        "moonchild" => ("note", "one-any"),
         // "When you die, 1 player is drunk from now on" (Sweetheart r2704).
         "sweetheart" => ("note", "one-any"),
         // "If you died today or tonight, the Demon may choose 2 players ...
         // to swap characters" (Barber r1757). The dead Barber never wakes;
         // the Demon makes the choice at the death-triggered step.
         "barber" => ("note", "two"),
-        // "not yourself" (Dreamer r2904), so the shared one-other mode
-        // rejects the Dreamer's own seat before the pair is built.
-        "dreamer" => ("note", "one-other"),
+        // Dreamer r2904: "they point at any player"; the command rejects
+        // their own seat, not the queue's target mode.
+        "dreamer" => ("note", "one-any"),
         // "Each night except the first, wake the Oracle" (Oracle r2909).
         "oracle" => ("number", "none"),
         // "Each night*, choose a player & a character they become (if not in
@@ -150,7 +362,7 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "eviltwin" => ("note", "none"),
         // Only a Demon kill inserts the Sage's death-triggered step (Sage
         // r3009); the pair of players is the host's answer.
-        "sage" => ("one-of-two", "none"),
+        "sage" => ("note", "none"),
         // "Each night*, you learn if a Demon voted today" (Flowergirl r2907);
         // the answer comes from the ended day, so the step takes no target.
         "flowergirl" => ("yes-no", "none"),
@@ -160,15 +372,29 @@ fn role_step_spec(role_id: &str, night: u32) -> (&'static str, &'static str) {
         "towncrier" => ("yes-no", "none"),
         // "Choose 2 players (not yourself)" (Seamstress r1999); the answer is
         // yes when both register the same alignment.
-        "seamstress" => ("yes-no", "two-other"),
+        "seamstress" => ("yes-no", "two"),
         // "Choose a good character: gain that ability. If this character is
         // in play, they are drunk" (Philosopher r2421); the character arrives
         // in `given.character`.
-        "philosopher" => ("note", "one-character"),
+        "philosopher" => ("note", "none"),
         "spy" => ("grimoire", "none"),
         "scarletwoman" => ("none", "none"),
         _ => ("none", "none"),
     }
+}
+
+fn good_script_roles(state: &State) -> Value {
+    Value::Array(
+        model::script_roles(state)
+            .into_iter()
+            .filter(|role| {
+                crate::registry::character(role).is_some_and(|character| {
+                    matches!(character.team, Team::Townsfolk | Team::Outsider)
+                })
+            })
+            .map(|role| text_value(&role))
+            .collect(),
+    )
 }
 
 fn living_with_role(state: &State, role_id: &str) -> Option<Wtf16> {
@@ -236,6 +462,13 @@ fn moonchild_step(state: &State, night: u32, index: usize) -> Option<Value> {
         info_kind,
         target_mode,
     );
+    if let Some(target) = super::moonchild::recorded_target(state, &actor) {
+        set(
+            &mut step,
+            "targetIds",
+            Value::Array(vec![Value::String(target)]),
+        );
+    }
     set(&mut step, "actorAlive", Value::Bool(false));
     set(&mut step, "deadTonight", Value::Bool(true));
     Some(step)
@@ -330,6 +563,7 @@ fn insert_built_step(steps: &mut Vec<Value>, step: Value) {
 pub fn build_queue(state: &State) -> Vec<Value> {
     let night = model::night_number(state).max(1);
     let first = night == 1;
+    let shape = edition_shape(state);
     let blocked = model::get(state.value(), "night")
         .map(|night| model::string_ids(model::array(night, "blocked")))
         .unwrap_or_default();
@@ -574,6 +808,52 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         }
         let (info_kind, target_mode) = role_step_spec(role_id, night);
         let mut step = make_role_step(state, night, index, role_id, &actor, info_kind, target_mode);
+        // TS `bmr.ts:339` copies the public day choice onto the night step.
+        if role_id == "moonchild"
+            && let Some(target) = model::player(state, &actor)
+                .and_then(|player| model::get(player, "used"))
+                .and_then(|used| model::string(used, "moonchildTarget"))
+        {
+            set(
+                &mut step,
+                "targetIds",
+                Value::Array(vec![Value::String(target)]),
+            );
+        }
+        if shape == EditionShape::Bmr && matches!(role_id, "courtier" | "gambler") {
+            set(
+                &mut step,
+                "roleChoices",
+                Value::Array(
+                    model::script_roles(state)
+                        .into_iter()
+                        .map(|role| text_value(&role))
+                        .collect(),
+                ),
+            );
+        }
+        if shape == EditionShape::Bmr
+            && role_id == "exorcist"
+            && let Some(target) = super::exorcist::previous_target(state, &actor)
+        {
+            set(&mut step, "previousTarget", Value::String(target));
+        }
+        if shape == EditionShape::Snv {
+            if matches!(role_id, "philosopher" | "cerenovus") {
+                set(&mut step, "roleChoices", good_script_roles(state));
+            } else if role_id == "pithag" {
+                set(
+                    &mut step,
+                    "roleChoices",
+                    Value::Array(
+                        model::script_roles(state)
+                            .into_iter()
+                            .map(|role| text_value(&role))
+                            .collect(),
+                    ),
+                );
+            }
+        }
         if role_id == "tinker" {
             set(&mut step, "noteKey", text_value(super::tinker::NOTE_KEY));
         }
@@ -583,8 +863,10 @@ pub fn build_queue(state: &State) -> Vec<Value> {
         if role_id == "po" {
             super::po::configure_step(state, &actor, &mut step);
         }
-        if super::lunatic::is_demon_role(role_id) {
-            super::lunatic::annotate_demon_step(state, &mut step);
+        if super::lunatic::is_demon_role(role_id) && super::lunatic::living(state).is_some() {
+            // TS marks a Demon step as a note while a Lunatic is in play; the
+            // report itself is written when the Lunatic completes.
+            set(&mut step, "infoKind", text_value("note"));
         }
         if role_id == "undertaker" {
             let latest = model::array(state.value(), "executions").last().cloned();
@@ -726,7 +1008,11 @@ pub fn insert_death_step(state: &mut State, role_id: &str, actor: &Wtf16) {
         .unwrap_or_else(|| night_queue(state).len());
     let (info_kind, target_mode) = role_step_spec(role_id, night);
     let mut step = make_role_step(state, night, index, role_id, actor, info_kind, target_mode);
-    set(&mut step, "deadTonight", Value::Bool(true));
+    // TS adds `deadTonight` only to the Ravenkeeper's inserted wake
+    // (`night.ts:485`); the other death-triggered roles get no extra field.
+    if role_id == "ravenkeeper" {
+        set(&mut step, "deadTonight", Value::Bool(true));
+    }
     let order = index as f64;
     model::with_state_object(state, |root| {
         if let Some(queue) = model::field_mut(root, "night")
@@ -1332,8 +1618,17 @@ pub fn complete_step(
                 ),
             ])
         };
-        let completed = mark_step(state, context, key, &targets, Some(given), None, false)
-            .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+        let completed = mark_step(
+            state,
+            context,
+            key,
+            &targets,
+            Some(given),
+            None,
+            false,
+            None,
+        )
+        .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
         let (title, detail) = if system == "minioninfo" {
             (
                 "Знакомство Приспешников",
@@ -1425,6 +1720,11 @@ pub fn complete_step(
             }
         }
     }
+    if matches!(role.as_deref(), Some("dreamer" | "seamstress"))
+        && actor.as_ref().is_some_and(|actor| targets.contains(actor))
+    {
+        return Err(StepProblem::rejected("error.40", "Нельзя выбрать себя."));
+    }
     for target in &targets {
         if model::player(state, target).is_none() {
             return Err(StepProblem::rejected("error.31", "Цель не найдена."));
@@ -1448,19 +1748,28 @@ pub fn complete_step(
     }
 
     let character_given = if matches!(mode.as_str(), "one-character" | "player-character")
-        || role.as_deref() == Some("pithag")
-    {
-        let Some(character) = character_answer(given.as_ref()).or_else(|| {
+        || matches!(
+            role.as_deref(),
+            Some("pithag" | "philosopher" | "courtier" | "gambler")
+        ) {
+        let character = character_answer(given.as_ref()).or_else(|| {
             model::string(options, "roleId")
                 .or_else(|| model::string(options, "chosenRoleId"))
                 .and_then(|value| value.to_utf8().ok())
-        }) else {
+        });
+        if let Some(character) = character {
+            if !super::registration::character_in_script(state, &character) {
+                return Err(StepProblem::rejected("error.31", "Персонаж не найден."));
+            }
+            Some(object(vec![("character", text_value(&character))]))
+        } else if matches!(
+            role.as_deref(),
+            Some("philosopher" | "courtier" | "gambler")
+        ) {
+            None
+        } else {
             return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
-        };
-        if !super::registration::character_in_script(state, &character) {
-            return Err(StepProblem::rejected("error.31", "Персонаж не найден."));
         }
-        Some(object(vec![("character", text_value(&character))]))
     } else {
         None
     };
@@ -1546,7 +1855,9 @@ pub fn complete_step(
             error_code: Some("error.66"),
         });
     }
-    if info.needs_choice() {
+    let edition_step = model::boolean(&step, "sv").unwrap_or(false)
+        || model::boolean(&step, "bmr").unwrap_or(false);
+    if !edition_step && info.needs_choice() {
         let accepted = given.as_ref().and_then(|given| {
             super::information::accept_given(&info, Some(given), strict_pair).ok()
         });
@@ -1576,6 +1887,11 @@ pub fn complete_step(
             // state beyond the completed step itself.
             "chambermaid" => {}
             // The once-per-game flag is set when the answer resolves.
+            "grandmother" => {
+                if let Some(target) = targets.first() {
+                    super::grandmother::remember(state, target);
+                }
+            }
             "seamstress" => {
                 if super::seamstress::spent(state, actor) {
                     return Err(StepProblem::rejected(
@@ -1591,12 +1907,24 @@ pub fn complete_step(
             // wakes later the same night; a self-choice makes the chooser
             // drunk and must not duplicate the completed step.
             "philosopher" => {
+                // The Philosopher may decline; declining spends nothing.
                 let Some(character) = character_given
                     .as_ref()
                     .and_then(|given| model::string(given, "character"))
                     .and_then(|value| value.to_utf8().ok())
                 else {
-                    return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
+                    update_step_fields(
+                        state,
+                        key,
+                        vec![
+                            ("note", text_value("Способность не использована.")),
+                            ("noteKey", text_value("note.abilityUnused")),
+                        ],
+                    );
+                    return Ok(night_queue(state)
+                        .into_iter()
+                        .find(|step| model::string_eq(step, "key", key))
+                        .unwrap_or(Value::Null));
                 };
                 let outcome = match super::philosopher::resolve(
                     state,
@@ -1644,11 +1972,6 @@ pub fn complete_step(
                 if model::night_number(state) > 1 {
                     super::lunatic::record_choice(state, actor, &targets);
                     super::lunatic::report_to_demon(state, &targets);
-                }
-            }
-            "grandmother" => {
-                if let Some(target) = targets.first() {
-                    super::grandmother::remember(state, target);
                 }
             }
             "poisoner" => {
@@ -1743,13 +2066,13 @@ pub fn complete_step(
                         "Способность уже использована.",
                     ));
                 }
-                let Some(character) = character_given
+                // The Courtier may decline; declining spends nothing.
+                if let Some(character) = character_given
                     .as_ref()
                     .and_then(|given| model::string(given, "character"))
-                else {
-                    return Err(StepProblem::rejected("error.39", "Выберите персонажа."));
-                };
-                super::courtier::resolve(state, &step, actor, &character);
+                {
+                    super::courtier::resolve(state, &step, actor, &character);
+                }
             }
             "snakecharmer" => {
                 let Some(target) = targets.first() else {
@@ -1849,8 +2172,26 @@ pub fn complete_step(
                 } else {
                     Vec::new()
                 };
-                let _ =
-                    super::death::resolve_attack_with(state, context, actor, target, None, true);
+                // TS resolves the Assassin as an ability death, not a Demon
+                // attack: cause "ability" with the BMR flags.
+                if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
+                    || goon.as_ref().is_some_and(|trigger| trigger.sole_impairment)
+                {
+                    let night = model::night_number(state).max(1);
+                    super::death::kill_with(
+                        state, context, target, "ability", "night", night, true,
+                    );
+                    model::with_state_object(state, |root| {
+                        if let Some(deaths) = model::array_mut(root, "deaths")
+                            && let Some(death) = deaths.last_mut()
+                        {
+                            model::set(death, "demon", Value::Bool(false));
+                            model::set(death, "ability", text_value("assassin"));
+                            model::set(death, "bmr", Value::Bool(true));
+                            model::set(death, "bypassProtection", Value::Bool(true));
+                        }
+                    });
+                }
                 super::goon::restore_grant(state, &suspended);
             }
             "innkeeper" => {
@@ -1943,7 +2284,7 @@ pub fn complete_step(
                 if !crate::effects::is_impaired(state, actor, crate::effects::state_at(state))
                     && super::exorcist::is_demon(state, &target)
                 {
-                    super::exorcist::block(state, actor, &target);
+                    super::exorcist::block(state, actor, &target, context);
                 }
             }
             // The Pit-Hag changes a player's character and alignment never
@@ -2286,6 +2627,17 @@ pub fn complete_step(
                 update_step_fields(state, key, vec![("note", text_value(&note))]);
             }
             "po" => {
+                // The Lunatic report already written on the Demon step is the
+                // host-facing note; TS keeps it instead of the Po prompt.
+                let lunatic_report =
+                    model::string_eq(&step, "noteKey", super::lunatic::REPORT_NOTE_KEY).then(
+                        || {
+                            (
+                                model::get(&step, "note").cloned(),
+                                model::get(&step, "noteVars").cloned(),
+                            )
+                        },
+                    );
                 // The Goon makes the Po drunk at the moment it is chosen, so
                 // targets chosen before the Goon still die (Po r3104).
                 let goon_index = goon
@@ -2307,8 +2659,19 @@ pub fn complete_step(
                         ("noteVars", vars),
                     ],
                 );
+                if let Some((note, vars)) = lunatic_report {
+                    update_step_fields(
+                        state,
+                        key,
+                        vec![
+                            ("note", note.unwrap_or(Value::Null)),
+                            ("noteKey", text_value(super::lunatic::REPORT_NOTE_KEY)),
+                            ("noteVars", vars.unwrap_or(Value::Null)),
+                        ],
+                    );
+                }
             }
-            "imp" | "zombuul" | "fanggu" | "vortox" | "vigormortis" | "nodashii" => {
+            "imp" => {
                 if let Some(target) = targets.first() {
                     let (resolved, vigormortis) = if role == "vigormortis" {
                         let outcome = match super::vigormortis::resolve(
@@ -2406,7 +2769,7 @@ pub fn complete_step(
                             let (pending, inheritance_value) = match inheritance {
                                 super::death::Inheritance::None => (
                                     None,
-                                    if redirected {
+                                    if was_demon {
                                         object(vec![("inherited", Value::Bool(false))])
                                     } else {
                                         Value::Null
@@ -2451,7 +2814,7 @@ pub fn complete_step(
                         }
                     };
                     let (attack, note, consequence, _death, pending) = attack;
-                    let completed = mark_step(state, context, key, &[], None, pending, false)
+                    let completed = mark_step(state, context, key, &[], None, pending, false, None)
                         .ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
                     let mut fields = vec![("result", attack.clone()), ("note", text_value(&note))];
                     if let Some(outcome) = &vigormortis {
@@ -2575,29 +2938,93 @@ pub fn complete_step(
                     return Ok(night_queue(state)[index].clone());
                 }
             }
+            // Bad Moon Rising and Sects & Violets record the death through
+            // recordBmrOutcome/recordSvOutcome after the step; the step itself
+            // resolves to nothing.
+            "zombuul" | "fanggu" | "vortox" | "vigormortis" | "nodashii" => {}
             _ => {}
         }
     }
 
-    let accepted = match character_given {
-        Some(given) => Some(given),
-        None => given
-            .as_ref()
-            .and_then(|value| {
-                super::information::accept_given(
-                    &info,
-                    Some(value),
-                    crate::rulesets::validates_one_of_two_answer(context.ruleset),
-                )
-                .ok()
-            })
-            .or_else(|| {
-                if info.needs_choice() || matches!(info, super::information::Info::None) {
-                    None
-                } else {
-                    Some(result.clone())
-                }
-            }),
+    let registrations_value = match model::get(options, "registrations") {
+        Some(value @ Value::Object(_)) => value.clone(),
+        _ => Value::Object(Vec::new()),
+    };
+    // TS infoForStep dispatches BMR and S&V steps to their own information
+    // builders; the completed step stores that object as `given` when the host
+    // did not answer.
+    let info_kind = model::string(&step, "infoKind")
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    let edition_info = if info_kind == "none" {
+        None
+    } else {
+        let args = object(vec![
+            (
+                "targetIds",
+                Value::Array(targets.iter().cloned().map(Value::String).collect()),
+            ),
+            ("given", given.clone().unwrap_or(Value::Null)),
+            ("registrations", registrations_value.clone()),
+        ]);
+        if model::boolean(&step, "sv").unwrap_or(false) {
+            Some(crate::query::sv_info_for_step(
+                state,
+                &step,
+                &args,
+                context.ruleset,
+            ))
+        } else if model::boolean(&step, "bmr").unwrap_or(false) {
+            Some(crate::query::bmr_info_for_step(
+                state,
+                &step,
+                &args,
+                context.ruleset,
+            ))
+        } else {
+            None
+        }
+    };
+    if let Some(info_value) = &edition_info
+        && given.is_none()
+        && model::boolean(info_value, "needsChoice").unwrap_or(false)
+    {
+        return Err(StepProblem::Choice {
+            reason: "Требуется решение ведущего.".to_string(),
+            error_code: None,
+            choice: object(vec![
+                ("kind", text_value("info")),
+                (
+                    "options",
+                    Value::Array(model::array(info_value, "options").to_vec()),
+                ),
+                ("context", info_value.clone()),
+            ]),
+        });
+    }
+    let accepted = if let Some(info_value) = edition_info {
+        given.clone().or(Some(info_value))
+    } else {
+        match character_given {
+            Some(given) => Some(given),
+            None => given
+                .as_ref()
+                .and_then(|value| {
+                    super::information::accept_given(
+                        &info,
+                        Some(value),
+                        crate::rulesets::validates_one_of_two_answer(context.ruleset),
+                    )
+                    .ok()
+                })
+                .or_else(|| {
+                    if info.needs_choice() || matches!(info, super::information::Info::None) {
+                        None
+                    } else {
+                        Some(result.clone())
+                    }
+                }),
+        }
     };
     let completed = mark_step(
         state,
@@ -2607,9 +3034,26 @@ pub fn complete_step(
         accepted.clone(),
         pending,
         true,
+        Some(&registrations_value),
     );
     let mut completed =
         completed.ok_or_else(|| StepProblem::rejected("error.36", "Шаг не найден."))?;
+    if model::string_eq(&completed, "roleId", "lunatic")
+        && !targets.is_empty()
+        && let Some(actor) = actor.as_ref()
+    {
+        model::with_player(state, actor, |player| {
+            let mut used = model::get(player, "used")
+                .cloned()
+                .unwrap_or_else(|| Value::Object(Vec::new()));
+            model::set(
+                &mut used,
+                "lunaticTargets",
+                Value::Array(targets.iter().cloned().map(Value::String).collect()),
+            );
+            model::set(player, "used", used);
+        });
+    }
     if let Some(role) = model::string(&completed, "roleId").and_then(|value| value.to_utf8().ok()) {
         let impaired = actor.as_ref().is_some_and(|id| {
             crate::effects::is_impaired(state, id, crate::effects::state_at(state))
@@ -2686,6 +3130,15 @@ pub fn complete_step(
                     Value::Null,
                 ),
             },
+            "po" if model::string_eq(&completed, "noteKey", super::lunatic::REPORT_NOTE_KEY) => (
+                Some(super::lunatic::REPORT_NOTE_KEY),
+                model::string(&completed, "note")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_else(|| "Шаг выполнен.".to_string()),
+                model::get(&completed, "noteVars")
+                    .cloned()
+                    .unwrap_or(Value::Null),
+            ),
             "po" => (
                 Some(super::po::NOTE_KEY),
                 model::string(&completed, "note")
@@ -2738,7 +3191,7 @@ pub fn complete_step(
                     .unwrap_or_else(|| "Шаг выполнен.".to_string()),
                 Value::Null,
             ),
-            "grandmother" => {
+            "grandmother" if !key.starts_with("n1-") => {
                 let character = targets
                     .first()
                     .and_then(|target| model::player_role(state, target))
@@ -2779,14 +3232,26 @@ pub fn complete_step(
                 impaired,
                 &registrations,
             ),
-            "exorcist" => match actor.as_ref() {
-                Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
-                None => (
-                    Some("note.bmr.exorcistMiss"),
-                    "Цель не Демон: способность не сработала.".to_string(),
-                    Value::Null,
-                ),
-            },
+            "exorcist" => {
+                let result = match actor.as_ref() {
+                    Some(actor) => super::exorcist::note(state, actor, targets.first(), impaired),
+                    None => (
+                        Some("note.bmr.exorcistMiss"),
+                        "Цель не Демон: способность не сработала.".to_string(),
+                        Value::Null,
+                    ),
+                };
+                // TS leaves a non-Demon target on the default finished note.
+                if result.0 == Some("note.bmr.exorcistMiss") {
+                    (
+                        Some("note.finished"),
+                        "Шаг выполнен.".to_string(),
+                        Value::Null,
+                    )
+                } else {
+                    result
+                }
+            }
             "witch" => super::witch::note(state, targets.first(), impaired),
             "philosopher" => {
                 let worked = model::boolean(&completed, "abilityWorked").unwrap_or(!impaired);
@@ -2948,13 +3413,42 @@ pub fn complete_step(
                 Value::Null,
             ),
         };
+        // TS `finishStep` keeps the ability's own note; only a supplied host
+        // answer leaves the default `note.finished` on an information step.
+        // Cerenovus and Pit-Hag write their note during completion, so their
+        // own note survives a supplied target.
+        let role_owned_note = matches!(
+            role.as_str(),
+            "philosopher" | "pithag" | "cerenovus" | "lunatic" | "po"
+        );
+        let (note_key, note_text, note_vars): (Option<String>, String, Value) =
+            if info_kind != "none" && role_owned_note {
+                (note_key.map(|key| key.to_string()), note_text, note_vars)
+            } else if info_kind != "none" {
+                // A supplied host answer lives in `given`; the step keeps the
+                // default finished note. Reading the step's own note here would
+                // reuse the information prompt as if the ability wrote it.
+                (
+                    Some("note.finished".to_string()),
+                    "Шаг выполнен.".to_string(),
+                    Value::Null,
+                )
+            } else {
+                (note_key.map(|key| key.to_string()), note_text, note_vars)
+            };
         let mut fields = vec![("note", text_value(&note_text))];
-        if note_key == Some("note.finished") {
+        if note_key.as_deref() == Some("note.finished") {
             fields.push(("impaired", Value::Bool(impaired)));
-            fields.push(("noteKey", note_key.map_or(Value::Null, text_value)));
+            fields.push((
+                "noteKey",
+                note_key.as_deref().map_or(Value::Null, text_value),
+            ));
             fields.push(("noteVars", note_vars.clone()));
         } else {
-            fields.push(("noteKey", note_key.map_or(Value::Null, text_value)));
+            fields.push((
+                "noteKey",
+                note_key.as_deref().map_or(Value::Null, text_value),
+            ));
             fields.push(("noteVars", note_vars.clone()));
             fields.push(("impaired", Value::Bool(impaired)));
         }
@@ -2965,8 +3459,12 @@ pub fn complete_step(
             roles::label_ru(&role),
             &note_text,
             &role,
-            note_key,
+            note_key.as_deref(),
             note_vars,
+            actor.as_ref(),
+            &targets,
+            &info_kind,
+            context.ruleset,
         );
     }
     if info.needs_choice() {
@@ -2986,6 +3484,50 @@ pub fn complete_step(
         );
     }
     prune_dead_steps(state, context);
+    // TS records the supplied Dreamer/Sage pair after finishStep's prune, so
+    // the skipped-step log comes first.
+    if let (Some(role_id), Some(given_value)) = (role.as_deref(), given.as_ref())
+        && matches!(role_id, "dreamer" | "sage")
+        && crate::rulesets::requires_info_pair(context.ruleset)
+    {
+        let detail = model::array(given_value, "pair")
+            .iter()
+            .filter_map(|value| match value {
+                Value::String(text) => text.to_utf8().ok(),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+            .join(" / ");
+        let phase = format!("Ночь {}", model::night_number(state).max(1));
+        let count = model::log_count(state);
+        model::add_log(
+            state,
+            object(vec![
+                (
+                    "id",
+                    text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
+                ),
+                ("at", Value::String(context.at.clone())),
+                ("phase", text_value(&phase)),
+                ("kind", text_value("choice")),
+                (
+                    "title",
+                    text_value(
+                        "Ведущий показывает пару: содержимое ответа проверяется по официальному ограничению.",
+                    ),
+                ),
+                ("detail", text_value(&detail)),
+                (
+                    "playerId",
+                    actor
+                        .as_ref()
+                        .map_or(Value::Null, |id| Value::String(id.clone())),
+                ),
+                ("secret", Value::Bool(true)),
+                ("case", text_value("information-pair")),
+            ]),
+        );
+    }
     if let Some(index) = step_index(state, key) {
         completed = night_queue(state)[index].clone();
     }
@@ -3030,6 +3572,7 @@ pub(crate) fn update_step_fields(state: &mut State, key: &str, fields: Vec<(&str
     });
 }
 
+#[allow(clippy::too_many_arguments)]
 fn night_log(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -3038,9 +3581,22 @@ fn night_log(
     role_id: &str,
     note_key: Option<&str>,
     note_vars: Value,
+    actor: Option<&Wtf16>,
+    targets: &[Wtf16],
+    info_kind: &str,
+    version: crate::rulesets::RulesetVersion,
 ) {
     let phase = format!("Ночь {}", model::night_number(state).max(1));
     let count = model::log_count(state);
+    let names: Vec<String> = targets
+        .iter()
+        .map(|id| model::name_of(state, id))
+        .filter(|name| !name.is_empty())
+        .collect();
+    let choice_fields = crate::rulesets::records_step_choice(version)
+        && (info_kind == "none" || info_kind == "note")
+        && !names.is_empty()
+        && !names.iter().all(|name| detail.contains(name));
     let mut fields = vec![
         (
             "id",
@@ -3053,13 +3609,25 @@ fn night_log(
         ("detail", text_value(detail)),
         ("playerId", Value::Null),
         ("secret", Value::Bool(true)),
+    ];
+    if choice_fields {
+        fields.push((
+            "actorId",
+            actor.map_or(Value::Null, |id| Value::String(id.clone())),
+        ));
+        fields.push((
+            "targetIds",
+            Value::Array(targets.iter().cloned().map(Value::String).collect()),
+        ));
+    }
+    fields.extend(vec![
         ("roleId", text_value(role_id)),
         ("phaseCode", text_value("night")),
         (
             "phaseNumber",
             Value::Number(f64::from(model::night_number(state).max(1))),
         ),
-    ];
+    ]);
     if let Some(note_key) = note_key {
         fields.push(("noteKey", text_value(note_key)));
         fields.push(("noteVars", note_vars));
@@ -3113,6 +3681,7 @@ fn choice_log(
     model::add_log(state, object(fields));
 }
 
+#[allow(clippy::too_many_arguments)]
 fn mark_step(
     state: &mut State,
     context: &mut ExecutionContext,
@@ -3121,6 +3690,7 @@ fn mark_step(
     given: Option<Value>,
     pending: Option<Value>,
     default_note: bool,
+    registrations: Option<&Value>,
 ) -> Option<Value> {
     let mut completed = None;
     model::with_state_object(state, |root| {
@@ -3141,6 +3711,9 @@ fn mark_step(
             "targetIds",
             Value::Array(targets.iter().cloned().map(Value::String).collect()),
         );
+        if let Some(registrations) = registrations {
+            model::set(step, "registrations", registrations.clone());
+        }
         model::set(step, "given", given.clone().unwrap_or(Value::Null));
         model::set(step, "pending", pending.clone().unwrap_or(Value::Null));
         model::set(step, "done", Value::Bool(true));
@@ -3153,16 +3726,43 @@ fn mark_step(
     completed
 }
 
+/// Characters whose wake is triggered by a death, so the host may leave the
+/// step unrecorded (TS `DEATH_TRIGGERED`).
+pub(crate) const DEATH_TRIGGERED: [&str; 7] = [
+    "ravenkeeper",
+    "grandmother",
+    "moonchild",
+    "barber",
+    "sweetheart",
+    "sage",
+    "klutz",
+];
+
+/// TS `canSkipStep`: optional, actorless, death-triggered and dead-actor steps
+/// may be skipped; a living actor's mandatory wake may not.
+pub(crate) fn step_skippable(state: &State, step: &Value) -> bool {
+    if model::boolean(step, "done").unwrap_or(false)
+        || model::boolean(step, "skipped").unwrap_or(false)
+    {
+        return false;
+    }
+    if model::boolean(step, "optional").unwrap_or(false) {
+        return true;
+    }
+    let Some(actor_id) = model::string(step, "actorId") else {
+        return true;
+    };
+    let role_id = model::string(step, "roleId")
+        .and_then(|value| value.to_utf8().ok())
+        .unwrap_or_default();
+    if DEATH_TRIGGERED.contains(&role_id.as_str()) {
+        return true;
+    }
+    !model::is_alive(state, &actor_id)
+}
+
 pub fn prune_dead_steps(state: &mut State, context: &mut ExecutionContext) {
-    let death_triggered = [
-        "ravenkeeper",
-        "grandmother",
-        "moonchild",
-        "barber",
-        "sweetheart",
-        "sage",
-        "klutz",
-    ];
+    let death_triggered = DEATH_TRIGGERED;
     let candidates: Vec<(String, Option<String>, Wtf16)> = night_queue(state)
         .into_iter()
         .filter(|step| !model::boolean(step, "done").unwrap_or(false))
@@ -3245,20 +3845,10 @@ pub fn skip_step(
     if model::boolean(&step, "done").unwrap_or(false) {
         return Err(StepProblem::rejected("error.46", "Шаг уже выполнен."));
     }
-    let blocked = model::get(state.value(), "night")
-        .map(|night| model::string_ids(model::array(night, "blocked")))
-        .unwrap_or_default();
-    let blocked_actor = model::string(&step, "actorId")
-        .is_some_and(|actor| blocked.iter().any(|blocked| blocked == &actor));
     // The Philosopher's choice is optional: an unspent Philosopher may skip
-    // the step and keep the ability (Philosopher r2421).
-    let optional = model::string_eq(&step, "roleId", "philosopher");
-    if !allow_living
-        && !blocked_actor
-        && !optional
-        && let Some(actor) = model::string(&step, "actorId")
-        && model::is_alive(state, &actor)
-    {
+    // the step and keep the ability (Philosopher r2421). TS `canSkipStep` also
+    // allows actorless, death-triggered and dead-actor steps.
+    if !allow_living && !step_skippable(state, &step) {
         return Err(StepProblem::rejected(
             "error.80",
             "Обязательный шаг живого игрока нельзя пропустить.",
@@ -3823,7 +4413,6 @@ mod tests {
             model::get(&step, "given").and_then(|given| model::string(given, "character")),
             Some(Wtf16::from_utf8("chef"))
         );
-        assert_eq!(role_step_spec("courtier", 1).1, "one-character");
     }
 
     #[test]
@@ -3865,7 +4454,6 @@ mod tests {
             model::array(&step, "targetIds").first(),
             Some(&Value::String(Wtf16::from_utf8("2")))
         );
-        assert_eq!(role_step_spec("gambler", 1).1, "player-character");
     }
 
     #[test]
@@ -4107,6 +4695,16 @@ mod tests {
             &key,
             &object(vec![(
                 "targetIds",
+                Value::Array(vec![Value::String(target.clone())]),
+            )]),
+        )
+        .unwrap();
+        crate::tb::outcomes::record_bmr_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![(
+                "deathIds",
                 Value::Array(vec![Value::String(target.clone())]),
             )]),
         )

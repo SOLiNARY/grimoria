@@ -265,7 +265,7 @@ fn vigormortis_active(state: &State) -> bool {
     })
 }
 
-fn reconcile_vigormortis_poison(state: &mut State) {
+pub(crate) fn reconcile_vigormortis_poison(state: &mut State) {
     let active = vigormortis_active(state);
     let at = current_at(state);
     let graph = effects::effect_graph(state, at);
@@ -777,6 +777,9 @@ pub fn record_sv_outcome(
                     ("demon", Value::Bool(demon)),
                     ("ability", text_value(&role)),
                 ];
+                if role == "vigormortis" && is_minion(state, id) {
+                    super::death::mark_ability_retained(state, id);
+                }
                 if let Some(actor) = actor.as_ref()
                     && crate::rulesets::records_attack_source(context.ruleset)
                 {

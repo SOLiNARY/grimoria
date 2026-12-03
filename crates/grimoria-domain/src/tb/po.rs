@@ -54,15 +54,6 @@ pub fn configure_step(state: &State, actor: &Wtf16, step: &mut Value) {
     model::set(step, "targetMode", text_value("po"));
     model::set(step, "minTargets", Value::Number(min as f64));
     model::set(step, "maxTargets", Value::Number(max as f64));
-    model::set(
-        step,
-        "note",
-        text_value(if max == 3 {
-            "Выберите трёх игроков: они погибают в выбранном порядке."
-        } else {
-            "Выберите игрока (он погибает) или никого. Если выбрано «никого», следующей ночью Po выберет трёх."
-        }),
-    );
     model::set(step, "noteKey", text_value(NOTE_KEY));
 }
 

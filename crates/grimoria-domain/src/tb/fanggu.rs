@@ -194,12 +194,19 @@ mod tests {
             .unwrap()
             .to_utf8()
             .unwrap();
-        complete_step(
-            state,
-            context,
-            &key,
-            &object(vec![("targetIds", Value::Array(vec![text_value(target)]))]),
-        )
+        let options = object(vec![
+            ("targetIds", Value::Array(vec![text_value(target)])),
+            ("deathIds", Value::Array(vec![text_value(target)])),
+        ]);
+        let step = complete_step(state, context, &key, &options)?;
+        // TS completeNightStep marks the death through recordSvOutcome.
+        super::super::outcomes::record_sv_outcome(state, context, &key, &options).map_err(
+            |problem| StepProblem::Rejected {
+                error_code: problem.error_code,
+                reason: problem.reason,
+            },
+        )?;
+        Ok(step)
     }
 
     fn death_ids(state: &State) -> Vec<String> {

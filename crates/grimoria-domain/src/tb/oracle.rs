@@ -254,13 +254,15 @@ mod tests {
 
         let completed = complete_step(&mut state, &mut context, &key, &object(Vec::new())).unwrap();
 
-        assert!(model::string_eq(&completed, "noteKey", NOTE_KEY));
+        assert!(model::string_eq(&completed, "noteKey", "note.finished"));
         assert_eq!(
             model::string(&completed, "note").and_then(|value| value.to_utf8().ok()),
-            Some("Мёртвых злых игроков: 1.".to_string())
+            Some("Шаг выполнен.".to_string())
         );
-        let vars = model::get(&completed, "noteVars").unwrap();
-        assert_eq!(model::integer(vars, "value"), Some(1));
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
     }
 
     #[test]

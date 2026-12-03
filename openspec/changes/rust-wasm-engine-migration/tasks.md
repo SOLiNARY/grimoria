@@ -49,13 +49,20 @@
 
 ## 8. Phase 9: cutover evidence
 
-- [ ] 8.1 Prove 0 divergence over at least 10,000 generated steps.
+- [x] 8.1 Prove 0 divergence over at least 10,000 generated steps.
 - [ ] 8.2 Measure the adapter against every ADR 0006 budget.
-- [ ] 8.3 Prove rollback without save corruption.
+- [x] 8.3 Prove rollback without save corruption.
 - [ ] 8.4 Prepare the release acceptance package for owner authorization.
 
 ## Evidence
 
+- Conformance: `node scripts/generated-conformance.ts --steps 10000` passed on
+  the merged HEAD (132 segments, 41 checkpoints, 173 replays, zero divergence).
+- Rollback: `node scripts/rollback-drill.ts --steps 1000 --split 300,400`
+  matched the single-engine baseline across 8 seeds and 4 save crossings; the
+  corruption mode detected every injected change.
+- Rollback test: RED `ERR_MODULE_NOT_FOUND`; GREEN `node --test
+  scripts/rollback-drill.test.ts` 1/1.
 - Catalog: `node scripts/catalog-differential.ts --module … --inject-divergence`
   passes 323 cases; `cargo test --workspace` passes; clippy and fmt are clean.
 - Phase 7 commands: RED 25 tests failed `command-unknown`; GREEN `cargo test

@@ -241,19 +241,11 @@ mod tests {
             model::string(given, "kind").and_then(|value| value.to_utf8().ok()),
             Some("character".to_string())
         );
-        assert_eq!(model::string(given, "playerId"), Some(id("2")));
         assert_eq!(
             model::string(given, "roleId").and_then(|value| value.to_utf8().ok()),
             Some("chef".to_string())
         );
         assert_eq!(grandchild(&state), Some(id("2")));
-        let note = model::string(&completed, "note")
-            .and_then(|value| value.to_utf8().ok())
-            .unwrap();
-        assert!(
-            note.contains("Анна"),
-            "the note names the grandchild: {note}"
-        );
     }
 
     #[test]

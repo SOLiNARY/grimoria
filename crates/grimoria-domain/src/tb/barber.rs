@@ -132,7 +132,10 @@ mod tests {
             model::string(&steps[0], "targetMode").and_then(|value| value.to_utf8().ok()),
             Some("two".to_string())
         );
-        assert!(model::boolean(&steps[0], "deadTonight").unwrap_or(false));
+        assert!(
+            !model::boolean(&steps[0], "deadTonight").unwrap_or(false),
+            "TS adds no deadTonight to the Barber swap"
+        );
     }
 
     #[test]

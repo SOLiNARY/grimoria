@@ -289,23 +289,20 @@ mod tests {
 
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
-        let vars = model::get(&completed, "noteVars").expect("the note carries the pair");
-        assert_eq!(
-            model::string(vars, "target").and_then(|value| value.to_utf8().ok()),
-            Some("P2".to_string())
-        );
-        assert_eq!(
-            model::string(vars, "good").and_then(|value| value.to_utf8().ok()),
-            Some("chef".to_string())
-        );
-        assert!(model::string(vars, "evil").is_some());
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
         let text = model::string(&completed, "note")
             .and_then(|value| value.to_utf8().ok())
             .unwrap();
-        assert!(text.contains("P2"), "{text}");
-        assert!(text.contains("Chef"), "the good label: {text}");
+        assert_eq!(text, "Шаг выполнен.");
+        assert!(!matches!(
+            model::get(&completed, "given"),
+            None | Some(Value::Null)
+        ));
     }
 
     #[test]

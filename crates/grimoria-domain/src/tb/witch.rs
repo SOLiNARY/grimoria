@@ -289,11 +289,11 @@ mod tests {
 
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
         assert_eq!(
             model::string(&completed, "note").and_then(|note| note.to_utf8().ok()),
-            Some("Проклят: 2.".to_string())
+            Some("Шаг выполнен.".to_string())
         );
         let effects = witch_effects(&state);
         assert_eq!(effects.len(), 1);

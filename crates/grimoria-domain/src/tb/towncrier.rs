@@ -392,12 +392,12 @@ mod tests {
         );
         assert_eq!(
             model::string(&completed, "noteKey").and_then(|key| key.to_utf8().ok()),
-            Some(YES_KEY.to_string())
+            Some("note.finished".to_string())
         );
         assert_eq!(model::get(&completed, "noteVars"), Some(&Value::Null));
         assert_eq!(
             model::string(&completed, "note").and_then(|note| note.to_utf8().ok()),
-            Some("Приспешник выдвигал сегодня: да.".to_string())
+            Some("Шаг выполнен.".to_string())
         );
         let given = model::get(&completed, "given").expect("the answer is recorded");
         assert_eq!(model::boolean(given, "value"), Some(true));

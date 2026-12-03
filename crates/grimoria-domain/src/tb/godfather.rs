@@ -284,13 +284,12 @@ mod tests {
         assert_eq!(note(&step, "targetMode"), "none");
 
         let completed = complete(&mut state, &mut context, &[]).unwrap();
-        assert_eq!(note(&completed, "noteKey"), "note.bmr.godfatherOutsiders");
-        let vars = model::get(&completed, "noteVars").expect("the note carries the list");
-        assert_eq!(note(vars, "outsiders"), "tinker, lunatic, moonchild");
-        let text = note(&completed, "note");
-        assert!(text.contains("Tinker"), "{text}");
-        assert!(text.contains("Lunatic"), "{text}");
-        assert!(text.contains("Moonchild"), "{text}");
+        assert_eq!(note(&completed, "noteKey"), "note.finished");
+        assert!(matches!(
+            model::get(&completed, "noteVars"),
+            None | Some(Value::Null)
+        ));
+        assert_eq!(note(&completed, "note"), "Шаг выполнен.");
     }
 
     #[test]

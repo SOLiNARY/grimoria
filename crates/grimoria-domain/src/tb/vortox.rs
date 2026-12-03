@@ -28,7 +28,7 @@ pub fn alive(state: &State) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{NOTE_KEY, WINNER};
+    use super::WINNER;
     use crate::effects::{self, AtPhase, DeadAt};
     use crate::kernel::ExecutionContext;
     use crate::state::State;
@@ -155,8 +155,14 @@ mod tests {
             .unwrap()
             .to_utf8()
             .unwrap();
-        let options = object(vec![("targetIds", Value::Array(vec![text_value(target)]))]);
-        complete_step(state, context, &key, &options).unwrap()
+        let options = object(vec![
+            ("targetIds", Value::Array(vec![text_value(target)])),
+            ("deathIds", Value::Array(vec![text_value(target)])),
+        ]);
+        let completed = complete_step(state, context, &key, &options).unwrap();
+        // TS completeNightStep records the marked death after the step.
+        super::super::outcomes::record_sv_outcome(state, context, &key, &options).unwrap();
+        completed
     }
 
     fn note_key(step: &Value) -> String {
@@ -192,15 +198,15 @@ mod tests {
 
         let completed = complete(&mut state, &mut context, "2");
 
-        assert_eq!(note_key(&completed), NOTE_KEY);
+        // TS keeps the default information note; the kill lives in the death.
+        assert_eq!(note_key(&completed), "note.finished");
+        let deaths = model::array(state.value(), "deaths");
         assert_eq!(
-            model::string(&completed, "note").and_then(|note| note.to_utf8().ok()),
-            Some("Погиб: 2.".to_string())
+            model::string(&deaths[0], "ability").and_then(|value| value.to_utf8().ok()),
+            Some("vortox".to_string())
         );
         assert_eq!(
-            model::get(&completed, "noteVars")
-                .and_then(|vars| model::string(vars, "name"))
-                .and_then(|name| name.to_utf8().ok()),
+            model::string(&deaths[0], "playerId").and_then(|value| value.to_utf8().ok()),
             Some("2".to_string())
         );
     }

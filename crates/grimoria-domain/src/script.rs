@@ -816,6 +816,19 @@ mod tests {
         crate::tb::night::complete_step(&mut state, &mut context, &key, &options)
             .expect("the step completes");
         assert!(!crate::tb::model::is_alive(&state, &soldier));
+        let death = crate::tb::model::array(state.value(), "deaths")
+            .last()
+            .cloned()
+            .expect("the assassin death is recorded");
+        assert_eq!(
+            crate::tb::model::boolean(&death, "bypassProtection"),
+            Some(true),
+            "the assassin death records its protection bypass"
+        );
+        assert_eq!(
+            crate::tb::model::string(&death, "cause").and_then(|value| value.to_utf8().ok()),
+            Some("ability".to_string())
+        );
         assert!(crate::tb::model::used_flag(
             &state,
             &crate::tb::model::first_actor(&state, "assassin").expect("assassin"),

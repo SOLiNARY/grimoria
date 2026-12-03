@@ -344,15 +344,21 @@ mod tests {
             .unwrap()
             .to_utf8()
             .unwrap();
-        complete_step(
-            state,
-            context,
-            &key,
-            &object(vec![
-                ("targetIds", Value::Array(vec![text_value(target)])),
-                ("poisonId", text_value("3")),
-            ]),
-        )
+        let options = object(vec![
+            ("targetIds", Value::Array(vec![text_value(target)])),
+            ("deathIds", Value::Array(vec![text_value(target)])),
+            ("poisonId", text_value("3")),
+        ]);
+        let completed = complete_step(state, context, &key, &options)?;
+        // TS completeNightStep records the marked death and poison after the
+        // step (`sv.ts:1835`).
+        let outcome = super::super::outcomes::record_sv_outcome(state, context, &key, &options);
+        eprintln!("OUTCOME {:?}", outcome);
+        outcome.map_err(|problem| StepProblem::Rejected {
+            error_code: problem.error_code,
+            reason: problem.reason,
+        })?;
+        Ok(completed)
     }
 
     fn latest_death(state: &State, seat: &str) -> Value {
@@ -394,7 +400,7 @@ mod tests {
         );
         assert_eq!(
             poison_effects(&state),
-            [("1".to_string(), "3".to_string())],
+            [("2".to_string(), "3".to_string())],
             "the clockwise Townsfolk neighbour is poisoned"
         );
         assert!(super::poisoned(
@@ -445,20 +451,16 @@ mod tests {
 
         let step = complete(&mut state, &mut context, "2").unwrap();
 
+        // The information step keeps TS's default note; the poison and the
+        // retained death are the outcome (`sv.ts:1953`).
         assert_eq!(
             model::string(&step, "noteKey").and_then(|value| value.to_utf8().ok()),
-            Some(super::NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
-        let note = model::string(&step, "note")
-            .and_then(|value| value.to_utf8().ok())
-            .unwrap_or_default();
-        assert!(note.contains("Отравлен"), "{note}");
-        let vars = model::get(&step, "noteVars").expect("note variables");
-        assert_eq!(model::boolean(vars, "retained"), Some(true));
-        assert_eq!(
-            model::string(vars, "poisoned").and_then(|value| value.to_utf8().ok()),
-            Some("3".to_string())
-        );
+        assert_eq!(poison_effects(&state), [("2".to_string(), "3".to_string())]);
+        assert!(crate::tb::death::retains_ability(&latest_death(
+            &state, "2"
+        )));
     }
 
     #[test]
@@ -480,26 +482,27 @@ mod tests {
             .unwrap()
             .to_utf8()
             .unwrap();
-        let missing = complete_step(
+        complete_step(
             &mut state,
             &mut context,
             &key,
             &object(vec![("targetIds", Value::Array(vec![text_value("2")]))]),
-        );
-        match missing {
-            Err(StepProblem::Choice { choice, .. }) => {
-                let options = model::array(&choice, "options");
-                let ids: Vec<String> = options
-                    .iter()
-                    .filter_map(|value| match value {
-                        Value::String(text) => text.to_utf8().ok(),
-                        _ => None,
-                    })
-                    .collect();
-                assert_eq!(ids, ["3".to_string(), "5".to_string()]);
-            }
-            other => panic!("expected a poison choice, got {other:?}"),
-        }
+        )
+        .unwrap();
+        // The outcome validates the host's poison against the two Townsfolk
+        // neighbours (`sv.ts:1835`).
+        let rejected = super::super::outcomes::record_sv_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![
+                ("deathIds", Value::Array(vec![text_value("2")])),
+                ("poisonId", text_value("4")),
+            ]),
+        )
+        .unwrap_err();
+        assert_eq!(rejected.error_code, "error.56");
+        assert!(poison_effects(&state).is_empty());
 
         let (mut state, mut context) = vigormortis_night();
         let key = model::string(&vigormortis_step(&state), "key")
@@ -516,7 +519,17 @@ mod tests {
             ]),
         )
         .unwrap();
-        assert_eq!(poison_effects(&state), [("1".to_string(), "5".to_string())]);
+        super::super::outcomes::record_sv_outcome(
+            &mut state,
+            &mut context,
+            &key,
+            &object(vec![
+                ("deathIds", Value::Array(vec![text_value("2")])),
+                ("poisonId", text_value("5")),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(poison_effects(&state), [("2".to_string(), "5".to_string())]);
     }
 
     #[test]
@@ -531,6 +544,7 @@ mod tests {
 
         // The dead Witch becomes a Townsfolk: the poison ends (r3015).
         model::replace_role(&mut state, &id("2"), "oracle");
+        super::super::outcomes::reconcile_vigormortis_poison(&mut state);
 
         assert!(!super::poisoned(
             &state,
@@ -550,7 +564,7 @@ mod tests {
             .to_utf8()
             .unwrap();
         let command = Value::parse(&format!(
-            r#"{{"id":"vm-poison-1","type":"completeNightStep","rulesetVersion":"tb-bmr-snv-2026-12-02","payload":{{"key":"{key}","targetIds":["2"],"poisonId":"5"}}}}"#
+            r#"{{"id":"vm-poison-1","type":"completeNightStep","rulesetVersion":"tb-bmr-snv-2026-12-02","payload":{{"key":"{key}","targetIds":["2"],"deathIds":["2"],"poisonId":"5"}}}}"#
         ))
         .unwrap();
         let inputs = crate::command::Inputs::parse(
@@ -565,7 +579,7 @@ mod tests {
             Some("allowed".to_string()),
             "{outcome:?}"
         );
-        assert_eq!(poison_effects(&state), [("1".to_string(), "5".to_string())]);
+        assert_eq!(poison_effects(&state), [("2".to_string(), "5".to_string())]);
     }
 
     #[test]
@@ -576,7 +590,7 @@ mod tests {
             .to_utf8()
             .unwrap();
         let command = Value::parse(&format!(
-            r#"{{"id":"vm-poison-2","type":"completeNightStep","rulesetVersion":"tb-bmr-snv-2026-12-02","payload":{{"key":"{key}","targetIds":["2"],"poisonId":"4"}}}}"#
+            r#"{{"id":"vm-poison-2","type":"completeNightStep","rulesetVersion":"tb-bmr-snv-2026-12-02","payload":{{"key":"{key}","targetIds":["2"],"deathIds":["2"],"poisonId":"4"}}}}"#
         ))
         .unwrap();
         let inputs = crate::command::Inputs::parse(
@@ -599,19 +613,8 @@ mod tests {
         let (mut state, mut context) = vigormortis_night();
         context.ruleset =
             crate::rulesets::RulesetVersion::parse(crate::rulesets::STEP_CHOICE_LOG).unwrap();
-        let key = model::string(&vigormortis_step(&state), "key")
-            .unwrap()
-            .to_utf8()
-            .unwrap();
+        complete(&mut state, &mut context, "2").unwrap();
 
-        complete_step(
-            &mut state,
-            &mut context,
-            &key,
-            &object(vec![("targetIds", Value::Array(vec![text_value("2")]))]),
-        )
-        .unwrap();
-
-        assert_eq!(poison_effects(&state), [("1".to_string(), "3".to_string())]);
+        assert_eq!(poison_effects(&state), [("2".to_string(), "3".to_string())]);
     }
 }

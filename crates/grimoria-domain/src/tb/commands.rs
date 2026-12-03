@@ -1690,6 +1690,39 @@ fn apply_complete_night_step(
     );
     match super::night::complete_step(state, context, &key, &options) {
         Ok(step) => {
+            // TS completeNightStep records the BMR/S&V outcome from the same
+            // payload after the step itself resolves.
+            let death_ids = model::array(&options, "deathIds").to_vec();
+            let resurrect = model::get(&options, "resurrectId")
+                .cloned()
+                .filter(|value| !matches!(value, Value::Null));
+            if (!death_ids.is_empty() || resurrect.is_some())
+                && (model::boolean(&step, "sv").unwrap_or(false)
+                    || model::boolean(&step, "bmr").unwrap_or(false))
+            {
+                let outcome_options = model::object(vec![
+                    ("deathIds", Value::Array(death_ids)),
+                    (
+                        "poisonId",
+                        model::get(&options, "poisonId")
+                            .cloned()
+                            .unwrap_or(Value::Null),
+                    ),
+                    ("resurrectId", resurrect.clone().unwrap_or(Value::Null)),
+                ]);
+                let applied = if model::boolean(&step, "sv").unwrap_or(false) {
+                    super::outcomes::record_sv_outcome(state, context, &key, &outcome_options)
+                } else {
+                    super::outcomes::record_bmr_outcome(state, context, &key, &outcome_options)
+                };
+                if let Err(problem) = applied {
+                    return CommandOutcome::Rejected {
+                        reason: problem.reason,
+                        error_code: Some(problem.error_code),
+                        errors: Value::Null,
+                    };
+                }
+            }
             let attack = model::get(&step, "result").cloned();
             let mut fields = vec![("ok", Value::Bool(true)), ("step", step)];
             if let Some(result) = attack

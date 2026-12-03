@@ -219,8 +219,14 @@ export const MUTANTS: Mutant[] = [
     name: "surrogate name lost",
     test: "tb::night::tests::a_role_step_keeps_a_surrogate_name",
     file: "crates/grimoria-domain/src/tb/night.rs",
-    from: `        ("actorName", Value::String(actor_name)),`,
-    to: `        ("actorName", text_value("")),`,
+    from: `            ("kind", text_value("role")),
+            ("roleId", text_value(role_id)),
+            ("actorId", Value::String(actor.clone())),
+            ("actorName", Value::String(actor_name)),`,
+    to: `            ("kind", text_value("role")),
+            ("roleId", text_value(role_id)),
+            ("actorId", Value::String(actor.clone())),
+            ("actorName", text_value("")),`,
   },
   {
     name: "phase event renamed",
@@ -240,8 +246,10 @@ export const MUTANTS: Mutant[] = [
     name: "virgin trigger inverted",
     test: "tb::day::tests::a_virgin_executes_a_townsfolk_nominator",
     file: "crates/grimoria-domain/src/tb/day.rs",
-    from: `        && registered_team(state, nominator, registrations) == Some("good");`,
-    to: `        && registered_team(state, nominator, registrations) == Some("evil");`,
+    from: `        && registered_team(state, nominator, registrations) == Some("good")
+        && !crate::effects::is_impaired(state, nominee, crate::effects::state_at(state));`,
+    to: `        && registered_team(state, nominator, registrations) == Some("evil")
+        && !crate::effects::is_impaired(state, nominee, crate::effects::state_at(state));`,
   },
   {
     name: "dead vote token ignored",
@@ -275,11 +283,9 @@ export const MUTANTS: Mutant[] = [
   {
     name: "assassin bypass ignored",
     test: "script::tests::the_assassin_bypasses_protection_once",
-    file: "crates/grimoria-domain/src/tb/death.rs",
-    from: `    if !bypass {
-        if protection_for(state, target, state_at(state)).is_some() {`,
-    to: `    if true {
-        if protection_for(state, target, state_at(state)).is_some() {`,
+    file: "crates/grimoria-domain/src/tb/night.rs",
+    from: `                            model::set(death, "bypassProtection", Value::Bool(true));`,
+    to: `                            model::set(death, "bypassProtection", Value::Bool(false));`,
   },
   {
     name: "script patch discarded",

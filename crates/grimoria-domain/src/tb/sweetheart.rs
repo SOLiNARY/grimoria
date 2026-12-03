@@ -13,7 +13,7 @@ use grimoria_wire::{Value, Wtf16};
 use crate::effects;
 use crate::state::State;
 
-use super::model;
+use super::model::{self, object, text_value};
 
 pub const ROLE: &str = "sweetheart";
 
@@ -23,12 +23,30 @@ pub fn mark_drunk(state: &mut State, source: &Wtf16, target: &Wtf16) -> Value {
     let mut effect = effects::add_player_effect(state, "drunk", source, target, at, None);
     model::set(&mut effect, "onDeath", Value::Bool(true));
     let id = model::string(&effect, "id").unwrap_or_default();
+    // TS names the Sweetheart effect after the role and the target
+    // (`sv.ts`/role module) and marks the start cause.
+    let fixed_id = format!("eff-sweetheart-{}", target.to_utf8().unwrap_or_default());
+    let start = object(vec![
+        (
+            "phase",
+            text_value(match at.phase {
+                crate::effects::AtPhase::Night => "night",
+                crate::effects::AtPhase::Day => "day",
+            }),
+        ),
+        ("number", Value::Number(f64::from(at.number))),
+        ("cause", text_value("ability")),
+    ]);
+    model::set(&mut effect, "id", text_value(&fixed_id));
+    model::set(&mut effect, "start", start.clone());
     model::with_state_object(state, |root| {
         if let Some(Value::Array(effects)) = model::field_mut(root, "effects")
             && let Some(stored) = effects
                 .iter_mut()
                 .find(|stored| model::string(stored, "id").as_ref() == Some(&id))
         {
+            model::set(stored, "id", text_value(&fixed_id));
+            model::set(stored, "start", start);
             model::set(stored, "onDeath", Value::Bool(true));
         }
     });
@@ -108,7 +126,10 @@ mod tests {
             model::string(&step, "targetMode").and_then(|value| value.to_utf8().ok()),
             Some("one-any".to_string())
         );
-        assert!(model::boolean(&step, "deadTonight").unwrap_or(false));
+        assert!(
+            !model::boolean(&step, "deadTonight").unwrap_or(false),
+            "TS adds no deadTonight to the Sweetheart choice"
+        );
     }
 
     #[test]

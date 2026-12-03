@@ -550,8 +550,8 @@ pub fn describe_value(state: &State, given: &Value) -> String {
         }
         Some("number") => model::number(given, "value").unwrap_or(0.0).to_string(),
         Some("yes-no") => match model::get(given, "value") {
-            Some(Value::Bool(true)) => "Да".to_string(),
-            _ => "Нет".to_string(),
+            Some(Value::Bool(true)) => "да".to_string(),
+            _ => "нет".to_string(),
         },
         Some("character") => model::string(given, "roleId")
             .and_then(|value| value.to_utf8().ok())

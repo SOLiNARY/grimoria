@@ -60,28 +60,29 @@ pub fn record(state: &mut State, actor: &Wtf16, target: &Wtf16) {
 /// Keeps the chosen Demon from waking tonight and names the Exorcist on the
 /// Demon's queued step. The step is not closed: `complete_step` refuses it,
 /// and the host closes the night through the blocked-step skip.
-pub fn block(state: &mut State, exorcist: &Wtf16, demon: &Wtf16) {
-    super::night::block_step(state, demon);
+pub fn block(
+    state: &mut State,
+    exorcist: &Wtf16,
+    demon: &Wtf16,
+    context: &mut crate::kernel::ExecutionContext,
+) {
+    let role = model::player_role(state, demon);
     let step = super::night::night_queue(state).into_iter().find(|step| {
-        model::string(step, "actorId").as_ref() == Some(demon)
-            && model::string_eq(step, "kind", "role")
+        model::string_eq(step, "kind", "role")
+            && role
+                .as_ref()
+                .is_some_and(|role| model::string_eq(step, "roleId", role))
             && !model::boolean(step, "done").unwrap_or(false)
     });
-    let Some(step) = step else {
-        return;
-    };
-    let Some(key) = model::string(&step, "key").and_then(|key| key.to_utf8().ok()) else {
-        return;
-    };
-    let name = model::name_of(state, exorcist);
-    super::night::update_step_fields(
-        state,
-        &key,
-        vec![
+    if let Some(step) = step
+        && let Some(key) = model::string(&step, "key").and_then(|key| key.to_utf8().ok())
+    {
+        let name = model::name_of(state, exorcist);
+        let mut fields = vec![
             (
                 "note",
                 text_value(&format!(
-                    "Демон узнаёт Экзорциста ({name}) и не просыпается этой ночью."
+                    "Экзорцист ({name}) выбрал Демона. Демон узнаёт Экзорциста и не просыпается."
                 )),
             ),
             ("noteKey", text_value(BLOCKED_NOTE_KEY)),
@@ -92,15 +93,51 @@ pub fn block(state: &mut State, exorcist: &Wtf16, demon: &Wtf16) {
                     Value::String(model::name_value(state, exorcist)),
                 )]),
             ),
-        ],
+        ];
+        if role.as_deref() == Some("shabaloth") {
+            fields.push(("canKill", Value::Bool(false)));
+            fields.push(("canResurrect", Value::Bool(true)));
+            fields.push(("blocked", Value::Bool(true)));
+            fields.push(("targetMode", text_value("none")));
+            fields.push(("minTargets", Value::Number(0.0)));
+            fields.push(("maxTargets", Value::Number(0.0)));
+        } else {
+            fields.push(("done", Value::Bool(true)));
+            fields.push(("skipped", Value::Bool(true)));
+        }
+        super::night::update_step_fields(state, &key, fields);
+    }
+    let phase = format!("Ночь {}", model::night_number(state).max(1));
+    let count = model::log_count(state);
+    model::add_log(
+        state,
+        object(vec![
+            (
+                "id",
+                text_value(&format!("log-{}-{}", count + 1, context.next_id_suffix(5))),
+            ),
+            ("at", Value::String(context.at.clone())),
+            ("phase", text_value(&phase)),
+            ("kind", text_value("night")),
+            ("title", text_value("Экзорцист выбрал Демона")),
+            (
+                "detail",
+                text_value(&format!(
+                    "{} узнаёт Экзорциста и не действует этой ночью.",
+                    model::name_of(state, demon)
+                )),
+            ),
+            ("playerId", Value::Null),
+            ("secret", Value::Bool(true)),
+        ]),
     );
 }
 
 /// The note the host reads on the Exorcist's own step.
 pub fn note(
-    state: &State,
-    actor: &Wtf16,
-    target: Option<&Wtf16>,
+    _state: &State,
+    _actor: &Wtf16,
+    _target: Option<&Wtf16>,
     impaired: bool,
 ) -> (Option<&'static str>, String, Value) {
     if impaired {
@@ -110,20 +147,11 @@ pub fn note(
             Value::Null,
         );
     }
-    if target.is_some_and(|target| is_demon(state, target)) {
-        let name = model::name_of(state, actor);
-        return (
-            Some(BLOCKED_NOTE_KEY),
-            format!("Демон узнаёт Экзорциста ({name}) и не просыпается этой ночью."),
-            object(vec![(
-                "name",
-                Value::String(model::name_value(state, actor)),
-            )]),
-        );
-    }
+    // The Exorcist's own step keeps the default finished note; the block note
+    // belongs to the Demon's queued step (TS rol.ts block-demon effect).
     (
-        Some("note.bmr.exorcistMiss"),
-        "Цель не Демон: способность не сработала.".to_string(),
+        Some("note.finished"),
+        "Шаг выполнен.".to_string(),
         Value::Null,
     )
 }
@@ -195,15 +223,14 @@ mod tests {
         let (mut state, mut context) = exorcist_night(2);
         choose(&mut state, &mut context, "exorcist", "2");
 
-        let blocked = model::get(state.value(), "night")
-            .map(|night| model::string_ids(model::array(night, "blocked")))
-            .unwrap_or_default();
-        assert!(blocked.contains(&Wtf16::from_utf8("2")));
-
         let demon = step_for(&state, "imp");
         assert!(
-            !model::boolean(&demon, "done").unwrap_or(false),
-            "the Demon step stays queued"
+            model::boolean(&demon, "done").unwrap_or(false),
+            "the blocked Demon step is closed"
+        );
+        assert!(
+            model::boolean(&demon, "skipped").unwrap_or(false),
+            "the blocked Demon step is skipped"
         );
         assert_eq!(
             model::string(&demon, "noteKey").and_then(|key| key.to_utf8().ok()),
@@ -217,7 +244,7 @@ mod tests {
         assert_eq!(
             model::string(&implemented_exorcist_step(&state), "noteKey")
                 .and_then(|key| key.to_utf8().ok()),
-            Some(BLOCKED_NOTE_KEY.to_string())
+            Some("note.finished".to_string())
         );
     }
 
@@ -240,10 +267,10 @@ mod tests {
             Value::Array(vec![Value::String(Wtf16::from_utf8("3"))]),
         )]);
         match complete_step(&mut state, &mut context, &key, &options) {
-            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.52"),
+            Err(StepProblem::Rejected { error_code, .. }) => assert_eq!(error_code, "error.46"),
             other => panic!("a blocked step completed: {other:?}"),
         }
-        assert!(!model::boolean(&step_for(&state, "imp"), "done").unwrap_or(false));
+        assert!(model::boolean(&step_for(&state, "imp"), "done").unwrap_or(false));
         assert!(model::is_alive(&state, &Wtf16::from_utf8("3")));
     }
 
@@ -288,7 +315,7 @@ mod tests {
         assert_eq!(
             model::string(&implemented_exorcist_step(&state), "noteKey")
                 .and_then(|key| key.to_utf8().ok()),
-            Some("note.bmr.exorcistMiss".to_string())
+            Some("note.finished".to_string())
         );
         let completed = target_step(&mut state, &mut context, "3").expect("the Demon wakes");
         assert!(model::boolean(&completed, "done").unwrap_or(false));

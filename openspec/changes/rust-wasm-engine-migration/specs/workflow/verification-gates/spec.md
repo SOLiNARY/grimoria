@@ -139,6 +139,26 @@ SHALL record environment and iterations; budgets SHALL be expressed in ADR 0006.
 - **WHEN** the harness measures `JSON.stringify` and its round trip
 - **THEN** those values are separate from command latency
 
+### Requirement: Generated-stream and rollback parity are proven
+
+A committed generator SHALL compare the full result and state of the TypeScript
+and Rust engines over at least 10,000 generated steps and SHALL fail on any
+divergence, with identifiers and digests only in diagnostics. A rollback drill
+SHALL move a `pg.game.v4` save between the engines at checkpoints and SHALL
+prove both mixed continuations equal a single-engine baseline byte-for-byte.
+
+**Source**: Issue #535
+**Tests**: `scripts/generated-conformance.test.ts`, `scripts/rollback-drill.test.ts`
+
+#### Scenario: Generated divergence
+
+- **WHEN** a generated step's result or state differs
+- **THEN** the gate stops at that step and reports identifiers and digests only
+
+#### Scenario: Save crossing
+
+- **WHEN** a save is exported by one engine and imported by the other mid-game
+- **THEN** the following steps, journal and replay match the single-engine run
 ### Requirement: The setup and catalog surface is parity-tested
 
 The script predicates, bag, bluff and swap helpers, presets, support entries,
