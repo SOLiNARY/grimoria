@@ -596,29 +596,7 @@ fn write_value(output: &mut String, value: &Value, canonical: bool) {
             }
             output.push(']');
         }
-        Value::Object(entries) => {
-            output.push('{');
-            if canonical {
-                let mut ordered: Vec<&(Wtf16, Value)> = entries.iter().collect();
-                ordered.sort_by(|left, right| left.0.cmp(&right.0));
-                write_entries(output, ordered.into_iter(), canonical);
-            } else {
-                let mut ordered: Vec<&(Wtf16, Value)> = Vec::with_capacity(entries.len());
-                let mut indices: Vec<(u32, &(Wtf16, Value))> = entries
-                    .iter()
-                    .filter_map(|entry| array_index(&entry.0).map(|index| (index, entry)))
-                    .collect();
-                indices.sort_by_key(|(index, _)| *index);
-                ordered.extend(indices.into_iter().map(|(_, entry)| entry));
-                ordered.extend(
-                    entries
-                        .iter()
-                        .filter(|entry| array_index(&entry.0).is_none()),
-                );
-                write_entries(output, ordered.into_iter(), canonical);
-            }
-            output.push('}');
-        }
+        Value::Object(entries) => write_object(output, entries, canonical),
     }
 }
 
@@ -635,6 +613,78 @@ fn write_entries<'a>(
         output.push(':');
         write_value(output, value, canonical);
     }
+}
+
+fn write_object(output: &mut String, entries: &[(Wtf16, Value)], canonical: bool) {
+    if canonical {
+        output.push('{');
+        let mut ordered: Vec<&(Wtf16, Value)> = entries.iter().collect();
+        ordered.sort_by(|left, right| left.0.cmp(&right.0));
+        write_entries(output, ordered.into_iter(), canonical);
+        output.push('}');
+    } else {
+        write_json_object_with(output, entries, |output, _, value| {
+            write_value(output, value, false);
+        });
+    }
+}
+
+/// Writes one value in wire order into an existing buffer.
+pub fn write_json_value(output: &mut String, value: &Value) {
+    write_value(output, value, false);
+}
+
+/// Writes one string with the wire escaping into an existing buffer.
+pub fn write_json_string(output: &mut String, text: &Wtf16) {
+    write_string(output, text);
+}
+
+/// Writes object entries in wire order, letting the caller write each value.
+///
+/// The callback keeps large borrowed ledgers out of a cloned [`Value`] tree.
+pub fn write_json_object_with(
+    output: &mut String,
+    entries: &[(Wtf16, Value)],
+    mut write_field: impl FnMut(&mut String, &Wtf16, &Value),
+) {
+    output.push('{');
+    let mut indices: Vec<(u32, &(Wtf16, Value))> = entries
+        .iter()
+        .filter_map(|entry| array_index(&entry.0).map(|index| (index, entry)))
+        .collect();
+    if indices.is_empty() {
+        for (position, (key, value)) in entries.iter().enumerate() {
+            if position > 0 {
+                output.push(',');
+            }
+            write_string(output, key);
+            output.push(':');
+            write_field(output, key, value);
+        }
+    } else {
+        indices.sort_by_key(|(index, _)| *index);
+        for (position, (_, (key, value))) in indices.iter().enumerate() {
+            if position > 0 {
+                output.push(',');
+            }
+            write_string(output, key);
+            output.push(':');
+            write_field(output, key, value);
+        }
+        for (offset, (key, value)) in entries
+            .iter()
+            .filter(|entry| array_index(&entry.0).is_none())
+            .enumerate()
+        {
+            if indices.len() + offset > 0 {
+                output.push(',');
+            }
+            write_string(output, key);
+            output.push(':');
+            write_field(output, key, value);
+        }
+    }
+    output.push('}');
 }
 
 fn write_value_legacy(output: &mut String, value: &Value) {
@@ -693,14 +743,19 @@ fn write_value_legacy(output: &mut String, value: &Value) {
 
 /// ECMAScript array-index key: canonical decimal 0..=2^32-2.
 fn array_index(key: &Wtf16) -> Option<u32> {
-    let text = key.to_utf8().ok()?;
-    if text.is_empty()
-        || (text.len() > 1 && text.starts_with('0'))
-        || !text.bytes().all(|byte| byte.is_ascii_digit())
-    {
+    let units = key.as_code_units();
+    if units.is_empty() || (units.len() > 1 && units[0] == b'0' as u16) {
         return None;
     }
-    let value = text.parse::<u64>().ok()?;
+    let mut value: u64 = 0;
+    for unit in units {
+        if !(b'0' as u16..=b'9' as u16).contains(unit) {
+            return None;
+        }
+        value = value
+            .checked_mul(10)?
+            .checked_add(u64::from(*unit - b'0' as u16))?;
+    }
     (value <= 4_294_967_294).then_some(value as u32)
 }
 

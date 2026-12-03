@@ -8,7 +8,10 @@ pub mod json;
 pub mod wtf16;
 
 pub use dto::{Operation, OperationStatus, Request, Response, WIRE_VERSION};
-pub use json::{CONTRACT_VIOLATION_CODE, Limits, Value, ValueShape, WireError};
+pub use json::{
+    CONTRACT_VIOLATION_CODE, Limits, Value, ValueShape, WireError, write_json_object_with,
+    write_json_string, write_json_value,
+};
 pub use wtf16::{LoneSurrogate, Wtf16};
 
 /// Version of the comparison-only canonical byte encoding.

@@ -198,7 +198,7 @@ pub fn import_save_state(save_json: &str, at: &str) -> String {
 #[wasm_bindgen]
 pub fn handle_import_save(version: u32, save_json: &str, at: &str) -> String {
     match grimoria_domain::save::import_save_text(save_json, &Wtf16::from_utf8(at)) {
-        Ok(state) => HANDLES.with(|table| table.borrow_mut().open(version, &state.to_json())),
+        Ok(state) => HANDLES.with(|table| table.borrow_mut().open_state(version, state)),
         Err(error) => error.to_value().to_wire(),
     }
 }
@@ -208,28 +208,7 @@ fn parse_state(state_json: &str) -> Result<grimoria_domain::State, String> {
 }
 
 fn state_for_handle(version: u32, handle: u64) -> Result<grimoria_domain::State, String> {
-    let exported = HANDLES.with(|table| table.borrow().export(version, handle));
-    let value = Value::parse(&exported).map_err(|error| error.to_failure_json())?;
-    let Value::Object(fields) = &value else {
-        return Err(exported);
-    };
-    if !matches!(
-        fields
-            .iter()
-            .find(|(field, _)| field.to_utf8().as_deref() == Ok("ok"))
-            .map(|(_, value)| value),
-        Some(Value::Bool(true))
-    ) {
-        return Err(exported);
-    }
-    let Some(state) = fields
-        .iter()
-        .find(|(field, _)| field.to_utf8().as_deref() == Ok("state"))
-        .map(|(_, value)| value)
-    else {
-        return Err(exported);
-    };
-    parse_state(&state.to_wire())
+    HANDLES.with(|table| table.borrow().state(version, handle))
 }
 
 /// Parses and re-serializes a request in wire order.

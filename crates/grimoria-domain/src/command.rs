@@ -1146,27 +1146,44 @@ impl ReplayLedger {
     }
 
     /// Splits a full state into the lean draft and the ledger, preserving the
-    /// applied ledger and journal entries.
-    pub(crate) fn for_open(state: &State) -> (State, Self) {
-        let applied = match state.get("applied") {
-            Some(value @ Value::Object(_)) => value.clone(),
-            _ => object(Vec::new()),
+    /// applied ledger and journal entries. The state is consumed, so opening a
+    /// handle copies neither the applied ledger nor the journal.
+    pub(crate) fn for_open(mut state: State) -> (State, Self) {
+        let applied = match state.get_mut("applied") {
+            Some(value @ Value::Object(_)) => std::mem::replace(value, Value::Object(Vec::new())),
+            _ => {
+                state.set("applied", Value::Object(Vec::new()));
+                Value::Object(Vec::new())
+            }
         };
-        let journal = match state.get("journal") {
-            Some(value @ Value::Object(_)) => value.clone(),
-            _ => object(vec![
+        let empty_journal = || {
+            object(vec![
                 ("base", Value::Null),
                 ("entries", Value::Array(Vec::new())),
-            ]),
+            ])
         };
-        let journal_fields = entries(&journal).unwrap_or(&[]);
-        let entries_list = match field(journal_fields, "entries") {
-            Some(Value::Array(list)) => list.clone(),
-            _ => Vec::new(),
+        let journal = match state.get_mut("journal") {
+            Some(value @ Value::Object(_)) => std::mem::replace(value, empty_journal()),
+            _ => {
+                state.set("journal", empty_journal());
+                empty_journal()
+            }
         };
-        let base = field(journal_fields, "base")
-            .cloned()
-            .unwrap_or(Value::Null);
+        let mut entries_list = Vec::new();
+        let mut base = Value::Null;
+        if let Value::Object(fields) = journal {
+            for (name, slot) in fields {
+                match name.to_utf8().as_deref() {
+                    Ok("entries") => {
+                        if let Value::Array(list) = slot {
+                            entries_list = list;
+                        }
+                    }
+                    Ok("base") => base = slot,
+                    _ => {}
+                }
+            }
+        }
         let mut ledger = Self::new(applied, base);
         ledger.entries = entries_list;
         ledger.recompute_entries();
@@ -1176,16 +1193,7 @@ impl ReplayLedger {
                 ledger.journal_index.insert(id, index);
             }
         }
-        let mut lean = state.clone();
-        lean.set("applied", Value::Object(Vec::new()));
-        lean.set(
-            "journal",
-            object(vec![
-                ("base", Value::Null),
-                ("entries", Value::Array(Vec::new())),
-            ]),
-        );
-        (lean, ledger)
+        (state, ledger)
     }
 
     fn push_applied(&mut self, id: Wtf16, entry: Value) -> AppliedUndo {
@@ -1403,6 +1411,38 @@ impl ReplayLedger {
             ("base", self.base.clone()),
             ("entries", Value::Array(self.entries.clone())),
         ])
+    }
+
+    fn write_applied(&self, output: &mut String) {
+        grimoria_wire::write_json_object_with(output, &self.applied, |output, _, value| {
+            grimoria_wire::write_json_value(output, value);
+        });
+    }
+
+    fn write_journal(&self, output: &mut String) {
+        output.push_str("{\"base\":");
+        grimoria_wire::write_json_value(output, &self.base);
+        output.push_str(",\"entries\":[");
+        for (index, entry) in self.entries.iter().enumerate() {
+            if index > 0 {
+                output.push(',');
+            }
+            grimoria_wire::write_json_value(output, entry);
+        }
+        output.push_str("]}");
+    }
+
+    /// Serializes the assembled state without cloning the lean value, the
+    /// applied ledger or the journal.
+    fn write_state(&self, lean: &State, output: &mut String) {
+        let fields = entries(lean.value()).unwrap_or(&[]);
+        grimoria_wire::write_json_object_with(output, fields, |output, name, value| {
+            match name.to_utf8().as_deref() {
+                Ok("applied") => self.write_applied(output),
+                Ok("journal") => self.write_journal(output),
+                _ => grimoria_wire::write_json_value(output, value),
+            }
+        });
     }
 
     fn assemble(&self, lean: &State) -> State {
@@ -3353,6 +3393,8 @@ pub use grimoria_wire::HANDLE_VERSION;
 /// One open session: the lean gameplay state plus its ledger.
 pub struct HandleSlot {
     lean: State,
+    /// Set only when the lean state plus ledger cannot reproduce the exact
+    /// imported bytes (absent or non-object containers, extra journal fields).
     original: Option<State>,
     lean_len: usize,
     ledger: ReplayLedger,
@@ -3365,6 +3407,20 @@ enum Validation {
     Ok,
     Unsupported(Vec<Wtf16>),
     Cyclic(Vec<Wtf16>),
+}
+
+fn state_containers_are_exact(state: &State) -> bool {
+    let applied = matches!(state.get("applied"), Some(Value::Object(_)));
+    let journal = match state.get("journal") {
+        Some(Value::Object(fields)) => {
+            fields.len() == 2
+                && fields[0].0.to_utf8().as_deref() == Ok("base")
+                && fields[1].0.to_utf8().as_deref() == Ok("entries")
+                && matches!(fields[1].1, Value::Array(_))
+        }
+        _ => false,
+    };
+    applied && journal
 }
 
 fn validation_for(slot: &mut HandleSlot) -> Validation {
@@ -3610,12 +3666,24 @@ impl HandleTable {
                 return handle_failure(category, &error.to_string());
             }
         };
+        self.open_state(version, state)
+    }
+
+    /// Opens a handle from a state that was already parsed and validated.
+    pub fn open_state(&mut self, version: u32, state: State) -> String {
+        if version != HANDLE_VERSION {
+            return handle_failure("handle-version", "Unsupported handle version.");
+        }
         if state.to_json().len() > MAX_FINAL_STATE_BYTES {
             return handle_failure("handle-limit", "State exceeds the accepted limit.");
         }
-        let (lean, ledger) = ReplayLedger::for_open(&state);
+        let original = if state_containers_are_exact(&state) {
+            None
+        } else {
+            Some(state.clone())
+        };
+        let (lean, ledger) = ReplayLedger::for_open(state);
         let lean_len = lean.to_json().len();
-        let original = Some(state.clone());
         self.next += 1;
         let handle = self.next;
         self.slots.insert(
@@ -3643,14 +3711,38 @@ impl HandleTable {
         let Some(slot) = self.slots.get(&handle) else {
             return handle_failure("handle-unknown", "Unknown handle.");
         };
-        let state = match &slot.original {
+        if let Some(original) = &slot.original {
+            return bounded_value(&object(vec![
+                ("ok", Value::Bool(true)),
+                ("state", original.to_value()),
+            ]));
+        }
+        let mut json =
+            String::with_capacity(slot.ledger.composed_len_from_lean(slot.lean_len) + 32);
+        json.push_str("{\"ok\":true,\"state\":");
+        slot.ledger.write_state(&slot.lean, &mut json);
+        json.push('}');
+        if json.len() > MAX_RESPONSE_BYTES {
+            return handle_failure("handle-limit", "Response violates the accepted limits.");
+        }
+        json
+    }
+
+    /// Returns the assembled state without a JSON round-trip.
+    pub fn state(&self, version: u32, handle: u64) -> Result<State, String> {
+        if version != HANDLE_VERSION {
+            return Err(handle_failure(
+                "handle-version",
+                "Unsupported handle version.",
+            ));
+        }
+        let Some(slot) = self.slots.get(&handle) else {
+            return Err(handle_failure("handle-unknown", "Unknown handle."));
+        };
+        Ok(match &slot.original {
             Some(original) => original.clone(),
             None => slot.ledger.assemble(&slot.lean),
-        };
-        bounded_value(&object(vec![
-            ("ok", Value::Bool(true)),
-            ("state", state.to_value()),
-        ]))
+        })
     }
 
     pub fn close(&mut self, version: u32, handle: u64) -> String {
@@ -5284,7 +5376,7 @@ mod tests {
                     state.remove("notes");
                 }
             }
-            let (lean, _ledger) = ReplayLedger::for_open(&state);
+            let (lean, _ledger) = ReplayLedger::for_open(state);
             let lean_len = lean.to_json().len();
             let command = object(vec![
                 ("id", string("len")),
@@ -5307,7 +5399,7 @@ mod tests {
         use crate::tb::setup::tests_support::game;
 
         let base = game(5, &["washerwoman", "soldier", "virgin", "poisoner", "imp"]);
-        let (lean, ledger) = ReplayLedger::for_open(&base);
+        let (lean, ledger) = ReplayLedger::for_open(base);
         let mut slot = HandleSlot {
             lean,
             original: None,
@@ -5400,6 +5492,107 @@ mod tests {
         let exported = Value::parse(&table.export(HANDLE_VERSION, handle)).unwrap();
         let state = field(entries(&exported).unwrap(), "state").unwrap();
         assert_eq!(state.to_wire(), bare.to_value().to_wire());
+    }
+
+    #[test]
+    fn handle_per_entry_replay_matches_the_stateless_ledger() {
+        let raw = include_str!("../../../src/core/engine/fixtures/legacy-setup-zero-game.json");
+        let fixture = State::parse(raw).unwrap();
+        let journal = fixture.get("journal").unwrap().clone();
+        let journal_fields = entries(&journal).unwrap();
+        let base = field(journal_fields, "base").unwrap().clone();
+        let list = match field(journal_fields, "entries") {
+            Some(Value::Array(list)) => list.clone(),
+            other => panic!("missing journal entries: {other:?}"),
+        };
+
+        let mut stateless = fixture.clone();
+        let replayed = replay(&mut stateless);
+        assert_eq!(
+            result_field_bool(&replayed, "ok"),
+            Some(true),
+            "{}",
+            replayed.to_wire()
+        );
+
+        let mut table = HandleTable::new();
+        let opened = Value::parse(&table.open(HANDLE_VERSION, &base.to_wire())).unwrap();
+        let handle = match field(entries(&opened).unwrap(), "handle") {
+            Some(Value::Number(value)) => *value as u64,
+            other => panic!("missing handle: {other:?}"),
+        };
+        for entry in list.iter() {
+            let fields = entries(entry).unwrap();
+            let id = text(field(fields, "id")).unwrap_or_default();
+            let command = object(vec![
+                ("id", field(fields, "id").cloned().unwrap_or(Value::Null)),
+                (
+                    "type",
+                    field(fields, "type").cloned().unwrap_or(Value::Null),
+                ),
+                (
+                    "payload",
+                    field(fields, "payload").cloned().unwrap_or(Value::Null),
+                ),
+                ("at", field(fields, "at").cloned().unwrap_or(Value::Null)),
+                (
+                    "rulesetVersion",
+                    field(fields, "rulesetVersion")
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                ),
+            ]);
+            let inputs = object(vec![
+                (
+                    "timestamp",
+                    field(fields, "at").cloned().unwrap_or(Value::Null),
+                ),
+                ("seed", Value::String(Wtf16::from_utf8("bench"))),
+                ("id", Value::String(id)),
+            ]);
+            let response = Value::parse(&table.apply(
+                HANDLE_VERSION,
+                handle,
+                &command.to_wire(),
+                &inputs.to_wire(),
+            ))
+            .unwrap();
+            let result = field(entries(&response).unwrap(), "result").unwrap();
+            assert_eq!(
+                text(field(entries(result).unwrap(), "status"))
+                    .and_then(|value| value.to_utf8().ok())
+                    .as_deref(),
+                Some("allowed"),
+                "{}",
+                response.to_wire()
+            );
+        }
+
+        let exported = Value::parse(&table.export(HANDLE_VERSION, handle)).unwrap();
+        let handle_state = field(entries(&exported).unwrap(), "state").unwrap();
+        assert_eq!(
+            handle_state.to_canonical(),
+            stateless.to_value().to_canonical(),
+            "handle replay state"
+        );
+        let applied = field(entries(handle_state).unwrap_or(&[]), "applied")
+            .and_then(entries)
+            .unwrap_or(&[]);
+        assert_eq!(
+            field(entries(handle_state).unwrap_or(&[]), "log"),
+            fixture.get("log"),
+            "handle replay log"
+        );
+        assert_eq!(applied.len(), 18, "handle replay ledger");
+        for (id, record) in applied {
+            let fields = entries(record).unwrap_or(&[]);
+            assert_eq!(
+                field(fields, "followUp"),
+                Some(&Value::Null),
+                "{}",
+                id.to_utf8().unwrap_or_default()
+            );
+        }
     }
 
     #[test]

@@ -287,3 +287,23 @@ scope-bound cache, reply with success or failure, and never cache a mismatch.
 - **WHEN** a selected engine was cached and the network is unavailable
 - **THEN** `/engine/` requests are served from the engine cache and the load
   succeeds; a missing or corrupt cached asset fails explicitly with no fallback
+
+### Requirement: Handle sessions preserve replay and export invariants
+
+A handle session SHALL export a state byte-identical to the stateless path, and
+per-entry handle replay SHALL produce the same applied ledger, journal and state
+as the stateless replay, including `followUp`. Removing redundant per-handle
+state copies SHALL keep the exported bytes exact.
+
+**Source**: Issue #535
+**Tests**: `crates/grimoria-domain/src/command.rs` (handle replay test), `benchmarks/engine-migration/adr-handle.ts`, `src/application/engine/wasm-port.test.ts`
+
+#### Scenario: Replay parity
+
+- **WHEN** an 18-entry legacy journal is replayed entry by entry on one handle
+- **THEN** its state, journal, log and every applied `followUp` equal the stateless replay
+
+#### Scenario: Export after memory reduction
+
+- **WHEN** a state is opened without a preserved original copy
+- **THEN** `handle_export` returns the exact imported bytes

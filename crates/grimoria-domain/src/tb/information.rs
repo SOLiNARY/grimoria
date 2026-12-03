@@ -531,7 +531,8 @@ pub fn describe_value(state: &State, given: &Value) -> String {
     {
         Some("one-of-two") => {
             if matches!(model::get(given, "zero"), Some(Value::Bool(true))) {
-                return "В игре нет Изгоев.".to_string();
+                // TS describeGiven records the host's literal answer, "0".
+                return "0".to_string();
             }
             let names: Vec<String> = model::array(given, "pair")
                 .iter()

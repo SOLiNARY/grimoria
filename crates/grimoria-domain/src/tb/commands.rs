@@ -89,7 +89,7 @@ fn validate_claim_seat(payload: &Value) -> Result<(), PrepareFailure> {
 fn apply_claim_seat(
     state: &mut State,
     payload: &Value,
-    _context: &mut ExecutionContext,
+    context: &mut ExecutionContext,
 ) -> CommandOutcome {
     let fields = entries(payload).unwrap_or(&[]);
     let id = text(field(fields, "playerId")).unwrap_or_default();
@@ -100,10 +100,27 @@ fn apply_claim_seat(
         return reject_with_code("error.1", "Игрок не найден.");
     }
     match setup::claim_seat(state, &id, &name) {
-        Ok(()) => CommandOutcome::Allowed {
-            result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: Value::Null,
-        },
+        Ok(()) => {
+            if let Some(player) = model::player(state, &id) {
+                let seat = model::number(player, "seat").unwrap_or(0.0) as u32;
+                let detail = model::string(player, "name")
+                    .and_then(|value| value.to_utf8().ok())
+                    .unwrap_or_default();
+                setup::add_setup_log(
+                    state,
+                    context,
+                    "deal",
+                    &format!("Место {seat} занято"),
+                    &detail,
+                    Some(&id),
+                    true,
+                );
+            }
+            CommandOutcome::Allowed {
+                result: object(vec![("ok", Value::Bool(true))]),
+                follow_up: Value::Null,
+            }
+        }
         Err(code) => {
             let reason = match code {
                 "error.48" => "Роль ещё не раздана.",
@@ -248,7 +265,7 @@ fn apply_start_night(
     match super::night::start_night(state, context) {
         Ok(()) => CommandOutcome::Allowed {
             result: object(vec![("ok", Value::Bool(true))]),
-            follow_up: super::night::current_step(state).unwrap_or(Value::Null),
+            follow_up: Value::Null,
         },
         Err(reason) => CommandOutcome::Rejected {
             reason,
