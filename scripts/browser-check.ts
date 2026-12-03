@@ -14,7 +14,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
 import { applyCommand } from "../src/core/engine/index.ts";
-import type { ParityStream } from "../src/entry/engine-parity.ts";
+import type { ParityStream } from "../src/test-support/engine-parity.ts";
 import { buildEngineAsset } from "./build-engine-asset.ts";
 import {
   INPUT_SEED,

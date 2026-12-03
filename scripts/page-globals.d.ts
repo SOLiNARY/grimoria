@@ -18,7 +18,7 @@ declare global {
       store: typeof store;
       rules: typeof rules;
       probe: typeof import("../src/ui/test-probe.tsx");
-      parity: typeof import("../src/entry/engine-parity.ts");
+      parity: typeof import("../src/test-support/engine-parity.ts");
     }>;
     __dialogProbe?: () => void;
     __pgSetItem?: typeof Storage.prototype.setItem;

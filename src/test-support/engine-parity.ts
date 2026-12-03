@@ -7,7 +7,7 @@ import { applyCommand } from "../core/engine/index.ts";
 import type { Command, GameState } from "../core/model/types.ts";
 import type { EngineSession } from "../application/engine/session.ts";
 import { createSession } from "../application/engine/session.ts";
-import { loadEngineInBrowser } from "./engine-asset.ts";
+import { loadEngineInBrowser } from "../entry/engine-asset.ts";
 
 export interface ParityStep {
   command: Command;

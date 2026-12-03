@@ -10084,6 +10084,11 @@
       "name": "drunk-slayer"
     },
     {
+      "key": "scripts/browser-check.ts::engine-parity",
+      "file": "scripts/browser-check.ts",
+      "name": "engine-parity"
+    },
+    {
       "key": "scripts/browser-check.ts::evil-twin-introduction",
       "file": "scripts/browser-check.ts",
       "name": "evil-twin-introduction"

@@ -55,7 +55,7 @@ TypeScript-only page SHALL request no engine asset. The parity module SHALL not
 be part of the production entry graph.
 
 **Source**: Issue #535
-**Tests**: `scripts/browser-check.ts`, `src/entry/engine-parity.ts`
+**Tests**: `scripts/browser-check.ts`, `src/test-support/engine-parity.ts`
 
 #### Scenario: Engine parity
 
