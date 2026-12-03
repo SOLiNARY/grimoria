@@ -1937,6 +1937,46 @@
       "name": "wireVersion and handleVersion report the loaded module values"
     },
     {
+      "key": "src/application/engine/wasm-port.test.ts::apply closes the handle when the exported state is malformed",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "apply closes the handle when the exported state is malformed"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::apply maps a malformed response and still closes the handle",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "apply maps a malformed response and still closes the handle"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::apply opens a handle, applies, exports the state and closes",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "apply opens a handle, applies, exports the state and closes"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::preview returns the module result without exporting or mutating the input",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "preview returns the module result without exporting or mutating the input"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::replay applies every journal entry and returns the exported state",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "replay applies every journal entry and returns the exported state"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::replay reports a journal dependency and closes when an entry is rejected",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "replay reports a journal dependency and closes when an entry is rejected"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::replay without a base journal reports journal-invalid without opening a handle",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "replay without a base journal reports journal-invalid without opening a handle"
+    },
+    {
+      "key": "src/application/engine/wasm-port.test.ts::validate forwards the command and keeps the result status",
+      "file": "src/application/engine/wasm-port.test.ts",
+      "name": "validate forwards the command and keeps the result status"
+    },
+    {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",
       "file": "src/application/read-models/read-models.test.ts",
       "name": "the player snapshot exposes only the shown role of one seat"
@@ -2440,6 +2480,16 @@
       "key": "src/application/store/create-game-store.test.ts::undo with a failed write rolls back and keeps the history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "undo with a failed write rolls back and keeps the history"
+    },
+    {
+      "key": "src/application/store/engine-port.test.ts::a thrown engine error surfaces without a fallback write or state change",
+      "file": "src/application/store/engine-port.test.ts",
+      "name": "a thrown engine error surfaces without a fallback write or state change"
+    },
+    {
+      "key": "src/application/store/engine-port.test.ts::dispatch, preview and undo/redo route through the injected engine",
+      "file": "src/application/store/engine-port.test.ts",
+      "name": "dispatch, preview and undo/redo route through the injected engine"
     },
     {
       "key": "src/core/commands/prepare.test.ts::adoptPrepared accepts a prepared envelope and keeps its identity",
@@ -8980,6 +9030,16 @@
       "key": "src/core/roles/witch/role.test.ts::the Witch wakes only while more than three players live (SNV-WITCH-01)",
       "file": "src/core/roles/witch/role.test.ts",
       "name": "the Witch wakes only while more than three players live (SNV-WITCH-01)"
+    },
+    {
+      "key": "src/entry/engine.test.ts::an absent or ts selection resolves to the TypeScript engine port",
+      "file": "src/entry/engine.test.ts",
+      "name": "an absent or ts selection resolves to the TypeScript engine port"
+    },
+    {
+      "key": "src/entry/engine.test.ts::the wasm selection stays denied and never returns a port",
+      "file": "src/entry/engine.test.ts",
+      "name": "the wasm selection stays denied and never returns a port"
     },
     {
       "key": "src/entry/notes-lifecycle.test.ts::a hidden or departing page commits a pending note once and can retry a failed write",

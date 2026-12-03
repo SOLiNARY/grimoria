@@ -25,3 +25,23 @@ in a dedicated runtime cache, apart from the static precache.
 
 - **WHEN** a verified engine asset was loaded once and the page is offline
 - **THEN** the service worker serves the cached asset and a missing asset fails explicitly
+
+### Requirement: The store consumes a ready engine port
+
+The game store SHALL depend on an injected `EnginePort` for apply, preview,
+validate and replay. The default SHALL be the TypeScript port. A WASM port
+SHALL implement the same contract over the handle surface, and a failure SHALL
+surface with no fallback and no partial state or write.
+
+**Source**: Issue #535
+**Tests**: `src/application/engine/wasm-port.test.ts`, `src/application/store/engine-port.test.ts`, `src/entry/engine.test.ts`
+
+#### Scenario: Injected engine
+
+- **WHEN** the store receives a port
+- **THEN** dispatch, preview, validate and undo/redo replay route through it
+
+#### Scenario: WASM failure
+
+- **WHEN** a port operation fails
+- **THEN** the error surfaces and the store writes no state or revision

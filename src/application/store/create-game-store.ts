@@ -5,13 +5,7 @@ import type {
   PrepareResult,
   PreparedCommand,
 } from "../../core/commands/contracts.ts";
-import {
-  RULESET_VERSION,
-  SUPPORTED_RULESET_VERSIONS,
-  applyCommand,
-  previewCommand,
-  replay,
-} from "../../core/engine/index.ts";
+import { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "../../core/engine/index.ts";
 import { journalIntegrity } from "../../core/engine/import-integrity.ts";
 import {
   copyOwnProperties,
@@ -25,6 +19,7 @@ import { prepareCommand } from "../../core/commands/prepare.ts";
 import type { DispatchResult, DomainOutcome } from "../../core/commands/result.ts";
 import { cloneValidated, validatedFromUnknown } from "../../core/model/validated.ts";
 import { asDomainOutcome } from "../dispatch/adopt.ts";
+import { tsEnginePort } from "../engine/port.ts";
 import type { ValidatedState } from "../../core/model/validated.ts";
 import type { StorePorts } from "../ports/index.ts";
 
@@ -114,6 +109,7 @@ function clone(value: ValidatedState): ValidatedState {
 
 export function createGameStore(ports: StorePorts): GameStore {
   const { storage, clock, ids } = ports;
+  const engine = ports.engine ?? tsEnginePort;
   const listeners = new Set<() => void>();
   // Undo and redo are journal replays; only the legacy run(mutator) path keeps
   // one pre-mutation snapshot because an arbitrary mutation cannot be replayed.
@@ -339,7 +335,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   // The caller finishes its undo/redo bookkeeping before publishing success.
-  function writeGame(markFailing = true, next = state): SaveOutcome {
+  function writeGame(markFailing = true, next: GameState = state): SaveOutcome {
     let failure: string;
     try {
       const raw = storage.readRaw();
@@ -524,18 +520,18 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     preview(command) {
-      return asDomainOutcome(previewCommand(state, command));
+      return asDomainOutcome(engine.preview(state, command));
     },
 
     dispatch(command): DispatchResult {
-      // applyCommand checks identity, validates and edits its own deep draft.
-      // Its destination receives new top-level fields only after those checks.
-      const next = { ...state };
-      const outcome = asDomainOutcome(applyCommand(next, command));
+      // The port applies on an isolated draft: identity, validation and the
+      // mutation share one engine execution.
+      const applied = engine.apply(state, command);
+      const outcome = asDomainOutcome(applied.result);
       if (outcome.status !== "allowed") return outcome as DispatchResult;
       if (outcome.idempotent) return { ...outcome, persisted: true };
 
-      const saved = writeGame(true, next);
+      const saved = writeGame(true, applied.state);
       if (!saved.ok) {
         return {
           status: "rejected",
@@ -598,9 +594,14 @@ export function createGameStore(ports: StorePorts): GameStore {
       }
       const applied = { ...state.applied };
       delete applied[entry.id];
-      const replayed = replay({ base: journal.base, entries });
-      if (!replayed.ok) {
-        return { ok: false, errorCode: "journal-dependency", error: replayed.error, snapshot };
+      const replayed = engine.replay({ ...state, journal: { base: journal.base, entries } });
+      if (!replayed.result.ok) {
+        return {
+          ok: false,
+          errorCode: "journal-dependency",
+          error: replayed.result.error,
+          snapshot,
+        };
       }
       replayed.state.applied = { ...applied, ...replayed.state.applied };
       const before = clone(state);
@@ -625,9 +626,14 @@ export function createGameStore(ports: StorePorts): GameStore {
       const journal = state.journal;
       const entries = journal.entries.slice();
       entries.splice(item.index, 0, item.entry);
-      const replayed = replay({ base: journal.base, entries });
-      if (!replayed.ok) {
-        return { ok: false, errorCode: "journal-dependency", error: replayed.error, snapshot };
+      const replayed = engine.replay({ ...state, journal: { base: journal.base, entries } });
+      if (!replayed.result.ok) {
+        return {
+          ok: false,
+          errorCode: "journal-dependency",
+          error: replayed.result.error,
+          snapshot,
+        };
       }
       replayed.state.applied = { ...state.applied, ...replayed.state.applied };
       const before = clone(state);
@@ -704,16 +710,18 @@ export function createGameStore(ports: StorePorts): GameStore {
       if (notes === state.notes) return exportGame(state);
       // The pending editor text belongs in the backup's journal as well as
       // its state, so importing or replaying the exported game recovers it.
-      const backup = { ...state, storageError: null };
-      const result = applyCommand(backup, {
-        id: ids.next(),
-        at: clock.now().toISOString(),
-        type: "setNotes",
-        payload: { notes },
-        rulesetVersion: RULESET_VERSION,
-      });
-      if (result.status !== "allowed") throw new Error(result.reason);
-      return exportGame(backup);
+      const backup = engine.apply(
+        { ...state, storageError: null },
+        {
+          id: ids.next(),
+          at: clock.now().toISOString(),
+          type: "setNotes",
+          payload: { notes },
+          rulesetVersion: RULESET_VERSION,
+        },
+      );
+      if (backup.result.status !== "allowed") throw new Error(backup.result.reason);
+      return exportGame(backup.state);
     },
 
     getSnapshot() {
