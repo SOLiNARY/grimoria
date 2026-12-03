@@ -1,7 +1,7 @@
 // Optional browser verification. Set PLAYWRIGHT_MODULE to an installed Playwright ESM entry.
 // No browser package is required to run or deploy the application.
 import { execFile } from "node:child_process";
-import { rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { mkdtemp, readFile, mkdir } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
@@ -13,6 +13,17 @@ import type { AddressInfo } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
+import { applyCommand } from "../src/core/engine/index.ts";
+import type { ParityStream } from "../src/entry/engine-parity.ts";
+import { buildEngineAsset } from "./build-engine-asset.ts";
+import {
+  INPUT_SEED,
+  chooseCommand,
+  loadSeeds,
+  mulberry32,
+  newSegment,
+  recordTs,
+} from "./generated-conformance.ts";
 
 const { chromium } = (await import(
   process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
@@ -169,10 +180,15 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "cerenovus-privacy": cerenovusMadnessStaysPrivate,
   "adjudication-persistence": adjudicationPersistence,
   "game-end-chronicle": gameEndChronicle,
+  "engine-parity": engineParity,
 };
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
 }
+// Rust and wasm-bindgen are not part of the default browser job; the proof is
+// opt-in. `npm run engine:build` writes the same asset to dist/engine.
+const engineParityRequested =
+  process.env.PG_ENGINE_PARITY === "1" || focusedName === "engine-parity";
 
 // The harness drives the built artifact, not the source tree. Build once with
 // the subpath base (and again at the root base for the fallback matrix), then
@@ -204,6 +220,10 @@ if (!process.env.PG_SKIP_BUILD) {
     ]);
   await build(BASE, dist);
   await post(BASE, dist);
+  if (engineParityRequested) {
+    const asset = await buildEngineAsset({ outDir: join(dist, "engine") });
+    console.log(`Engine asset for the parity check: ${asset.file} (${asset.assetBytes} B).`);
+  }
   if (!focusedName) {
     await build("/", distRoot);
     await post("/", distRoot);
@@ -211,6 +231,14 @@ if (!process.env.PG_SKIP_BUILD) {
 }
 if (focusedName) {
   console.log(`Focused check: ${focusedName}; project-base artifact only.`);
+}
+
+const engineParityReady = existsSync(join(dist, "engine", "manifest.json"));
+if (engineParityRequested && !engineParityReady) {
+  throw new Error(
+    `Engine asset missing at ${join(dist, "engine", "manifest.json")}; ` +
+      "build it with `node scripts/build-engine-asset.ts`.",
+  );
 }
 
 // A mutable release lets the update-flow check deploy a second worker version.
@@ -6448,6 +6476,68 @@ async function firstBagRace() {
   }
 }
 
+// One committed conformance stream: the first seed's deterministic commands
+// from the generator CI already runs, generated once here and replayed by both
+// engines in the browser.
+function parityStream(): ParityStream {
+  const seed = loadSeeds()[0]!;
+  const initial = JSON.parse(JSON.stringify(seed.state)) as ParityStream["state"];
+  const segment = newSegment(seed.name, JSON.parse(JSON.stringify(initial)));
+  const random = mulberry32(535);
+  const steps: ParityStream["steps"] = [];
+  for (let index = 0; index < 120; index += 1) {
+    const selected = chooseCommand(segment, index, random);
+    if (!selected) break;
+    const result = applyCommand(segment.ts, selected.command);
+    const at = selected.command.at;
+    if (typeof at !== "string") throw new Error("generated command has no timestamp");
+    steps.push({
+      command: selected.command,
+      inputs: { timestamp: at, seed: INPUT_SEED, id: selected.command.id },
+    });
+    recordTs(segment, selected.command, selected.intent, result);
+  }
+  assert.ok(steps.length > 0, "the conformance generator produced a browser stream");
+  return { state: initial, steps };
+}
+
+// Proves the shipped page requests no engine asset, then replays that stream
+// through the real TypeScript engine and the WASM engine from the built asset.
+// A divergence exits non-zero; only digests are printed.
+async function engineParity() {
+  const requests: string[] = [];
+  const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const tab = await cold.newPage();
+    tab.on("request", (request) => requests.push(new URL(request.url()).pathname));
+    await tab.goto(url);
+    await tab.waitForSelector("#screen > *", { timeout: 15000 });
+    const engineRequests = requests.filter(
+      (path) => path.startsWith(`${BASE}engine/`) || path.endsWith(".wasm"),
+    );
+    assert.deepEqual(engineRequests, [], "the TypeScript-only page requested an engine asset");
+    console.log(`TS-only page: ${requests.length} requests, 0 engine assets.`);
+  } finally {
+    await cold.close();
+  }
+
+  if (!engineParityReady) {
+    console.log("Engine parity skipped: set PG_ENGINE_PARITY=1 to build the asset and run it.");
+    return;
+  }
+
+  const stream = parityStream();
+  const result = await page.evaluate(
+    (payload) => window.PG_MODULES().then(({ parity }) => parity.runParity(payload)),
+    stream,
+  );
+  assert.equal(result.ok, true, result.detail);
+  assert.equal(result.tsDigest, result.wasmDigest, "TypeScript and WASM state bytes differ");
+  console.log(
+    `Engine parity: ${stream.steps.length} steps, TS ${result.tsDigest}, WASM ${result.wasmDigest}.`,
+  );
+}
+
 async function fullChecks() {
   phaseStarted = Date.now();
   await page.goto(url);
@@ -10729,6 +10819,7 @@ async function fullChecks() {
   await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
   await timed("adjudication-persistence", adjudicationPersistence);
   await timed("game-end-chronicle", gameEndChronicle);
+  await timed("engine-parity", engineParity);
   if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));
   assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
   console.log(

@@ -140,6 +140,21 @@ Goal: a reviewable R3 package without a production cutover.
 
 Schedule: PGAME-M3, PGAME-M2 verification, all evidence tasks.
 
+## Browser proof (Phase 8)
+
+A production Vite build never contains the engine asset. The release web asset
+is built on demand by `npm run engine:build` (or `node scripts/build-engine-asset.ts`)
+and the opt-in browser check builds the same asset into its private artifact:
+
+    PG_ENGINE_PARITY=1 PG_BROWSER_CHECK=engine-parity node scripts/browser-check.ts
+
+It opens the TypeScript-only app and asserts zero requests for `/engine/`, then
+replays the conformance generator's committed stream through the real TypeScript
+engine and the WASM engine from that asset, comparing every result and the full
+serialized state. A divergence exits non-zero and prints digests only. The
+default browser job has no Rust toolchain, so it skips the dual run and keeps
+the zero-request assertion.
+
 ## In-scope schedule index
 
 Every `fix-5h` and `verify-5h` row appears here. A row that is not listed is a

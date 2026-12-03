@@ -45,3 +45,24 @@ surface with no fallback and no partial state or write.
 
 - **WHEN** a port operation fails
 - **THEN** the error surfaces and the store writes no state or revision
+
+### Requirement: Browser parity is proven for both engines
+
+A browser harness SHALL load a built engine asset, replay a committed scenario
+through the real TypeScript and WASM engines, and SHALL require byte-equal
+results and states; divergence reports identifiers and digests only. A
+TypeScript-only page SHALL request no engine asset. The parity module SHALL not
+be part of the production entry graph.
+
+**Source**: Issue #535
+**Tests**: `scripts/browser-check.ts`, `src/entry/engine-parity.ts`
+
+#### Scenario: Engine parity
+
+- **WHEN** the browser replays one scenario through both engines
+- **THEN** every result envelope and the full serialized state are byte-equal
+
+#### Scenario: TypeScript-only page
+
+- **WHEN** the app loads without an engine selection
+- **THEN** no engine manifest, glue or WebAssembly request occurs

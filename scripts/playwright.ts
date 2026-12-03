@@ -54,6 +54,11 @@ export interface PageMessage {
   type(): string;
 }
 
+export interface PageRequest {
+  resourceType(): string;
+  url(): string;
+}
+
 export interface PageResponse {
   request(): { resourceType(): string };
   status(): number;
@@ -94,6 +99,7 @@ export interface Page {
   on(event: "console", listener: (message: PageMessage) => void): void;
   on(event: "dialog", listener: (dialog: PageDialog) => void): void;
   on(event: "pageerror", listener: (error: PageError) => void): void;
+  on(event: "request", listener: (request: PageRequest) => void): void;
   on(event: "response", listener: (response: PageResponse) => void): void;
   once(event: "dialog", listener: (dialog: PageDialog) => void): void;
   once(event: string, listener: (payload: never) => void): void;
