@@ -6,8 +6,7 @@ import type { SetupProblem } from "./rules.ts";
 // The bag validator's problems are localized by `error.<code>`, so every
 // parameterised problem carries the values the catalog interpolates. Roles
 // stay role ids: the screen maps them through the catalog and never falls back
-// to the Russian message. Sources: openspec/specs/game/setup/spec.md, issue
-// #171.
+// to the Russian message. Sources: docs/rules-matrix.md, issue #171.
 
 function problem(problems: SetupProblem[], code: string): SetupProblem {
   const found = problems.find((entry) => entry.code === code);

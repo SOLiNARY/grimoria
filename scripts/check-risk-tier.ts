@@ -23,20 +23,14 @@ const R3 = [
   "scripts/verification/",
   "scripts/rule-registry.ts",
   "scripts/check-risk-tier.ts",
-  "scripts/openspec-check.ts",
   "scripts/check-acceptance.ts",
-  "scripts/archive-index.ts",
   "scripts/sync-rules-matrix.ts",
   "scripts/check-official.ts",
   "scripts/check-types-policy.ts",
-  "scripts/check-risk-artifacts.ts",
   "contracts/",
   "tsconfig",
   "rules/",
   ".github/",
-  "openspec/changes/",
-  "openspec/config.yaml",
-  "openspec/specs/workflow/",
   "AGENTS.md",
   "docs/official/",
   "docs/audits/",
@@ -47,7 +41,6 @@ const R3 = [
   "src/application/store/",
   "src/entry/store.ts",
   "scripts/rule-traceability.ts",
-  "scripts/openspec-reconcile.ts",
   "fixtures/conformance/",
   "scripts/build-",
   "scripts/fetch-official.ts",
@@ -55,15 +48,7 @@ const R3 = [
 ];
 const R2 = ["src/core/roles/", "src/application/"];
 const R1 = ["src/ui/", "css/"];
-const R0 = [
-  "README.md",
-  "CHANGELOG.md",
-  "DECISIONS.md",
-  "PRODUCT.md",
-  "DESIGN.md",
-  "docs/",
-  "openspec/specs/",
-];
+const R0 = ["README.md", "CHANGELOG.md", "DECISIONS.md", "docs/"];
 
 function matches(path: string, prefixes: readonly string[]): boolean {
   return prefixes.some((prefix) => path === prefix || path.startsWith(prefix));
@@ -73,6 +58,8 @@ function tierOf(path: string): Tier {
   // A role dossier is rule metadata, not gameplay code: the runtime module
   // stays R2, while the document ranks with docs/rules-* as R3.
   if (path.startsWith("src/core/roles/") && path.endsWith("/rule.md")) return "R3";
+  // A nested AGENTS.md is scoped documentation; the root file stays R3.
+  if (path.endsWith("/AGENTS.md")) return "R0";
   if (matches(path, R3)) return "R3";
   if (matches(path, R2)) return "R2";
   if (matches(path, R1)) return "R1";

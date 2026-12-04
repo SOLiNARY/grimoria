@@ -1,5 +1,8 @@
 # ADR 0001: Role capability contract and one rules coordinator
 
+> Historical: ADR 0005 supersedes this module layout. The capability types
+> below remain the contract ADR 0002 builds on.
+
 - Status: Proposed
 - Date: 2026-11-15
 - Issue: [#200](https://github.com/hose1021/grimoria/issues/200)

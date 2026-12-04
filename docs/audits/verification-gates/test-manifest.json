@@ -2,184 +2,29 @@
   "version": 1,
   "tests": [
     {
-      "key": "scripts/archive-index.test.ts::a dangling archived test reference needs a reviewed correction",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a dangling archived test reference needs a reviewed correction"
+      "key": "scripts/archive-freeze.test.ts::a lightweight tag fails because its target can move",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a lightweight tag fails because its target can move"
     },
     {
-      "key": "scripts/archive-index.test.ts::a delta requirement body must match the baseline at the transition",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a delta requirement body must match the baseline at the transition"
+      "key": "scripts/archive-freeze.test.ts::a missing archived file or a changed file list fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a missing archived file or a changed file list fails"
     },
     {
-      "key": "scripts/archive-index.test.ts::a disappeared historical record stops the index build",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a disappeared historical record stops the index build"
+      "key": "scripts/archive-freeze.test.ts::a retrievable file whose digest changed fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a retrievable file whose digest changed fails"
     },
     {
-      "key": "scripts/archive-index.test.ts::a later archive keeps every historical record",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a later archive keeps every historical record"
+      "key": "scripts/archive-freeze.test.ts::an unreachable commit and a tag moved to another commit fail",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "an unreachable commit and a tag moved to another commit fail"
     },
     {
-      "key": "scripts/archive-index.test.ts::a legacy test path needs one reviewed mapping and must be used",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a legacy test path needs one reviewed mapping and must be used"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a malformed baseline cannot silently drop pinned records",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a malformed baseline cannot silently drop pinned records"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a multi-archive squash keeps the integrated check green",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a multi-archive squash keeps the integrated check green"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a new archive cannot use a fabricated origin",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a new archive cannot use a fabricated origin"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a new archive is appended to the baseline and an accepted hash is never rewritten",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a new archive is appended to the baseline and an accepted hash is never rewritten"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a re-archive takes the provenance the history scan derived",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a re-archive takes the provenance the history scan derived"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a recorded origin must be the first add, not a later one",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a recorded origin must be the first add, not a later one"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a same-commit origin is self-attested and fails",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a same-commit origin is self-attested and fails"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a target-branch archive tree cannot lose or rewrite an accepted change",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a target-branch archive tree cannot lose or rewrite an accepted change"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an archive accepted on the target branch cannot be removed",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an archive accepted on the target branch cannot be removed"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an archive outside the accepted anchor must be finished and applied",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an archive outside the accepted anchor must be finished and applied"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an explicit correction replaces a baseline hash and needs a reason",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an explicit correction replaces a baseline hash and needs a reason"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an indented checklist and evidence line still count",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an indented checklist and evidence line still count"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an origin record must match the index and carry a reason",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an origin record must match the index and carry a reason"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive corrections are unique and target the current tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive corrections are unique and target the current tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive hashes canonicalize text and keep binary bytes",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive hashes canonicalize text and keep binary bytes"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive origins survive repeated feature, squash, release and back-merge cycles",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive origins survive repeated feature, squash, release and back-merge cycles"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive origins survive squash integration into a legacy target",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive origins survive squash integration into a legacy target"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive provenance validates path, date and commit shape",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive provenance validates path, date and commit shape"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::binary bytes without a NUL stay unchanged and index metadata is validated",
-      "file": "scripts/archive-index.test.ts",
-      "name": "binary bytes without a NUL stay unchanged and index metadata is validated"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::every archived change names a test and the anchor matches the target tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "every archived change names a test and the anchor matches the target tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::malformed archive corrections and index files fail closed",
-      "file": "scripts/archive-index.test.ts",
-      "name": "malformed archive corrections and index files fail closed"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::provenance survives a squash with missing origin commits",
-      "file": "scripts/archive-index.test.ts",
-      "name": "provenance survives a squash with missing origin commits"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive check fails closed on an invalid target ref",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive check fails closed on an invalid target ref"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive CLI refuses a bypassed anchor, a re-pin and a malformed index",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive CLI refuses a bypassed anchor, a re-pin and a malformed index"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive index sorts by name and rejects a duplicate entry",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive index sorts by name and rejects a duplicate entry"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the baseline rejects a dropped or rewritten archived tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the baseline rejects a dropped or rewritten archived tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the baseline rejects duplicates, extra records and unpinned trees",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the baseline rejects duplicates, extra records and unpinned trees"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the committed archive index carries an origin and issue reference",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the committed archive index carries an origin and issue reference"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the original anchor cannot gain, lose or change a record",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the original anchor cannot gain, lose or change a record"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the original baseline catches a coordinated archive deletion",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the original baseline catches a coordinated archive deletion"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the target tree, not a working anchor, exempts an introduced archive",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the target tree, not a working anchor, exempts an introduced archive"
+      "key": "scripts/archive-freeze.test.ts::the real archive freeze resolves at the pinned commit and tag",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "the real archive freeze resolves at the pinned commit and tag"
     },
     {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
@@ -225,6 +70,16 @@
       "key": "scripts/build-official-roles.test.ts::wake state comes from the official reminders",
       "file": "scripts/build-official-roles.test.ts",
       "name": "wake state comes from the official reminders"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::a rule row added to the matrix regenerates into the runtime dataset",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a rule row added to the matrix regenerates into the runtime dataset"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::the shipped reference dataset keeps the machine contract of a fresh build",
+      "file": "scripts/build-reference.test.ts",
+      "name": "the shipped reference dataset keeps the machine contract of a fresh build"
     },
     {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
@@ -322,51 +177,6 @@
       "name": "one changed byte fails with a hash mismatch"
     },
     {
-      "key": "scripts/check-risk-artifacts.test.ts::a runtime path with a quote still needs its capability delta",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "a runtime path with a quote still needs its capability delta"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::a storage change needs the state-and-storage delta spec",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "a storage change needs the state-and-storage delta spec"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archive-only transition keeps the package and its evidence",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archive-only transition keeps the package and its evidence"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archived change resolves by its exact name or date prefix only",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archived change resolves by its exact name or date prefix only"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archived package cannot satisfy a behavior change",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archived package cannot satisfy a behavior change"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an R3 change must name a same-issue OpenSpec package",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an R3 change must name a same-issue OpenSpec package"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::archive evidence must belong to the named transition",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "archive evidence must belong to the named transition"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::files alongside a delta cannot stand in for a changed spec",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "files alongside a delta cannot stand in for a changed spec"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::release metadata needs no OpenSpec package",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "release metadata needs no OpenSpec package"
-    },
-    {
       "key": "scripts/check-risk-tier.test.ts::a changed-file list may be NUL or newline separated",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a changed-file list may be NUL or newline separated"
@@ -382,9 +192,9 @@
       "name": "a mixed gameplay and R3 diff keeps the gameplay evidence"
     },
     {
-      "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without an OpenSpec package",
+      "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without extra artifacts",
       "file": "scripts/check-risk-tier.test.ts",
-      "name": "a proven release metadata diff is R0 without an OpenSpec package"
+      "name": "a proven release metadata diff is R0 without extra artifacts"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::a Verification section is the evidence when no Evidence line exists",
@@ -415,6 +225,11 @@
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "the diff decides the tier from its highest-risk path"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::the shipped pull request template satisfies the R0 evidence check",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "the shipped pull request template satisfies the R0 evidence check"
     },
     {
       "key": "scripts/check-toolchain.test.ts::a format script that still calls prettier is reported",
@@ -717,31 +532,6 @@
       "name": "the public projection exposes aggregates only"
     },
     {
-      "key": "scripts/documentation-consumers.test.ts::the consumer inventory includes readers that join the filename to a directory",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer inventory includes readers that join the filename to a directory"
-    },
-    {
-      "key": "scripts/documentation-consumers.test.ts::the consumer map ignores binary content instead of matching raw bytes",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer map ignores binary content instead of matching raw bytes"
-    },
-    {
-      "key": "scripts/documentation-consumers.test.ts::the consumer map names every file that reads an artifact and not the artifact itself",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer map names every file that reads an artifact and not the artifact itself"
-    },
-    {
-      "key": "scripts/documentation-inventory.test.ts::counts committed blobs and separates active and archived OpenSpec changes",
-      "file": "scripts/documentation-inventory.test.ts",
-      "name": "counts committed blobs and separates active and archived OpenSpec changes"
-    },
-    {
-      "key": "scripts/documentation-inventory.test.ts::reports an empty tree and rejects malformed input instead of undercounting",
-      "file": "scripts/documentation-inventory.test.ts",
-      "name": "reports an empty tree and rejects malformed input instead of undercounting"
-    },
-    {
       "key": "scripts/engine-boundary.test.ts::no second engine remains in the source or the build",
       "file": "scripts/engine-boundary.test.ts",
       "name": "no second engine remains in the source or the build"
@@ -797,16 +587,6 @@
       "name": "the real matrix yields every pinned revision"
     },
     {
-      "key": "scripts/guidance-map.test.ts::every root guidance section has a canonical home that exists",
-      "file": "scripts/guidance-map.test.ts",
-      "name": "every root guidance section has a canonical home that exists"
-    },
-    {
-      "key": "scripts/guidance-map.test.ts::the section scan keeps each heading separate and counts its bytes",
-      "file": "scripts/guidance-map.test.ts",
-      "name": "the section scan keeps each heading separate and counts its bytes"
-    },
-    {
       "key": "scripts/harness.test.ts::mapLimit propagates a worker failure",
       "file": "scripts/harness.test.ts",
       "name": "mapLimit propagates a worker failure"
@@ -830,56 +610,6 @@
       "key": "scripts/harness.test.ts::workerCount defaults to three and clamps the override",
       "file": "scripts/harness.test.ts",
       "name": "workerCount defaults to three and clamps the override"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a change is archive-ready only with a finished checklist and every requirement in the baseline",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a change is archive-ready only with a finished checklist and every requirement in the baseline"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta file may mix ADDED and MODIFIED sections",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta file may mix ADDED and MODIFIED sections"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta that cannot be applied to the baseline is a conflict, not a sync",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta that cannot be applied to the baseline is a conflict, not a sync"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta without an operation header or capability path is rejected",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta without an operation header or capability path is rejected"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a matching requirement heading with a different body is not a sync",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a matching requirement heading with a different body is not a sync"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a modified requirement ends before the next operation heading",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a modified requirement ends before the next operation heading"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a removed requirement counts as synced only when the baseline no longer holds it",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a removed requirement counts as synced only when the baseline no longer holds it"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a RENAMED operation is rejected explicitly",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a RENAMED operation is rejected explicitly"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::an unsynced delta and an open task both block an archive",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "an unsynced delta and an open task both block an archive"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::missing evidence and empty task lists block an archive separately",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "missing evidence and empty task lists block an archive separately"
     },
     {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
@@ -920,21 +650,6 @@
       "key": "scripts/release-metadata.test.ts::root paths named after Object members are not release metadata",
       "file": "scripts/release-metadata.test.ts",
       "name": "root paths named after Object members are not release metadata"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a differing target first add needs the reviewed record",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a differing target first add needs the reviewed record"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a record that differs from the index fails",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a record that differs from the index fails"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a target first add that equals the index needs no record",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a target first add that equals the index needs no record"
     },
     {
       "key": "scripts/role-ownership.test.ts::a migrated attack keeps the references of the shared succession, not of the step completion",
@@ -1197,9 +912,9 @@
       "name": "a missing argument exits non-zero with one message and no other output"
     },
     {
-      "key": "scripts/rules-for.test.ts::a supported role prints all five sections",
+      "key": "scripts/rules-for.test.ts::a supported role prints all four sections",
       "file": "scripts/rules-for.test.ts",
-      "name": "a supported role prints all five sections"
+      "name": "a supported role prints all four sections"
     },
     {
       "key": "scripts/rules-for.test.ts::an unknown role exits non-zero with one message and no other output",
@@ -1275,11 +990,6 @@
       "key": "scripts/verification/findings.test.ts::F-012 a registering Spy does not make every not-in-play role legal without the pair",
       "file": "scripts/verification/findings.test.ts",
       "name": "F-012 a registering Spy does not make every not-in-play role legal without the pair"
-    },
-    {
-      "key": "scripts/verification/findings.test.ts::F-013 the spec allows a dead player to be executed",
-      "file": "scripts/verification/findings.test.ts",
-      "name": "F-013 the spec allows a dead player to be executed"
     },
     {
       "key": "scripts/verification/findings.test.ts::F-014 the correction form exposes effect and shown changes",
@@ -8892,9 +8602,9 @@
       "name": "the reference shows only user-facing rule text, not internal rule ids"
     },
     {
-      "key": "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors every rule and example of the English dataset",
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors the English structure and keeps its examples",
       "file": "src/ui/screens/reference/reference-data.test.ts",
-      "name": "the Russian reference mirrors every rule and example of the English dataset"
+      "name": "the Russian reference mirrors the English structure and keeps its examples"
     },
     {
       "key": "src/ui/screens/seat-projection.test.ts::a player without a name still occupies a seat",

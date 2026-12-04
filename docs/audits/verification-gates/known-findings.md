@@ -49,7 +49,7 @@ uncovered UI contracts. The fixes, by issue, are:
 | #324 | `/secrets` ticks and options agree with `secretsErrors` | `secrets-contract.test.ts`, browser `secrets-checks` |
 | #325 | The correction dialog changes the shown role and deactivates an effect | browser `corrections` |
 | #326 | The role catalogs keep their mechanical terms | `role-catalog.test.ts` |
-| #327 | The dead-execution requirement matches States r1039 | `day-and-win/spec.md`, F-013 |
+| #327 | The dead-execution requirement matches States r1039 | `engine.test.ts` executes a dead player without a second death |
 | #328 | A mid-game seat reorder is refused and the seat screen locks | `lifecycle.test.ts`, browser `seat-lock` |
 | #330 | The notes field commits after a pause, not per keystroke | browser `notes-debounce` |
 | #331 | A drunk and poisoned seat shows both states; duplicate projections are deleted | `table.test.ts`, `read-models.test.ts` |
@@ -71,3 +71,35 @@ node scripts/verification/render-matrix.ts
 The verified scope is an integrity gate: it checks the trace and the cited
 tests, not the absence of defects. The findings scope adds the register and the
 regression suite, and it is the release gate.
+
+## Carried open items
+
+The OpenSpec retirement moved the remaining open work here; the linked GitHub
+issues are the source of truth.
+
+- **#573** — the nomination picker still offers a registered-dead player. The
+  browser case and the owner threshold decision are pending.
+- **#574** — script-agnostic composition: a mixed supported pool has no
+  automatic queue, abilities or win checks; Al vs Al characters, Travellers,
+  Fabled and Loric stay unsupported until decided; a jinx reports `verified`
+  only with a joint behavior and an asserting test.
+- **#574** — the queued `day-action` input/rejection shape is the prerequisite
+  for moving Artist and Savant onto capabilities, and the madness review moves
+  with the Cerenovus.
+- **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
+  attack; the host corrects it manually until the redirect decision exists.
+
+The Russian reference file lags the English dataset in free example and
+behavior text; the page keys on rule ids, status, timing, pinned source and
+interactions, and `scripts/build-reference.test.ts` pins that contract. Filling
+the remaining translated examples is ordinary localization work, not a
+retirement gap.
+
+### Capability exceptions carried from #211
+
+- Ten roles keep shared mechanics rather than a role-owned capability: Drunk,
+  Fool, Goon, Mastermind, Mayor, Minstrel, Scarlet Woman, Soldier, Tea Lady and
+  Virgin.
+- Artist and Savant are queued on the `day-action` input and rejection shape.
+- The Mutant madness review moves with the Cerenovus, not alone.
+- Tracked by #574.

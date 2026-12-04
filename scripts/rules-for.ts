@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// One role's rule dossier: the official text, the registry rows, the spec
-// requirements, the tests that carry its rule identifiers and its jinxes.
+// One role's rule dossier: the official text, the registry rows, the tests
+// that carry its rule identifiers and its jinxes.
 // Reads committed files only; no network, no dependencies.
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -95,50 +95,6 @@ out.push(
         const tests = rule.assertingTests.map((test) => `${test.file} "${test.name}"`).join("; ");
         return `- ${rule.id} ${rule.level} ${rule.revision}: ${rule.requirement}${tests ? ` (tests: ${tests})` : ""}`;
       })
-    : ["(none)"]),
-);
-out.push("");
-
-out.push("## Spec requirements");
-out.push("");
-const specMentions: { file: string; heading: string; source: string | undefined }[] = [];
-const namePattern = new RegExp(`\\b${role.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
-for (const file of walk(join(ROOT, "openspec", "specs")).filter((path) =>
-  path.endsWith("spec.md"),
-)) {
-  const spec = readFileSync(file, "utf8").split("\n");
-  let heading: string | null = null;
-  let block: string[] = [];
-  const flush = () => {
-    if (!heading) return;
-    const text = block.join("\n");
-    const mentions =
-      namePattern.test(text) ||
-      [...text.matchAll(IDENTIFIER)].some(([id]) => identifierSet.has(id));
-    if (mentions)
-      specMentions.push({ file, heading, source: block.find((l) => l.startsWith("**Source**")) });
-    heading = null;
-    block = [];
-  };
-  for (const line of spec) {
-    if (line.startsWith("### Requirement:")) {
-      flush();
-      heading = line.slice("### Requirement:".length).trim();
-      block = [];
-    } else if (line.startsWith("## ") && !line.startsWith("###")) {
-      flush();
-    } else if (heading) {
-      block.push(line);
-    }
-  }
-  flush();
-}
-out.push(
-  ...(specMentions.length
-    ? specMentions.map(
-        (entry) =>
-          `- ${entry.file.slice(ROOT.length + 1)}: ${entry.heading}${entry.source ? " — " + entry.source.replace(/\*\*/g, "") : ""}`,
-      )
     : ["(none)"]),
 );
 out.push("");

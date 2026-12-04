@@ -3,7 +3,6 @@
 - Status: Accepted for implementation by the owner directive in [#475](https://github.com/hose1021/grimoria/issues/475)
 - Date: 2026-11-23
 - Extends: [ADR 0001](0001-role-capability-contract.md), [ADR 0002](0002-engine-contracts.md)
-- OpenSpec change: `openspec/changes/script-agnostic-engine`
 
 ## Context
 

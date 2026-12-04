@@ -24,13 +24,12 @@ function run(...args: string[]): { status: number; stderr: string; stdout: strin
   }
 }
 
-test("a supported role prints all five sections", () => {
+test("a supported role prints all four sections", () => {
   const result = run("imp");
   assert.equal(result.status, 0);
   for (const heading of [
     "## Official text",
     "## Registry rows",
-    "## Spec requirements",
     "## Tests carrying the identifiers",
     "## Jinxes",
   ]) {

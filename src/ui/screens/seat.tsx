@@ -66,7 +66,7 @@ function SeatEditor({ snapshot }: { snapshot: GameSnapshot }) {
   }, []);
 
   // The route is readable by anyone at the table, so it renders names and seat
-  // numbers only (`SPEC.md` `/seat` "names only"). Roles never enter this view.
+  // numbers only. Roles never enter this view.
   const seats = publicSeats(draft, state.players);
   const nameOf = (id: string) => seats.find((seat) => seat.id === id)?.name ?? "";
 

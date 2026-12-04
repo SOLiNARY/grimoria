@@ -30,6 +30,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
       - run: npm ci
       - name: Trace, architecture and action scope
         run: node scripts/verification/gates.ts --scope=verified
@@ -47,9 +48,6 @@ jobs:
             src/application/read-models/verification.test.ts \
             src/core/engine/model-based.test.ts \
             src/ui/screens/table/step-context.verification.test.ts
-      - name: Existing acceptance trace
-        run: node scripts/check-acceptance.ts
-
   findings:
     name: Known findings register
     runs-on: ubuntu-24.04
@@ -61,6 +59,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
       - run: npm ci
       - name: Known non-compliant contracts and regressions
         run: node scripts/verification/gates.ts --scope=findings
@@ -75,6 +74,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+          cache: npm
       - run: npm ci
       - name: Run mutation probes in a temporary copy
         run: node scripts/verification/mutation.ts

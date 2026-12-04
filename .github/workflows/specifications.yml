@@ -1,0 +1,47 @@
+name: Specifications
+
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: specifications-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  specifications:
+    name: Specifications
+    # A release or back-merge pull request carries no issue line: the release
+    # body is metadata, and `dev` already validated its commits. The exemption
+    # needs the repository's own branch named dev or main; a fork cannot skip
+    # the check by naming its head branch the same way.
+    if: >-
+      github.event_name != 'pull_request' ||
+      !(github.event.pull_request.head.repo.full_name == github.repository &&
+        (github.head_ref == 'dev' || github.head_ref == 'main'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Run the risk check self-tests
+        run: node --test scripts/check-risk-tier.test.ts
+      - name: Check pull request evidence and risk
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/pr-body.md"
+          git -c core.quotePath=false diff -z --no-renames --name-only "$BASE_SHA"...HEAD > "$RUNNER_TEMP/changed-files.txt"
+          node scripts/check-risk-tier.ts "$RUNNER_TEMP/pr-body.md" "$RUNNER_TEMP/changed-files.txt" --base "$BASE_SHA"

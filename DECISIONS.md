@@ -65,3 +65,21 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Decision: remove `TEAM.md` and `docs/workflow.md`; the unique delivery rules return to `AGENTS.md`, and durable architecture decisions live in `docs/adr/` (`0005-runtime-boundaries.md` replaces `docs/architecture.md`).
 - Reason: role tables and a second workflow document duplicated binding rules and drifted; one instruction file with scoped nested guides stays checkable.
 - Consequence: no general-purpose process document carries rules; `package.json` is the command source, and the guidance map points every section at its canonical file.
+
+## 2026-12-04 - OpenSpec retired for GitHub and executable evidence
+
+- Date: 2026-12-04
+- Decision: retire OpenSpec and its proposal/design/tasks gate. GitHub issues
+  and pull requests carry the plan, evidence and review; `check-risk-tier.ts`
+  continues to enforce the diff-derived risk, the issue line, the evidence and
+  the R2 source/rule/test/RED-GREEN obligations. The OpenSpec archive is frozen
+  at tag `openspec-archive-2026-12-04` and removed from the working tree.
+- Reason: the mandatory package duplicated issue and test evidence, added a
+  second source of truth and delayed delivery. Executable tests, the rule
+  registry and the verification gates already protect behavior.
+- Consequence: one instruction file without nested duplicates, fewer workflow
+  documents, a `Specifications` job that runs the evidence check, and no
+  replacement specification framework. Historical documents remain in git
+  history and must not be recreated under another directory. R3 no longer binds
+  a runtime path to a documentation package: the PR evidence, the verification
+  gates and the independent review carry that obligation.

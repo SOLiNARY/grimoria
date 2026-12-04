@@ -19,7 +19,7 @@ interface OfficialJinx {
   jinx: Array<{ id: string; reason: string }>;
 }
 
-interface Rule {
+export interface Rule {
   id: string;
   status: string;
   when: string;
@@ -28,13 +28,13 @@ interface Rule {
   examples: string[];
 }
 
-interface Interaction {
+export interface Interaction {
   roleId: string;
   name: string;
   reason: string;
 }
 
-interface RoleReference {
+export interface RoleReference {
   name: string;
   ability: string;
   oldid: number;
@@ -92,10 +92,13 @@ function examples(tests: string): string[] {
   return result;
 }
 
-function parseRules(): { rules: Map<string, Rule[]>; abilities: Map<string, string> } {
+function parseRules(matrix: string): {
+  rules: Map<string, Rule[]>;
+  abilities: Map<string, string>;
+} {
   const rules = new Map<string, Rule[]>();
   const abilities = new Map<string, string>();
-  for (const line of readFileSync(MATRIX, "utf8").split("\n")) {
+  for (const line of matrix.split("\n")) {
     if (!line.startsWith("|")) continue;
     const cells = line
       .split(/(?<!\\)\|/)
@@ -120,9 +123,9 @@ function parseRules(): { rules: Map<string, Rule[]>; abilities: Map<string, stri
   return { rules, abilities };
 }
 
-function sourceOf(): Map<string, { oldid: number; url: string }> {
+function sourceOf(matrix: string): Map<string, { oldid: number; url: string }> {
   const sources = new Map<string, { oldid: number; url: string }>();
-  for (const line of readFileSync(MATRIX, "utf8").split("\n")) {
+  for (const line of matrix.split("\n")) {
     if (!line.startsWith("|")) continue;
     const cells = line
       .split(/(?<!\\)\|/)
@@ -140,6 +143,7 @@ function sourceOf(): Map<string, { oldid: number; url: string }> {
 function interactionsByRole(
   supported: Map<string, OfficialRole>,
   official: OfficialRole[],
+  jinxesPath: string,
 ): Map<string, Interaction[]> {
   const byId = new Map(official.map((role) => [role.id, role]));
   const result = new Map<string, Interaction[]>();
@@ -150,7 +154,7 @@ function interactionsByRole(
     list.push({ roleId: to, name: byId.get(to)?.name ?? to, reason });
     result.set(from, list);
   };
-  const { jinxes } = JSON.parse(readFileSync(JINXES, "utf8")) as { jinxes: OfficialJinx[] };
+  const { jinxes } = JSON.parse(readFileSync(jinxesPath, "utf8")) as { jinxes: OfficialJinx[] };
   for (const entry of jinxes)
     for (const jinx of entry.jinx) {
       add(entry.id, jinx.id, jinx.reason);
@@ -159,19 +163,28 @@ function interactionsByRole(
   return result;
 }
 
-function main(): void {
-  const official = JSON.parse(readFileSync(ROLES, "utf8")) as OfficialRole[];
+/** The paths a build reads; tests override them to prove a matrix change lands. */
+export interface ReferenceSources {
+  jinxes?: string;
+  matrix?: string;
+  roles?: string;
+}
+
+/** The runtime dataset for the shipped reference page, from the rule matrix. */
+export function buildReference(sources: ReferenceSources = {}): Record<string, RoleReference> {
+  const matrix = readFileSync(sources.matrix ?? MATRIX, "utf8");
+  const official = JSON.parse(readFileSync(sources.roles ?? ROLES, "utf8")) as OfficialRole[];
   const supported = new Map(
     official
       .filter((role) => SUPPORTED_EDITIONS[role.edition] === true && role.team !== "traveller")
       .map((role) => [role.id, role]),
   );
-  const parsed = parseRules();
-  const sources = sourceOf();
-  const interactions = interactionsByRole(supported, official);
+  const parsed = parseRules(matrix);
+  const rowSources = sourceOf(matrix);
+  const interactions = interactionsByRole(supported, official, sources.jinxes ?? JINXES);
   const roles: Record<string, RoleReference> = {};
   for (const [id, role] of supported) {
-    const source = sources.get(id);
+    const source = rowSources.get(id);
     const entry = parsed.rules.get(id);
     const ability = parsed.abilities.get(id);
     if (!source || !entry || !ability) throw new Error(`The matrix has no rows for ${id}`);
@@ -184,6 +197,11 @@ function main(): void {
       interactions: interactions.get(id) ?? [],
     };
   }
+  return roles;
+}
+
+function main(): void {
+  const roles = buildReference();
   writeFileSync(
     OUT,
     JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }, null, 0) + "\n",
@@ -192,4 +210,4 @@ function main(): void {
   console.log(`Reference roles: ${Object.keys(roles).length}, rules: ${total}`);
 }
 
-main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) main();

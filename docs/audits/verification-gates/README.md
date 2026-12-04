@@ -96,13 +96,11 @@ disappear silently.
 
 The gate cannot prove that a test asserts the rule it names; mutation probes and
 review are that control. Sentence-level equivalence exists only for the reviewed
-atomic entries. A listed contract test may not exercise its contract
-(`audit.md` A-10). Role/topic candidates remain visible in the matrix for that
-review.
+atomic entries. A listed contract test may not exercise its contract (the retired audit A-10).
+Role/topic candidates remain visible in the matrix for that review.
 
 ## Files
 
-- `audit.md` — independent audit of this system, defects and dispositions.
 - `traceability.json` — machine-readable Official Rule → engine rule → UI contract.
 - `reports/traceability-matrix.md` — generated official-rule matrix, not tracked.
 - `reports/ui-contract-test-matrix.md` — generated UI-contract matrix, not tracked.
@@ -112,5 +110,5 @@ review.
 - `removed-tests.json` — allowed test-identity removals with reasons.
 - `reports/uncovered.json` — every uncovered rule/contract with reason and task, regenerated.
 - `command-scope.json` — UI/product/internal/missing command classification.
-- `known-findings.md` — red regression tests and linked issues.
-- `architecture.md`, `coverage-policy.md`, `ci.md`, `mutation.md`.
+- `known-findings.md` — red regression tests, carried open items and linked
+  issues.

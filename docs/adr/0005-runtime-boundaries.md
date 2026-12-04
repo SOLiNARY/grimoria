@@ -369,4 +369,4 @@ src/entry/       composition root (main.ts), store, two DOM screens (help, demo)
 - Routing: `src/ui/router.ts` + `src/ui/shell.tsx`; unknown paths fall back to
   `/table`. Unmigrated screens mount through `src/ui/legacy-bridge.tsx`.
 
-Detailed contracts: `SPEC.md` (state, screens, acceptance) and the nested files.
+Detailed contracts: this ADR and the `AGENTS.md` architecture section.

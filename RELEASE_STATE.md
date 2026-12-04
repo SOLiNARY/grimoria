@@ -1,29 +1,38 @@
 # Release state
 
-Canonical handoff for epic #200, release candidate 0.14.0. Updated 2026-11-28.
+Canonical handoff for the owner-controlled release. Updated 2026-12-04.
 
-## Current state — 0.14.0 release candidate
+## Current state
 
-- Released `main`: `a8f31dc` (0.13.0, PR #514). Owner-only; do not merge, tag or publish automatically.
-- Integration `dev`: `1915343`, after the OpenSpec reconciliation (#519, PR #526), the documentation inventory (#520), the archive-gate fix (PR #527) and the release-metadata policy (PR #528).
-- The release-metadata policy is operational: a proven metadata-only range is R0 and needs no OpenSpec package.
-- Release candidate is prepared on `release-0.14.0`, based on `dev` `1915343`; `VERSION`, `package.json` and `CHANGELOG.md` agree on 0.14.0. The candidate must pass required PR CI on its exact HEAD; no release/merge/tag has occurred as part of preparation.
-- Release PR: `dev` to `main` after the preparation PR merges; its CI runs on the exact release head.
-- This is a minor release: the JSON rule registry becomes the only rule metadata, the risk-tier workflow and archive gates replace duplicated process documents, and the storyteller workspace is redesigned. The 72 TB/BMR/S&V roles, storage, journal, privacy and offline contracts are unchanged.
-- #200 and #223 stay OPEN until integrated `main` acceptance, production Pages smoke, privacy/offline/replay evidence and an explicit owner closure decision. This 0.14.0 release is not 1.0.0 and does not imply unrestricted automatic play.
+- Released `main`: `de6a17a` (0.14.0, PR #530). Owner-only; do not merge, tag
+  or publish automatically.
+- Integration `dev`: `d16657a9`, the TypeScript engine recovery (#571). The
+  Rust/WASM migration is discontinued; epic #535 is closed as not planned.
+- The 0.15.0 Rust candidate (PR #569) never merged. Its tree stays on
+  `archive/rust-wasm-migration` (`350b8ad6`).
+- Workflow: OpenSpec is retired (#551). GitHub issues and pull requests are the
+  source of truth; `scripts/check-risk-tier.ts` enforces the PR evidence and
+  risk tier in the Specifications job. The OpenSpec archive is frozen at tag
+  `openspec-archive-2026-12-04` (`d16657a9`).
+- `VERSION`, `package.json` and the newest released `CHANGELOG.md` heading agree
+  on 0.14.0. No unreleased capability is pending.
+- #200 and #223 stay OPEN until integrated `main` acceptance, production Pages
+  smoke, privacy/offline/replay evidence and an explicit owner closure decision.
 
 ## Release checklist (owner-controlled)
 
-- [x] OpenSpec reconciliation (#526) and the documentation inventory (#520) merged on `dev`.
-- [x] Archive-gate fix PR #527 merged into `dev`.
-- [x] Release-metadata policy PR #528 merged; the semantic R0 exemption is operational.
-- [x] Version files and changelog prepared for 0.14.0; checks pass on the candidate.
-- [ ] Preparation PR #529 merged into `dev`.
-- [ ] `npm run release:preflight -- origin/main` passes before the release PR.
-- [ ] Exact-head release PR CI, specifications, provenance, verification gates, full-game and Playwright browser checks pass.
-- [ ] Owner reviews and merges the 0.14.0 PR into main.
-- [ ] Post-merge Pages deployment and production smoke, locale, offline update, privacy, replay and pg.game.v4 verified on final main SHA.
-- [ ] Tag/GitHub Release only by owner action; #223 and then #200 close only with explicit acceptance.
+- [x] Recovery PR #571 merged; integrated `dev` passes `npm run verify`.
+- [x] OpenSpec retirement merged; the `Specifications` job runs the risk and
+  evidence check.
+- [ ] `npm run release:preflight` passes: the frozen archive commit, tag and
+  digests resolve from git objects.
+- [ ] Exact-head release PR CI, verification gates, full-game and Playwright
+  browser checks pass.
+- [ ] Owner reviews and merges the release PR into `main`.
+- [ ] Post-merge Pages deployment and production smoke, locale, offline update,
+  privacy, replay and `pg.game.v4` verified on the final `main` SHA.
+- [ ] Tag and GitHub Release only by owner action; #223 and then #200 close only
+  with explicit acceptance.
 
 ## Historical baselines (do not treat as current)
 
@@ -44,8 +53,6 @@ This section is historical evidence from an earlier dev tree. The 0.8.0 audits a
 | `npm test` | 1435/1435 pass |
 | `npm run verify` | pass (typecheck, lint, format, tests, build, fallback, offline, source policy, provenance 82, acceptance 72 roles / 52 files, version, ownership) |
 | `npm run verification:mutation` | 10/10 critical mutations detected |
-| `node scripts/openspec-check.ts` | pass, 27 specs / 19 active changes |
-| `openspec validate --changes --strict` | 19/19 pass |
 | `VERIFICATION_BASE_REF=origin/dev gates --scope=all` | pass, 0 findings; 172 engine rules |
 | Atomic coverage | 260 verified, 12 partial (host-choice), 251 `ROLE_LEVEL_ONLY` of 523; 272 atomic entries |
 | Browser suite | 51 cases, full pass on `1ed5568`, including `adjudication-persistence`, `pithag-deaths`, `tinker-first-night`, `journal-pairs` |
@@ -55,7 +62,7 @@ Browser evidence uses the built production artifact and the real `/table` route.
 
 - PR #424 CI green: Mayor, Pacifist, madness and Slayer decisions applied through `/table`, replay, undo/redo, reload, replay again.
 - PR #425 and #428 CI green: 35 reviewed atomic mappings, each with a named test assertion.
-- PR #426 records the independent TB/BMR/S&V acceptance report (`docs/audits/per-script-acceptance-2026-11-20.md`).
+- PR #426 recorded the independent TB/BMR/S&V acceptance report; it is retained in git history.
 - PR #427 CI green: Clockmaker and Oracle answers moved to information capabilities with byte-identical stored records.
 - PR #430 CI green: the first-night Tinker death now has replay, undo, redo, reload and post-reload replay proof.
 - PR #431 CI green: the Mathematician answer moved to an information capability; 1402 tests at that point.
@@ -67,7 +74,7 @@ Browser evidence uses the built production artifact and the real `/table` route.
 - PR #440 CI green: the Juggler wake moved to a `night-step` capability.
 - PR #441 CI green: Philosopher, Seamstress and Witch wakes moved to `night-step` capabilities.
 - PR #443 CI green: `death-step` capability and `deathStepOf`; Klutz migrated.
-- PR #444 CI green: Barber, Sage and Sweetheart death steps migrated; 1435 tests, OpenSpec 19.
+- PR #444 CI green: Barber, Sage and Sweetheart death steps migrated; 1435 tests.
 - #423 fixed the scenario harness half-sent 404 when a fresh build lacks `404.html`.
 
 ## Confirmed defects closed on `dev` (`3a385b4` and later)

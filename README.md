@@ -96,8 +96,8 @@ The implemented rules and sources are in
 
 The repository is `grimoria` and the live site is
 <https://hose1021.github.io/grimoria/>. `dist/` is the GitHub Pages artifact.
-Set Pages to **GitHub Actions**. The workflow runs the tests, builds, generates
-the fallback and the worker, and uploads `dist/`. Keep `.nojekyll`.
+Set Pages to **GitHub Actions**. The workflow builds, generates the fallback
+and the worker, and uploads `dist/`. Keep `.nojekyll`.
 
 ## Live play and recovery
 
@@ -170,5 +170,3 @@ change that. A filename argument runs only the matching scenarios
 run directory that the runner prints and keeps when a scenario fails. PR CI
 runs the checks and the suite as two parallel jobs.
 
-See [implementation notes](docs/improvement-implementation.md) for validation
-results and the scope of the research recommendations.
