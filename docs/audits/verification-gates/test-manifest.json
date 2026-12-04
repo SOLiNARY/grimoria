@@ -4987,6 +4987,11 @@
       "name": "a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "an unknown character stays explicitly unsupported (MIXED-SAFETY-01)"
@@ -7027,6 +7032,11 @@
       "name": "bag problems carry the values the localized reason interpolates"
     },
     {
+      "key": "src/core/model/rules.test.ts::guarded rules lookups never read inherited object keys",
+      "file": "src/core/model/rules.test.ts",
+      "name": "guarded rules lookups never read inherited object keys"
+    },
+    {
       "key": "src/core/model/rules.test.ts::modifier and mask problems name the count and the shown role",
       "file": "src/core/model/rules.test.ts",
       "name": "modifier and mask problems name the count and the shown role"
@@ -7035,6 +7045,11 @@
       "key": "src/core/model/rules.test.ts::the composition, not the edition label, routes the night engine",
       "file": "src/core/model/rules.test.ts",
       "name": "the composition, not the edition label, routes the night engine"
+    },
+    {
+      "key": "src/core/model/rules.test.ts::the outsider-count modifiers reproduce the legacy formula",
+      "file": "src/core/model/rules.test.ts",
+      "name": "the outsider-count modifiers reproduce the legacy formula"
     },
     {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
@@ -7090,6 +7105,11 @@
       "key": "src/core/model/scripts.test.ts::accepts plain role ids and object scripts",
       "file": "src/core/model/scripts.test.ts",
       "name": "accepts plain role ids and object scripts"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::an empty catalog still accepts implemented characters",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "an empty catalog still accepts implemented characters"
     },
     {
       "key": "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported",
@@ -7225,6 +7245,11 @@
       "key": "src/core/model/state.test.ts::the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)",
       "file": "src/core/model/state.test.ts",
       "name": "the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)"
+    },
+    {
+      "key": "src/core/model/support.test.ts::a hostile id cannot resolve a prototype member from the registry or the support map",
+      "file": "src/core/model/support.test.ts",
+      "name": "a hostile id cannot resolve a prototype member from the registry or the support map"
     },
     {
       "key": "src/core/model/support.test.ts::a jinx lookup names the pair, or the verdict marks an unknown character unsupported",

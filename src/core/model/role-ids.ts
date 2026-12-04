@@ -26,6 +26,13 @@ export interface CharacterRecord {
   readonly team: CharacterTeam;
   readonly edition: CharacterEdition;
   readonly support: SupportLevel;
+  readonly setup?: {
+    readonly outsiderShift?: {
+      readonly amount: number;
+      readonly fromHost?: boolean;
+      readonly onlyIfPositive?: boolean;
+    };
+  };
 }
 
 export const CHARACTERS = {
@@ -49,7 +56,12 @@ export const CHARACTERS = {
   poisoner: { team: "minion", edition: "tb", support: "verified" },
   spy: { team: "minion", edition: "tb", support: "verified" },
   scarletwoman: { team: "minion", edition: "tb", support: "verified" },
-  baron: { team: "minion", edition: "tb", support: "verified" },
+  baron: {
+    team: "minion",
+    edition: "tb",
+    support: "verified",
+    setup: { outsiderShift: { amount: 2 } },
+  },
   imp: { team: "demon", edition: "tb", support: "verified" },
   chambermaid: { team: "townsfolk", edition: "bmr", support: "requires-storyteller-choice" },
   courtier: { team: "townsfolk", edition: "bmr", support: "verified" },
@@ -70,7 +82,12 @@ export const CHARACTERS = {
   tinker: { team: "outsider", edition: "bmr", support: "requires-storyteller-choice" },
   assassin: { team: "minion", edition: "bmr", support: "verified" },
   devilsadvocate: { team: "minion", edition: "bmr", support: "verified" },
-  godfather: { team: "minion", edition: "bmr", support: "verified" },
+  godfather: {
+    team: "minion",
+    edition: "bmr",
+    support: "verified",
+    setup: { outsiderShift: { amount: 1, fromHost: true } },
+  },
   mastermind: { team: "minion", edition: "bmr", support: "verified" },
   po: { team: "demon", edition: "bmr", support: "verified" },
   pukka: { team: "demon", edition: "bmr", support: "requires-storyteller-choice" },
@@ -97,9 +114,19 @@ export const CHARACTERS = {
   eviltwin: { team: "minion", edition: "snv", support: "requires-storyteller-choice" },
   pithag: { team: "minion", edition: "snv", support: "verified" },
   witch: { team: "minion", edition: "snv", support: "verified" },
-  fanggu: { team: "demon", edition: "snv", support: "verified" },
+  fanggu: {
+    team: "demon",
+    edition: "snv",
+    support: "verified",
+    setup: { outsiderShift: { amount: 1 } },
+  },
   nodashii: { team: "demon", edition: "snv", support: "verified" },
-  vigormortis: { team: "demon", edition: "snv", support: "verified" },
+  vigormortis: {
+    team: "demon",
+    edition: "snv",
+    support: "verified",
+    setup: { outsiderShift: { amount: -1, onlyIfPositive: true } },
+  },
   vortox: { team: "demon", edition: "snv", support: "requires-storyteller-choice" },
 } as const satisfies Record<string, CharacterRecord>;
 

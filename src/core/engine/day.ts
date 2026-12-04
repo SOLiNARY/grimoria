@@ -16,13 +16,7 @@ type DayOptions = {
 };
 
 // Trouble Brewing domain: day. No DOM or persistence.
-import {
-  isBmrScript,
-  isManualScript,
-  isSnvScript,
-  isSupportedRole,
-  roleTeam,
-} from "../model/rules.ts";
+import { isManualScript, isSupportedRole, roleTeam } from "../model/rules.ts";
 import {
   effectiveRoleId,
   hasAbility,
@@ -269,7 +263,7 @@ export function nominate(
 // States r1039: a Witch curse is suspended while the Witch is impaired and
 // resumes on recovery. Vigormortis r3015 may preserve a dead Witch's ability.
 function activeWitchCurse(state: GameState, nominator: Player) {
-  if (!isSnvScript(state.script) || livingPlayers(state).length <= 3) return null;
+  if (livingPlayers(state).length <= 3) return null;
   return (
     state.effects.find(
       (candidate) =>
@@ -660,16 +654,11 @@ export function executePlayer(
       ports,
     );
   }
-  if (!isManualScript(state.script) && isSnvScript(state.script)) {
+  if (!isManualScript(state.script)) {
     reconcileNoDashiiPoison(state);
     reconcileVigormortisPoison(state);
   }
-  if (
-    !isManualScript(state.script) &&
-    death &&
-    isBmrScript(state.script) &&
-    roleTeam(player.roleId || "") === "minion"
-  ) {
+  if (!isManualScript(state.script) && death && roleTeam(player.roleId || "") === "minion") {
     const minstrel = livingPlayers(state).find(
       (candidate) => candidate.roleId === "minstrel" && !isImpaired(state, candidate.id, at),
     );
@@ -1203,9 +1192,9 @@ export function executeByDecision(
   checkWin(state, {}, ports);
   if (
     !state.winner &&
-    isBmrScript(state.script) &&
     state.mastermind?.active &&
-    state.mastermind.extraDay
+    state.mastermind.extraDay &&
+    state.script.roles.includes("mastermind")
   ) {
     const good = realTeamOf(player) !== "evil";
     setWinner(state, good ? "evil" : "good", "mastermind", ports);
@@ -1332,10 +1321,10 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
 
   if (
     !isManualScript(state.script) &&
-    isBmrScript(state.script) &&
     state.mastermind &&
     state.mastermind.active &&
-    state.mastermind.extraDay
+    state.mastermind.extraDay &&
+    state.script.roles.includes("mastermind")
   ) {
     const execution = state.day.execution;
     if (execution) {

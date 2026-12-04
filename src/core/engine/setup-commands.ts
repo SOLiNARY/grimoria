@@ -57,6 +57,8 @@ export function startGame(
   return startNight(state, ports);
 }
 
+const SCRIPT_EDITIONS: readonly ScriptEdition[] = ["tb", "bmr", "snv", "custom"];
+
 function normalizeScript(script: unknown) {
   if (!script || typeof script !== "object")
     return { ok: false, errorCode: "error.script", error: "Некорректный сценарий." };
@@ -97,7 +99,9 @@ function normalizeScript(script: unknown) {
   const candidate: Script = {
     id: value.id.slice(0, 80),
     name: value.name.slice(0, 80),
-    edition: (typeof value.edition === "string" ? value.edition : "custom") as ScriptEdition,
+    edition: SCRIPT_EDITIONS.includes(value.edition as ScriptEdition)
+      ? (value.edition as ScriptEdition)
+      : "custom",
     source: typeof value.source === "string" ? value.source : "manual",
     author: String(value.author || "").slice(0, 80),
     roles: unique,
@@ -444,7 +448,8 @@ export function setupInfo(
   const guard = lifecycleGuard(state, "setSetupInfo");
   if (guard) return guard;
   const roleId = payload.roleId;
-  if (!INFO_ROLES[roleId]) return { ok: false, error: "Неизвестная информационная роль." };
+  if (!Object.hasOwn(INFO_ROLES, roleId))
+    return { ok: false, error: "Неизвестная информационная роль." };
   const patch = (
     payload.info !== null && typeof payload.info === "object" ? payload.info : null
   ) as Record<string, unknown> | null;

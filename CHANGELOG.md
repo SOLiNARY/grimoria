@@ -10,6 +10,9 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
 - Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
+- Declare the four outsider-count setup modifiers on their character records and derive composition from the declarations instead of named ids (#570).
+- Guard every character-keyed lookup map against prototype names, and carry the implemented / known-unsupported / unknown status through script import and command validation (#570).
+- Drop edition-presence gates where the owning role or capability already decides the night, death and win rules (#570).
 - Distinguish an implemented character from a known official character this build does not implement and from an unknown id, from the pinned official roster (#570).
 - Select the night path from the script's characters instead of its edition label, so a definition alone drives setup, night order and available actions (#570).
 - Give every character record its support level, and derive the level lists and `ROLE_SUPPORT` from the records (#570).

@@ -1,6 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ALL_ROLES, BMR_ALL, SNV_ALL, bagErrors, isBmrScript, isSnvScript } from "./rules.ts";
+import {
+  ALL_ROLES,
+  BMR_ALL,
+  COMPOSITION,
+  SNV_ALL,
+  bagErrors,
+  compositionFor,
+  isBmrScript,
+  isSnvScript,
+  outsiderShift,
+  roleLabel,
+  roleTeam,
+} from "./rules.ts";
 import type { SetupProblem } from "./rules.ts";
 import type { Script } from "./types.ts";
 
@@ -132,6 +144,59 @@ test("modifier and mask problems name the count and the shown role", () => {
     "lunatic-team",
   );
   assert.deepEqual(lunatic.vars, { shown: "chambermaid" });
+});
+
+const OUTSIDER_MODIFIERS = ["baron", "godfather", "fanggu", "vigormortis"] as const;
+
+function legacyShift(roles: string[], godfatherOutsider: 1 | -1): number {
+  let shift = roles.includes("baron") ? 2 : 0;
+  if (roles.includes("godfather")) shift += godfatherOutsider === -1 ? -1 : 1;
+  if (roles.includes("fanggu")) shift += 1;
+  if (roles.includes("vigormortis")) shift -= 1;
+  return shift;
+}
+
+function legacyComposition(
+  count: number,
+  roles: string[],
+  godfatherOutsider: 1 | -1,
+): { townsfolk: number; outsider: number; minion: number; demon: number } {
+  const [townsfolk, baseOutsider, minion, demon] = COMPOSITION[count]!;
+  let outsider = baseOutsider;
+  if (roles.includes("baron")) outsider += 2;
+  if (roles.includes("godfather")) outsider += godfatherOutsider === -1 ? -1 : 1;
+  if (roles.includes("fanggu")) outsider += 1;
+  if (roles.includes("vigormortis") && outsider > 0) outsider -= 1;
+  const shift = outsider - baseOutsider;
+  return { townsfolk: townsfolk - shift, outsider, minion, demon };
+}
+
+test("the outsider-count modifiers reproduce the legacy formula", () => {
+  for (let mask = 0; mask < 1 << OUTSIDER_MODIFIERS.length; mask++) {
+    const roles = OUTSIDER_MODIFIERS.filter((_, index) => mask & (1 << index));
+    for (let count = 5; count <= 15; count++) {
+      for (const godfatherOutsider of [1, -1] as const) {
+        const where = `count ${count}, roles ${
+          roles.join("+") || "none"
+        }, godfather ${godfatherOutsider}`;
+        assert.deepEqual(
+          compositionFor(count, roles, godfatherOutsider),
+          legacyComposition(count, roles, godfatherOutsider),
+          where,
+        );
+        assert.equal(
+          outsiderShift(roles, godfatherOutsider),
+          legacyShift(roles, godfatherOutsider),
+          where,
+        );
+      }
+    }
+  }
+});
+
+test("guarded rules lookups never read inherited object keys", () => {
+  assert.equal(roleTeam("constructor"), null);
+  assert.equal(roleLabel("constructor"), "constructor");
 });
 
 test("the composition, not the edition label, routes the night engine", () => {

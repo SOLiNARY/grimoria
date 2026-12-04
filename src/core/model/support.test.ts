@@ -19,6 +19,7 @@ import {
   roleSupportEntries,
   scriptSupport,
 } from "./support.ts";
+import { roleModule } from "../roles/registry.ts";
 import type { SupportLevel } from "./role-ids.ts";
 import type { RoleId } from "./types.ts";
 
@@ -142,6 +143,14 @@ test("the status split ignores the object prototype", () => {
   assert.equal(support.level, "unsupported");
   assert.deepEqual(support.unknown, ["__proto__"]);
   assert.deepEqual(support.knownUnsupported, []);
+});
+
+test("a hostile id cannot resolve a prototype member from the registry or the support map", () => {
+  assert.equal(roleModule("__proto__"), null);
+  assert.equal(roleModule("constructor"), null);
+  const support = scriptSupport(["__proto__"]);
+  assert.ok(Object.hasOwn(support.roles, "__proto__"));
+  assert.equal(support.roles["__proto__"], "unsupported");
 });
 
 test("an official character this build does not implement is known-unsupported", () => {

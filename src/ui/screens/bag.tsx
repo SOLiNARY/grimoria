@@ -14,6 +14,7 @@ import {
   isSnvScript,
   randomBag,
   requiredBluffs,
+  roleEdition,
   roleLabel,
   roleTeam,
   swapBagRole,
@@ -277,7 +278,7 @@ export function BagScreen() {
       id: id ?? "",
       name: roleLabel(id),
       team: roleTeam(id ?? "") ?? "townsfolk",
-      edition: "tb",
+      edition: roleEdition(id ?? "") ?? "traveller",
       ability: "",
     };
   };

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ALL_ROLES, bagErrors, randomBag, roleTeam } from "./rules.ts";
+import { ALL_ROLES, bagErrors, isSupportedRole, randomBag, roleTeam } from "./rules.ts";
 import type { Role, RoleId, Script } from "./types.ts";
 import {
   SCHEMA_VERSION,
@@ -11,7 +11,7 @@ import {
   validateState,
 } from "./state.ts";
 import { dealGame, setupErrors, startNight } from "../engine/index.ts";
-import { OFFICIAL_SCRIPTS, isSupportedRole, parseScript, troubleBrewingScript } from "./scripts.ts";
+import { OFFICIAL_SCRIPTS, parseScript, troubleBrewingScript } from "./scripts.ts";
 
 const CATALOG: Role[] = ALL_ROLES.map((id) => ({
   id,
@@ -110,6 +110,9 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     CATALOG,
   );
   if (unknown.ok) assert.fail("an unknown role must be rejected");
+  assert.equal(unknown.code, "unknown");
+  assert.deepEqual(unknown.unknown, ["notarole"]);
+  assert.deepEqual(unknown.knownUnsupported, []);
   assert.match(unknown.error, /notarole/);
 
   const foreign = parseScript(
@@ -117,6 +120,9 @@ test("rejects unknown, unsupported and traveller-only additions and accepts a mi
     CATALOG,
   );
   if (foreign.ok) assert.fail("a foreign role must be rejected");
+  assert.equal(foreign.code, "unsupported");
+  assert.deepEqual(foreign.knownUnsupported, ["kazali"]);
+  assert.deepEqual(foreign.unknown, []);
   assert.match(foreign.error, /Kazali/);
   assert.match(foreign.error, /Sects and Violets/);
 
@@ -256,4 +262,18 @@ test("Trouble Brewing, Bad Moon Rising and Sects and Violets role ids are playab
   assert.equal(isSupportedRole("clockmaker"), true);
   assert.equal(isSupportedRole("kazali"), false);
   assert.equal(isSupportedRole("scapegoat"), false);
+});
+
+test("an empty catalog still accepts implemented characters", () => {
+  const parsed = parseScript(JSON.stringify(ALL_ROLES), []);
+  if (!parsed.ok) assert.fail(parsed.error);
+  assert.deepEqual(parsed.script.roles, ALL_ROLES);
+  assert.deepEqual(parsed.travellers, []);
+
+  const foreign = parseScript(JSON.stringify([...SEVEN, "kazali"]), []);
+  if (foreign.ok) assert.fail("a known official character must be rejected");
+  assert.equal(foreign.code, "unsupported");
+  assert.deepEqual(foreign.knownUnsupported, ["kazali"]);
+  assert.deepEqual(foreign.unknown, []);
+  assert.match(foreign.error, /kazali/);
 });

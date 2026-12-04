@@ -56,6 +56,15 @@ Each character id resolves to one of three statuses, never a silent fallback:
 `src/core/model/known-characters.ts` mirrors the official roster ids and
 `scripts/check-official.ts` fails when the two drift.
 
+A character that changes the setup bag declares it in the same record:
+`CHARACTERS[id].setup.outsiderShift` holds a signed amount, a `fromHost` flag
+when the direction is the host's choice, and an `onlyIfPositive` flag when the
+change removes an existing token rather than adding one. `outsiderShift` and
+`compositionFor` sum the declarations; no setup arithmetic names a character
+id. The arithmetic is a pure function of the count and the declared modifiers,
+so the same declared result keeps the seeded bags, previews and replays of the
+released editions unchanged.
+
 `defineScript` is pure. It stores no compatibility result in `pg.game.v4`; the
 verdict is recomputed from the pinned tables on every load, so a saved file
 cannot claim support the build does not have.

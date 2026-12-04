@@ -1140,8 +1140,8 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
   // Mastermind r2993 retains the intervening night: the extra day starts only
   // at the following dawn, after the other characters had their night steps.
   if (
-    isBmrScript(state.script) &&
     state.mastermind?.active &&
+    state.script.roles.includes("mastermind") &&
     !state.mastermind.extraDay &&
     night > Number(state.mastermind.triggerDay)
   ) {

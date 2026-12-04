@@ -552,6 +552,38 @@ test("a mixed Mastermind execution arms the extra day (MIXED-VICTORY-02)", () =>
   assert.equal(state.mastermind?.playerId, "1");
 });
 
+test("a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)", () => {
+  const state = createGame(7);
+  state.script = {
+    id: "custom-tb-only",
+    name: "TB only",
+    edition: "custom",
+    source: "file",
+    roles: ["chef", "empath", "soldier", "monk", "poisoner", "imp", "butler"],
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 7;
+  state.setup.roles = state.script.roles.slice();
+  state.phase = "day";
+  state.day.number = 1;
+  state.script.roles.forEach((roleId, index) => {
+    state.players[String(index + 1)].roleId = roleId;
+  });
+  assert.equal(checkWin(state, { endOfDay: true }), null, "a living Demon keeps the game going");
+  const death = kill(state, "6", "execution", dayAt(state), {});
+  assert.ok(death);
+  state.day.execution = {
+    playerId: "6",
+    cause: "vote",
+    at: AT,
+    nominationId: null,
+    deathId: death.id,
+  };
+  const winner = checkWin(state, { endOfDay: true });
+  assert.equal(winner?.team, "good");
+  assert.equal(winner?.reason, "demon-dead", "no removed gate opens a Vortox or Evil Twin win");
+});
+
 test("a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)", () => {
   const roles: RoleId[] = ["chef", "barber", "clockmaker", "monk", "soldier", "imp", "poisoner"];
   const assignment: Record<string, RoleId> = {

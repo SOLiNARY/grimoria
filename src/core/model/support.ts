@@ -124,7 +124,7 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
     "requires-storyteller-choice": 0,
     unsupported: 0,
   };
-  const levels: Partial<Record<RoleId, SupportLevel>> = {};
+  const levels = Object.create(null) as Partial<Record<RoleId, SupportLevel>>;
   for (const id of unique) {
     const level = Object.hasOwn(ROLE_SUPPORT, id) ? ROLE_SUPPORT[id]! : "unsupported";
     levels[id] = level;

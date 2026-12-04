@@ -3,6 +3,7 @@ import {
   CHARACTERS,
   SUPPORTED_ROLE_IDS,
   type CharacterEdition,
+  type CharacterRecord,
   type CharacterTeam,
 } from "./role-ids.ts";
 import { NIGHT_FIRST_ORDER, NIGHT_OTHER_ORDER } from "./night-order.ts";
@@ -390,7 +391,7 @@ export function isBmrScript(script: Script | null | undefined): boolean {
 }
 
 export function roleTeam(id: RoleId): RoleTeam | null {
-  return ROLE_TEAM[id] || null;
+  return Object.hasOwn(ROLE_TEAM, id) ? ROLE_TEAM[id] || null : null;
 }
 
 export function isGoodRole(id: RoleId): boolean {
@@ -403,11 +404,20 @@ export function isEvilRole(id: RoleId): boolean {
   return team === "minion" || team === "demon";
 }
 
+type OutsiderShift = NonNullable<NonNullable<CharacterRecord["setup"]>["outsiderShift"]>;
+
+function outsiderShiftModifier(id: RoleId): OutsiderShift | undefined {
+  if (!Object.hasOwn(CHARACTERS, id)) return undefined;
+  return (CHARACTERS as Record<string, CharacterRecord>)[id]?.setup?.outsiderShift;
+}
+
 export function outsiderShift(roles: RoleId[] = [], godfatherOutsider: 1 | -1 = 1): number {
-  let shift = roles.includes("baron") ? 2 : 0;
-  if (roles.includes("godfather")) shift += godfatherOutsider === -1 ? -1 : 1;
-  if (roles.includes("fanggu")) shift += 1;
-  if (roles.includes("vigormortis")) shift -= 1;
+  let shift = 0;
+  for (const id of new Set(roles)) {
+    const modifier = outsiderShiftModifier(id);
+    if (!modifier) continue;
+    shift += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
+  }
   return shift;
 }
 
@@ -422,12 +432,17 @@ export function compositionFor(
   if (!base) return null;
   const [townsfolk, baseOutsider, minion, demon] = base;
   let outsider = baseOutsider;
-  if (roles.includes("baron")) outsider += 2;
-  if (roles.includes("godfather")) outsider += godfatherOutsider === -1 ? -1 : 1;
-  if (roles.includes("fanggu")) outsider += 1;
+  const modifiers = [...new Set(roles)].flatMap((id) => outsiderShiftModifier(id) ?? []);
+  for (const modifier of modifiers) {
+    if (!modifier.onlyIfPositive) {
+      outsider += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
+    }
+  }
   // Vigormortis r3015: "if there are no Outsider tokens to remove, do not add
   // a Townsfolk token". With nothing to remove the shift changes nothing.
-  if (roles.includes("vigormortis") && outsider > 0) outsider -= 1;
+  for (const modifier of modifiers) {
+    if (modifier.onlyIfPositive && outsider > 0) outsider += modifier.amount;
+  }
   const shift = outsider - baseOutsider;
   return {
     townsfolk: townsfolk - shift,
@@ -911,7 +926,10 @@ export function teamLabel(team: string | null | undefined): string {
 }
 
 export function roleLabel(id: RoleId | null | undefined): string {
-  return ROLE_NAME_RU[id || ""] || ROLE_NAME[id || ""] || id || "—";
+  const key = id || "";
+  const ru = Object.hasOwn(ROLE_NAME_RU, key) ? ROLE_NAME_RU[key] : null;
+  const en = Object.hasOwn(ROLE_NAME, key) ? ROLE_NAME[key] : null;
+  return ru || en || id || "—";
 }
 
 export function nightSequence(night: number, edition: string = "tb"): string[] {
