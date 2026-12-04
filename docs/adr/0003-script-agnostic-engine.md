@@ -43,6 +43,19 @@ repository rule that unverified combinations stay unsupported.
 - the official first-night and other-night order for its characters;
 - a compatibility verdict with per-role and per-interaction evidence.
 
+Each character id resolves to one of three statuses, never a silent fallback:
+
+- `implemented`: a `CHARACTERS` record exists, so its team, edition, support
+  level and behavior module exist;
+- `known-unsupported`: the id is in the pinned official roster
+  (`docs/official/roles.json`) but this build has no record for it, so no
+  command can resolve it;
+- `unknown`: the id is not an official character at all, which is a spelling or
+  import error.
+
+`src/core/model/known-characters.ts` mirrors the official roster ids and
+`scripts/check-official.ts` fails when the two drift.
+
 `defineScript` is pure. It stores no compatibility result in `pg.game.v4`; the
 verdict is recomputed from the pinned tables on every load, so a saved file
 cannot claim support the build does not have.
@@ -82,6 +95,12 @@ An exact single-edition script still uses its own builder. This is not a second
 engine: it preserves the recorded step keys and saved journals of the three
 released editions. The composition branch is selected by the **script's
 certified shape**, not by a scenario id.
+
+`isBmrScript`, `isSnvScript` and every other execution gate read the script's
+characters only. The `edition` field is display and import metadata, never an
+execution input; when a label disagrees with the characters, the characters
+decide. A definition labelled `edition: "snv"` whose characters are all Trouble
+Brewing keeps its Trouble Brewing queue instead of waking nobody.
 
 Completion was already per step (`step.bmr`, `step.sv` and the shared path), so
 a mixed queue routes each BMR or S&V role to the existing completion adapter and
@@ -145,12 +164,15 @@ traveller-only additions are still rejected at import.
 
 ## Invariants
 
-1. No script id, script name or edition string selects a separate coordinator.
-2. No second journal, effect graph or state store.
-3. A step key is immutable for a recorded edition and night.
-4. A Storyteller choice is validated, journaled and replayable.
-5. A rule is `verified` only with a pinned source and an asserting test.
-6. An unknown combination is `unsupported`, never a silent manual downgrade.
+1. No script id, script name or edition string selects a separate coordinator;
+   the character composition alone selects the night path.
+2. A character id is implemented, known-unsupported or unknown; no fourth
+   fallback and no silent upgrade of a known-unsupported id.
+3. No second journal, effect graph or state store.
+4. A step key is immutable for a recorded edition and night.
+5. A Storyteller choice is validated, journaled and replayable.
+6. A rule is `verified` only with a pinned source and an asserting test.
+7. An unknown combination is `unsupported`, never a silent manual downgrade.
 
 ## Non-goals
 
@@ -171,7 +193,14 @@ traveller-only additions are still rejected at import.
   through the shared graph, reaches night two and replays; the Scarlet Woman
   inherits the dead Demon's own character, the No Dashii poison respects the
   Soldier and the Monk, a Drunk shown an S&V townsfolk wakes, and an
-  unsupported pool cannot start automatically.
+  unsupported pool cannot start automatically; a script defined only as data
+  sets up, wakes in official order, saves and replays; a script whose edition
+  label disagrees with its roles keeps the queue of its roles.
+- `node --test src/core/model/support.test.ts src/core/model/script-definition.test.ts`
+  — the three character statuses, the known roster against the pinned snapshot,
+  and a known-unsupported id lowering the script level.
+- `node --test src/core/model/rules.test.ts` — the edition predicates read the
+  characters, not the label.
 - `npm test`, `npm run typecheck`, `npm run lint`, `npm run format:check`.
 - Existing TB/BMR/S&V suites and the journal/fixture suites unchanged.
 

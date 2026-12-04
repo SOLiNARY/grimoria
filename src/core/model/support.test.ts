@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { BMR_ALL, SNV_ALL, ALL_ROLES, SUPPORTED_ROLES } from "./rules.ts";
 import { SUPPORTED_RULESET_VERSIONS } from "../engine/index.ts";
 import { JINX_PAIRS, JINX_RESOURCES_VERSION, jinxFor, scriptJinxes } from "./jinxes.ts";
+import { KNOWN_CHARACTER_IDS } from "./known-characters.ts";
 import { interactionFor } from "./interactions.ts";
 import { scriptCompatibility } from "./script-definition.ts";
 import {
@@ -27,6 +28,10 @@ type JinxSnapshot = {
 };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const OFFICIAL_ROSTER = JSON.parse(
+  readFileSync(join(ROOT, "docs/official/roles.json"), "utf8"),
+) as Array<{ id: string }>;
+const OFFICIAL_ROSTER_IDS = OFFICIAL_ROSTER.map((entry) => entry.id);
 const JINX_SNAPSHOT = JSON.parse(
   readFileSync(join(ROOT, "docs/official/jinxes.json"), "utf8"),
 ) as JinxSnapshot;
@@ -118,10 +123,46 @@ test("the three support lists partition the supported roles without duplicates",
 test("an unknown character is an explicit unsupported result, not a silent fallback", () => {
   const unknown = roleSupport("notarole");
   assert.equal(unknown.level, "unsupported");
+  assert.equal(unknown.status, "unknown");
   assert.match(unknown.reason, /unknown character/i);
   assert.equal(roleSupport("imp").level, "verified");
+  assert.equal(roleSupport("imp").status, "implemented");
   assert.equal(roleSupport("goon").level, "verified");
   assert.equal(roleSupport("artist").level, "requires-storyteller-choice");
+});
+
+test("the status split ignores the object prototype", () => {
+  for (const id of ["constructor", "__proto__", "toString"]) {
+    const verdict = roleSupport(id);
+    assert.equal(verdict.level, "unsupported", id);
+    assert.equal(verdict.status, "unknown", id);
+    assert.equal(verdict.reason, "unknown character", id);
+  }
+  const support = scriptSupport(["__proto__"]);
+  assert.equal(support.level, "unsupported");
+  assert.deepEqual(support.unknown, ["__proto__"]);
+  assert.deepEqual(support.knownUnsupported, []);
+});
+
+test("an official character this build does not implement is known-unsupported", () => {
+  const kazali = roleSupport("kazali");
+  assert.equal(kazali.level, "unsupported");
+  assert.equal(kazali.status, "known-unsupported");
+  assert.equal(kazali.reason, "known official character that this build does not implement");
+  assert.equal(roleSupport("notarole").status, "unknown");
+  assert.equal(roleSupport("imp").status, "implemented");
+
+  const support = scriptSupport(["kazali"]);
+  assert.deepEqual(support.knownUnsupported, ["kazali"]);
+  assert.deepEqual(support.unknown, []);
+  assert.equal(support.roles.kazali, "unsupported");
+  assert.equal(support.counts.unsupported, 1);
+  assert.equal(support.level, "unsupported");
+});
+
+test("the known roster module equals the official ids in snapshot order", () => {
+  assert.equal(KNOWN_CHARACTER_IDS.length, 181);
+  assert.deepEqual([...KNOWN_CHARACTER_IDS], OFFICIAL_ROSTER_IDS);
 });
 
 test("a script reports the three support levels instead of claiming full support", () => {

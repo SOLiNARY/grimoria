@@ -8,7 +8,7 @@ import {
   type InteractionDefinition,
   type InteractionStatus,
 } from "./interactions.ts";
-import { roleSupport, scriptSupport } from "./support.ts";
+import { roleSupport, scriptSupport, type CharacterStatus } from "./support.ts";
 import type { SupportLevel } from "./role-ids.ts";
 
 // A script is data: a normalized character set plus the evidence that this
@@ -20,6 +20,7 @@ export type ScriptOrigin = "official" | "imported";
 export interface ScriptRoleVerdict {
   readonly roleId: RoleId;
   readonly level: SupportLevel;
+  readonly status: CharacterStatus;
   readonly reason: string;
 }
 
@@ -46,6 +47,7 @@ export interface ScriptCompatibility {
   readonly roles: readonly ScriptRoleVerdict[];
   readonly interactions: readonly ScriptInteractionVerdict[];
   readonly unknown: readonly RoleId[];
+  readonly knownUnsupported: readonly RoleId[];
   readonly jinxes: readonly JinxPair[];
   /** The official interaction snapshot the verdict is pinned to. */
   readonly evidenceRevision: string;
@@ -94,6 +96,7 @@ export function scriptCompatibility(script: Script | null | undefined): ScriptCo
       roles: [],
       interactions: [],
       unknown: [],
+      knownUnsupported: [],
       jinxes: [],
       evidenceRevision: JINX_RESOURCES_VERSION,
     };
@@ -102,7 +105,7 @@ export function scriptCompatibility(script: Script | null | undefined): ScriptCo
   const support = scriptSupport(roles);
   const roleVerdicts = roles.map((roleId) => {
     const verdict = roleSupport(roleId);
-    return { roleId, level: verdict.level, reason: verdict.reason };
+    return { roleId, level: verdict.level, status: verdict.status, reason: verdict.reason };
   });
   const interactions = interactionsFor(roles).map(interactionVerdict);
   const levels: SupportLevel[] = [support.level, ...interactions.map((entry) => entry.status)];
@@ -121,6 +124,7 @@ export function scriptCompatibility(script: Script | null | undefined): ScriptCo
     roles: roleVerdicts,
     interactions,
     unknown: support.unknown,
+    knownUnsupported: support.knownUnsupported,
     jinxes: support.jinxes,
     evidenceRevision: JINX_RESOURCES_VERSION,
   };

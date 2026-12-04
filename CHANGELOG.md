@@ -8,6 +8,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Distinguish an implemented character from a known official character this build does not implement and from an unknown id, from the pinned official roster (#570).
+- Select the night path from the script's characters instead of its edition label, so a definition alone drives setup, night order and available actions (#570).
 - Give every character record its support level, and derive the level lists and `ROLE_SUPPORT` from the records (#570).
 - Drop the duplicated edition from the role modules; the night sequence and the engine's BMR bookkeeping read the registry edition (#570).
 - Derive the six edition night sequences from the official night order and the registry edition, so a new character needs no night-list edit (#570).

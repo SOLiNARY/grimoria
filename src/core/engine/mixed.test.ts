@@ -6,6 +6,7 @@ import { reconcileNoDashiiPoison } from "./sv.ts";
 import {
   appendConditionalSteps,
   applyCommand,
+  buildNightQueue,
   canonicalState,
   checkWin,
   completeStep,
@@ -15,10 +16,13 @@ import {
   recordSvOutcome,
   replay,
   resolveDemonDeath,
+  setupErrors,
+  startNight,
 } from "./index.ts";
 import { buildMixedNightQueue } from "./night.ts";
-import { createGame } from "../model/state.ts";
+import { createGame, exportGame, importGame } from "../model/state.ts";
 import { roleTeam } from "../model/rules.ts";
+import { defineScript, scriptCompatibility } from "../model/script-definition.ts";
 import type { Command, GameState, RoleId } from "../model/types.ts";
 import type { Effect, Script } from "../model/types.ts";
 
@@ -595,4 +599,122 @@ test("a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)", () =
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(state.players["1"].roleId, "clockmaker");
   assert.equal(state.players["3"].roleId, "chef");
+});
+
+test("a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)", () => {
+  const script: Script = {
+    id: "custom-definition-proof",
+    name: "Definition proof",
+    edition: "custom",
+    source: "file",
+    roles: [
+      "monk",
+      "clockmaker",
+      "sage",
+      "recluse",
+      "saint",
+      "butler",
+      "baron",
+      "imp",
+      "soldier",
+      "virgin",
+      "undertaker",
+    ],
+  };
+  const state = createGame(8);
+  const runtime = createRuntime();
+  let sent = 0;
+  const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+    const result = applyCommand(
+      state,
+      { id: "definition-" + ++sent, type, payload, at: AT } as Command,
+      runtime,
+    );
+    assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
+    return result;
+  };
+  run("bagUpdate", {
+    patch: {
+      script,
+      count: 8,
+      resetRoster: true,
+      roles: ["monk", "clockmaker", "sage", "recluse", "saint", "butler", "baron", "imp"],
+      bluffs: ["soldier", "virgin", "undertaker"],
+    },
+  });
+  assert.deepEqual(setupErrors(state), []);
+  assert.equal(
+    state.setup.roles.filter((id) => roleTeam(id) === "outsider").length,
+    3,
+    "the Baron's two extra outsiders land in the bag",
+  );
+  run("startGame", {
+    options: {
+      assignment: {
+        "1": "monk",
+        "2": "clockmaker",
+        "3": "sage",
+        "4": "recluse",
+        "5": "saint",
+        "6": "butler",
+        "7": "baron",
+        "8": "imp",
+      },
+    },
+  });
+  assert.equal(startNight(state).ok, true);
+  assert.deepEqual(
+    state.night.queue.map((step) => step.roleId || step.system),
+    ["minioninfo", "demoninfo", "butler", "clockmaker"],
+    "the queue follows the script's own composition and official order",
+  );
+  assert.deepEqual(
+    defineScript(script).nightOrder.first,
+    ["butler", "clockmaker"],
+    "the definition agrees with the queue",
+  );
+  const butler = state.night.queue.find((step) => step.roleId === "butler");
+  assert.ok(butler);
+  run("completeNightStep", { key: butler.key, targetIds: ["7"] });
+
+  const exported = exportGame(state);
+  assert.equal(importGame(exported).ok, true);
+  const replayed = replay(state.journal, runtime);
+  assert.equal(replayed.ok, true, JSON.stringify(replayed));
+  if (replayed.ok) {
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+  assert.ok(
+    scriptCompatibility(script).interactions.some(
+      (entry) => entry.id === "jinx:recluse+sage" && entry.status === "verified",
+    ),
+    "the Recluse and Sage keep their registered verified jinx",
+  );
+});
+
+test("the script composition selects the night path, not the edition label (MIXED-LABEL-01)", () => {
+  const state = createGame(7);
+  state.script = {
+    id: "custom-label",
+    name: "Label",
+    edition: "snv",
+    source: "file",
+    roles: ["chef", "empath", "soldier", "monk", "poisoner", "imp", "butler"],
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 7;
+  state.setup.roles = state.script.roles.slice();
+  state.script.roles.forEach((roleId, index) => {
+    state.players[String(index + 1)].roleId = roleId;
+  });
+  state.phase = "night";
+  state.night.number = 1;
+  const roleOrder = buildNightQueue(state)
+    .flatMap((step) => (step.roleId ? [step.roleId] : []))
+    .filter((id) => id === "poisoner" || id === "empath" || id === "butler");
+  assert.deepEqual(
+    roleOrder,
+    ["poisoner", "empath", "butler"],
+    "the Trouble Brewing roles choose the Trouble Brewing night path",
+  );
 });

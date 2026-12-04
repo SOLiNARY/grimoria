@@ -377,15 +377,15 @@ export function isManualScript(script: Script | null | undefined): boolean {
   return Boolean(script && script.manualOnly === true);
 }
 
+// The composition decides the night engine; `edition` is metadata only (ADR
+// 0003 invariant 1: edition membership derives from the characters).
 export function isSnvScript(script: Script | null | undefined): boolean {
   if (!script) return false;
-  if (script.edition === "snv") return true;
   return Array.isArray(script.roles) && script.roles.some((id) => SNV_ROLE_SET.has(id));
 }
 
 export function isBmrScript(script: Script | null | undefined): boolean {
   if (!script) return false;
-  if (script.edition === "bmr") return true;
   return Array.isArray(script.roles) && script.roles.some((id) => BMR_ROLE_SET.has(id));
 }
 

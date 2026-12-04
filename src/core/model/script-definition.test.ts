@@ -71,10 +71,33 @@ test("a registered jinx with an asserting behavior is verified and automatic", (
 });
 
 test("an unknown character is an explicit unsupported result", () => {
+  const compatibility = scriptCompatibility(script([...VERIFIED_MIXED, "notarole"]));
+  assert.equal(compatibility.level, "unsupported");
+  assert.equal(compatibility.automatic, false);
+  assert.deepEqual(compatibility.unknown, ["notarole"]);
+  assert.deepEqual(compatibility.knownUnsupported, []);
+});
+
+test("an official character this build does not implement is known-unsupported", () => {
   const compatibility = scriptCompatibility(script([...VERIFIED_MIXED, "kazali"]));
   assert.equal(compatibility.level, "unsupported");
   assert.equal(compatibility.automatic, false);
-  assert.deepEqual(compatibility.unknown, ["kazali"]);
+  assert.deepEqual(compatibility.knownUnsupported, ["kazali"]);
+  assert.deepEqual(compatibility.unknown, []);
+  assert.deepEqual(
+    compatibility.roles.find((entry) => entry.roleId === "kazali"),
+    {
+      roleId: "kazali",
+      level: "unsupported",
+      status: "known-unsupported",
+      reason: "known official character that this build does not implement",
+    },
+  );
+  assert.equal(compatibility.roles.find((entry) => entry.roleId === "imp")?.status, "implemented");
+});
+
+test("a null script exposes no known-unsupported characters", () => {
+  assert.deepEqual(scriptCompatibility(null).knownUnsupported, []);
 });
 
 test("the explicit manual fallback disables automatic play for a supported mixed script", () => {

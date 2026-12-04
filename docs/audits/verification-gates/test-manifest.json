@@ -132,6 +132,11 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
+      "file": "scripts/check-official.test.ts",
+      "name": "--write-known-roster writes nothing outside the repo root"
+    },
+    {
       "key": "scripts/check-official.test.ts::a covered pin passes",
       "file": "scripts/check-official.test.ts",
       "name": "a covered pin passes"
@@ -155,6 +160,11 @@
       "key": "scripts/check-official.test.ts::a present localOnly snapshot is still verified",
       "file": "scripts/check-official.test.ts",
       "name": "a present localOnly snapshot is still verified"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a roster that drifts from the known ids fails with the regeneration hint",
+      "file": "scripts/check-official.test.ts",
+      "name": "a roster that drifts from the known ids fails with the regeneration hint"
     },
     {
       "key": "scripts/check-official.test.ts::a tree that matches the manifest passes and writes nothing",
@@ -4927,6 +4937,11 @@
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
@@ -4990,6 +5005,11 @@
       "key": "src/core/engine/mixed.test.ts::the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the script composition selects the night path, not the edition label (MIXED-LABEL-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the script composition selects the night path, not the edition label (MIXED-LABEL-01)"
     },
     {
       "key": "src/core/engine/model-based.test.ts::a legal Bad Moon Rising game keeps state, journal and privacy invariants",
@@ -7012,6 +7032,11 @@
       "name": "modifier and mask problems name the count and the shown role"
     },
     {
+      "key": "src/core/model/rules.test.ts::the composition, not the edition label, routes the night engine",
+      "file": "src/core/model/rules.test.ts",
+      "name": "the composition, not the edition label, routes the night engine"
+    },
+    {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a host-choice role lowers the level but keeps automatic play"
@@ -7022,9 +7047,19 @@
       "name": "a mixed script of verified characters is automatically runnable"
     },
     {
+      "key": "src/core/model/script-definition.test.ts::a null script exposes no known-unsupported characters",
+      "file": "src/core/model/script-definition.test.ts",
+      "name": "a null script exposes no known-unsupported characters"
+    },
+    {
       "key": "src/core/model/script-definition.test.ts::a registered jinx with an asserting behavior is verified and automatic",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a registered jinx with an asserting behavior is verified and automatic"
+    },
+    {
+      "key": "src/core/model/script-definition.test.ts::an official character this build does not implement is known-unsupported",
+      "file": "src/core/model/script-definition.test.ts",
+      "name": "an official character this build does not implement is known-unsupported"
     },
     {
       "key": "src/core/model/script-definition.test.ts::an official script is imported data, not the only supported shape",
@@ -7207,6 +7242,11 @@
       "name": "a script reports the three support levels instead of claiming full support"
     },
     {
+      "key": "src/core/model/support.test.ts::an official character this build does not implement is known-unsupported",
+      "file": "src/core/model/support.test.ts",
+      "name": "an official character this build does not implement is known-unsupported"
+    },
+    {
       "key": "src/core/model/support.test.ts::an unknown character is an explicit unsupported result, not a silent fallback",
       "file": "src/core/model/support.test.ts",
       "name": "an unknown character is an explicit unsupported result, not a silent fallback"
@@ -7230,6 +7270,16 @@
       "key": "src/core/model/support.test.ts::the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)",
       "file": "src/core/model/support.test.ts",
       "name": "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the known roster module equals the official ids in snapshot order",
+      "file": "src/core/model/support.test.ts",
+      "name": "the known roster module equals the official ids in snapshot order"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the status split ignores the object prototype",
+      "file": "src/core/model/support.test.ts",
+      "name": "the status split ignores the object prototype"
     },
     {
       "key": "src/core/model/support.test.ts::the three support levels name exactly the roles the matrix records",

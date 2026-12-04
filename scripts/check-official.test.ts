@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { KNOWN_CHARACTER_IDS } from "../src/core/model/known-characters.ts";
 import type { ManifestEntry } from "./check-official.ts";
 
 const SCRIPT = fileURLToPath(new URL("./check-official.ts", import.meta.url));
@@ -16,6 +18,13 @@ after(async () => {
 });
 
 const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
+
+// A fixture roster that matches the committed known-character module.
+const ROSTER = `${JSON.stringify(
+  KNOWN_CHARACTER_IDS.map((id) => ({ id })),
+  null,
+  2,
+)}\n`;
 
 function entry(name: string, content: string, extra: Partial<ManifestEntry> = {}): ManifestEntry {
   return {
@@ -58,10 +67,9 @@ function run(root: string) {
 }
 
 test("a tree that matches the manifest passes and writes nothing", async () => {
-  const roles = "[]\n";
   const root = await fixture({
-    files: { "roles.json": roles },
-    entries: [entry("roles.json", roles)],
+    files: { "roles.json": ROSTER },
+    entries: [entry("roles.json", ROSTER)],
   });
   const result = run(root);
   assert.equal(result.status, 0, result.stderr);
@@ -70,8 +78,8 @@ test("a tree that matches the manifest passes and writes nothing", async () => {
 
 test("one changed byte fails with a hash mismatch", async () => {
   const root = await fixture({
-    files: { "roles.json": "[]\n" },
-    entries: [entry("roles.json", "[]")],
+    files: { "roles.json": ROSTER + "\n" },
+    entries: [entry("roles.json", ROSTER)],
   });
   const result = run(root);
   assert.equal(result.status, 1);
@@ -81,8 +89,8 @@ test("one changed byte fails with a hash mismatch", async () => {
 
 test("a file without a manifest entry fails", async () => {
   const root = await fixture({
-    files: { "roles.json": "[]\n", "extra.json": "{}\n" },
-    entries: [entry("roles.json", "[]\n")],
+    files: { "roles.json": ROSTER, "extra.json": "{}\n" },
+    entries: [entry("roles.json", ROSTER)],
   });
   const result = run(root);
   assert.equal(result.status, 1);
@@ -103,9 +111,9 @@ test("a manifest entry without a file fails", async () => {
 
 test("an absent localOnly snapshot does not fail", async () => {
   const root = await fixture({
-    files: { "roles.json": "[]\n" },
+    files: { "roles.json": ROSTER },
     entries: [
-      entry("roles.json", "[]\n"),
+      entry("roles.json", ROSTER),
       entry("wiki/Washerwoman.r2630.wikitext", "text", { localOnly: true }),
     ],
   });
@@ -137,8 +145,8 @@ const PIN_MATRIX =
 
 test("a pinned revision without a manifest entry fails", async () => {
   const root = await fixture({
-    files: { "roles.json": "[]\n" },
-    entries: [entry("roles.json", "[]\n")],
+    files: { "roles.json": ROSTER },
+    entries: [entry("roles.json", ROSTER)],
     matrix: PIN_MATRIX,
   });
   const result = run(root);
@@ -159,4 +167,32 @@ test("a covered pin passes", async () => {
   });
   const result = run(root);
   assert.equal(result.status, 0, result.stderr);
+});
+
+test("a roster that drifts from the known ids fails with the regeneration hint", async () => {
+  const drift = `${JSON.stringify(
+    [...KNOWN_CHARACTER_IDS, "extrarole"].map((id) => ({ id })),
+    null,
+    2,
+  )}\n`;
+  const root = await fixture({
+    files: { "roles.json": drift },
+    entries: [entry("roles.json", drift)],
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /differs from src\/core\/model\/known-characters\.ts/);
+  assert.match(result.stderr, /--write-known-roster/);
+});
+
+test("--write-known-roster writes nothing outside the repo root", async () => {
+  const root = await fixture({
+    files: { "roles.json": ROSTER },
+    entries: [entry("roles.json", ROSTER)],
+  });
+  const result = spawnSync(process.execPath, [SCRIPT, "--root", root, "--write-known-roster"], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(existsSync(join(root, "src", "core", "model", "known-characters.ts")), false);
 });

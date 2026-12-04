@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ALL_ROLES, BMR_ALL, SNV_ALL, bagErrors } from "./rules.ts";
+import { ALL_ROLES, BMR_ALL, SNV_ALL, bagErrors, isBmrScript, isSnvScript } from "./rules.ts";
 import type { SetupProblem } from "./rules.ts";
+import type { Script } from "./types.ts";
+
+function script(edition: Script["edition"], roles: string[]): Script {
+  return { id: "test", name: "test", edition, roles };
+}
 
 // The bag validator's problems are localized by `error.<code>`, so every
 // parameterised problem carries the values the catalog interpolates. Roles
@@ -127,4 +132,21 @@ test("modifier and mask problems name the count and the shown role", () => {
     "lunatic-team",
   );
   assert.deepEqual(lunatic.vars, { shown: "chambermaid" });
+});
+
+test("the composition, not the edition label, routes the night engine", () => {
+  const tbRoles = ["chef", "empath", "monk", "poisoner", "imp"];
+
+  const snvLabelTbRoles = script("snv", tbRoles);
+  assert.equal(isSnvScript(snvLabelTbRoles), false);
+  assert.equal(isBmrScript(snvLabelTbRoles), false);
+
+  const tbLabelBmrRole = script("tb", ["sailor"]);
+  assert.equal(isBmrScript(tbLabelBmrRole), true);
+
+  const bmrLabelTbRoles = script("bmr", tbRoles);
+  assert.equal(isBmrScript(bmrLabelTbRoles), false);
+
+  assert.equal(isSnvScript(null), false);
+  assert.equal(isBmrScript(null), false);
 });

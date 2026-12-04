@@ -5,7 +5,7 @@ import {
   type SupportLevel,
   type SupportedRoleId,
 } from "./role-ids.ts";
-import { SUPPORTED_ROLES } from "./rules.ts";
+import { KNOWN_CHARACTER_IDS } from "./known-characters.ts";
 import { scriptJinxes, type JinxPair } from "./jinxes.ts";
 import { interactionStatusOf } from "./interactions.ts";
 
@@ -15,8 +15,11 @@ export const SUPPORT_LEVELS: readonly SupportLevel[] = [
   "unsupported",
 ];
 
+export type CharacterStatus = "implemented" | "known-unsupported" | "unknown";
+
 export interface SupportVerdict {
   level: SupportLevel;
+  status: CharacterStatus;
   reason: string;
 }
 
@@ -47,10 +50,20 @@ const REASONS: Record<SupportLevel, string> = {
   unsupported: "the engine does not model this character's ability",
 };
 
+const KNOWN_CHARACTERS = new Set(KNOWN_CHARACTER_IDS);
+
 export function roleSupport(id: RoleId): SupportVerdict {
-  const level = ROLE_SUPPORT[id];
-  if (!level) return { level: "unsupported", reason: "unknown character" };
-  return { level, reason: REASONS[level] };
+  if (Object.hasOwn(ROLE_SUPPORT, id)) {
+    const level = ROLE_SUPPORT[id]!;
+    return { level, status: "implemented", reason: REASONS[level] };
+  }
+  if (KNOWN_CHARACTERS.has(id))
+    return {
+      level: "unsupported",
+      status: "known-unsupported",
+      reason: "known official character that this build does not implement",
+    };
+  return { level: "unsupported", status: "unknown", reason: "unknown character" };
 }
 
 // The screens render this table. Every requested role gets an entry, including
@@ -80,11 +93,13 @@ const DETAIL_KEYS: Partial<Record<RoleId, string>> = {
 
 export function roleSupportEntries(roles: readonly RoleId[] = []): RoleSupportEntry[] {
   return roles.map((roleId) => {
-    const level = ROLE_SUPPORT[roleId] ?? "unsupported";
+    const level = Object.hasOwn(ROLE_SUPPORT, roleId) ? ROLE_SUPPORT[roleId]! : "unsupported";
     return {
       roleId,
       status: UI_STATUS[level],
-      detail: DETAIL_KEYS[roleId] ?? "roleSupport.detail." + level,
+      detail: Object.hasOwn(DETAIL_KEYS, roleId)
+        ? DETAIL_KEYS[roleId]!
+        : "roleSupport.detail." + level,
     };
   });
 }
@@ -94,6 +109,7 @@ export interface ScriptSupport {
   level: SupportLevel;
   counts: Record<SupportLevel, number>;
   roles: Partial<Record<RoleId, SupportLevel>>;
+  knownUnsupported: RoleId[];
   unknown: RoleId[];
   jinxes: readonly JinxPair[];
 }
@@ -110,7 +126,7 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
   };
   const levels: Partial<Record<RoleId, SupportLevel>> = {};
   for (const id of unique) {
-    const level = ROLE_SUPPORT[id] ?? "unsupported";
+    const level = Object.hasOwn(ROLE_SUPPORT, id) ? ROLE_SUPPORT[id]! : "unsupported";
     levels[id] = level;
     counts[level] += 1;
   }
@@ -127,7 +143,10 @@ export function scriptSupport(roles: readonly RoleId[]): ScriptSupport {
     level,
     counts,
     roles: levels,
-    unknown: unique.filter((id) => !SUPPORTED_ROLES.includes(id)),
+    knownUnsupported: unique.filter(
+      (id) => !Object.hasOwn(ROLE_SUPPORT, id) && KNOWN_CHARACTERS.has(id),
+    ),
+    unknown: unique.filter((id) => !Object.hasOwn(ROLE_SUPPORT, id) && !KNOWN_CHARACTERS.has(id)),
     jinxes,
   };
 }
