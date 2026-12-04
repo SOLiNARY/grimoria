@@ -32,6 +32,11 @@ test("the diff decides the tier from its highest-risk path", () => {
     "a role dossier is rule metadata, not gameplay code",
   );
   assert.equal(classify(["src/core/engine/commands.ts"]), "R3");
+  assert.equal(
+    classify(["src/application/ports/index.ts"]),
+    "R3",
+    "an adapter port is a transaction boundary, not a UI refactor",
+  );
   assert.equal(classify(["scripts/verification/gates.ts"]), "R3");
   assert.equal(
     classify(["src/application/AGENTS.md"]),

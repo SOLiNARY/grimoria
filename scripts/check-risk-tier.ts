@@ -39,6 +39,7 @@ const R3 = [
   "package-lock.json",
   "src/entry/",
   "src/application/store/",
+  "src/application/ports/",
   "src/entry/store.ts",
   "scripts/rule-traceability.ts",
   "fixtures/conformance/",

@@ -1282,6 +1282,11 @@
       "name": "a corrupt save is backed up, left in place and reported with an explicit error"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a corrupt v3 save falls through to v2 and both originals remain"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a damaged legacy save remains recoverable when a duplicate backup cannot fit",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a damaged legacy save remains recoverable when a duplicate backup cannot fit"
@@ -1487,6 +1492,16 @@
       "name": "an identical repeated failure does not publish another snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal does not reproduce its state is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal does not reproduce its state is rejected"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal has entries but no base is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal has entries but no base is rejected"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an import with a failed write leaves the game unchanged",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an import with a failed write leaves the game unchanged"
@@ -1570,6 +1585,11 @@
       "key": "src/application/store/create-game-store.test.ts::the committed state stays visible throughout a dispatch that fails its storage write",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the import command rejects a non-reproducing journal"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::the live game can retry a repair after multiple external damaged writes while backups were blocked",

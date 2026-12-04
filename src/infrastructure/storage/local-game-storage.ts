@@ -10,6 +10,11 @@ type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | 
 
 export function createLocalGameStorage(target?: StorageLike): GameStorage {
   const storage = () => target ?? localStorage;
+  const fallbacks = (): { key: string; value: string }[] =>
+    LEGACY_KEYS.flatMap((key) => {
+      const value = storage().getItem(key);
+      return value ? [{ key, value }] : [];
+    });
   // Separate windows can both observe an unused timestamp before either writes.
   // The numeric suffix keeps recovery keys compatible with existing backups.
   const writer = Math.floor(Math.random() * Number.MAX_SAFE_INTEGER)
@@ -47,11 +52,10 @@ export function createLocalGameStorage(target?: StorageLike): GameStorage {
       }
     },
     readFallback() {
-      for (const key of LEGACY_KEYS) {
-        const value = storage().getItem(key);
-        if (value) return { key, value };
-      }
-      return null;
+      return fallbacks()[0] ?? null;
+    },
+    readFallbacks() {
+      return fallbacks();
     },
     watch(listener) {
       if (typeof window === "undefined") return () => {};

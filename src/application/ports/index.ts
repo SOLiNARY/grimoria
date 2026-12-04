@@ -15,6 +15,8 @@ export interface GameStorage {
   backup(text: string): string | null;
   /** A pre-v4 key still on disk, used once when the main key is absent. */
   readFallback?(): { key: string; value: string } | null;
+  /** Every pre-v4 key still on disk, in priority order. */
+  readFallbacks?(): { key: string; value: string }[];
   watch(listener: () => void): () => void;
 }
 
