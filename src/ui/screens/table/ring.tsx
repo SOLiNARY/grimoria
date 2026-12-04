@@ -100,6 +100,10 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                 String(targetStep.roleId) !== "professor"),
             )
           : false;
+        const minionIntro =
+          step?.system === "minioninfo" &&
+          Array.isArray(step.actorIds) &&
+          step.actorIds.includes(player.id);
         const badges = seatBadges({
           alive: player.alive,
           voteToken: player.voteToken,
@@ -133,10 +137,11 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
             className="group absolute min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 overflow-visible border-0 bg-transparent p-0 text-center text-text disabled:cursor-not-allowed disabled:opacity-45"
             style={{ left: `${placement.x}%`, top: `${placement.y}%`, zIndex: placement.z }}
             data-seat-open={player.id}
+            data-seat-minion-intro={minionIntro ? "true" : undefined}
             data-target={targetKey ?? undefined}
             data-id={targetKey ? player.id : undefined}
             aria-pressed={selected}
-            aria-label={`${player.seat}, ${name}, ${roleName}${badgeText ? `, ${badgeText}` : ""}${voteText ? `, ${voteText}` : ""}`}
+            aria-label={`${player.seat}, ${name}, ${roleName}${badgeText ? `, ${badgeText}` : ""}${voteText ? `, ${voteText}` : ""}${minionIntro ? `, ${t("minionInfo")}` : ""}`}
             disabled={disabled}
             onClick={() => actions.selectSeat(player.id)}
           >
@@ -144,11 +149,13 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
               className={`relative mx-auto block size-11 rounded-[2px] bg-table-chip shadow-[0_6px_14px_rgba(0,0,0,.45)] transition-[border-color,box-shadow] group-hover:border-table-primary/70 group-hover:brightness-110 min-[620px]:size-[64px] ${
                 step?.actorId === player.id
                   ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
-                  : nominated
-                    ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(255,107,94,.35)]"
-                    : selected
-                      ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary)]"
-                      : "border border-table-rim"
+                  : minionIntro
+                    ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
+                    : nominated
+                      ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(255,107,94,.35)]"
+                      : selected
+                        ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary)]"
+                        : "border border-table-rim"
               }`}
             >
               {role ? (

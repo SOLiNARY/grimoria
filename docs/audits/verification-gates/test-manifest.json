@@ -9394,6 +9394,11 @@
       "name": "mayor-redirect"
     },
     {
+      "key": "scripts/browser-check.ts::minion-intro",
+      "file": "scripts/browser-check.ts",
+      "name": "minion-intro"
+    },
+    {
       "key": "scripts/browser-check.ts::mixed-script",
       "file": "scripts/browser-check.ts",
       "name": "mixed-script"
