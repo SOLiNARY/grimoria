@@ -7259,7 +7259,6 @@ test("a Demon kept asleep gets the note the role wrote, and a Demon whose step i
   // wording: the engine writes what the decision says.
   const blocker = (text: string): RoleModule => ({
     id: "exorcist",
-    edition: "bmr",
     capabilities: [
       {
         kind: "night-step",

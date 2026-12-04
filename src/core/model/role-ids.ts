@@ -1,7 +1,7 @@
 // The canonical supported-character registry. One record per character holds
-// its identity, team and edition; `SUPPORTED_ROLE_IDS` and every edition pool
-// in `rules.ts` are derived from this table. A record makes a character
-// supported, not implemented: `src/core/roles/` holds its handlers and
+// its identity, team, edition and support level; `SUPPORTED_ROLE_IDS` and every
+// edition pool in `rules.ts` are derived from this table. A record makes a
+// character supported, not implemented: `src/core/roles/` holds its handlers and
 // `support.ts` holds the rules evidence.
 //
 // Records stay in model order: Trouble Brewing, Bad Moon Rising, then Sects &
@@ -11,84 +11,96 @@
 export type CharacterTeam = "townsfolk" | "outsider" | "minion" | "demon";
 export type CharacterEdition = "tb" | "bmr" | "snv";
 
+// One classification for every supported character, derived from the audit
+// table in `docs/rules-matrix.md`. `src/core/model/support.test.ts` recomputes the level
+// from the matrix rows, so the code cannot claim more than the table proves.
+//
+// - verified: every matrix row is verified.
+// - requires-storyteller-choice: at least one row is an official host choice or
+//   implemented without an asserting test, so the Storyteller must resolve or
+//   verify it; the app must not present it as automated.
+// - unsupported: at least one row is not modeled at all.
+export type SupportLevel = "verified" | "requires-storyteller-choice" | "unsupported";
+
 export interface CharacterRecord {
   readonly team: CharacterTeam;
   readonly edition: CharacterEdition;
+  readonly support: SupportLevel;
 }
 
 export const CHARACTERS = {
-  washerwoman: { team: "townsfolk", edition: "tb" },
-  librarian: { team: "townsfolk", edition: "tb" },
-  investigator: { team: "townsfolk", edition: "tb" },
-  chef: { team: "townsfolk", edition: "tb" },
-  empath: { team: "townsfolk", edition: "tb" },
-  fortuneteller: { team: "townsfolk", edition: "tb" },
-  undertaker: { team: "townsfolk", edition: "tb" },
-  monk: { team: "townsfolk", edition: "tb" },
-  ravenkeeper: { team: "townsfolk", edition: "tb" },
-  virgin: { team: "townsfolk", edition: "tb" },
-  slayer: { team: "townsfolk", edition: "tb" },
-  soldier: { team: "townsfolk", edition: "tb" },
-  mayor: { team: "townsfolk", edition: "tb" },
-  butler: { team: "outsider", edition: "tb" },
-  drunk: { team: "outsider", edition: "tb" },
-  recluse: { team: "outsider", edition: "tb" },
-  saint: { team: "outsider", edition: "tb" },
-  poisoner: { team: "minion", edition: "tb" },
-  spy: { team: "minion", edition: "tb" },
-  scarletwoman: { team: "minion", edition: "tb" },
-  baron: { team: "minion", edition: "tb" },
-  imp: { team: "demon", edition: "tb" },
-  chambermaid: { team: "townsfolk", edition: "bmr" },
-  courtier: { team: "townsfolk", edition: "bmr" },
-  exorcist: { team: "townsfolk", edition: "bmr" },
-  fool: { team: "townsfolk", edition: "bmr" },
-  gambler: { team: "townsfolk", edition: "bmr" },
-  gossip: { team: "townsfolk", edition: "bmr" },
-  grandmother: { team: "townsfolk", edition: "bmr" },
-  innkeeper: { team: "townsfolk", edition: "bmr" },
-  minstrel: { team: "townsfolk", edition: "bmr" },
-  pacifist: { team: "townsfolk", edition: "bmr" },
-  professor: { team: "townsfolk", edition: "bmr" },
-  sailor: { team: "townsfolk", edition: "bmr" },
-  tealady: { team: "townsfolk", edition: "bmr" },
-  goon: { team: "outsider", edition: "bmr" },
-  lunatic: { team: "outsider", edition: "bmr" },
-  moonchild: { team: "outsider", edition: "bmr" },
-  tinker: { team: "outsider", edition: "bmr" },
-  assassin: { team: "minion", edition: "bmr" },
-  devilsadvocate: { team: "minion", edition: "bmr" },
-  godfather: { team: "minion", edition: "bmr" },
-  mastermind: { team: "minion", edition: "bmr" },
-  po: { team: "demon", edition: "bmr" },
-  pukka: { team: "demon", edition: "bmr" },
-  shabaloth: { team: "demon", edition: "bmr" },
-  zombuul: { team: "demon", edition: "bmr" },
-  artist: { team: "townsfolk", edition: "snv" },
-  clockmaker: { team: "townsfolk", edition: "snv" },
-  dreamer: { team: "townsfolk", edition: "snv" },
-  flowergirl: { team: "townsfolk", edition: "snv" },
-  juggler: { team: "townsfolk", edition: "snv" },
-  mathematician: { team: "townsfolk", edition: "snv" },
-  oracle: { team: "townsfolk", edition: "snv" },
-  philosopher: { team: "townsfolk", edition: "snv" },
-  sage: { team: "townsfolk", edition: "snv" },
-  savant: { team: "townsfolk", edition: "snv" },
-  seamstress: { team: "townsfolk", edition: "snv" },
-  snakecharmer: { team: "townsfolk", edition: "snv" },
-  towncrier: { team: "townsfolk", edition: "snv" },
-  barber: { team: "outsider", edition: "snv" },
-  klutz: { team: "outsider", edition: "snv" },
-  mutant: { team: "outsider", edition: "snv" },
-  sweetheart: { team: "outsider", edition: "snv" },
-  cerenovus: { team: "minion", edition: "snv" },
-  eviltwin: { team: "minion", edition: "snv" },
-  pithag: { team: "minion", edition: "snv" },
-  witch: { team: "minion", edition: "snv" },
-  fanggu: { team: "demon", edition: "snv" },
-  nodashii: { team: "demon", edition: "snv" },
-  vigormortis: { team: "demon", edition: "snv" },
-  vortox: { team: "demon", edition: "snv" },
+  washerwoman: { team: "townsfolk", edition: "tb", support: "verified" },
+  librarian: { team: "townsfolk", edition: "tb", support: "verified" },
+  investigator: { team: "townsfolk", edition: "tb", support: "verified" },
+  chef: { team: "townsfolk", edition: "tb", support: "requires-storyteller-choice" },
+  empath: { team: "townsfolk", edition: "tb", support: "requires-storyteller-choice" },
+  fortuneteller: { team: "townsfolk", edition: "tb", support: "verified" },
+  undertaker: { team: "townsfolk", edition: "tb", support: "verified" },
+  monk: { team: "townsfolk", edition: "tb", support: "verified" },
+  ravenkeeper: { team: "townsfolk", edition: "tb", support: "verified" },
+  virgin: { team: "townsfolk", edition: "tb", support: "verified" },
+  slayer: { team: "townsfolk", edition: "tb", support: "verified" },
+  soldier: { team: "townsfolk", edition: "tb", support: "verified" },
+  mayor: { team: "townsfolk", edition: "tb", support: "verified" },
+  butler: { team: "outsider", edition: "tb", support: "verified" },
+  drunk: { team: "outsider", edition: "tb", support: "verified" },
+  recluse: { team: "outsider", edition: "tb", support: "verified" },
+  saint: { team: "outsider", edition: "tb", support: "verified" },
+  poisoner: { team: "minion", edition: "tb", support: "verified" },
+  spy: { team: "minion", edition: "tb", support: "verified" },
+  scarletwoman: { team: "minion", edition: "tb", support: "verified" },
+  baron: { team: "minion", edition: "tb", support: "verified" },
+  imp: { team: "demon", edition: "tb", support: "verified" },
+  chambermaid: { team: "townsfolk", edition: "bmr", support: "requires-storyteller-choice" },
+  courtier: { team: "townsfolk", edition: "bmr", support: "verified" },
+  exorcist: { team: "townsfolk", edition: "bmr", support: "verified" },
+  fool: { team: "townsfolk", edition: "bmr", support: "verified" },
+  gambler: { team: "townsfolk", edition: "bmr", support: "verified" },
+  gossip: { team: "townsfolk", edition: "bmr", support: "verified" },
+  grandmother: { team: "townsfolk", edition: "bmr", support: "verified" },
+  innkeeper: { team: "townsfolk", edition: "bmr", support: "verified" },
+  minstrel: { team: "townsfolk", edition: "bmr", support: "verified" },
+  pacifist: { team: "townsfolk", edition: "bmr", support: "requires-storyteller-choice" },
+  professor: { team: "townsfolk", edition: "bmr", support: "verified" },
+  sailor: { team: "townsfolk", edition: "bmr", support: "verified" },
+  tealady: { team: "townsfolk", edition: "bmr", support: "verified" },
+  goon: { team: "outsider", edition: "bmr", support: "verified" },
+  lunatic: { team: "outsider", edition: "bmr", support: "verified" },
+  moonchild: { team: "outsider", edition: "bmr", support: "verified" },
+  tinker: { team: "outsider", edition: "bmr", support: "requires-storyteller-choice" },
+  assassin: { team: "minion", edition: "bmr", support: "verified" },
+  devilsadvocate: { team: "minion", edition: "bmr", support: "verified" },
+  godfather: { team: "minion", edition: "bmr", support: "verified" },
+  mastermind: { team: "minion", edition: "bmr", support: "verified" },
+  po: { team: "demon", edition: "bmr", support: "verified" },
+  pukka: { team: "demon", edition: "bmr", support: "requires-storyteller-choice" },
+  shabaloth: { team: "demon", edition: "bmr", support: "verified" },
+  zombuul: { team: "demon", edition: "bmr", support: "verified" },
+  artist: { team: "townsfolk", edition: "snv", support: "requires-storyteller-choice" },
+  clockmaker: { team: "townsfolk", edition: "snv", support: "verified" },
+  dreamer: { team: "townsfolk", edition: "snv", support: "requires-storyteller-choice" },
+  flowergirl: { team: "townsfolk", edition: "snv", support: "verified" },
+  juggler: { team: "townsfolk", edition: "snv", support: "verified" },
+  mathematician: { team: "townsfolk", edition: "snv", support: "requires-storyteller-choice" },
+  oracle: { team: "townsfolk", edition: "snv", support: "verified" },
+  philosopher: { team: "townsfolk", edition: "snv", support: "verified" },
+  sage: { team: "townsfolk", edition: "snv", support: "verified" },
+  savant: { team: "townsfolk", edition: "snv", support: "requires-storyteller-choice" },
+  seamstress: { team: "townsfolk", edition: "snv", support: "verified" },
+  snakecharmer: { team: "townsfolk", edition: "snv", support: "verified" },
+  towncrier: { team: "townsfolk", edition: "snv", support: "verified" },
+  barber: { team: "outsider", edition: "snv", support: "verified" },
+  klutz: { team: "outsider", edition: "snv", support: "verified" },
+  mutant: { team: "outsider", edition: "snv", support: "requires-storyteller-choice" },
+  sweetheart: { team: "outsider", edition: "snv", support: "verified" },
+  cerenovus: { team: "minion", edition: "snv", support: "requires-storyteller-choice" },
+  eviltwin: { team: "minion", edition: "snv", support: "requires-storyteller-choice" },
+  pithag: { team: "minion", edition: "snv", support: "verified" },
+  witch: { team: "minion", edition: "snv", support: "verified" },
+  fanggu: { team: "demon", edition: "snv", support: "verified" },
+  nodashii: { team: "demon", edition: "snv", support: "verified" },
+  vigormortis: { team: "demon", edition: "snv", support: "verified" },
+  vortox: { team: "demon", edition: "snv", support: "requires-storyteller-choice" },
 } as const satisfies Record<string, CharacterRecord>;
 
 export type SupportedRoleId = keyof typeof CHARACTERS;

@@ -66,8 +66,9 @@ the shared failure note, so the note text and locale key have one owner.
 `no-effect` means the rule resolved without a consequence.
 
 An intent names the target and the mechanic, never the acting ability or the
-edition: the engine derives both from the module that returned it, so a role
-cannot record a death under another ability's name.
+edition: the engine derives the ability from the module that returned it and
+the edition from the character registry record, so a role cannot record a
+death under another ability's name.
 
 The union grows only with a migrated role. Host adjudication that happens
 during resolution (Artist, Savant, Dreamer) is a later variant with a legal

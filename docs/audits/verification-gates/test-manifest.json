@@ -8017,14 +8017,9 @@
       "name": "a role the game does not support has no module"
     },
     {
-      "key": "src/core/roles/registry.test.ts::each module names its own key and the edition the model gives the role",
+      "key": "src/core/roles/registry.test.ts::each module names its own key",
       "file": "src/core/roles/registry.test.ts",
-      "name": "each module names its own key and the edition the model gives the role"
-    },
-    {
-      "key": "src/core/roles/registry.test.ts::the module edition matches the official snapshot edition",
-      "file": "src/core/roles/registry.test.ts",
-      "name": "the module edition matches the official snapshot edition"
+      "name": "each module names its own key"
     },
     {
       "key": "src/core/roles/registry.test.ts::the registry keeps one module for every supported role",

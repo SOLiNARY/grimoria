@@ -18,7 +18,7 @@ import {
   roleSupportEntries,
   scriptSupport,
 } from "./support.ts";
-import type { SupportLevel } from "./support.ts";
+import type { SupportLevel } from "./role-ids.ts";
 import type { RoleId } from "./types.ts";
 
 type JinxSnapshot = {

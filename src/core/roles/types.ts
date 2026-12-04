@@ -44,7 +44,6 @@ export interface DeathOutcome {
 
 export interface RoleModule {
   readonly id: SupportedRoleId;
-  readonly edition: "tb" | "bmr" | "snv";
   readonly nightStep?: NightStepSpec;
   /** Replaces `nightStep` on the first night, where the shape differs. */
   readonly firstNightStep?: NightStepSpec;

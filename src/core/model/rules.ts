@@ -5,6 +5,7 @@ import {
   type CharacterEdition,
   type CharacterTeam,
 } from "./role-ids.ts";
+import { NIGHT_FIRST_ORDER, NIGHT_OTHER_ORDER } from "./night-order.ts";
 
 type RoleTeam = CharacterTeam;
 
@@ -217,104 +218,37 @@ export const ROLE_NAME: Record<RoleId, string> = {
 // Official app night order. The app orders the Spy last so the Spy sees the
 // final grimoire. The Scarlet Woman entry is passive; the engine resolves it
 // at the moment the Demon dies, then records the result in the queue.
-export const NIGHT_FIRST = [
-  "minioninfo",
-  "demoninfo",
-  "poisoner",
-  "washerwoman",
-  "librarian",
-  "investigator",
-  "chef",
-  "empath",
-  "fortuneteller",
-  "butler",
-  "spy",
-];
+// Each sequence is the official order projected onto one edition, so a new
+// character joins its script's night without editing six lists.
+const FIRST_NIGHT_INTROS: Record<string, true> = { minioninfo: true, demoninfo: true };
 
-export const NIGHT_OTHER = [
-  "poisoner",
-  "monk",
-  "scarletwoman",
-  "imp",
-  "ravenkeeper",
-  "empath",
-  "fortuneteller",
-  "undertaker",
-  "butler",
-  "spy",
-];
+function otherNightRoles(edition: CharacterEdition): string[] {
+  return NIGHT_OTHER_ORDER.filter(
+    (id) => CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
+  );
+}
 
-// The official order puts minion info before the Lunatic and demon info after
-// it, so the app emits a combined info pair at that position: the Lunatic must
-// be told its false demon identity without seeing the real Minions first.
-export const BMR_NIGHT_FIRST = [
-  "info",
-  "lunatic",
-  "sailor",
-  "courtier",
-  "godfather",
-  "devilsadvocate",
-  "pukka",
-  "grandmother",
-  "chambermaid",
-];
+// Trouble Brewing prints minion info and demon info separately. BMR and Sects &
+// Violets place one combined introduction instead: BMR before the Lunatic (the
+// Lunatic must be told its false Demon without seeing the real Minions first),
+// Sects & Violets after the Philosopher.
+function firstNightRoles(edition: CharacterEdition): string[] {
+  // System steps are not characters; the Set keeps them out of the edition pools.
+  const roles = NIGHT_FIRST_ORDER.filter(
+    (id) =>
+      FIRST_NIGHT_INTROS[id] === true ||
+      CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
+  );
+  if (edition === "tb") return roles;
+  return [...new Set(roles.map((id) => (FIRST_NIGHT_INTROS[id] === true ? "info" : id)))];
+}
 
-export const BMR_NIGHT_OTHER = [
-  "sailor",
-  "courtier",
-  "innkeeper",
-  "gambler",
-  "devilsadvocate",
-  "lunatic",
-  "exorcist",
-  "zombuul",
-  "pukka",
-  "shabaloth",
-  "po",
-  "assassin",
-  "godfather",
-  "gossip",
-  "professor",
-  "tinker",
-  "moonchild",
-  "grandmother",
-  "chambermaid",
-];
-
-export const SV_NIGHT_FIRST = [
-  "philosopher",
-  "info",
-  "snakecharmer",
-  "eviltwin",
-  "witch",
-  "cerenovus",
-  "clockmaker",
-  "dreamer",
-  "seamstress",
-  "mathematician",
-];
-
-export const SV_NIGHT_OTHER = [
-  "philosopher",
-  "snakecharmer",
-  "witch",
-  "cerenovus",
-  "pithag",
-  "fanggu",
-  "nodashii",
-  "vortox",
-  "vigormortis",
-  "barber",
-  "sweetheart",
-  "sage",
-  "dreamer",
-  "flowergirl",
-  "towncrier",
-  "oracle",
-  "seamstress",
-  "juggler",
-  "mathematician",
-];
+export const NIGHT_FIRST: string[] = firstNightRoles("tb");
+export const NIGHT_OTHER: string[] = otherNightRoles("tb");
+export const BMR_NIGHT_FIRST: string[] = firstNightRoles("bmr");
+export const BMR_NIGHT_OTHER: string[] = otherNightRoles("bmr");
+export const SV_NIGHT_FIRST: string[] = firstNightRoles("snv");
+export const SV_NIGHT_OTHER: string[] = otherNightRoles("snv");
 
 export const SYSTEM_STEPS = {
   minioninfo: "Знакомство Приспешников",

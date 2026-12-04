@@ -8,6 +8,9 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Give every character record its support level, and derive the level lists and `ROLE_SUPPORT` from the records (#570).
+- Drop the duplicated edition from the role modules; the night sequence and the engine's BMR bookkeeping read the registry edition (#570).
+- Derive the six edition night sequences from the official night order and the registry edition, so a new character needs no night-list edit (#570).
 - Derive the supported role ids, edition pools and team lookup from one character registry, so a character's identity, team and edition live in one record (#570).
 - Restore the TypeScript engine as the only production rules engine and discontinue the Rust/WASM migration (#535). The released 0.14.0 engine is the recovery baseline; the migration stays in git history on `archive/rust-wasm-migration`.
 

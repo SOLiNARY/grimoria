@@ -8,7 +8,8 @@ import {
   type InteractionDefinition,
   type InteractionStatus,
 } from "./interactions.ts";
-import { roleSupport, scriptSupport, type SupportLevel } from "./support.ts";
+import { roleSupport, scriptSupport } from "./support.ts";
+import type { SupportLevel } from "./role-ids.ts";
 
 // A script is data: a normalized character set plus the evidence that this
 // build can compose those characters. It is never a second engine and never a

@@ -1169,7 +1169,6 @@ test("a suppressed ability keeps its dated effect as a record that never applies
   // A module whose ability failed but still names a dated, replacing effect.
   const wasted: RoleModule = {
     id: "poisoner",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1223,7 +1222,6 @@ function monkNightTwo(): { state: GameState; step: NightStep; at: DeadAt } {
 function endingModule(seen: boolean[]): RoleModule {
   return {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1327,7 +1325,6 @@ test("the safe and drunk dated effects are stored as the Innkeeper's protection 
   const facts: Array<string | null> = [];
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1394,7 +1391,6 @@ test("the survives-execution dated effect is stored as the Devil's Advocate's pr
   const { state, step, at } = monkNightTwo();
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1451,7 +1447,6 @@ test("the record of tonight's choice names the module's role and is written also
   const choices: Array<string | null> = ["3", null];
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1504,7 +1499,6 @@ test("the record of a choice of no one names the module's role and is written al
   const { state, step, at } = monkNightTwo();
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1554,7 +1548,6 @@ test("the record of tonight's players keeps the record it replaces as last night
   const chosen: string[][] = [["3", "4"], ["5"]];
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1627,7 +1620,6 @@ test("the madness intent writes the token under the module's ability with an id 
   };
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1683,7 +1675,6 @@ test("the madness intent writes the token under the module's ability with an id 
 // tests below use it, so they do not depend on the Imp's wording.
 const attacker: RoleModule = {
   id: "imp",
-  edition: "tb",
   capabilities: [
     {
       kind: "night-step",
@@ -2779,7 +2770,6 @@ test("an impaired Empath is a host choice on the command path and the answer com
 function answering(decision: InformationDecision, seen: InformationContext[] = []): RoleModule {
   return {
     id: "empath",
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "any", step: { target: "two", infoKind: "yes-no" } },
       {
@@ -2863,12 +2853,11 @@ test("a module without an information capability leaves the answer to the engine
   const step = roleStep(state, "empath");
   const stepOnly: RoleModule = {
     id: "empath",
-    edition: "tb",
     capabilities: [{ kind: "night-step", timing: "any", step: { infoKind: "number" } }],
   };
 
   assert.equal(moduleInfoForStep(state, stepOnly, step), null);
-  assert.equal(moduleInfoForStep(state, { id: "empath", edition: "tb" }, step), null);
+  assert.equal(moduleInfoForStep(state, { id: "empath" }, step), null);
   assert.equal(moduleInfoForStep(state, null, step), null);
 });
 
@@ -5478,7 +5467,6 @@ for (const scenario of [
 function naming(decision: InformationDecision, seen: InformationContext[] = []): RoleModule {
   return {
     id: "undertaker",
-    edition: "tb",
     nightStep: { infoKind: "character" },
     capabilities: [
       {
@@ -6844,7 +6832,6 @@ function preparing(
 ): RoleModule {
   return {
     id,
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "first", step: { infoKind: shape } },
       {
@@ -7282,7 +7269,6 @@ function showing(
 ): RoleModule {
   return {
     id,
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "any", step: { infoKind: shape } },
       {

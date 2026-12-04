@@ -1,18 +1,13 @@
 import type { RoleId } from "./types.js";
+import {
+  CHARACTERS,
+  SUPPORTED_ROLE_IDS,
+  type SupportLevel,
+  type SupportedRoleId,
+} from "./role-ids.ts";
 import { SUPPORTED_ROLES } from "./rules.ts";
 import { scriptJinxes, type JinxPair } from "./jinxes.ts";
 import { interactionStatusOf } from "./interactions.ts";
-
-// One classification for every supported character, derived from the audit
-// table in `docs/rules-matrix.md`. `src/core/model/support.test.ts` recomputes the level
-// from the matrix rows, so the code cannot claim more than the table proves.
-//
-// - verified: every matrix row is verified.
-// - requires-storyteller-choice: at least one row is an official host choice or
-//   implemented without an asserting test, so the Storyteller must resolve or
-//   verify it; the app must not present it as automated.
-// - unsupported: at least one row is not modeled at all.
-export type SupportLevel = "verified" | "requires-storyteller-choice" | "unsupported";
 
 export const SUPPORT_LEVELS: readonly SupportLevel[] = [
   "verified",
@@ -25,92 +20,26 @@ export interface SupportVerdict {
   reason: string;
 }
 
-/** The three level lists; exported so the partition invariant is testable. */
-export const SUPPORT_VERIFIED: readonly RoleId[] = [
-  "assassin",
-  "barber",
-  "baron",
-  "butler",
-  "clockmaker",
-  "courtier",
-  "devilsadvocate",
-  "drunk",
-  "exorcist",
-  "fanggu",
-  "flowergirl",
-  "fool",
-  "fortuneteller",
-  "gambler",
-  "godfather",
-  "goon",
-  "gossip",
-  "grandmother",
-  "imp",
-  "innkeeper",
-  "investigator",
-  "juggler",
-  "klutz",
-  "librarian",
-  "lunatic",
-  "mastermind",
-  "mayor",
-  "minstrel",
-  "monk",
-  "moonchild",
-  "nodashii",
-  "oracle",
-  "philosopher",
-  "pithag",
-  "po",
-  "poisoner",
-  "professor",
-  "ravenkeeper",
-  "recluse",
-  "sage",
-  "sailor",
-  "saint",
-  "scarletwoman",
-  "seamstress",
-  "shabaloth",
-  "slayer",
-  "snakecharmer",
-  "soldier",
-  "spy",
-  "sweetheart",
-  "tealady",
-  "towncrier",
-  "undertaker",
-  "vigormortis",
-  "virgin",
-  "washerwoman",
-  "witch",
-  "zombuul",
-];
+/** The level a record declares, widened from its literal so filters compare freely. */
+function supportOf(id: SupportedRoleId): SupportLevel {
+  return CHARACTERS[id].support;
+}
 
-export const SUPPORT_STORYTELLER: readonly RoleId[] = [
-  "artist",
-  "cerenovus",
-  "chambermaid",
-  "chef",
-  "dreamer",
-  "empath",
-  "eviltwin",
-  "mathematician",
-  "mutant",
-  "pacifist",
-  "pukka",
-  "savant",
-  "tinker",
-  "vortox",
-];
+export const SUPPORT_VERIFIED: readonly RoleId[] = SUPPORTED_ROLE_IDS.filter(
+  (id) => supportOf(id) === "verified",
+);
 
-export const SUPPORT_UNSUPPORTED: readonly RoleId[] = [];
+export const SUPPORT_STORYTELLER: readonly RoleId[] = SUPPORTED_ROLE_IDS.filter(
+  (id) => supportOf(id) === "requires-storyteller-choice",
+);
 
-export const ROLE_SUPPORT: Readonly<Record<RoleId, SupportLevel>> = Object.fromEntries([
-  ...SUPPORT_VERIFIED.map((id) => [id, "verified"] as const),
-  ...SUPPORT_STORYTELLER.map((id) => [id, "requires-storyteller-choice"] as const),
-  ...SUPPORT_UNSUPPORTED.map((id) => [id, "unsupported"] as const),
-]);
+export const SUPPORT_UNSUPPORTED: readonly RoleId[] = SUPPORTED_ROLE_IDS.filter(
+  (id) => supportOf(id) === "unsupported",
+);
+
+export const ROLE_SUPPORT: Readonly<Record<RoleId, SupportLevel>> = Object.fromEntries(
+  SUPPORTED_ROLE_IDS.map((id) => [id, supportOf(id)] as const),
+);
 
 const REASONS: Record<SupportLevel, string> = {
   verified: "the pinned ruleset implements every named behavior and a test asserts it",
