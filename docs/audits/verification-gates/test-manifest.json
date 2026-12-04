@@ -5027,6 +5027,56 @@
       "name": "the corpus covers every accepted ruleset identity"
     },
     {
+      "key": "src/core/engine/released-save-regression.test.ts::a journal with entries and no base stays rejected at both explicit entry points",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a journal with entries and no base stays rejected at both explicit entry points"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a save written after the repair imports again",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a save written after the repair imports again"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a tampered save stays rejected at both explicit entry points",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a tampered save stays rejected at both explicit entry points"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "an imported repair keeps journal entries and the undo baseline"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::loading the released save repairs the base before the next write",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "loading the released save repairs the base before the next write"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the core parser accepts the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the core parser accepts the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the engine command imports the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the engine command imports the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the imported journal replays to the repaired state",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the imported journal replays to the repaired state"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the store imports the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the store imports the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
+    },
+    {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
       "file": "src/core/engine/setup.test.ts",
       "name": "a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)"

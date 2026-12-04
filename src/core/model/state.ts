@@ -974,6 +974,15 @@ function resolveEvilTwinPlayers(state: GameState) {
   state.setup.evilTwinGoodPlayerId = good.id;
 }
 
+// The twin repair is a legacy normalization, so it must reach the journal base
+// as well as the top-level state. A repaired pair stored over an unrepaired
+// base cannot replay; repairing both keeps the recorded history and the saved
+// state equal. A base with an explicit valid pair is left untouched.
+function repairEvilTwinPair(state: GameState) {
+  resolveEvilTwinPlayers(state);
+  if (state.journal?.base) resolveEvilTwinPlayers(state.journal.base);
+}
+
 // Imported files are an untyped external boundary; every field is validated.
 export function importGame(
   value: unknown,
@@ -1011,7 +1020,7 @@ export function importGame(
           errors: graph.effectIds,
         };
       }
-      resolveEvilTwinPlayers(migrated);
+      repairEvilTwinPair(migrated);
       return { ok: true, state: migrated };
     } catch (error) {
       return {
@@ -1039,7 +1048,7 @@ export function importGame(
   placeJournal(state, state.journal);
   state.storageError = null;
   state.migratedFrom = typeof candidate.migratedFrom === "string" ? candidate.migratedFrom : null;
-  resolveEvilTwinPlayers(state);
+  repairEvilTwinPair(state);
   return { ok: true, state };
 }
 

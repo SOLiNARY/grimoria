@@ -13,6 +13,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Keep the journal base in sync with an imported Evil Twin repair, so released v0.14.0 saves import and replay without losing history (#578).
 - Keep prototype-named command ids, such as `__proto__`, as own ledger data instead of writing through the object prototype (#535).
 
 ### Removed
