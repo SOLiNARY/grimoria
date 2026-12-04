@@ -9529,6 +9529,11 @@
       "name": "step-action"
     },
     {
+      "key": "scripts/browser-check.ts::step-role-ability",
+      "file": "scripts/browser-check.ts",
+      "name": "step-role-ability"
+    },
+    {
       "key": "scripts/browser-check.ts::storefront-welcome",
       "file": "scripts/browser-check.ts",
       "name": "storefront-welcome"

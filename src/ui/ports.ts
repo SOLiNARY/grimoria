@@ -20,6 +20,8 @@ export interface Guidance {
   grimoire: string;
   publicLine: string;
   check: string;
+  /** True when `check` is a role-specific prompt, not the shared guide text. */
+  roleCheck?: boolean;
 }
 
 export interface GameSource {

@@ -162,6 +162,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "klutz-day": klutzDayChoice,
   "step-action": stepActionOpensReadyStep,
   "mandatory-skip": mandatoryStepHasNoSkip,
+  "step-role-ability": stepRoleAbility,
   "execute-stale": executionConfirmRejectsStaleSelection,
   "table-handoff-replacement": tableHandoffReplacement,
   "storefront-welcome": storefrontWelcomeAt390,
@@ -659,6 +660,116 @@ async function mandatoryStepHasNoSkip() {
     };
   });
   assert.deepEqual(next, { role: "po", min: 3, max: 3 }, "the next Po step takes three targets");
+}
+
+// A Bad Moon Rising role wake shows the character's ability: its guide check
+// is the shared edition sentence, not a role-specific prompt. A system step
+// keeps the generic guide text.
+async function stepRoleAbility() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const result = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const assignment: Record<string, string> = {
+      1: "tinker",
+      2: "courtier",
+      3: "chambermaid",
+      4: "gossip",
+      5: "sailor",
+      6: "exorcist",
+      7: "assassin",
+      8: "po",
+    };
+    const game = model.createGame(8);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    Object.keys(assignment).forEach((id) => {
+      game.players[id].name = id === "1" ? "Alice" : "Player " + id;
+      game.players[id].claimed = true;
+    });
+    game.setup.count = 8;
+    game.setup.roles = Object.values(assignment);
+    game.setup.bluffs = ["innkeeper", "grandmother", "minstrel"];
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    game.phase = "seat";
+    const start = engine.startNight(game);
+    if (!start.ok) return start;
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  await settled();
+  await route("/table");
+  await page.waitForSelector("[data-dock-hint]");
+  const abilities = await page.evaluate(() =>
+    (window.PG?.roles ?? []).map((role) => role.ability || ""),
+  );
+  const systemHint = await page.locator("[data-dock-hint]").innerText();
+  assert.equal(
+    abilities.some((text) => text && systemHint.includes(text)),
+    false,
+    "a system step's dock hint is not a role ability",
+  );
+  const currentRole = () =>
+    page.evaluate(async () => {
+      const { engine, store } = await window.PG_MODULES();
+      return engine.currentStep(store.state)?.roleId ?? null;
+    });
+  for (let i = 0; i < 4 && (await currentRole()) !== "sailor"; i++) {
+    await page.locator('[data-act="complete"]').click();
+    await settled();
+    const confirm = page.locator('[data-act="step-confirm"]');
+    if (await confirm.count()) {
+      await confirm.click();
+      await settled();
+    }
+  }
+  assert.equal(await currentRole(), "sailor", "the Sailor step is current");
+  const ability = await page.evaluate(
+    () => window.PG?.roles?.find((role) => role.id === "sailor")?.ability || "",
+  );
+  assert.ok(ability, "the catalog states the Sailor's ability");
+  assert.ok(
+    (await page.locator("[data-dock-hint]").innerText()).includes(ability),
+    "the dock hint names the Sailor's ability",
+  );
+  // A role-specific guide check wins over the ability itself, so the hint must
+  // name the check, not repeat the Poisoner's ability text.
+  await seed(7);
+  await route("/table");
+  await page.waitForSelector("[data-dock-hint]");
+  for (let i = 0; i < 6 && (await currentRole()) !== "poisoner"; i++) {
+    await page.locator('[data-act="complete"]').click();
+    await settled();
+    const confirm = page.locator('[data-act="step-confirm"]');
+    if (await confirm.count()) {
+      await confirm.click();
+      await settled();
+    }
+  }
+  assert.equal(await currentRole(), "poisoner", "the Poisoner step is current");
+  const poisonerAbility = await page.evaluate(
+    () => window.PG?.roles?.find((role) => role.id === "poisoner")?.ability || "",
+  );
+  assert.ok(poisonerAbility, "the catalog states the Poisoner's ability");
+  const poisonerHint = await page.locator("[data-dock-hint]").innerText();
+  assert.ok(poisonerHint.trim(), "the Poisoner step's dock hint is not empty");
+  assert.equal(
+    poisonerHint.includes(poisonerAbility),
+    false,
+    "the role-specific guide check beats the Poisoner's ability",
+  );
+  await seed(7);
+  await route("/table");
 }
 
 // Fixture setup, not a host action: advance the current night step even when the
@@ -7349,6 +7460,7 @@ async function fullChecks() {
   await seed(7);
   await route("/table");
   phase("table surface");
+  await stepRoleAbility();
 
   // The dock action must never open a sheet that cannot confirm. A targeting
   // step with no target names the missing input and stays disabled until the

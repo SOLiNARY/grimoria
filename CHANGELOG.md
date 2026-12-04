@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
 - Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
 - Distinguish an implemented character from a known official character this build does not implement and from an unknown id, from the pinned official roster (#570).
 - Select the night path from the script's characters instead of its edition label, so a definition alone drives setup, night order and available actions (#570).
