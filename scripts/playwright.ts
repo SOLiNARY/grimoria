@@ -54,11 +54,6 @@ export interface PageMessage {
   type(): string;
 }
 
-export interface PageRequest {
-  resourceType(): string;
-  url(): string;
-}
-
 export interface PageResponse {
   request(): { resourceType(): string };
   status(): number;
@@ -99,7 +94,6 @@ export interface Page {
   on(event: "console", listener: (message: PageMessage) => void): void;
   on(event: "dialog", listener: (dialog: PageDialog) => void): void;
   on(event: "pageerror", listener: (error: PageError) => void): void;
-  on(event: "request", listener: (request: PageRequest) => void): void;
   on(event: "response", listener: (response: PageResponse) => void): void;
   once(event: "dialog", listener: (dialog: PageDialog) => void): void;
   once(event: string, listener: (payload: never) => void): void;
@@ -126,17 +120,11 @@ export interface Page {
   waitForURL(pattern: string | RegExp, options?: { timeout?: number }): Promise<unknown>;
 }
 
-export interface Route {
-  abort(): Promise<void>;
-  request(): { url(): string };
-}
-
 export interface BrowserContext {
-  addInitScript<A>(pageFunction: (arg: A) => void, arg?: A): Promise<void>;
+  addInitScript(pageFunction: () => void): Promise<void>;
   close(): Promise<void>;
   newPage(): Promise<Page>;
   on(event: "page", listener: (page: Page) => void): void;
-  route(pattern: string | RegExp, handler: (route: Route) => Promise<void> | void): Promise<void>;
   setOffline(offline: boolean): Promise<void>;
 }
 

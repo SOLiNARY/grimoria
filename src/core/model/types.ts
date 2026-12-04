@@ -508,36 +508,10 @@ export interface SavantRecord {
   [key: string]: unknown;
 }
 
-export interface ScriptDefinitionRole {
-  id: RoleId;
-  team: "townsfolk" | "outsider" | "minion" | "demon";
-  edition: "tb" | "bmr" | "snv" | "carousel";
-  oldid: string;
-  firstNight: number | null;
-  otherNight: number | null;
-  setup: boolean;
-  support: "verified" | "requires-storyteller-choice" | "unsupported";
-}
-
-/** The frozen resolved script definition persisted by the engine. */
-export interface ScriptDefinitionRecord {
-  id: string;
-  name: string;
-  edition: "tb" | "bmr" | "snv" | "custom";
-  rulesetRevision: string;
-  /** FNV-1a revision of the registry metadata used to resolve the roles. */
-  registryRevision: string;
-  /** Decimal content hash, kept exact as a string. */
-  revision: string;
-  roles: ScriptDefinitionRole[];
-}
-
 export interface GameState {
   v: number;
   scriptId: string;
   script: Script;
-  /** Present only for a game created under the frozen-definition version. */
-  scriptDefinition?: ScriptDefinitionRecord;
   createdAt: string;
   updatedAt: string;
   phase: Phase;

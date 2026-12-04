@@ -182,26 +182,6 @@
       "name": "the target tree, not a working anchor, exempts an introduced archive"
     },
     {
-      "key": "scripts/build-engine-asset.test.ts::a mismatched wasm-bindgen version fails explicitly",
-      "file": "scripts/build-engine-asset.test.ts",
-      "name": "a mismatched wasm-bindgen version fails explicitly"
-    },
-    {
-      "key": "scripts/build-engine-asset.test.ts::a missing wasm-bindgen fails explicitly",
-      "file": "scripts/build-engine-asset.test.ts",
-      "name": "a missing wasm-bindgen fails explicitly"
-    },
-    {
-      "key": "scripts/build-engine-asset.test.ts::a missing wasm32 target fails explicitly",
-      "file": "scripts/build-engine-asset.test.ts",
-      "name": "a missing wasm32 target fails explicitly"
-    },
-    {
-      "key": "scripts/build-engine-asset.test.ts::the build emits a hashed asset, glue and a manifest of the pinned versions",
-      "file": "scripts/build-engine-asset.test.ts",
-      "name": "the build emits a hashed asset, glue and a manifest of the pinned versions"
-    },
-    {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
       "file": "scripts/build-official-roles.test.ts",
       "name": "a missing How to Run fails the build"
@@ -245,46 +225,6 @@
       "key": "scripts/build-official-roles.test.ts::wake state comes from the official reminders",
       "file": "scripts/build-official-roles.test.ts",
       "name": "wake state comes from the official reminders"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::a cached engine asset is served before the network",
-      "file": "scripts/build-offline.test.ts",
-      "name": "a cached engine asset is served before the network"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::a deploy is fetched, verified and stored as one set before the manifest is served",
-      "file": "scripts/build-offline.test.ts",
-      "name": "a deploy is fetched, verified and stored as one set before the manifest is served"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::a failed deploy fetch keeps the previous engine set intact",
-      "file": "scripts/build-offline.test.ts",
-      "name": "a failed deploy fetch keeps the previous engine set intact"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::a mismatched hash replies failure and caches nothing",
-      "file": "scripts/build-offline.test.ts",
-      "name": "a mismatched hash replies failure and caches nothing"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::a new engine asset set retires the previous release from the cache",
-      "file": "scripts/build-offline.test.ts",
-      "name": "a new engine asset set retires the previous release from the cache"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::a verified hash fills the engine cache and replies success",
-      "file": "scripts/build-offline.test.ts",
-      "name": "a verified hash fills the engine cache and replies success"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::an offline engine manifest falls back to the cached copy",
-      "file": "scripts/build-offline.test.ts",
-      "name": "an offline engine manifest falls back to the cached copy"
-    },
-    {
-      "key": "scripts/build-offline.test.ts::the precache excludes every engine asset and keeps the shell",
-      "file": "scripts/build-offline.test.ts",
-      "name": "the precache excludes every engine asset and keeps the shell"
     },
     {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
@@ -335,51 +275,6 @@
       "key": "scripts/check-acceptance.test.ts::the same identifier declared by two roles fails",
       "file": "scripts/check-acceptance.test.ts",
       "name": "the same identifier declared by two roles fails"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::a dependency cycle fails",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "a dependency cycle fails"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::a missing member fails",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "a missing member fails"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::allowed dev and build dependencies are accepted",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "allowed dev and build dependencies are accepted"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::an external dependency fails",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "an external dependency fails"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::an extra member fails",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "an extra member fails"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::patches, replacements and source substitutions fail",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "patches, replacements and source substitutions fail"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::the canonical five-crate workspace passes",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "the canonical five-crate workspace passes"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::the external allowlist names each package and kind",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "the external allowlist names each package and kind"
-    },
-    {
-      "key": "scripts/check-cargo-graph.test.ts::the resolved allowlist pins names, versions and registry sources",
-      "file": "scripts/check-cargo-graph.test.ts",
-      "name": "the resolved allowlist pins names, versions and registry sources"
     },
     {
       "key": "scripts/check-official.test.ts::a covered pin passes",
@@ -847,44 +742,9 @@
       "name": "reports an empty tree and rejects malformed input instead of undercounting"
     },
     {
-      "key": "scripts/engine-asset-import.test.ts::importing the loader requests no engine asset",
-      "file": "scripts/engine-asset-import.test.ts",
-      "name": "importing the loader requests no engine asset"
-    },
-    {
-      "key": "scripts/engine-benchmark.test.ts::apply and preview workloads use disjoint command identities",
-      "file": "scripts/engine-benchmark.test.ts",
-      "name": "apply and preview workloads use disjoint command identities"
-    },
-    {
-      "key": "scripts/engine-benchmark.test.ts::every measured apply is the first, non-idempotent execution",
-      "file": "scripts/engine-benchmark.test.ts",
-      "name": "every measured apply is the first, non-idempotent execution"
-    },
-    {
-      "key": "scripts/engine-benchmark.test.ts::idempotency is measured on a repeated command identity",
-      "file": "scripts/engine-benchmark.test.ts",
-      "name": "idempotency is measured on a repeated command identity"
-    },
-    {
-      "key": "scripts/engine-benchmark.test.ts::preview commands are allowed and do not mutate the preview state",
-      "file": "scripts/engine-benchmark.test.ts",
-      "name": "preview commands are allowed and do not mutate the preview state"
-    },
-    {
-      "key": "scripts/engine-benchmark.test.ts::setNotes commands carry the requested prefix and index",
-      "file": "scripts/engine-benchmark.test.ts",
-      "name": "setNotes commands carry the requested prefix and index"
-    },
-    {
-      "key": "scripts/engine-benchmark.test.ts::the large journal workload has unique identities and replays",
-      "file": "scripts/engine-benchmark.test.ts",
-      "name": "the large journal workload has unique identities and replays"
-    },
-    {
-      "key": "scripts/engine-boundary.test.ts::the boundary records exact error-code and ruleset identities",
+      "key": "scripts/engine-boundary.test.ts::no second engine remains in the source or the build",
       "file": "scripts/engine-boundary.test.ts",
-      "name": "the boundary records exact error-code and ruleset identities"
+      "name": "no second engine remains in the source or the build"
     },
     {
       "key": "scripts/engine-boundary.test.ts::the boundary records its invariants and the conformance pilot status",
@@ -895,66 +755,6 @@
       "key": "scripts/engine-boundary.test.ts::the engine boundary names only source files that exist",
       "file": "scripts/engine-boundary.test.ts",
       "name": "the engine boundary names only source files that exist"
-    },
-    {
-      "key": "scripts/engine-boundary.test.ts::the error layers cover all 108 core codes",
-      "file": "scripts/engine-boundary.test.ts",
-      "name": "the error layers cover all 108 core codes"
-    },
-    {
-      "key": "scripts/engine-boundary.test.ts::the inventory counts match the live sources",
-      "file": "scripts/engine-boundary.test.ts",
-      "name": "the inventory counts match the live sources"
-    },
-    {
-      "key": "scripts/engine-boundary.test.ts::the read-model query surface matches the console projection",
-      "file": "scripts/engine-boundary.test.ts",
-      "name": "the read-model query surface matches the console projection"
-    },
-    {
-      "key": "scripts/engine-boundary.test.ts::the serialization and lifecycle contracts are explicit",
-      "file": "scripts/engine-boundary.test.ts",
-      "name": "the serialization and lifecycle contracts are explicit"
-    },
-    {
-      "key": "scripts/engine-boundary.test.ts::the session handle surface is catalogued",
-      "file": "scripts/engine-boundary.test.ts",
-      "name": "the session handle surface is catalogued"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::a duplicate finding id fails the register check",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "a duplicate finding id fails the register check"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::a missing task reference fails the register check",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "a missing task reference fails the register check"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::a schedule disposition mismatch fails the register check",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "a schedule disposition mismatch fails the register check"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::a summary count drift fails the register check",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "a summary count drift fails the register check"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::an empty required field fails the register check",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "an empty required field fails the register check"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::an unscheduled fix-5h finding fails the register check",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "an unscheduled fix-5h finding fails the register check"
-    },
-    {
-      "key": "scripts/engine-hardening-register.test.ts::the hardening register reconciles its 95 rows and schedule",
-      "file": "scripts/engine-hardening-register.test.ts",
-      "name": "the hardening register reconciles its 95 rows and schedule"
     },
     {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",
@@ -995,11 +795,6 @@
       "key": "scripts/fetch-official.test.ts::the real matrix yields every pinned revision",
       "file": "scripts/fetch-official.test.ts",
       "name": "the real matrix yields every pinned revision"
-    },
-    {
-      "key": "scripts/generated-conformance.test.ts::the generated conformance self-test repeats its seed and detects divergence",
-      "file": "scripts/generated-conformance.test.ts",
-      "name": "the generated conformance self-test repeats its seed and detects divergence"
     },
     {
       "key": "scripts/guidance-map.test.ts::every root guidance section has a canonical home that exists",
@@ -1252,11 +1047,6 @@
       "name": "the Tinker, the Po and the Shabaloth resolve on the night-step capability, not in the step completion"
     },
     {
-      "key": "scripts/rollback-drill.test.ts::the rollback drill keeps mixed-engine tracks byte-identical in ci mode",
-      "file": "scripts/rollback-drill.test.ts",
-      "name": "the rollback drill keeps mixed-engine tracks byte-identical in ci mode"
-    },
-    {
       "key": "scripts/rule-registry.test.ts::a citation name the matrix cannot hold is reported instead of written",
       "file": "scripts/rule-registry.test.ts",
       "name": "a citation name the matrix cannot hold is reported instead of written"
@@ -1417,46 +1207,6 @@
       "name": "an unknown role exits non-zero with one message and no other output"
     },
     {
-      "key": "scripts/rust-kernel-mutation.test.ts::a compilation failure is not counted as a killed mutant",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "a compilation failure is not counted as a killed mutant"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::a different test executing is an infrastructure failure",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "a different test executing is an infrastructure failure"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::a green targeted test is a survivor",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "a green targeted test is a survivor"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::a missing test execution is an infrastructure failure",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "a missing test execution is an infrastructure failure"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::a process or spawn failure is an infrastructure failure",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "a process or spawn failure is an infrastructure failure"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::an unrelated failure cannot count as killed",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "an unrelated failure cannot count as killed"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::every mutation anchor is present and unambiguous",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "every mutation anchor is present and unambiguous"
-    },
-    {
-      "key": "scripts/rust-kernel-mutation.test.ts::only the exact expected test failing counts as killed",
-      "file": "scripts/rust-kernel-mutation.test.ts",
-      "name": "only the exact expected test failing counts as killed"
-    },
-    {
       "key": "scripts/serve-dist.test.ts::a missing 404.html answers a plain 404 instead of a half-sent response",
       "file": "scripts/serve-dist.test.ts",
       "name": "a missing 404.html answers a plain 404 instead of a half-sent response"
@@ -1465,26 +1215,6 @@
       "key": "scripts/serve-dist.test.ts::an existing 404.html is served for an unknown path",
       "file": "scripts/serve-dist.test.ts",
       "name": "an existing 404.html is served for an unknown path"
-    },
-    {
-      "key": "scripts/set-notes-diagnostics.test.ts::a mismatch report carries paths and digests but no values",
-      "file": "scripts/set-notes-diagnostics.test.ts",
-      "name": "a mismatch report carries paths and digests but no values"
-    },
-    {
-      "key": "scripts/set-notes-diagnostics.test.ts::dynamic object keys are sanitized",
-      "file": "scripts/set-notes-diagnostics.test.ts",
-      "name": "dynamic object keys are sanitized"
-    },
-    {
-      "key": "scripts/set-notes-diagnostics.test.ts::effect, source, target and player identifiers stay private",
-      "file": "scripts/set-notes-diagnostics.test.ts",
-      "name": "effect, source, target and player identifiers stay private"
-    },
-    {
-      "key": "scripts/set-notes-diagnostics.test.ts::missing and null fields do not break digest generation",
-      "file": "scripts/set-notes-diagnostics.test.ts",
-      "name": "missing and null fields do not break digest generation"
     },
     {
       "key": "scripts/verification/findings.test.ts::F-001 the UI does not offer survives from a broad role list",
@@ -1672,71 +1402,6 @@
       "name": "testDeclarations treats every test in a skipped suite as skipped"
     },
     {
-      "key": "scripts/wire-contract.test.ts::every fixture vector has a unique id and strict JSON input",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "every fixture vector has a unique id and strict JSON input"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::every operation names an approved boundary section",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "every operation names an approved boundary section"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::the envelope requires its fields and forbids extras",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "the envelope requires its fields and forbids extras"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::the error schema is the machine-readable contract",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "the error schema is the machine-readable contract"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::the operation inventory distinguishes implemented and reserved work",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "the operation inventory distinguishes implemented and reserved work"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::the schema and the Rust DTO pin the same operation enum",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "the schema and the Rust DTO pin the same operation enum"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::the schema and the Rust DTO pin the same version",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "the schema and the Rust DTO pin the same version"
-    },
-    {
-      "key": "scripts/wire-contract.test.ts::the WASM runner is pinned to the locked wasm-bindgen version",
-      "file": "scripts/wire-contract.test.ts",
-      "name": "the WASM runner is pinned to the locked wasm-bindgen version"
-    },
-    {
-      "key": "scripts/wire-differential.test.ts::every persisted fingerprint is already canonical",
-      "file": "scripts/wire-differential.test.ts",
-      "name": "every persisted fingerprint is already canonical"
-    },
-    {
-      "key": "scripts/wire-differential.test.ts::every wire vector equals ECMAScript JSON.stringify",
-      "file": "scripts/wire-differential.test.ts",
-      "name": "every wire vector equals ECMAScript JSON.stringify"
-    },
-    {
-      "key": "scripts/wire-differential.test.ts::legacy canonicalization sorts array-index keys numerically, not by UTF-16",
-      "file": "scripts/wire-differential.test.ts",
-      "name": "legacy canonicalization sorts array-index keys numerically, not by UTF-16"
-    },
-    {
-      "key": "scripts/wire-differential.test.ts::the legacy fixture equals the v0.14.0 TypeScript canonicalizer",
-      "file": "scripts/wire-differential.test.ts",
-      "name": "the legacy fixture equals the v0.14.0 TypeScript canonicalizer"
-    },
-    {
-      "key": "scripts/wire-differential.test.ts::the portable contract identities match identityOf",
-      "file": "scripts/wire-differential.test.ts",
-      "name": "the portable contract identities match identityOf"
-    },
-    {
       "key": "src/application/dispatch/adapt.test.ts::a missing payload becomes an empty object",
       "file": "src/application/dispatch/adapt.test.ts",
       "name": "a missing payload becomes an empty object"
@@ -1755,256 +1420,6 @@
       "key": "src/application/dispatch/adapt.test.ts::the adapter preserves the identity a legacy caller supplied",
       "file": "src/application/dispatch/adapt.test.ts",
       "name": "the adapter preserves the identity a legacy caller supplied"
-    },
-    {
-      "key": "src/application/engine/errors.test.ts::every lifecycle code round-trips through the typed error",
-      "file": "src/application/engine/errors.test.ts",
-      "name": "every lifecycle code round-trips through the typed error"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::a loader rejection fails initialization and is not retried",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "a loader rejection fails initialization and is not retried"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::a mismatched asset hash is a contract violation",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "a mismatched asset hash is a contract violation"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::a mismatched handle version is a contract violation",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "a mismatched handle version is a contract violation"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::a mismatched wire version is a contract violation",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "a mismatched wire version is a contract violation"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::a second start after failure reports unavailable without loading again",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "a second start after failure reports unavailable without loading again"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::a throwing version surface is a contract violation",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "a throwing version surface is a contract violation"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::one load reaches ready once and every start returns the same engine",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "one load reaches ready once and every start returns the same engine"
-    },
-    {
-      "key": "src/application/engine/lifecycle.test.ts::the default timeout is 5000 ms and a late resolve cannot install the engine",
-      "file": "src/application/engine/lifecycle.test.ts",
-      "name": "the default timeout is 5000 ms and a late resolve cannot install the engine"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a failed hash posts no engine cache request",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a failed hash posts no engine cache request"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a failed version check posts no engine cache request",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a failed version check posts no engine cache request"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a handle version mismatch is a contract violation",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a handle version mismatch is a contract violation"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a malformed manifest is a contract violation",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a malformed manifest is a contract violation"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a manifest with a mismatched contract version is a contract violation",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a manifest with a mismatched contract version is a contract violation"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a missing manifest fails initialization",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a missing manifest fails initialization"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a non-200 asset response fails initialization",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a non-200 asset response fails initialization"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a non-200 manifest response fails initialization",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a non-200 manifest response fails initialization"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a valid manifest, hash and module load the engine with its asset hash",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a valid manifest, hash and module load the engine with its asset hash"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a verified load posts one engine cache request with the verified URLs and hash",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a verified load posts one engine cache request with the verified URLs and hash"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a wasm hash mismatch is a contract violation and never imports the glue",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a wasm hash mismatch is a contract violation and never imports the glue"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::a wire version mismatch is a contract violation",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "a wire version mismatch is a contract violation"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::an import rejection fails initialization",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "an import rejection fails initialization"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::an unavailable service worker does not fail a verified load",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "an unavailable service worker does not fail a verified load"
-    },
-    {
-      "key": "src/application/engine/loader.test.ts::TS-only mode requests no engine asset",
-      "file": "src/application/engine/loader.test.ts",
-      "name": "TS-only mode requests no engine asset"
-    },
-    {
-      "key": "src/application/engine/mode.test.ts::an absent pg.engine selection defaults to the Rust/WASM engine",
-      "file": "src/application/engine/mode.test.ts",
-      "name": "an absent pg.engine selection defaults to the Rust/WASM engine"
-    },
-    {
-      "key": "src/application/engine/mode.test.ts::an explicit ts selection is the rollback path",
-      "file": "src/application/engine/mode.test.ts",
-      "name": "an explicit ts selection is the rollback path"
-    },
-    {
-      "key": "src/application/engine/mode.test.ts::an unknown selection is rejected and never falls back to ts",
-      "file": "src/application/engine/mode.test.ts",
-      "name": "an unknown selection is rejected and never falls back to ts"
-    },
-    {
-      "key": "src/application/engine/mode.test.ts::wasm resolves after the owner-approved cutover",
-      "file": "src/application/engine/mode.test.ts",
-      "name": "wasm resolves after the owner-approved cutover"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a handle-version failure response keeps its stable code",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a handle-version failure response keeps its stable code"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a malformed apply response is a contract violation and closes the handle",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a malformed apply response is a contract violation and closes the handle"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a malformed open response is a contract violation",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a malformed open response is a contract violation"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a malformed query response is a contract violation",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a malformed query response is a contract violation"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a mismatched module handle version fails before opening a handle",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a mismatched module handle version fails before opening a handle"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a rejected apply returns the result without exporting or closing",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a rejected apply returns the result without exporting or closing"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a response with an unknown status is a contract violation",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a response with an unknown status is a contract violation"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::a session opens one handle and forwards apply with the checked version",
-      "file": "src/application/engine/session.test.ts",
-      "name": "a session opens one handle and forwards apply with the checked version"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::an open rejection maps to a contract violation",
-      "file": "src/application/engine/session.test.ts",
-      "name": "an open rejection maps to a contract violation"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::export returns the state and close releases the handle once",
-      "file": "src/application/engine/session.test.ts",
-      "name": "export returns the state and close releases the handle once"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::preview and validate forward the handle and keep their result status",
-      "file": "src/application/engine/session.test.ts",
-      "name": "preview and validate forward the handle and keep their result status"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::query returns the projection for the open handle",
-      "file": "src/application/engine/session.test.ts",
-      "name": "query returns the projection for the open handle"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::using a closed session reports engine-unavailable",
-      "file": "src/application/engine/session.test.ts",
-      "name": "using a closed session reports engine-unavailable"
-    },
-    {
-      "key": "src/application/engine/session.test.ts::wireVersion and handleVersion report the loaded module values",
-      "file": "src/application/engine/session.test.ts",
-      "name": "wireVersion and handleVersion report the loaded module values"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::apply closes the handle when the exported state is malformed",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "apply closes the handle when the exported state is malformed"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::apply maps a malformed response and still closes the handle",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "apply maps a malformed response and still closes the handle"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::apply opens a handle, applies, exports the state and closes",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "apply opens a handle, applies, exports the state and closes"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::preview returns the module result without exporting or mutating the input",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "preview returns the module result without exporting or mutating the input"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::replay applies every journal entry and returns the exported state",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "replay applies every journal entry and returns the exported state"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::replay reports a journal dependency and closes when an entry is rejected",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "replay reports a journal dependency and closes when an entry is rejected"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::replay without a base journal reports journal-invalid without opening a handle",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "replay without a base journal reports journal-invalid without opening a handle"
-    },
-    {
-      "key": "src/application/engine/wasm-port.test.ts::validate forwards the command and keeps the result status",
-      "file": "src/application/engine/wasm-port.test.ts",
-      "name": "validate forwards the command and keeps the result status"
     },
     {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",
@@ -2155,11 +1570,6 @@
       "key": "src/application/store/create-game-store.test.ts::a corrupt save is backed up, left in place and reported with an explicit error",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a corrupt save is backed up, left in place and reported with an explicit error"
-    },
-    {
-      "key": "src/application/store/create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain",
-      "file": "src/application/store/create-game-store.test.ts",
-      "name": "a corrupt v3 save falls through to v2 and both originals remain"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a damaged legacy save remains recoverable when a duplicate backup cannot fit",
@@ -2367,16 +1777,6 @@
       "name": "an identical repeated failure does not publish another snapshot"
     },
     {
-      "key": "src/application/store/create-game-store.test.ts::an import whose journal does not reproduce its state is rejected",
-      "file": "src/application/store/create-game-store.test.ts",
-      "name": "an import whose journal does not reproduce its state is rejected"
-    },
-    {
-      "key": "src/application/store/create-game-store.test.ts::an import whose journal has entries but no base is rejected",
-      "file": "src/application/store/create-game-store.test.ts",
-      "name": "an import whose journal has entries but no base is rejected"
-    },
-    {
       "key": "src/application/store/create-game-store.test.ts::an import with a failed write leaves the game unchanged",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an import with a failed write leaves the game unchanged"
@@ -2462,11 +1862,6 @@
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
     },
     {
-      "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
-      "file": "src/application/store/create-game-store.test.ts",
-      "name": "the import command rejects a non-reproducing journal"
-    },
-    {
       "key": "src/application/store/create-game-store.test.ts::the live game can retry a repair after multiple external damaged writes while backups were blocked",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the live game can retry a repair after multiple external damaged writes while backups were blocked"
@@ -2510,16 +1905,6 @@
       "key": "src/application/store/create-game-store.test.ts::undo with a failed write rolls back and keeps the history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "undo with a failed write rolls back and keeps the history"
-    },
-    {
-      "key": "src/application/store/engine-port.test.ts::a thrown engine error surfaces without a fallback write or state change",
-      "file": "src/application/store/engine-port.test.ts",
-      "name": "a thrown engine error surfaces without a fallback write or state change"
-    },
-    {
-      "key": "src/application/store/engine-port.test.ts::dispatch, preview and undo/redo route through the injected engine",
-      "file": "src/application/store/engine-port.test.ts",
-      "name": "dispatch, preview and undo/redo route through the injected engine"
     },
     {
       "key": "src/core/commands/prepare.test.ts::adoptPrepared accepts a prepared envelope and keeps its identity",
@@ -7827,26 +7212,6 @@
       "name": "modifier and mask problems name the count and the shown role"
     },
     {
-      "key": "src/core/model/script-definition-freeze.test.ts::a game with a frozen definition validates",
-      "file": "src/core/model/script-definition-freeze.test.ts",
-      "name": "a game with a frozen definition validates"
-    },
-    {
-      "key": "src/core/model/script-definition-freeze.test.ts::a malformed definition rejects instead of falling back",
-      "file": "src/core/model/script-definition-freeze.test.ts",
-      "name": "a malformed definition rejects instead of falling back"
-    },
-    {
-      "key": "src/core/model/script-definition-freeze.test.ts::import and export preserve the frozen definition bytes",
-      "file": "src/core/model/script-definition-freeze.test.ts",
-      "name": "import and export preserve the frozen definition bytes"
-    },
-    {
-      "key": "src/core/model/script-definition-freeze.test.ts::only the frozen-definition version persists the definition",
-      "file": "src/core/model/script-definition-freeze.test.ts",
-      "name": "only the frozen-definition version persists the definition"
-    },
-    {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a host-choice role lowers the level but keeps automatic play"
@@ -10092,26 +9457,6 @@
       "key": "scripts/browser-check.ts::drunk-slayer",
       "file": "scripts/browser-check.ts",
       "name": "drunk-slayer"
-    },
-    {
-      "key": "scripts/browser-check.ts::engine-offline",
-      "file": "scripts/browser-check.ts",
-      "name": "engine-offline"
-    },
-    {
-      "key": "scripts/browser-check.ts::engine-parity",
-      "file": "scripts/browser-check.ts",
-      "name": "engine-parity"
-    },
-    {
-      "key": "scripts/browser-check.ts::engine-selection",
-      "file": "scripts/browser-check.ts",
-      "name": "engine-selection"
-    },
-    {
-      "key": "scripts/browser-check.ts::engine-startup",
-      "file": "scripts/browser-check.ts",
-      "name": "engine-startup"
     },
     {
       "key": "scripts/browser-check.ts::evil-twin-introduction",

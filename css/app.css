@@ -13,7 +13,6 @@
  * The static document is not part of the module graph, so the utilities its
  * chrome uses are safelisted here instead of scanned from index.html.
  */
-@source inline("fixed inset-0 z-[300] grid place-items-center bg-[#121314] text-[13px] tracking-[0.25em] text-[#a6a5a3] uppercase");
 @source inline("min-h-dvh block px-2.5 py-1 text-center text-[12px] text-muted m-0 flex gap-2");
 @source inline("sticky top-0 z-[200] block bg-alert-surface p-3 text-[14px] text-alert-ink");
 @source inline(

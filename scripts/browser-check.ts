@@ -1,29 +1,18 @@
 // Optional browser verification. Set PLAYWRIGHT_MODULE to an installed Playwright ESM entry.
 // No browser package is required to run or deploy the application.
 import { execFile } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { mkdtemp, readFile, mkdir } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import assert from "node:assert/strict";
-import type { BrowserContext, Page, PageDialog, PageResponse, Playwright } from "./playwright.ts";
+import type { Page, PageDialog, PageResponse, Playwright } from "./playwright.ts";
 import type { AddressInfo } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
-import { applyCommand } from "../src/core/engine/index.ts";
-import type { ParityStream } from "../src/test-support/engine-parity.ts";
-import { buildEngineAsset } from "./build-engine-asset.ts";
-import {
-  INPUT_SEED,
-  chooseCommand,
-  loadSeeds,
-  mulberry32,
-  newSegment,
-  recordTs,
-} from "./generated-conformance.ts";
 
 const { chromium } = (await import(
   process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
@@ -126,9 +115,7 @@ async function gameEndChronicle() {
   await page.screenshot({ path: join(screenshots, "over-chronicle-390.png") });
 }
 
-// The environment names a focused check; the positional form is the one the
-// startup gate documents (`node scripts/browser-check.ts engine-startup`).
-const focusedName = process.env.PG_BROWSER_CHECK ?? process.argv[2];
+const focusedName = process.env.PG_BROWSER_CHECK;
 const focusedChecks: Record<string, () => Promise<void>> = {
   "reference-reading": referenceReading,
   "language-retry": languageRetry,
@@ -182,25 +169,10 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "cerenovus-privacy": cerenovusMadnessStaysPrivate,
   "adjudication-persistence": adjudicationPersistence,
   "game-end-chronicle": gameEndChronicle,
-  "engine-parity": engineParity,
-  "engine-startup": engineStartup,
-  "engine-selection": engineSelection,
-  "engine-offline": engineOffline,
 };
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
 }
-// The production default is the WASM engine, so the harness always builds the
-// engine asset; `PG_ENGINE_PARITY=0` is the explicit opt-out for a machine
-// without a Rust toolchain. `npm run engine:build` writes the same asset.
-const engineParityRequested =
-  process.env.PG_ENGINE_PARITY !== "0" &&
-  (process.env.PG_ENGINE_PARITY === "1" ||
-    !focusedName ||
-    focusedName === "engine-parity" ||
-    focusedName === "engine-startup" ||
-    focusedName === "engine-selection" ||
-    focusedName === "engine-offline");
 
 // The harness drives the built artifact, not the source tree. Build once with
 // the subpath base (and again at the root base for the fallback matrix), then
@@ -232,10 +204,6 @@ if (!process.env.PG_SKIP_BUILD) {
     ]);
   await build(BASE, dist);
   await post(BASE, dist);
-  if (engineParityRequested) {
-    const asset = await buildEngineAsset({ outDir: join(dist, "engine") });
-    console.log(`Engine asset for the parity check: ${asset.file} (${asset.assetBytes} B).`);
-  }
   if (!focusedName) {
     await build("/", distRoot);
     await post("/", distRoot);
@@ -243,14 +211,6 @@ if (!process.env.PG_SKIP_BUILD) {
 }
 if (focusedName) {
   console.log(`Focused check: ${focusedName}; project-base artifact only.`);
-}
-
-const engineParityReady = existsSync(join(dist, "engine", "manifest.json"));
-if (engineParityRequested && !engineParityReady) {
-  throw new Error(
-    `Engine asset missing at ${join(dist, "engine", "manifest.json")}; ` +
-      "build it with `node scripts/build-engine-asset.ts`.",
-  );
 }
 
 // A mutable release lets the update-flow check deploy a second worker version.
@@ -279,9 +239,7 @@ await new Promise<void>((done) =>
 const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-await context.addInitScript((pinTypeScript: boolean) => {
-  // The init script is serialized, so the flag travels as an argument.
-  (globalThis as { pgPinTypeScript?: boolean }).pgPinTypeScript = pinTypeScript;
+await context.addInitScript(() => {
   try {
     sessionStorage.setItem(
       "pg-test-loads",
@@ -289,14 +247,6 @@ await context.addInitScript((pinTypeScript: boolean) => {
     );
   } catch {
     /* storage can be unavailable during teardown */
-  }
-  // The production default is the WASM engine. Only a run without the engine
-  // asset (PG_ENGINE_PARITY=0) pins the TypeScript rollback.
-  try {
-    if ((globalThis as { pgPinTypeScript?: boolean }).pgPinTypeScript)
-      localStorage.setItem("pg.engine", "ts");
-  } catch {
-    /* storage can be unavailable before the document runs */
   }
   // Test-mode entry: the page resolves this specifier at runtime, so the
   // harness never bundles it.
@@ -312,7 +262,7 @@ await context.addInitScript((pinTypeScript: boolean) => {
     step.skipped = true;
     return true;
   };
-}, !engineParityReady);
+});
 const page = await context.newPage();
 const errors: string[] = [];
 const failed: string[] = [];
@@ -1946,11 +1896,6 @@ async function savedCustomBagRestoresPool() {
 
 async function mixedScriptDiagnostics() {
   await page.setViewportSize({ width: 390, height: 844 });
-  const requests: string[] = [];
-  page.on("request", (request) => {
-    const path = new URL(request.url()).pathname;
-    if (path.startsWith(`${BASE}engine/`) || path.endsWith(".wasm")) requests.push(path);
-  });
   await route("/bag");
   const unsupported = await page.evaluate(async () => {
     const { store } = await window.PG_MODULES();
@@ -2067,15 +2012,6 @@ async function mixedScriptDiagnostics() {
     };
   });
   assert.equal(started.status, "allowed", JSON.stringify(started));
-  const played = await page.evaluate(async () => {
-    const { store } = await window.PG_MODULES();
-    return store.dispatch({ type: "setNotes", payload: { notes: "mixed-wasm-proof" } });
-  });
-  assert.equal(played.status, "allowed", JSON.stringify(played));
-  const engineLoaded = await page.evaluate(() =>
-    performance.getEntriesByType("resource").some((entry) => /\/engine\/.*\.wasm/.test(entry.name)),
-  );
-  assert.ok(engineLoaded, "the mixed script ran without the production WASM asset");
   assert.deepEqual(started.roles, [
     "minioninfo",
     "demoninfo",
@@ -6512,388 +6448,6 @@ async function firstBagRace() {
   }
 }
 
-// One committed conformance stream: the first seed's deterministic commands
-// from the generator CI already runs, generated once here and replayed by both
-// engines in the browser.
-function parityStream(): ParityStream {
-  const seed = loadSeeds()[0]!;
-  const initial = JSON.parse(JSON.stringify(seed.state)) as ParityStream["state"];
-  const segment = newSegment(seed.name, JSON.parse(JSON.stringify(initial)));
-  const random = mulberry32(535);
-  const steps: ParityStream["steps"] = [];
-  for (let index = 0; index < 120; index += 1) {
-    const selected = chooseCommand(segment, index, random);
-    if (!selected) break;
-    const result = applyCommand(segment.ts, selected.command);
-    const at = selected.command.at;
-    if (typeof at !== "string") throw new Error("generated command has no timestamp");
-    steps.push({
-      command: selected.command,
-      inputs: { timestamp: at, seed: INPUT_SEED, id: selected.command.id },
-    });
-    recordTs(segment, selected.command, selected.intent, result);
-  }
-  assert.ok(steps.length > 0, "the conformance generator produced a browser stream");
-  return { state: initial, steps };
-}
-
-// Proves the shipped page requests no engine asset, then replays that stream
-// through the real TypeScript engine and the WASM engine from the built asset.
-// A divergence exits non-zero; only digests are printed.
-async function engineParity() {
-  const requests: string[] = [];
-  const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  try {
-    await cold.addInitScript(() => {
-      try {
-        localStorage.setItem("pg.engine", "ts");
-      } catch {
-        /* storage can be unavailable before the document runs */
-      }
-    });
-    const tab = await cold.newPage();
-    tab.on("request", (request) => requests.push(new URL(request.url()).pathname));
-    await tab.goto(url);
-    await tab.waitForSelector("#screen > *", { timeout: 15000 });
-    const engineRequests = requests.filter(
-      (path) => path.startsWith(`${BASE}engine/`) || path.endsWith(".wasm"),
-    );
-    assert.deepEqual(engineRequests, [], "the TypeScript-only page requested an engine asset");
-    console.log(`TS-only page: ${requests.length} requests, 0 engine assets.`);
-  } finally {
-    await cold.close();
-  }
-
-  if (!engineParityReady) {
-    console.log("Engine parity skipped: set PG_ENGINE_PARITY=1 to build the asset and run it.");
-    return;
-  }
-
-  const stream = parityStream();
-  const result = await page.evaluate(
-    (payload) => window.PG_MODULES().then(({ parity }) => parity.runParity(payload)),
-    stream,
-  );
-  assert.equal(result.ok, true, result.detail);
-  assert.equal(result.tsDigest, result.wasmDigest, "TypeScript and WASM state bytes differ");
-  console.log(
-    `Engine parity: ${stream.steps.length} steps, TS ${result.tsDigest}, WASM ${result.wasmDigest}.`,
-  );
-}
-
-// Cold loads of the built page on a mobile viewport with `pg.engine=wasm`.
-// The production store awaits the verified engine load before the shell
-// mounts, so ready is the sequential production boot: shell plus WASM fetch,
-// hash check, glue import and adapter creation. Each load must fetch the
-// manifest and one hashed asset, or the check fails.
-async function engineStartup() {
-  assert.equal(
-    engineParityReady,
-    true,
-    `engine asset missing at ${join(dist, "engine", "manifest.json")}`,
-  );
-  const samples = 5;
-  const warmups = 1;
-  const ready: number[] = [];
-  const paints: number[] = [];
-  let wasmAsset = "";
-  const mobile = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  try {
-    await mobile.addInitScript(() => {
-      try {
-        localStorage.setItem("pg.engine", "wasm");
-      } catch {
-        /* storage can be unavailable before the document runs */
-      }
-    });
-    for (let index = 0; index < samples + warmups; index += 1) {
-      const requested: string[] = [];
-      const errors: string[] = [];
-      const tab = await mobile.newPage();
-      tab.on("request", (request) => requested.push(new URL(request.url()).pathname));
-      tab.on("pageerror", (error) => errors.push(error.message));
-      const started = performance.now();
-      await tab.goto(url);
-      await tab.waitForSelector("#screen > *", { timeout: 15000 });
-      const elapsed = performance.now() - started;
-      await tab.waitForFunction(
-        () => performance.getEntriesByName("first-contentful-paint").length > 0,
-        undefined,
-        { timeout: 2000 },
-      );
-      const paint = await tab.evaluate(() => {
-        const entry = performance.getEntriesByName("first-contentful-paint")[0];
-        return entry?.startTime ?? Number.NaN;
-      });
-      assert.deepEqual(errors, [], `load ${index + 1}: boot raised an uncaught error`);
-      const wasmRequests = requested.filter((path) => path.endsWith(".wasm"));
-      assert.equal(
-        wasmRequests.length,
-        1,
-        `load ${index + 1}: expected one hashed WASM request, got ${wasmRequests.join(", ") || "none"}`,
-      );
-      assert.equal(
-        requested.filter((path) => path === `${BASE}engine/manifest.json`).length,
-        1,
-        `load ${index + 1}: the engine manifest was not fetched`,
-      );
-      assert.ok(Number.isFinite(paint), `load ${index + 1}: no first-contentful-paint entry`);
-      await tab.close();
-      if (index >= warmups) {
-        wasmAsset = wasmRequests[0]!;
-        ready.push(elapsed);
-        paints.push(paint);
-      }
-    }
-  } finally {
-    await mobile.close();
-  }
-  const p95 = (values: number[]) => {
-    const sorted = [...values].sort((left, right) => left - right);
-    return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]!;
-  };
-  const readyP95 = p95(ready);
-  const paintP95 = p95(paints);
-  console.log(
-    `Engine startup: ${ready.length} measured loads after ${warmups} warm-up, ready p95 ${readyP95.toFixed(1)} ms, ` +
-      `first-contentful-paint p95 ${paintP95.toFixed(1)} ms, ${wasmAsset} on every load.`,
-  );
-  assert.ok(readyP95 <= 250, `ready p95 ${readyP95.toFixed(1)} ms exceeds 250 ms`);
-  assert.ok(paintP95 <= 100, `first-contentful-paint p95 ${paintP95.toFixed(1)} ms exceeds 100 ms`);
-}
-
-// Exercises the production composition root. `pg.engine=wasm` is read by the
-// real store, which awaits the hashed asset before the shell mounts; the
-// TypeScript engine is not on that path, so an aborted asset must leave the
-// screen empty instead of rendering the table.
-async function engineOffline() {
-  assert.equal(
-    engineParityReady,
-    true,
-    `engine asset missing at ${join(dist, "engine", "manifest.json")}`,
-  );
-  const selectWasm = (target: BrowserContext) =>
-    target.addInitScript(() => {
-      try {
-        localStorage.setItem("pg.engine", "wasm");
-      } catch {
-        /* storage can be unavailable before the document runs */
-      }
-    });
-
-  // A brand-new profile: nothing is precached and no worker is registered yet.
-  const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  try {
-    await selectWasm(cold);
-    const tab = await cold.newPage();
-    const errors: string[] = [];
-    tab.on("pageerror", (error) => errors.push(error.message));
-    await tab.goto(url);
-    await tab.waitForSelector("#screen > *", { timeout: 15000 });
-    // The worker registers after the boot (prepareOffline), and the cache
-    // request waits for it; assert the verified set actually reached the cache
-    // instead of relying on a later online reload.
-    // Poll explicitly: the worker registers after the boot and the cache
-    // request waits for it, so the set appears a moment later.
-    let cached = { cache: null as string | null, entries: 0 };
-    for (let attempt = 0; attempt < 60; attempt += 1) {
-      cached = await tab.evaluate(async () => {
-        const names = await caches.keys();
-        const engine = names.find((name) => name.startsWith("pg-engine:"));
-        return {
-          cache: engine ?? null,
-          entries: engine ? (await (await caches.open(engine)).keys()).length : 0,
-        };
-      });
-      if (cached.entries >= 3) break;
-      await tab.waitForTimeout(500);
-    }
-    assert.ok(cached.cache, "the first visit never created an engine cache");
-    assert.ok(
-      cached.entries >= 3,
-      `the first visit cached ${cached.entries} engine entries; the manifest, wasm and glue are expected`,
-    );
-
-    // Reopen fully offline with no intervening online load: the cold-visit fix
-    // is what makes this work, so a regression to the old cache request fails.
-    await cold.setOffline(true);
-    await tab.reload();
-    await tab.waitForSelector("#screen > *", { timeout: 15000 });
-    assert.deepEqual(errors, [], "the offline reload raised an uncaught error");
-    assert.equal(
-      await tab.locator("#boot-splash").count(),
-      0,
-      "the offline reload kept the splash instead of mounting the shell",
-    );
-    assert.equal(
-      await tab.locator('#screen > p[role="alert"]').count(),
-      0,
-      "the offline reload reported an engine failure from the cached copy",
-    );
-    await cold.setOffline(false);
-    console.log(
-      `Engine offline: first visit cached ${cached.entries} engine entries; ` +
-        "the next load ran offline from that cache.",
-    );
-  } finally {
-    await cold.close();
-  }
-}
-
-async function engineSelection() {
-  assert.equal(
-    engineParityReady,
-    true,
-    `engine asset missing at ${join(dist, "engine", "manifest.json")}`,
-  );
-
-  const selectWasm = (target: BrowserContext) =>
-    target.addInitScript(() => {
-      try {
-        localStorage.setItem("pg.engine", "wasm");
-      } catch {
-        /* storage can be unavailable before the document runs */
-      }
-    });
-
-  const selected = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  try {
-    await selectWasm(selected);
-    const tab = await selected.newPage();
-    const requested: string[] = [];
-    const bootErrors: string[] = [];
-    tab.on("request", (request) => requested.push(new URL(request.url()).pathname));
-    tab.on("pageerror", (error) => bootErrors.push(error.message));
-    await tab.goto(url);
-    await tab.waitForSelector("#screen > *", { timeout: 15000 });
-    const manifest = requested.filter((path) => path === `${BASE}engine/manifest.json`);
-    assert.equal(
-      manifest.length,
-      1,
-      `the selected engine manifest was not requested: ${requested.join(", ") || "none"}`,
-    );
-    const wasm = requested.filter(
-      (path) => path.startsWith(`${BASE}engine/`) && path.endsWith(".wasm"),
-    );
-    assert.equal(
-      wasm.length,
-      1,
-      `the hashed engine asset was not requested: ${requested.join(", ") || "none"}`,
-    );
-    assert.deepEqual(bootErrors, [], "the WASM selection booted with an uncaught error");
-    console.log(
-      `Engine selection: ${manifest[0]} + ${wasm[0]} fetched, screen rendered, no boot error.`,
-    );
-  } finally {
-    await selected.close();
-  }
-
-  const blocked = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  try {
-    await selectWasm(blocked);
-    const aborted: string[] = [];
-    await blocked.route("**/engine/**", (route) => {
-      aborted.push(new URL(route.request().url()).pathname);
-      return route.abort();
-    });
-    const tab = await blocked.newPage();
-    const failure: string[] = [];
-    tab.on("pageerror", (error) => failure.push(error.message));
-    tab.on("console", (message) => {
-      if (message.type() === "error") failure.push(message.text());
-    });
-    await tab.goto(url);
-    await tab.waitForLoadState("networkidle");
-    await tab.waitForTimeout(750);
-    assert.ok(
-      aborted.includes(`${BASE}engine/manifest.json`),
-      `the selected engine manifest was not requested: ${aborted.join(", ") || "none"}`,
-    );
-    // A failed load must say so: the splash is removed, an alert names the
-    // engine failure and a retry button reloads. Rendering the table would be
-    // the silent TypeScript fallback, and a frozen splash hides the cause.
-    assert.equal(
-      await tab.locator("#boot-splash").count(),
-      0,
-      "the failed boot kept the splash up instead of reporting the failure",
-    );
-    const alert = tab.locator('#screen > p[role="alert"]');
-    assert.equal(
-      await alert.count(),
-      1,
-      "the aborted engine load did not report the failure to the user",
-    );
-    const message = (await alert.textContent())?.trim() ?? "";
-    assert.ok(
-      message.length > 0 && message !== "Grimoria",
-      `the failure message is empty or still the splash: ${message}`,
-    );
-    assert.equal(
-      await tab.locator("#screen > button").count(),
-      1,
-      "the failed boot offered no retry",
-    );
-    assert.equal(
-      await tab.locator("[data-table-stage]").count(),
-      0,
-      "the aborted engine load fell back to the TypeScript table",
-    );
-    console.log(
-      `Engine selection aborted: ${aborted[0]} blocked, the failure screen rendered with a retry.`,
-    );
-  } finally {
-    await blocked.close();
-  }
-
-  const stalled = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  try {
-    await selectWasm(stalled);
-    await stalled.route("**/engine/**", () => new Promise<void>(() => {}));
-    const tab = await stalled.newPage();
-    const failure: string[] = [];
-    tab.on("pageerror", (error) => failure.push(error.message));
-    tab.on("console", (message) => {
-      if (message.type() === "error") failure.push(message.text());
-    });
-    const started = Date.now();
-    await tab.goto(url);
-    await tab.waitForTimeout(6000);
-    assert.equal(
-      await tab.locator("#boot-splash").count(),
-      0,
-      "a stalled engine load kept the splash instead of failing",
-    );
-    assert.equal(
-      await tab.locator('#screen > p[role="alert"]').count(),
-      1,
-      "a stalled engine load did not report the failure",
-    );
-    assert.ok(
-      failure.some((message) => /Timed out/i.test(message)),
-      `the stalled boot did not time out: ${failure.join(" | ") || "no error"}`,
-    );
-    assert.ok(Date.now() - started < 8000, "the boot timeout exceeded 5 s by more than 3 s");
-    console.log("Engine selection stalled: the boot timed out and the failure screen rendered.");
-  } finally {
-    await stalled.close();
-  }
-}
-
-// Routing and PWA checks are engine-agnostic; they pin the TypeScript rollback so
-// the cold context does not need the engine asset on every base.
-const useTypeScriptEngine = (target: BrowserContext) =>
-  target.addInitScript(() => {
-    try {
-      localStorage.setItem("pg.engine", "ts");
-    } catch {
-      /* storage can be unavailable before the document runs */
-    }
-  });
-
 async function fullChecks() {
   phaseStarted = Date.now();
   await page.goto(url);
@@ -6987,7 +6541,6 @@ async function fullChecks() {
   const matrix = async (target: string, cases: { final?: string; path: string }[]) => {
     for (const testCase of cases) {
       const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
-      await useTypeScriptEngine(cold);
       const tab = await cold.newPage();
       const fallbacks = [];
       tab.on("response", (response) => {
@@ -7019,7 +6572,6 @@ async function fullChecks() {
   // A path outside the project base is not stored and never bounces elsewhere.
   {
     const cold = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    await useTypeScriptEngine(cold);
     const tab = await cold.newPage();
     await tab.goto(new URL("/outside", url).href);
     await tab.waitForSelector("#screen > *", { timeout: 15000 });
@@ -8271,8 +7823,6 @@ async function fullChecks() {
   });
   assert.equal(mixedSeeded.ok, true, JSON.stringify(mixedSeeded));
   await route("/table");
-  assert.equal(mixedSeeded.ok, true, JSON.stringify(mixedSeeded));
-  await route("/table");
   assert.equal(await page.locator(".manual-warning").count(), 1, "manual warning on the deal card");
   await page.locator('[data-act="start-night"]').click();
   await page.waitForSelector('[data-table-dock][data-phase="night"]');
@@ -9059,8 +8609,6 @@ async function fullChecks() {
     await page.evaluate(async () => (await window.PG_MODULES()).store.state.day.execution?.cause),
     "virgin",
   );
-  await page.reload();
-  await page.waitForSelector(".host");
   await page.reload();
   await page.waitForSelector(".host");
   assert.equal(
@@ -10787,7 +10335,6 @@ async function fullChecks() {
       await tab.waitForSelector(".secrets");
       await record("secrets", "secrets");
       await fillPhoneSecrets(tab);
-      await fillPhoneSecrets(tab);
       await tab.waitForSelector('[data-act="start"]:not([disabled])');
       await tab.locator('[data-act="start"]').click();
       await tab.waitForSelector('[data-table-dock][data-phase="night"]');
@@ -11182,7 +10729,6 @@ async function fullChecks() {
   await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
   await timed("adjudication-persistence", adjudicationPersistence);
   await timed("game-end-chronicle", gameEndChronicle);
-  await timed("engine-parity", engineParity);
   if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));
   assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
   console.log(

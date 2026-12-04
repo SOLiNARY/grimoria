@@ -80,12 +80,7 @@ async function saveWithoutLastDay(page: Page) {
   await tableMenu(page);
   await page.locator('[data-act="import"]:visible').click();
   await page.waitForSelector("[data-import-text]");
-  // Removing the day breaks journal reproduction, so the probe imports as a
-  // fresh history; the import command rebases the journal on the new state.
-  const saved = {
-    ...exported,
-    game: { ...exported.game, lastDay: null, journal: { base: null, entries: [] } },
-  };
+  const saved = { ...exported, game: { ...exported.game, lastDay: null } };
   await page.locator("[data-import-text]").fill(JSON.stringify(saved));
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="apply-import"]').click();

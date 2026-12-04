@@ -55,7 +55,6 @@ function mockPage(
 
 test("an active window confirms an opening update and can retry a failed save before or after activation", async (t) => {
   const values = new Map<string, string>();
-  values.set("pg.engine", "ts");
   let writable = true;
   let activations = 0;
   let reloads = 0;

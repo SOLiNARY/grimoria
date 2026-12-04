@@ -1,6 +1,7 @@
 // Composition root. It is the only module that imports the remaining DOM
 // screens and wires them into the UI shell; `src/ui` sees ports only.
-import type * as StoreModule from "./store.ts";
+import * as store from "./store.ts";
+import { previewOnState } from "../application/dispatch/preview.ts";
 import {
   allRoles,
   currentLang,
@@ -13,6 +14,7 @@ import { setLang, translateText, watch } from "../ui/i18n/translate.ts";
 import { guideFor } from "./guidance.ts";
 import { assetUrl } from "../infrastructure/platform/asset-url.ts";
 import { current, go, path, start } from "../infrastructure/routing/history-router.ts";
+import { prepareOffline } from "./offline.ts";
 import { watchNotesLifecycle } from "./notes-lifecycle.ts";
 import { needsRestoredHandoff } from "./page-restore.ts";
 import * as presets from "../core/model/presets.ts";
@@ -84,22 +86,9 @@ function writePreference(key: string, value: string): void {
   }
 }
 
-function paintStorageStatus(status: HTMLElement, storageError: boolean): void {
-  status.hidden = !storageError;
-  status.textContent = storageError ? t("storageWarning") : "";
-}
-
-function showEngineFailure(): void {
-  document.getElementById("boot-splash")?.remove();
-  const root = document.getElementById("screen");
-  if (!root) return;
-  const message = document.createElement("p");
-  message.setAttribute("role", "alert");
-  message.textContent = t("engineFailed");
-  const retry = document.createElement("button");
-  retry.textContent = t("retry");
-  retry.addEventListener("click", () => location.reload());
-  root.replaceChildren(message, retry);
+function paintStorageStatus(status: HTMLElement): void {
+  status.hidden = !store.state.storageError;
+  status.textContent = store.state.storageError ? t("storageWarning") : "";
 }
 
 async function boot(): Promise<void> {
@@ -129,18 +118,6 @@ async function boot(): Promise<void> {
   }
   applyLocale(currentLang());
 
-  // The store resolves and loads the engine at module scope. A failed or
-  // unknown selection rejects that import, and the splash must say so instead
-  // of staying frozen; there is no TypeScript fallback.
-  let store: typeof StoreModule;
-  try {
-    store = await import("./store.ts");
-  } catch (error) {
-    console.error("The engine could not load", error);
-    showEngineFailure();
-    return;
-  }
-
   const route = createRouteStore({
     read: current,
     subscribe(listener) {
@@ -164,7 +141,8 @@ async function boot(): Promise<void> {
       dispatch: (command) => store.dispatch(command),
       // A fresh id per preview pins the timestamp apply reuses; a content id
       // would make a later identical command idempotent instead of applying.
-      preview: (command) => toPreviewOutcome(store.preview(command)),
+      preview: (command) =>
+        toPreviewOutcome(previewOnState(store.state, command, store.nextCommandId())),
       claimSeat: (playerId, name) =>
         store.dispatch({ type: "claimSeat", payload: { playerId, name } }),
       setOrder: (order) => store.dispatch({ type: "setOrder", payload: { order } }),
@@ -217,7 +195,6 @@ async function boot(): Promise<void> {
   const screen = document.getElementById("screen");
   if (!screen) throw new Error("The application root is missing.");
   mountShell(screen, ports, route);
-  document.getElementById("boot-splash")?.remove();
 
   window.addEventListener("pageshow", (event) => {
     if (needsRestoredHandoff(event.persisted, current())) go("/player");
@@ -225,7 +202,7 @@ async function boot(): Promise<void> {
 
   const status = document.getElementById("storage-status");
   if (status) {
-    const paint = () => paintStorageStatus(status, Boolean(store.state.storageError));
+    const paint = () => paintStorageStatus(status);
     store.subscribe(paint);
     paint();
   }
@@ -236,8 +213,6 @@ async function boot(): Promise<void> {
         ports.commands.dispatch({ type: "setNotes", payload: { notes } }).status === "allowed",
     );
   watchNotesLifecycle(window, document, flushNotes);
-  // Imported after the engine resolves: the worker module reads the store.
-  const { prepareOffline } = await import("./offline.ts");
   void prepareOffline(flushNotes);
 }
 

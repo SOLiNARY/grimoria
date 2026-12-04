@@ -8,11 +8,7 @@ const LEGACY_KEYS = [LEGACY_KEY, LEGACY_V2_KEY];
 
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 
-type GameStorageWithFallbacks = GameStorage & {
-  readFallbacks(): { key: string; value: string }[];
-};
-
-export function createLocalGameStorage(target?: StorageLike): GameStorageWithFallbacks {
+export function createLocalGameStorage(target?: StorageLike): GameStorage {
   const storage = () => target ?? localStorage;
   // Separate windows can both observe an unused timestamp before either writes.
   // The numeric suffix keeps recovery keys compatible with existing backups.
@@ -56,12 +52,6 @@ export function createLocalGameStorage(target?: StorageLike): GameStorageWithFal
         if (value) return { key, value };
       }
       return null;
-    },
-    readFallbacks() {
-      return LEGACY_KEYS.flatMap((key) => {
-        const value = storage().getItem(key);
-        return value ? [{ key, value }] : [];
-      });
     },
     watch(listener) {
       if (typeof window === "undefined") return () => {};

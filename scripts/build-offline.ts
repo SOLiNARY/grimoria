@@ -72,9 +72,6 @@ for (const path of files) {
 const paths = [
   "./",
   ...files.filter((path) => {
-    // The engine is content-addressed and fetched only after a selection; a
-    // TypeScript-only install must not download or hash it.
-    if (path.startsWith("engine/")) return false;
     if (path.startsWith(CATALOG_PREFIX) && path.endsWith(".js"))
       return REACHABLE_CATALOGS.has(path);
     if (path.startsWith("assets/img/roles/")) return roleArt.has(path);
@@ -96,11 +93,6 @@ const ASSETS = ${JSON.stringify(paths, null, 2)};
 // retiring version's immutable modules for as long as any member still exists.
 const SCOPE = self.registration.scope;
 const STATIC_CACHE = CACHE + ":" + SCOPE;
-// The engine asset is cached only after a verified selection, in its own
-// scope-bound cache so static activation never deletes it.
-const ENGINE_CACHE = "pg-engine:" + SCOPE;
-const ENGINE_PREFIX = SCOPE + "engine/";
-const ENGINE_MANIFEST = SCOPE + "engine/manifest.json";
 const HELD_PREFIX = "pg-window-chunks:" + SCOPE + ":";
 const ACTIVE_MARKER = SCOPE + ".pg-active-cache";
 const members = (key) => key.slice(HELD_PREFIX.length).split(",");
@@ -180,62 +172,6 @@ async function releaseClosedWindows() {
   if (keys.some((key) => key.startsWith(HELD_PREFIX))) await windowGroups(keys);
 }
 
-async function sha256Hex(bytes) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  let text = "";
-  for (const byte of new Uint8Array(digest)) text += byte.toString(16).padStart(2, "0");
-  return text;
-}
-
-async function storeEngine(manifestUrl, assetUrl, glueUrl, hash, manifestBytes) {
-  const response = await fetch(assetUrl, { cache: "no-store" });
-  if (!response.ok) throw new Error("engine asset unavailable");
-  const bytes = await response.arrayBuffer();
-  if ((await sha256Hex(bytes)) !== hash) throw new Error("engine asset hash mismatch");
-  const glue = await fetch(glueUrl, { cache: "no-store" });
-  if (!glue.ok) throw new Error("engine asset unavailable");
-  // A manifest names one asset set, so it is written last: a reader never sees
-  // a manifest whose wasm and glue are absent. Nothing is pruned until the
-  // complete set is stored, so a failed fetch leaves the previous release
-  // usable offline.
-  const cache = await caches.open(ENGINE_CACHE);
-  await cache.put(assetUrl, new Response(bytes, { headers: response.headers }));
-  await cache.put(glueUrl, glue);
-  await cache.put(
-    manifestUrl,
-    new Response(manifestBytes, { headers: { "content-type": "application/json" } }),
-  );
-  const keep = new Set([manifestUrl, assetUrl, glueUrl]);
-  await Promise.all(
-    (await cache.keys()).map((request) =>
-      keep.has(request.url) ? undefined : cache.delete(request),
-    ),
-  );
-}
-
-// The manifest names the current asset, so a deploy must reach returning
-// users. The refresh stores the whole new set through the same path as a
-// selection, and a partial or invalid response changes nothing.
-async function refreshEngine(manifestUrl) {
-  const response = await fetch(manifestUrl, { cache: "no-store" });
-  if (!response.ok) return false;
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const manifest = JSON.parse(new TextDecoder().decode(bytes));
-  if (
-    typeof manifest.file !== "string" ||
-    typeof manifest.glue !== "string" ||
-    typeof manifest.assetHash !== "string" ||
-    !/^[0-9a-f]{64}$/.test(manifest.assetHash)
-  ) {
-    return false;
-  }
-  const base = new URL(manifestUrl);
-  const assetUrl = new URL(manifest.file, base).href;
-  const glueUrl = new URL(manifest.glue, base).href;
-  await storeEngine(manifestUrl, assetUrl, glueUrl, manifest.assetHash, bytes);
-  return true;
-}
-
 self.addEventListener("activate", (event) => event.waitUntil(activate()));
 self.addEventListener("message", (event) => {
   const data = event.data || {};
@@ -248,31 +184,6 @@ self.addEventListener("message", (event) => {
   // it sends SKIP_WAITING. Answer it so one rollout is enough; delete this
   // branch once no client predates the change.
   else if (data.type === "PREPARE_UPDATE" && event.ports && event.ports[0]) event.ports[0].postMessage({ ok: true, failed: 0, unconfirmed: 0 });
-  // The loader posts this only after it verified the hash and versions. The
-  // worker re-checks the hash before storing anything, so a corrupted response
-  // never enters the offline cache.
-  else if (data.type === "cache-engine") {
-    const reply = event.ports && event.ports[0];
-    event.waitUntil((async () => {
-      let ok = false;
-      try {
-        const manifest = await fetch(data.manifestUrl, { cache: "no-store" });
-        if (!manifest.ok) throw new Error("engine manifest unavailable");
-        const manifestBytes = new Uint8Array(await manifest.arrayBuffer());
-        await storeEngine(
-          data.manifestUrl,
-          data.assetUrl,
-          data.glueUrl,
-          data.hash,
-          manifestBytes,
-        );
-        ok = true;
-      } catch {
-        // A failed fetch or mismatched hash leaves the cache untouched.
-      }
-      if (reply) reply.postMessage({ ok });
-    })());
-  }
 });
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
@@ -293,26 +204,6 @@ self.addEventListener("fetch", (event) => {
           const held = await (await caches.open(key)).match(event.request);
           if (held) return held;
         }
-      }
-      // The engine cache is populated only by a verified selection message.
-      if (event.request.url.startsWith(ENGINE_PREFIX)) {
-        const engine = await (await caches.open(ENGINE_CACHE)).match(event.request, { ignoreSearch: true });
-        // The manifest names the current asset, so it must not pin the first
-        // release. Stale-while-revalidate keeps the boot on the cached copy and
-        // refreshes it in the background, so a deploy lands on the next load
-        // without adding network latency to this one. The hashed wasm and glue
-        // are immutable and stay cache-first.
-        if (
-          engine &&
-          new URL(event.request.url).pathname === new URL(ENGINE_MANIFEST).pathname
-        ) {
-          event.waitUntil(
-            refreshEngine(event.request.url).catch(() => {
-              // Offline or an invalid manifest: the cached copy stays.
-            }),
-          );
-        }
-        if (engine) return engine;
       }
     } catch {
       // An unavailable local cache must not prevent a working network request.

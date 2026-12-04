@@ -4,7 +4,6 @@
 // in the legacy tree, and they are wired exclusively by the composition root.
 import type { GameState } from "../../core/model/types.ts";
 import type { Clock, IdSource, RandomSource } from "../../core/ports/index.ts";
-import type { EnginePort } from "../engine/port.ts";
 
 /** The persisted game, exposed as untrusted data. `write` throws on failure. */
 export interface GameStorage {
@@ -33,6 +32,4 @@ export interface StorePorts {
   clock: Clock;
   ids: IdSource;
   random: RandomSource;
-  /** The command engine; the TypeScript port is the default. */
-  engine?: EnginePort;
 }

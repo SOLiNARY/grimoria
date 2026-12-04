@@ -5,11 +5,16 @@ import type {
   PrepareResult,
   PreparedCommand,
 } from "../../core/commands/contracts.ts";
-import { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "../../core/engine/index.ts";
-import { journalIntegrity } from "../../core/engine/import-integrity.ts";
 import {
-  copyOwnProperties,
+  RULESET_VERSION,
+  SUPPORTED_RULESET_VERSIONS,
+  applyCommand,
+  previewCommand,
+  replay,
+} from "../../core/engine/index.ts";
+import {
   createGame,
+  copyOwnProperties,
   exportGame,
   importGame,
   validateState,
@@ -19,13 +24,8 @@ import { prepareCommand } from "../../core/commands/prepare.ts";
 import type { DispatchResult, DomainOutcome } from "../../core/commands/result.ts";
 import { cloneValidated, validatedFromUnknown } from "../../core/model/validated.ts";
 import { asDomainOutcome } from "../dispatch/adopt.ts";
-import { tsEnginePort } from "../engine/port.ts";
 import type { ValidatedState } from "../../core/model/validated.ts";
 import type { StorePorts } from "../ports/index.ts";
-
-type FallbackStorage = StorePorts["storage"] & {
-  readFallbacks?(): { key: string; value: string }[];
-};
 
 export type SaveStatus =
   | { status: "saved" }
@@ -57,7 +57,6 @@ export interface LoadStatus {
   error: string | null;
   backupKey: string | null;
   migrated: boolean;
-  failedFallbackKey: string | null;
 }
 
 export interface RunOutcome extends SaveOutcome {
@@ -109,20 +108,13 @@ function clone(value: ValidatedState): ValidatedState {
 
 export function createGameStore(ports: StorePorts): GameStore {
   const { storage, clock, ids } = ports;
-  const engine = ports.engine ?? tsEnginePort;
   const listeners = new Set<() => void>();
   // Undo and redo are journal replays; only the legacy run(mutator) path keeps
   // one pre-mutation snapshot because an arbitrary mutation cannot be replayed.
   const redoStack: { entry: JournalEntry; index: number }[] = [];
   let legacyUndo: { state: ValidatedState; floor: number } | null = null;
 
-  const loadStatus: LoadStatus = {
-    ok: true,
-    error: null,
-    backupKey: null,
-    migrated: false,
-    failedFallbackKey: null,
-  };
+  const loadStatus: LoadStatus = { ok: true, error: null, backupKey: null, migrated: false };
   let save: SaveStatus = { status: "saved" };
   let viewVersion = 0;
   const pendingBackups = new Set<string>();
@@ -167,13 +159,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   function clearLoadStatus(): void {
-    Object.assign(loadStatus, {
-      ok: true,
-      error: null,
-      backupKey: null,
-      migrated: false,
-      failedFallbackKey: null,
-    });
+    Object.assign(loadStatus, { ok: true, error: null, backupKey: null, migrated: false });
     save = { status: "saved" };
   }
 
@@ -187,8 +173,8 @@ export function createGameStore(ports: StorePorts): GameStore {
       readError = true;
     }
     if (!raw && !readError) {
-      let lastFailure: { value: string; message: string } | null = null;
-      for (const fallback of readFallbacks()) {
+      const fallback = readFallback();
+      if (fallback) {
         // An empty primary still has an original value. Preserve it before
         // migrating the legacy game into its slot.
         if (raw === "") pendingBackups.add(raw);
@@ -196,38 +182,30 @@ export function createGameStore(ports: StorePorts): GameStore {
         try {
           fallbackValue = JSON.parse(fallback.value);
         } catch (error) {
-          lastFailure = {
-            value: fallback.value,
-            message: "Could not parse the legacy save at " + fallback.key + ": " + messageOf(error),
-          };
-          loadStatus.failedFallbackKey = fallback.key;
-          continue;
+          return fresh("Could not parse the legacy save: " + messageOf(error), raw, fallback.value);
         }
         const outcome = parseSaved(fallbackValue);
-        if (!outcome.ok) {
-          lastFailure = {
-            value: fallback.value,
-            message: fallback.key + ": " + outcomeMessage(outcome),
+        if (outcome.ok) {
+          loadStatus.migrated = true;
+          const text = serialize(outcome.state);
+          try {
+            if (!ensurePrimaryBackups()) throw new Error("Free space for the damaged game backup.");
+            storage.write(text);
+            raw = text;
+          } catch (error) {
+            recordSaveFailure(
+              outcome.state,
+              "Could not save the migrated game: " + messageOf(error),
+            );
+          }
+          return {
+            state: outcome.state,
+            disk: raw,
+            revision: Number(outcome.state.revision) || 0,
           };
-          loadStatus.failedFallbackKey = fallback.key;
-          continue;
         }
-        loadStatus.migrated = true;
-        const text = serialize(outcome.state);
-        try {
-          if (!ensurePrimaryBackups()) throw new Error("Free space for the damaged game backup.");
-          storage.write(text);
-          raw = text;
-        } catch (error) {
-          recordSaveFailure(outcome.state, "Could not save the migrated game: " + messageOf(error));
-        }
-        return {
-          state: outcome.state,
-          disk: raw,
-          revision: Number(outcome.state.revision) || 0,
-        };
+        return fresh(outcomeMessage(outcome), raw, fallback.value);
       }
-      if (lastFailure) return fresh(lastFailure.message, raw, lastFailure.value);
     }
     if (raw === null) return fresh(readError ? "Could not read the saved game." : null, raw);
     const loaded = readPrimary(raw);
@@ -261,10 +239,6 @@ export function createGameStore(ports: StorePorts): GameStore {
         errors: [{ code: imported.errorCode ?? "import-failed", message: imported.error }],
       };
     }
-    const integrity = journalIntegrity(imported.state);
-    if (integrity) {
-      return { ok: false, errors: [{ code: "journal-integrity", message: integrity }] };
-    }
     return validatedFromUnknown(imported.state, validateState);
   }
 
@@ -275,19 +249,6 @@ export function createGameStore(ports: StorePorts): GameStore {
     } catch {
       return null;
     }
-  }
-
-  function readFallbacks(): { key: string; value: string }[] {
-    const source = storage as FallbackStorage;
-    if (typeof source.readFallbacks === "function") {
-      try {
-        return source.readFallbacks();
-      } catch {
-        return [];
-      }
-    }
-    const one = readFallback();
-    return one ? [{ key: "legacy", value: one.value }] : [];
   }
 
   function outcomeMessage(outcome: { errors: { message: string }[] }): string {
@@ -335,7 +296,7 @@ export function createGameStore(ports: StorePorts): GameStore {
   }
 
   // The caller finishes its undo/redo bookkeeping before publishing success.
-  function writeGame(markFailing = true, next: GameState = state): SaveOutcome {
+  function writeGame(markFailing = true, next = state): SaveOutcome {
     let failure: string;
     try {
       const raw = storage.readRaw();
@@ -520,18 +481,18 @@ export function createGameStore(ports: StorePorts): GameStore {
     },
 
     preview(command) {
-      return asDomainOutcome(engine.preview(state, command));
+      return asDomainOutcome(previewCommand(state, command));
     },
 
     dispatch(command): DispatchResult {
-      // The port applies on an isolated draft: identity, validation and the
-      // mutation share one engine execution.
-      const applied = engine.apply(state, command);
-      const outcome = asDomainOutcome(applied.result);
+      // applyCommand checks identity, validates and edits its own deep draft.
+      // Its destination receives new top-level fields only after those checks.
+      const next = { ...state };
+      const outcome = asDomainOutcome(applyCommand(next, command));
       if (outcome.status !== "allowed") return outcome as DispatchResult;
       if (outcome.idempotent) return { ...outcome, persisted: true };
 
-      const saved = writeGame(true, applied.state);
+      const saved = writeGame(true, next);
       if (!saved.ok) {
         return {
           status: "rejected",
@@ -594,14 +555,9 @@ export function createGameStore(ports: StorePorts): GameStore {
       }
       const applied = { ...state.applied };
       delete applied[entry.id];
-      const replayed = engine.replay({ ...state, journal: { base: journal.base, entries } });
-      if (!replayed.result.ok) {
-        return {
-          ok: false,
-          errorCode: "journal-dependency",
-          error: replayed.result.error,
-          snapshot,
-        };
+      const replayed = replay({ base: journal.base, entries });
+      if (!replayed.ok) {
+        return { ok: false, errorCode: "journal-dependency", error: replayed.error, snapshot };
       }
       replayed.state.applied = { ...applied, ...replayed.state.applied };
       const before = clone(state);
@@ -626,14 +582,9 @@ export function createGameStore(ports: StorePorts): GameStore {
       const journal = state.journal;
       const entries = journal.entries.slice();
       entries.splice(item.index, 0, item.entry);
-      const replayed = engine.replay({ ...state, journal: { base: journal.base, entries } });
-      if (!replayed.result.ok) {
-        return {
-          ok: false,
-          errorCode: "journal-dependency",
-          error: replayed.result.error,
-          snapshot,
-        };
+      const replayed = replay({ base: journal.base, entries });
+      if (!replayed.ok) {
+        return { ok: false, errorCode: "journal-dependency", error: replayed.error, snapshot };
       }
       replayed.state.applied = { ...state.applied, ...replayed.state.applied };
       const before = clone(state);
@@ -700,8 +651,6 @@ export function createGameStore(ports: StorePorts): GameStore {
     importGame(text: string) {
       const imported = importGame(text);
       if (!imported.ok) return imported;
-      const journalError = journalIntegrity(imported.state);
-      if (journalError) return { ok: false, error: journalError };
       const result = runReplacement(imported.state, true, null);
       return result.ok ? { ok: true } : { ok: false, error: result.error };
     },
@@ -710,18 +659,16 @@ export function createGameStore(ports: StorePorts): GameStore {
       if (notes === state.notes) return exportGame(state);
       // The pending editor text belongs in the backup's journal as well as
       // its state, so importing or replaying the exported game recovers it.
-      const backup = engine.apply(
-        { ...state, storageError: null },
-        {
-          id: ids.next(),
-          at: clock.now().toISOString(),
-          type: "setNotes",
-          payload: { notes },
-          rulesetVersion: RULESET_VERSION,
-        },
-      );
-      if (backup.result.status !== "allowed") throw new Error(backup.result.reason);
-      return exportGame(backup.state);
+      const backup = { ...state, storageError: null };
+      const result = applyCommand(backup, {
+        id: ids.next(),
+        at: clock.now().toISOString(),
+        type: "setNotes",
+        payload: { notes },
+        rulesetVersion: RULESET_VERSION,
+      });
+      if (result.status !== "allowed") throw new Error(result.reason);
+      return exportGame(backup);
     },
 
     getSnapshot() {

@@ -26,7 +26,6 @@ import { effectGraph } from "./effect-graph.ts";
 import type { CommandExecutionContext } from "./ports.ts";
 import { systemPorts } from "./ports.ts";
 import { cloneValidated, legacyArray, legacyRecord, validatedFromUnknown } from "./validated.ts";
-import { SUPPORTED_RULESET_VERSIONS, freezesScriptDefinition } from "../engine/command-versions.ts";
 
 // Saved data is an untyped external boundary; every read is validated here.
 const object = (v: unknown): v is Record<string, unknown> =>
@@ -540,122 +539,6 @@ export function normalizeScriptState(value: unknown): unknown {
   return value;
 }
 
-const DEFINITION_FIELDS: readonly string[] = [
-  "id",
-  "name",
-  "edition",
-  "rulesetRevision",
-  "registryRevision",
-  "revision",
-  "roles",
-];
-const DEFINITION_ROLE_FIELDS: readonly string[] = [
-  "id",
-  "team",
-  "edition",
-  "oldid",
-  "firstNight",
-  "otherNight",
-  "setup",
-  "support",
-];
-const DEFINITION_TEAMS: readonly string[] = ["townsfolk", "outsider", "minion", "demon"];
-const DEFINITION_EDITIONS: readonly string[] = ["tb", "bmr", "snv", "carousel"];
-const DEFINITION_SUPPORT: readonly string[] = [
-  "verified",
-  "requires-storyteller-choice",
-  "unsupported",
-];
-
-/**
- * A frozen script definition is engine-written data. It must match the saved
- * script exactly; a malformed or inconsistent definition rejects rather than
- * falling back to live metadata.
- */
-function validateScriptDefinition(
-  value: unknown,
-  scriptId: unknown,
-  scriptRoles: readonly RoleId[],
-): string[] {
-  const errors: string[] = [];
-  const check = (ok: boolean, message: string) => {
-    if (!ok) errors.push(message);
-  };
-  if (!object(value)) return ["Invalid script definition."];
-  for (const key of Object.keys(value)) {
-    check(DEFINITION_FIELDS.includes(key), "Unknown script definition field: " + key);
-  }
-  check(value.id === scriptId, "Script definition ID mismatch.");
-  check(isString(value.name) && value.name.trim().length > 0, "Invalid script definition name.");
-  check(
-    isString(value.edition) && ["tb", "bmr", "snv", "custom"].includes(value.edition),
-    "Invalid script definition edition.",
-  );
-  check(
-    isString(value.rulesetRevision) &&
-      SUPPORTED_RULESET_VERSIONS.has(value.rulesetRevision) &&
-      freezesScriptDefinition(value.rulesetRevision),
-    "Invalid script definition ruleset revision.",
-  );
-  check(
-    isString(value.registryRevision) && /^[0-9]+$/.test(value.registryRevision),
-    "Invalid script definition registry revision.",
-  );
-  check(
-    isString(value.revision) && /^[0-9]+$/.test(value.revision),
-    "Invalid script definition revision.",
-  );
-  const roles = Array.isArray(value.roles) ? value.roles : null;
-  if (!roles) {
-    errors.push("Missing script definition roles.");
-    return errors;
-  }
-  check(roles.length === scriptRoles.length, "Script definition roster length mismatch.");
-  const ids: unknown[] = [];
-  for (const role of roles) {
-    if (!object(role)) {
-      errors.push("Invalid script definition role.");
-      continue;
-    }
-    for (const key of Object.keys(role)) {
-      check(DEFINITION_ROLE_FIELDS.includes(key), "Unknown script definition role field: " + key);
-    }
-    check(isString(role.id), "Invalid script definition role ID.");
-    ids.push(role.id);
-    check(
-      isString(role.team) && DEFINITION_TEAMS.includes(role.team),
-      "Invalid script definition team.",
-    );
-    check(
-      isString(role.edition) && DEFINITION_EDITIONS.includes(role.edition),
-      "Invalid script definition role edition.",
-    );
-    check(
-      isString(role.oldid) && (role.oldid === "" || /^r[0-9]+$/.test(role.oldid)),
-      "Invalid script definition oldid.",
-    );
-    check(
-      role.firstNight === null || (isInt(role.firstNight) && role.firstNight >= 0),
-      "Invalid script definition first-night position.",
-    );
-    check(
-      role.otherNight === null || (isInt(role.otherNight) && role.otherNight >= 0),
-      "Invalid script definition other-night position.",
-    );
-    check(typeof role.setup === "boolean", "Invalid script definition setup flag.");
-    check(
-      isString(role.support) && DEFINITION_SUPPORT.includes(role.support),
-      "Invalid script definition support.",
-    );
-  }
-  check(new Set(ids).size === ids.length, "Duplicate script definition roles.");
-  check(
-    ids.length === scriptRoles.length && ids.every((id, index) => id === scriptRoles[index]),
-    "Script definition roles do not match the script.",
-  );
-  return errors;
-}
-
 // Check the external shape before running algorithms that require a game state.
 function validateStateStructure(value: unknown): string[] {
   const errors: string[] = [];
@@ -734,9 +617,6 @@ function validateStateStructure(value: unknown): string[] {
       !script.manualOnly || isMixedEdition(scriptRoles),
       "Manual-only mode requires a mixed-edition script.",
     );
-  }
-  if (value.scriptDefinition !== undefined) {
-    errors.push(...validateScriptDefinition(value.scriptDefinition, value.scriptId, scriptRoles));
   }
   const inScript = (id: unknown): boolean =>
     typeof id === "string" && isSupportedRole(id) && scriptRoles.includes(id);

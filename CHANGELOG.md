@@ -6,20 +6,17 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- Add the versioned Rust wire contract with ECMAScript-compatible canonical JSON, WTF-16 lone-surrogate preservation, portable native/WASM fixtures and an explicit external dependency allowlist (#535).
-- Add the shared Rust command kernel: typed command specs, one prepare/preview/apply/replay pipeline, deterministic execution context, canonical state, spec-driven ledger and journal, versioned dispatch and targeted kernel mutation probes. `setNotes` remains the only registered spec (#535).
-- Derive the Rust execution seed from the legacy fingerprint and WTF-16 canonical state, add ECMAScript id-suffix parity, choice and follow-up outcome contracts, generic versioned WASM dispatch, direct kernel parity vectors and an honest mutation gate that separates killed, survived, non-compiling and infrastructure-failed mutants (#535).
-- Register the 22 Trouble Brewing characters in Rust with composition, bag and bluff validation, Storyteller secret preparation, random and explicit distribution, seat claims, the first-night start, the official first/other-night queues, information answers and Storyteller choices, Spy/Recluse registration, Poisoner/Monk/Butler effects, Imp attacks and succession, Mayor redirection, Virgin/Slayer/Ravenkeeper/Undertaker abilities, nominations, votes, executions, the Trouble Brewing win order, generic domain events, the complete Trouble Brewing command surface and an 18-command TypeScript/WASM differential (#535).
-
 ### Changed
 
-- Select the Rust/WASM engine when no engine preference is stored: an absent `pg.engine` resolves to `wasm`, an explicit `ts` stays the rollback, and an unknown or failed selection throws with no TypeScript fallback (#535).
-- Cut over production selection to the Rust/WASM engine: a stored `pg.engine=wasm` loads the hash-verified asset and uses the handle adapter with no TypeScript fallback, and Pages deploys the engine asset (#535).
-- Revise the ADR 0006 release budgets in Amendment 3 and prove every gate on the release asset: apply 0.286 ms, preview 0.151 ms, reuse 0.0146 ms, export total 0.562 ms, import 4.260 ms, 18-entry handle replay 13.18 ms, 1,000-entry handle replay 161.3 ms, WASM 414.4 KB brotli, startup bundle 618.5 KB and 51.78 MB linear memory for 100 handles (#535).
-- Run the Rust/WASM browser dual-run, the mobile WASM startup measurement and a 300-cycle handle lifecycle regression in CI (#535).
-- Paint a brand boot splash before the engine load, so the first paint does not wait for the WASM asset (#535).
+- Restore the TypeScript engine as the only production rules engine and discontinue the Rust/WASM migration (#535). The released 0.14.0 engine is the recovery baseline; the migration stays in git history on `archive/rust-wasm-migration`.
+
+### Fixed
+
+- Keep prototype-named command ids, such as `__proto__`, as own ledger data instead of writing through the object prototype (#535).
+
+### Removed
+
+- Remove the Rust crates, WASM asset loader, session handle, dual-engine selection, Rust build commands and Rust CI jobs (#535).
 
 ## [0.14.0] - 2026-11-28
 

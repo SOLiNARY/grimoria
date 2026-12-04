@@ -663,7 +663,6 @@ export default {
   mayorRedirectDead: "Никто не погибает ({name} уже мёртв)",
   mayorRedirectProtected: "Никто не погибает ({name} под защитой)",
   screenLoading: "Загрузка…",
-  engineFailed: "Движок игры не загрузился.",
   screenFailed: "Этот экран не загрузился.",
   "winReason.demon-dead": "После наследования не осталось живого Демона.",
   "winReason.saint": "Действующий Святой погиб от казни.",

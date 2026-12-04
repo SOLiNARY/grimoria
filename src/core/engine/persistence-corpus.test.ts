@@ -13,7 +13,14 @@ const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const MANIFEST = JSON.parse(
   readFileSync(ROOT + "fixtures/persistence/released-saves.json", "utf8"),
 ) as {
-  released: { id: string; path: string; blob: string; firstRelease: string; script: string }[];
+  released: {
+    id: string;
+    path: string;
+    blob: string;
+    firstRelease: string;
+    releases: string[];
+    script: string;
+  }[];
   totals: Record<string, number>;
 };
 const VERSIONS = JSON.parse(
@@ -44,10 +51,18 @@ function assertLedger(entry: { fingerprint?: unknown; identity?: unknown }, wher
 
 test("every committed released save has exact provenance and a valid ledger", () => {
   assert.equal(MANIFEST.released.length, MANIFEST.totals.releasedSaves);
+  for (const script of ["tb", "bmr", "snv"])
+    assert.equal(
+      MANIFEST.released.filter((item) => item.script === script).length,
+      MANIFEST.totals[script],
+      script + " saves",
+    );
   for (const item of MANIFEST.released) {
     const text = readFileSync(ROOT + item.path, "utf8");
     assert.equal(gitBlob(text), item.blob, item.id + " blob");
     assert.ok(item.firstRelease.startsWith("v"), item.id + " release");
+    assert.equal(item.releases[0], item.firstRelease, item.id + " first release");
+    assert.ok(item.releases.includes("v0.14.0"), item.id + " released through v0.14.0");
     const game = gameOf(JSON.parse(text));
     assert.equal(game.v, 4, item.id + " schema");
     for (const [id, record] of Object.entries(game.applied || {})) {

@@ -6,4 +6,3 @@ export * as engine from "../core/engine/index.ts";
 export * as store from "./store.ts";
 export * as rules from "../core/model/rules.ts";
 export * as probe from "../ui/test-probe.tsx";
-export * as parity from "../test-support/engine-parity.ts";

@@ -19,8 +19,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "bmr",
-      "rustReplay": "unsupported-edition"
+      "script": "bmr"
     },
     {
       "id": "legacy-lunatic-bluffs",
@@ -38,8 +37,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "bmr",
-      "rustReplay": "unsupported-edition"
+      "script": "bmr"
     },
     {
       "id": "legacy-setup-zero",
@@ -56,8 +54,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "tb",
-      "rustReplay": "supported"
+      "script": "tb"
     },
     {
       "id": "legacy-demon-wake",
@@ -73,8 +70,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "tb",
-      "rustReplay": "supported"
+      "script": "tb"
     },
     {
       "id": "legacy-night-resurrection",
@@ -90,8 +86,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "bmr",
-      "rustReplay": "unsupported-edition"
+      "script": "bmr"
     },
     {
       "id": "legacy-tinker-night",
@@ -107,8 +102,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "bmr",
-      "rustReplay": "unsupported-edition"
+      "script": "bmr"
     },
     {
       "id": "legacy-dreamer-sage",
@@ -122,8 +116,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "snv",
-      "rustReplay": "unsupported-edition"
+      "script": "snv"
     },
     {
       "id": "legacy-seat-order",
@@ -137,8 +130,7 @@
         "v0.13.0",
         "v0.14.0"
       ],
-      "script": "tb",
-      "rustReplay": "supported"
+      "script": "tb"
     }
   ],
   "totals": {
@@ -147,7 +139,7 @@
     "bmr": 4,
     "snv": 1,
     "releasedRulesetVersions": 7,
-    "rulesetVersionsRequired": 16
+    "rulesetVersionsRequired": 15
   },
   "rulesetVersions": "fixtures/persistence/ruleset-versions.json"
 }

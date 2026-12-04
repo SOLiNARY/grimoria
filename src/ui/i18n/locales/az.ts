@@ -656,7 +656,6 @@ export default {
   mayorRedirectDead: "Heç kim ölmür ({name} artıq ölüdür)",
   mayorRedirectProtected: "Heç kim ölmür ({name} qorunur)",
   screenLoading: "Yüklənir…",
-  engineFailed: "Oyun mühərriki yüklənmədi.",
   screenFailed: "Bu ekran yüklənmədi.",
   "winReason.demon-dead": "Varislikdən sonra sağ Demon qalmayıb.",
   "winReason.saint": "Qabiliyyəti işləyən Müqəddəs edamdan öldü.",

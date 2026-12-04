@@ -28,15 +28,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - name: Install pinned Rust for Cargo metadata
-        run: rustup toolchain install 1.98.1 --profile minimal
       - run: npm ci
       - run: git fetch origin ${{ github.base_ref }}
         if: github.event_name == 'pull_request'
-      - run: cargo fetch --locked
       - run: npm run typecheck
-      - run: node --test scripts/check-types-policy.test.ts scripts/serve-dist.test.ts scripts/role-ownership.test.ts scripts/documentation-inventory.test.ts scripts/openspec-reconcile.test.ts scripts/documentation-consumers.test.ts scripts/rule-registry.test.ts scripts/engine-boundary.test.ts scripts/engine-benchmark.test.ts scripts/wire-contract.test.ts scripts/wire-differential.test.ts scripts/set-notes-diagnostics.test.ts scripts/guidance-map.test.ts scripts/check-risk-tier.test.ts scripts/conformance-fixture.test.ts scripts/rust-kernel-mutation.test.ts scripts/archive-index.test.ts scripts/check-risk-artifacts.test.ts scripts/check-acceptance.test.ts scripts/rules-for.test.ts scripts/release-metadata.test.ts scripts/release-provenance.test.ts scripts/check-cargo-graph.test.ts scripts/generated-conformance.test.ts
-      - run: npm run graph:cargo
+      - run: node --test scripts/check-types-policy.test.ts scripts/serve-dist.test.ts scripts/role-ownership.test.ts scripts/documentation-inventory.test.ts scripts/openspec-reconcile.test.ts scripts/documentation-consumers.test.ts scripts/rule-registry.test.ts scripts/engine-boundary.test.ts scripts/guidance-map.test.ts scripts/check-risk-tier.test.ts scripts/conformance-fixture.test.ts scripts/archive-index.test.ts scripts/check-risk-artifacts.test.ts scripts/check-acceptance.test.ts scripts/rules-for.test.ts scripts/release-metadata.test.ts scripts/release-provenance.test.ts
       - run: npm run docs:inventory -- HEAD
       - run: npm run openspec:reconcile > /dev/null
       - run: npm run rules:check
@@ -47,75 +43,6 @@ jobs:
       - run: npm run archive:index -- --check --against origin/${{ github.base_ref }}
         if: github.event_name == 'pull_request'
       - run: node scripts/check-types-policy.ts
-
-  rust-native:
-    name: Rust native
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install pinned Rust
-        run: |
-          rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
-          rustup default 1.98.1
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo fetch --locked
-      - run: cargo test --workspace
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - run: node scripts/rust-kernel-mutation.ts
-      - run: node scripts/check-cargo-graph.ts
-
-  rust-wasm32:
-    name: Rust wasm32
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install pinned Rust and target
-        run: |
-          rustup toolchain install 1.98.1 --profile minimal --target wasm32-unknown-unknown
-          rustup default 1.98.1
-      - run: cargo build --workspace --exclude grimoria-cli --target wasm32-unknown-unknown
-      - name: Compile wasm32 test harness
-        run: cargo test --workspace --exclude grimoria-cli --target wasm32-unknown-unknown --no-run
-      - name: Install the matching wasm-bindgen test runner
-        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
-      - name: Execute the wire parity test in Node
-        env:
-          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
-        run: cargo test -p grimoria-wasm --target wasm32-unknown-unknown
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - name: Generate Node bindings for the compiled WASM
-        run: wasm-bindgen --target nodejs --out-dir target/wire-node target/wasm32-unknown-unknown/debug/grimoria_wasm.wasm
-      - name: Compare WASM, ECMAScript and TypeScript canonical bytes
-        run: node scripts/wire-wasm-parity.ts --module target/wire-node/grimoria_wasm.js
-      - name: Compare TypeScript and WASM setNotes execution
-        run: node scripts/set-notes-differential.ts --module target/wire-node/grimoria_wasm.js --inject-divergence
-      - name: Compare TypeScript and WASM command-port execution
-        run: node scripts/command-port-differential.ts --module target/wire-node/grimoria_wasm.js --inject-divergence
-      - name: Compare TypeScript and WASM Trouble Brewing execution
-        run: node scripts/tb-differential.ts --module target/wire-node/grimoria_wasm.js
-      - name: Run the generated conformance stream
-        run: node scripts/generated-conformance.ts --module target/wire-node/grimoria_wasm.js --ci --steps 500
-      - name: Verify Trouble Brewing detects an injected divergence
-        run: node scripts/tb-differential.ts --module target/wire-node/grimoria_wasm.js --inject-divergence
-      - name: Verify Trouble Brewing negative controls
-        run: node scripts/tb-differential.ts --module target/wire-node/grimoria_wasm.js --negative-controls
-      - name: Compare TypeScript and WASM effect graphs and rulesets
-        run: node scripts/effects-differential.ts --module target/wire-node/grimoria_wasm.js
-      - name: Compare TypeScript and WASM read-model queries
-        run: node scripts/read-model-differential.ts --module target/wire-node/grimoria_wasm.js
-      - name: Compare kernel seeds, hashes, PRNG and id suffixes
-        run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js
-      - name: Verify kernel parity detects injected divergence
-        run: node scripts/kernel-parity.ts --module target/wire-node/grimoria_wasm.js --inject-divergence
-      - name: Prove the cross-engine rollback drill
-        run: node --test scripts/rollback-drill.test.ts
 
   lint:
     name: Lint and format
@@ -148,10 +75,6 @@ jobs:
         with:
           node-version: 26
       - run: node --test "src/**/*.test.ts"
-      # The offline-cache, asset-import and conformance self-test proofs skip the
-      # Rust build and the browser; they must not rest on a manual run. The
-      # rollback drill needs the WASM bindings and runs in the wasm32 job.
-      - run: node --test scripts/build-offline.test.ts scripts/engine-asset-import.test.ts scripts/generated-conformance.test.ts
       - run: node scripts/check-acceptance.ts
 
   browser:
@@ -165,14 +88,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - name: Install pinned Rust and target
-        run: |
-          rustup toolchain install 1.98.1 --profile minimal --target wasm32-unknown-unknown
-          rustup default 1.98.1
-      - name: Install the matching wasm-bindgen
-        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
-      - name: Fetch the locked Rust dependencies for the offline asset build
-        run: cargo fetch --locked
       - run: npm ci
       - name: Install Playwright and Chromium
         run: |
@@ -185,23 +100,7 @@ jobs:
       - name: Run browser regression checks
         env:
           PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
-          PG_ENGINE_PARITY: "1"
         run: node scripts/browser-check.ts
-      - name: Measure the WASM startup budgets
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
-          PG_ENGINE_PARITY: "1"
-        run: node scripts/browser-check.ts engine-startup
-      - name: Prove the production WASM selection
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
-          PG_ENGINE_PARITY: "1"
-        run: node scripts/browser-check.ts engine-selection
-      - name: Prove the offline engine on a cold first visit
-        env:
-          PLAYWRIGHT_MODULE: ${{ runner.temp }}/playwright/node_modules/playwright/index.mjs
-          PG_ENGINE_PARITY: "1"
-        run: node scripts/browser-check.ts engine-offline
 
   scenarios:
     name: Full-game scenarios

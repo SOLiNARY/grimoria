@@ -65,12 +65,6 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
       }
       return null;
     },
-    readFallbacks() {
-      return ["pg.game.v3", "pg.game.v2"].flatMap((key) => {
-        const value = values.get(key);
-        return value ? [{ key, value }] : [];
-      });
-    },
     watch: function (this: { listeners: (() => void)[] }, listener: () => void) {
       this.listeners.push(listener);
       return () => {};
@@ -1000,64 +994,6 @@ test("a malformed import is rejected without a write", () => {
   assert.equal(game.getSnapshot().state, before.state);
 });
 
-test("an import whose journal does not reproduce its state is rejected", () => {
-  const { game, storage } = store();
-  assert.equal(
-    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
-    "allowed",
-  );
-  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
-  exported.game.notes = "edited without a command";
-  const before = game.getSnapshot().state;
-  const disk = storage.readRaw();
-  const writes = storage.writes;
-  const result = game.importGame(JSON.stringify(exported));
-  assert.equal(result.ok, false);
-  assert.match(result.ok ? "" : result.error, /journal/);
-  assert.equal(game.getSnapshot().state, before);
-  assert.equal(storage.readRaw(), disk);
-  assert.equal(storage.writes, writes);
-});
-
-test("the import command rejects a non-reproducing journal", () => {
-  const { game, storage } = store();
-  assert.equal(
-    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
-    "allowed",
-  );
-  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
-  exported.game.notes = "edited without a command";
-  const before = game.getSnapshot().state;
-  const writes = storage.writes;
-  const outcome = game.dispatch(
-    command(game, { type: "importGame", payload: { text: JSON.stringify(exported) } }),
-  );
-  assert.equal(outcome.status, "rejected");
-  assert.equal(game.getSnapshot().state, before);
-  assert.equal(storage.writes, writes, "a rejected import writes nothing");
-});
-
-test("an import whose journal has entries but no base is rejected", () => {
-  const { game, storage } = store();
-  assert.equal(
-    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
-    "allowed",
-  );
-  const exported = JSON.parse(game.exportGame()) as {
-    game: { journal: { base: unknown; entries: unknown[] } };
-  };
-  exported.game.journal.base = null;
-  const before = game.getSnapshot().state;
-  const disk = storage.readRaw();
-  const writes = storage.writes;
-  const result = game.importGame(JSON.stringify(exported));
-  assert.equal(result.ok, false);
-  assert.match(result.ok ? "" : result.error, /journal/);
-  assert.equal(game.getSnapshot().state, before);
-  assert.equal(storage.readRaw(), disk);
-  assert.equal(storage.writes, writes);
-});
-
 test("an imported own __proto__ key stays data and never changes the prototype", () => {
   const { game } = store();
   const text = JSON.stringify(JSON.parse(game.exportGame()) as Record<string, unknown>).replace(
@@ -1148,10 +1084,8 @@ test("a newer save from another window is adopted and clears history", () => {
   game.dispatch(prepared.command);
   assert.equal(game.canUndo(), true);
 
-  const notes = game.prepare({ type: "setNotes", payload: { notes: "newer window" } });
-  if (!notes.ok) throw new Error(notes.reason);
-  assert.equal(game.dispatch(notes.command).status, "allowed");
-  const newer = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  const newer = JSON.parse(JSON.stringify(game.getSnapshot().state)) as Record<string, unknown>;
+  newer.notes = "newer window";
   newer.revision = 9;
   storage.values.set(KEY, JSON.stringify(newer));
   storage.emit();
@@ -1250,18 +1184,6 @@ test("a failed legacy migration write reports the error and can be retried", () 
   assert.equal(game.state.storageError, null);
   assert.equal(storage.values.get("pg.game.v3"), raw);
   assert.equal(store(storage).game.state.notes, "legacy notes");
-});
-
-test("a corrupt v3 save falls through to v2 and both originals remain", () => {
-  const v2 = JSON.stringify({ ...createGame(7), v: 2, notes: "v2 table" });
-  const storage = memoryStorage(null, { "pg.game.v3": "{", "pg.game.v2": v2 });
-  const { game } = store(storage);
-  assert.equal(game.state.notes, "v2 table");
-  assert.equal(game.loadStatus.ok, true);
-  assert.equal(game.loadStatus.failedFallbackKey, "pg.game.v3");
-  assert.equal(storage.values.get("pg.game.v3"), "{");
-  assert.equal(storage.values.get("pg.game.v2"), v2);
-  assert.ok(storage.readRaw());
 });
 
 test("an unknown schema version is rejected instead of migrated", () => {
@@ -1669,30 +1591,9 @@ test("a damaged legacy save remains recoverable when a duplicate backup cannot f
   assert.equal(JSON.parse(storage.readRaw()!).setup.count, 5);
 });
 
-const forgedNotes = {
-  id: "forged-notes",
-  type: "setNotes",
-  payload: { notes: "forged" },
-  at: "2026-11-28T00:00:00.000Z",
-};
-const forgedEntry = {
-  ...forgedNotes,
-  rulesetVersion: RULESET_VERSION,
-  fingerprint: fingerprintOf(forgedNotes as Parameters<typeof fingerprintOf>[0], RULESET_VERSION),
-  undoable: true,
-};
-
 const malformedSaves: { name: string; patch: Record<string, unknown> }[] = [
   { name: "a malformed effect collection", patch: { effects: {} } },
   { name: "an invalid journal base", patch: { journal: { base: {}, entries: [] } } },
-  {
-    name: "a journal with entries and no base",
-    patch: { journal: { base: null, entries: [forgedEntry] } },
-  },
-  {
-    name: "a journal that does not reproduce its state",
-    patch: { notes: "tampered", journal: { base: createGame(7), entries: [forgedEntry] } },
-  },
 ];
 
 for (const { name, patch } of malformedSaves) {

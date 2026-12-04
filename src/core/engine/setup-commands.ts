@@ -18,7 +18,6 @@ import {
 } from "../model/rules.ts";
 import { autoSecrets, dealGame } from "./setup.ts";
 import { startNight } from "./night.ts";
-import { journalIntegrity } from "./import-integrity.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { replaceContents } from "./command-state.ts";
 import { systemPorts } from "../model/ports.ts";
@@ -517,8 +516,6 @@ export function newGame(
 export function importGame(state: GameState, payload: CommandPayloads["importGame"]) {
   const imported = importState(String(payload.text == null ? "" : payload.text));
   if (!imported.ok) return { ok: false, error: imported.error };
-  const integrity = journalIntegrity(imported.state);
-  if (integrity) return { ok: false, error: integrity };
   replaceContents(state, imported.state);
   return { ok: true };
 }
