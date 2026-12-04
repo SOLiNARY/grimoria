@@ -1,6 +1,12 @@
 import type { RoleId, Script } from "./types.js";
+import {
+  CHARACTERS,
+  SUPPORTED_ROLE_IDS,
+  type CharacterEdition,
+  type CharacterTeam,
+} from "./role-ids.ts";
 
-type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
+type RoleTeam = CharacterTeam;
 
 // Pure Trouble Brewing rules data. No DOM, no storage.
 // Sources checked 2026-11-03: official setup sheet, wiki Glossary, official
@@ -24,86 +30,35 @@ export const COMPOSITION: Record<number, readonly [number, number, number, numbe
 
 export const TEAMS: RoleTeam[] = ["townsfolk", "outsider", "minion", "demon"];
 
-export const TB: Record<RoleTeam, RoleId[]> = {
-  townsfolk: [
-    "washerwoman",
-    "librarian",
-    "investigator",
-    "chef",
-    "empath",
-    "fortuneteller",
-    "undertaker",
-    "monk",
-    "ravenkeeper",
-    "virgin",
-    "slayer",
-    "soldier",
-    "mayor",
-  ],
-  outsider: ["butler", "drunk", "recluse", "saint"],
-  minion: ["poisoner", "spy", "scarletwoman", "baron"],
-  demon: ["imp"],
-};
+function editionPools(edition: CharacterEdition): Record<RoleTeam, RoleId[]> {
+  const pools: Record<RoleTeam, RoleId[]> = { townsfolk: [], outsider: [], minion: [], demon: [] };
+  for (const id of SUPPORTED_ROLE_IDS) {
+    const character = CHARACTERS[id];
+    if (character.edition === edition) pools[character.team].push(id);
+  }
+  return pools;
+}
 
-export const ALL_ROLES: RoleId[] = TB.townsfolk.concat(TB.outsider, TB.minion, TB.demon);
+function editionRoles(edition: CharacterEdition): RoleId[] {
+  return SUPPORTED_ROLE_IDS.filter((id) => CHARACTERS[id].edition === edition);
+}
 
-// Bad Moon Rising. The role data and night order come from the official
-// roles.json and nightsheet.json snapshots in docs/official/.
-export const BMR: Record<RoleTeam, RoleId[]> = {
-  townsfolk: [
-    "chambermaid",
-    "courtier",
-    "exorcist",
-    "fool",
-    "gambler",
-    "gossip",
-    "grandmother",
-    "innkeeper",
-    "minstrel",
-    "pacifist",
-    "professor",
-    "sailor",
-    "tealady",
-  ],
-  outsider: ["goon", "lunatic", "moonchild", "tinker"],
-  minion: ["assassin", "devilsadvocate", "godfather", "mastermind"],
-  demon: ["po", "pukka", "shabaloth", "zombuul"],
-};
+export const TB = editionPools("tb");
+export const BMR = editionPools("bmr");
+export const SNV = editionPools("snv");
 
-export const BMR_ALL: RoleId[] = BMR.townsfolk.concat(BMR.outsider, BMR.minion, BMR.demon);
+export const ALL_ROLES = editionRoles("tb");
+export const BMR_ALL = editionRoles("bmr");
+export const SNV_ALL = editionRoles("snv");
+export const SUPPORTED_ROLES: RoleId[] = [...SUPPORTED_ROLE_IDS];
 
-// Sects & Violets. Fang Gu adds one Outsider; Vigormortis removes one.
-export const SNV: Record<RoleTeam, RoleId[]> = {
-  townsfolk: [
-    "artist",
-    "clockmaker",
-    "dreamer",
-    "flowergirl",
-    "juggler",
-    "mathematician",
-    "oracle",
-    "philosopher",
-    "sage",
-    "savant",
-    "seamstress",
-    "snakecharmer",
-    "towncrier",
-  ],
-  outsider: ["barber", "klutz", "mutant", "sweetheart"],
-  minion: ["cerenovus", "eviltwin", "pithag", "witch"],
-  demon: ["fanggu", "nodashii", "vigormortis", "vortox"],
-};
+export const ROLE_TEAM = Object.fromEntries(
+  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].team] as const),
+) as Record<RoleId, RoleTeam>;
 
-export const SNV_ALL: RoleId[] = SNV.townsfolk.concat(SNV.outsider, SNV.minion, SNV.demon);
-export const SUPPORTED_ROLES: RoleId[] = ALL_ROLES.concat(BMR_ALL, SNV_ALL);
-
-export const ROLE_TEAM: Record<RoleId, RoleTeam> = (() => {
-  const map: Record<RoleId, RoleTeam> = {};
-  for (const team of TEAMS) for (const id of TB[team]) map[id] = team;
-  for (const team of TEAMS) for (const id of BMR[team]) map[id] = team;
-  for (const team of TEAMS) for (const id of SNV[team]) map[id] = team;
-  return map;
-})();
+export const ROLE_EDITION = Object.fromEntries(
+  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].edition] as const),
+) as Record<RoleId, CharacterEdition>;
 
 const TB_ROLE_SET = new Set(ALL_ROLES);
 const BMR_ROLE_SET = new Set(BMR_ALL);
@@ -462,10 +417,7 @@ export function isSupportedRole(id: RoleId): boolean {
 }
 
 export function roleEdition(id: RoleId): "tb" | "bmr" | "snv" | null {
-  if (TB_ROLE_SET.has(id)) return "tb";
-  if (BMR_ROLE_SET.has(id)) return "bmr";
-  if (SNV_ROLE_SET.has(id)) return "snv";
-  return null;
+  return Object.hasOwn(ROLE_EDITION, id) ? (ROLE_EDITION[id] ?? null) : null;
 }
 
 export function editionsIn(roles: RoleId[] = []): Set<"tb" | "bmr" | "snv"> {

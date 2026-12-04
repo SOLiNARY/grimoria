@@ -6922,6 +6922,26 @@
       "name": "repair keeps chosen roles and fills the missing teams"
     },
     {
+      "key": "src/core/model/role-ids.test.ts::an unknown or prototype-named id has no edition",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "an unknown or prototype-named id has no edition"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::every character record is the one source of its team and edition",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "every character record is the one source of its team and edition"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::the edition pools are derived from the registry in model order",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "the edition pools are derived from the registry in model order"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::the official snapshot team and edition agree with the registry",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "the official snapshot team and edition agree with the registry"
+    },
+    {
       "key": "src/core/model/role-ids.test.ts::the supported role tuple lists every supported role once in model order",
       "file": "src/core/model/role-ids.test.ts",
       "name": "the supported role tuple lists every supported role once in model order"
