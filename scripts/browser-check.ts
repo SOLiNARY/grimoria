@@ -165,6 +165,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "step-role-ability": stepRoleAbility,
   "execute-stale": executionConfirmRejectsStaleSelection,
   "table-handoff-replacement": tableHandoffReplacement,
+  "reveal-placards": privateRevealPlacards,
   "storefront-welcome": storefrontWelcomeAt390,
   "heir-reload": heirChoiceSurvivesReload,
   "vortox-label": vortoxFalseInformationLabel,
@@ -852,6 +853,142 @@ async function tableHandoffReplacement() {
     await advanceFixtureStep();
     await returnCoveredDevice();
   }
+}
+
+// Issue #600: the private reveal shows one player the chosen placards behind
+// the privacy surface and records nothing in the game state.
+async function privateRevealPlacards() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7);
+  await route("/table");
+  await page.keyboard.press("Escape");
+  await settled();
+  const before = await page.evaluate(async () =>
+    JSON.stringify((await window.PG_MODULES()).store.state),
+  );
+
+  const openPicker = async () => {
+    await openTableMenu();
+    await page.locator('[data-act="reveal-open"]').click();
+    await page.locator("[data-reveal-picker]").waitFor();
+  };
+
+  await openPicker();
+  await page.screenshot({ path: join(screenshots, "reveal-picker-390.png") });
+  await page.locator("select[data-reveal-placard]").selectOption("you-are");
+  for (const role of ["chef", "empath"]) {
+    await page.locator("select[data-reveal-role]").selectOption(role);
+    await page.locator('[data-act="reveal-add-role"]').click();
+  }
+  for (const player of ["2", "3"]) {
+    await page.locator("select[data-reveal-player]").selectOption(player);
+    await page.locator('[data-act="reveal-add-player"]').click();
+  }
+  await page.locator("select[data-reveal-recipient]").selectOption("1");
+  await page.locator('[data-act="reveal-show"]').click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-placard="you-are"]').innerText(),
+    "Ваша роль",
+    "the card shows the chosen placard",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"]').count(),
+    2,
+    "the card holds every chosen character token",
+  );
+  for (const role of ["chef", "empath"]) {
+    assert.equal(
+      await page.locator(`[data-reveal-part="role"] [data-role-token="${role}"]`).count(),
+      1,
+      "the chosen role " + role + " is present",
+    );
+  }
+  assert.match(
+    await page.locator('[data-reveal-part="role"]').first().innerText(),
+    /Повар/,
+    "the chosen role is named",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    2,
+    "the card holds every chosen player reference",
+  );
+  assert.match(
+    await page.locator('[data-reveal-part="player"]').first().innerText(),
+    /Player 2/,
+    "the chosen player is named",
+  );
+  assert.match(
+    await page.locator("[data-reveal-recipient]").innerText(),
+    /Alice/,
+    "the card names the chosen recipient",
+  );
+  assert.equal(
+    await page.locator("[data-console]").isVisible(),
+    false,
+    "the console stays covered by the handoff",
+  );
+  await page.screenshot({ path: join(screenshots, "reveal-card-390.png") });
+
+  await page.keyboard.press("Escape");
+  await page.locator("[data-reveal-card]").waitFor({ state: "detached" });
+  assert.equal(await page.locator("[data-reveal-card]").count(), 0, "Escape closes the reveal");
+  await page.waitForSelector("[data-console]");
+  assert.equal(await page.locator("[data-console]").isVisible(), true, "the console returns");
+
+  await openPicker();
+  await page.locator("select[data-reveal-recipient]").selectOption("");
+  await page.locator("select[data-reveal-placard]").selectOption("this-demon");
+  await page.locator('[data-act="reveal-show"]').click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-placard="this-demon"]').innerText(),
+    "Этот игрок — Демон",
+    "the card shows the chosen placard",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"]').count(),
+    0,
+    "an unchosen role part is absent",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="player"]').count(),
+    0,
+    "an unchosen player part is absent",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="alignment"]').count(),
+    0,
+    "an unchosen alignment part is absent",
+  );
+  assert.equal(
+    await page.locator("[data-reveal-recipient]").count(),
+    0,
+    "an unchosen recipient is absent",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+
+  const after = await page.evaluate(async () =>
+    JSON.stringify((await window.PG_MODULES()).store.state),
+  );
+  assert.equal(after, before, "the reveal leaves the game state untouched");
+
+  await finishNight();
+  if (await page.locator('[data-act="dawn-dismiss"]').count())
+    await page.locator('[data-act="dawn-dismiss"]').click();
+  await openTableMenu();
+  assert.equal(
+    await page.locator('[data-act="reveal-open"]').count(),
+    1,
+    "the day menu still offers the reveal",
+  );
+  await page.locator('[data-act="reveal-open"]').click();
+  await page.locator("[data-reveal-picker]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("[data-reveal-picker]").waitFor({ state: "detached" });
+  assert.equal(await page.locator("[data-reveal-picker]").count(), 0, "Escape closes the picker");
 }
 
 // A confirmation opened for one player must not execute that player when the

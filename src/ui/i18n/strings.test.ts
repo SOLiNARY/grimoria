@@ -7,8 +7,18 @@ import { missingTranslations, translationProblems, setUiLang, t } from "./string
 import ru from "./locales/ru.ts";
 import en from "./locales/en.ts";
 import az from "./locales/az.ts";
+import { PLACARDS } from "../../core/model/reveal.ts";
 
 const CATALOGS: Record<string, Record<string, string>> = { az, en, ru };
+
+test("every reveal placard resolves in all three catalogs", () => {
+  const missing = PLACARDS.flatMap((id) =>
+    Object.entries(CATALOGS)
+      .filter(([, dict]) => !dict["reveal.placard." + id])
+      .map(([code]) => code + ":" + id),
+  );
+  assert.deepEqual([], missing);
+});
 
 test("translated messages copy player names literally and only expand placeholders from the template", () => {
   setUiLang("en");

@@ -8662,6 +8662,11 @@
       "name": "every engine note and error code resolves in all three catalogs"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::every reveal placard resolves in all three catalogs",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "every reveal placard resolves in all three catalogs"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::madness review guidance is translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "madness review guidance is translated in ru, en and az"
@@ -8930,6 +8935,11 @@
       "key": "src/ui/screens/table/handoff.test.ts::a correction draft follows its original game and deal even when seat IDs repeat",
       "file": "src/ui/screens/table/handoff.test.ts",
       "name": "a correction draft follows its original game and deal even when seat IDs repeat"
+    },
+    {
+      "key": "src/ui/screens/table/handoff.test.ts::a manual reveal survives notes and only closes on a phase change, a winner or another game",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "a manual reveal survives notes and only closes on a phase change, a winner or another game"
     },
     {
       "key": "src/ui/screens/table/handoff.test.ts::a shown role stays open through notes and loses its context when its assignment changes or disappears",
@@ -9507,6 +9517,11 @@
       "key": "scripts/browser-check.ts::reference-reading",
       "file": "scripts/browser-check.ts",
       "name": "reference-reading"
+    },
+    {
+      "key": "scripts/browser-check.ts::reveal-placards",
+      "file": "scripts/browser-check.ts",
+      "name": "reveal-placards"
     },
     {
       "key": "scripts/browser-check.ts::role steps",

@@ -2,6 +2,7 @@
 // per render; the cards stay presentational and take every action from here.
 import type { DispatchResult } from "../../../core/commands/result.ts";
 import type { GameState } from "../../../core/model/types.ts";
+import type { PrivateReveal } from "../../../core/model/reveal.ts";
 import type { PreviewOutcome, ShellPorts } from "../../ports.ts";
 import type { Rejection } from "./helpers.ts";
 import type { TableDrafts } from "./drafts.ts";
@@ -29,6 +30,10 @@ export interface TableActions {
   /** Selects or deselects a target on the table for the current night step. */
   selectSeat(playerId: string): void;
   openGrimoire(): void;
+  /** Opens the manual reveal picker without touching game state. */
+  openReveal(): void;
+  /** Freezes one reveal and shows it on the private handoff surface. */
+  showReveal(reveal: PrivateReveal): void;
   openExport(): void;
   openImport(): void;
   toggleGuided(open: boolean): void;

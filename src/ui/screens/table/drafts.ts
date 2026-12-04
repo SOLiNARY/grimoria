@@ -2,6 +2,7 @@
 // targets, redirects, registrations, host-given answers, the BMR/S&V drafts,
 // the open overlay and the day timer.
 import { useCallback, useState } from "react";
+import type { PrivateReveal } from "../../../core/model/reveal.ts";
 import type { CorrectionDraft, StepInfo } from "./helpers.ts";
 import { restoredMap } from "./step-draft.ts";
 import type { StepDraft } from "./step-draft.ts";
@@ -21,6 +22,8 @@ export type Overlay =
   | "export"
   | "import"
   | "day"
+  | "revealPick"
+  | "reveal"
   | null;
 
 export type Panel = "play" | "roster" | "tools";
@@ -56,6 +59,9 @@ export interface TableDrafts {
   setPlayerCardId(value: string | null): void;
   correction: CorrectionDraft | null;
   setCorrection(value: CorrectionDraft | null): void;
+  /** The reveal the recipient is reading, frozen when the card opens. */
+  reveal: PrivateReveal | null;
+  setReveal(value: PrivateReveal | null): void;
   exportText: string;
   setExportText(value: string): void;
   importText: string;
@@ -124,6 +130,7 @@ export function useTableDrafts(
   const [roleCardId, setRoleCardId] = useState<string | null>(null);
   const [playerCardId, setPlayerCardId] = useState<string | null>(null);
   const [correction, setCorrection] = useState<CorrectionDraft | null>(null);
+  const [reveal, setReveal] = useState<PrivateReveal | null>(null);
   const [exportText, setExportText] = useState("");
   const [importText, setImportText] = useState("");
   const [timerEnd, setTimerEnd] = useState<number | null>(null);
@@ -183,6 +190,7 @@ export function useTableDrafts(
     setRoleCardId(null);
     setPlayerCardId(null);
     setCorrection(null);
+    setReveal(null);
   }, []);
 
   return {
@@ -198,6 +206,8 @@ export function useTableDrafts(
     setPlayerCardId,
     correction,
     setCorrection,
+    reveal,
+    setReveal,
     exportText,
     setExportText,
     importText,

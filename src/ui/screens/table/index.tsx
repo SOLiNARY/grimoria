@@ -68,7 +68,8 @@ export function TableScreen() {
     resetOverlay();
   }, [resetOverlay]);
   const overlay = drafts.overlay;
-  const isHandoff = overlay === "player" || overlay === "info" || overlay === "grimoire";
+  const isHandoff =
+    overlay === "player" || overlay === "info" || overlay === "grimoire" || overlay === "reveal";
   // Replace the private view before React commits replacement content. Once
   // covered, even restoring the original game cannot reopen it on the device.
   if (
@@ -239,6 +240,14 @@ export function TableScreen() {
     },
     openGrimoire: () => {
       openHandoff("grimoire", tableProjection(state).step?.key ?? null);
+    },
+    openReveal: () => {
+      captureFocus();
+      drafts.setOverlay("revealPick");
+    },
+    showReveal: (reveal) => {
+      drafts.setReveal(reveal);
+      openHandoff("reveal", null);
     },
     openExport: () => {
       captureFocus();

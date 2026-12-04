@@ -3,7 +3,7 @@ import type { GameState } from "../../../core/model/types.ts";
 import { handoffSession } from "../player-projection.ts";
 import { cardRoleId } from "./helpers.ts";
 
-export type PrivateOverlay = "player" | "info" | "grimoire";
+export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal";
 
 export function correctionContext(state: GameState): string {
   return JSON.stringify([
@@ -21,6 +21,11 @@ export function privateContext(
   key: string | null,
 ): string | null {
   const session = handoffSession(state);
+  // A manual reveal is a conversation aid, not a night step: only another game,
+  // a phase change or a winner replaces the card the recipient is reading.
+  if (kind === "reveal") {
+    return JSON.stringify([session, state.phase, Boolean(state.winner)]);
+  }
   if (kind === "player") {
     const player = key ? state.players[key] : null;
     const role = cardRoleId(player);

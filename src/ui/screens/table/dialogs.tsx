@@ -1,9 +1,8 @@
-// Console overlays. The information and role cards are full-screen privacy
-// surfaces; the roster, the table menu, the role reference card, the day help,
-// the correction and the two backup dialogs use the shared Radix dialog for the
-// focus trap and Escape handling.
-import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+// Console overlays. The information, role and reveal cards are full-screen
+// privacy surfaces; the roster, the table menu, the role reference card, the
+// day help, the correction and the two backup dialogs use the shared dialog
+// shell for the focus trap and Escape handling.
+import { useRef, useState } from "react";
 import {
   seatProjection,
   stepProjection,
@@ -11,7 +10,8 @@ import {
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
-import { Dialog, DialogClose } from "../../components/dialog.tsx";
+import { DialogClose } from "../../components/dialog.tsx";
+import { ShellDialog } from "./dialog-shell.tsx";
 import {
   blockerText,
   defaultCorrectionValue,
@@ -25,9 +25,10 @@ import {
   stepTitle,
 } from "./helpers.ts";
 import type { StepInfo } from "./helpers.ts";
-import { EffectBadges, ConsequenceList, PanelHead, RoleToken } from "./parts.tsx";
+import { EffectBadges, ConsequenceList, PanelHead, PlayerCardShell, RoleToken } from "./parts.tsx";
 import { DayActionsPanel, DayCard, NightCard, SlayerPanel } from "./cards.tsx";
 import { DayPanel, QueuePanel, SidePanel } from "./frame.tsx";
+import { RevealCard, RevealPicker } from "./reveal.tsx";
 import { stepContext } from "./step-context.ts";
 import { writeStepDraft } from "./step-draft.ts";
 import { correctionContext } from "./handoff.ts";
@@ -35,8 +36,6 @@ import { copyBackup } from "./copy-backup.ts";
 import { seatBadges, SEAT_BADGE_KEY } from "./ring.ts";
 import type { TableView } from "./view.ts";
 import { CHIPS, FIELD_BOX, GRIMOIRE, INLINE, MUTED, WARNING } from "./styles.ts";
-
-const HIDDEN_TRIGGER = <button className="hidden" type="button" tabIndex={-1} aria-hidden="true" />;
 
 export function Overlays({ view }: { view: TableView }) {
   switch (view.drafts.overlay) {
@@ -81,6 +80,10 @@ export function Overlays({ view }: { view: TableView }) {
       );
     case "correction":
       return <CorrectionDialog view={view} />;
+    case "revealPick":
+      return <RevealPicker view={view} />;
+    case "reveal":
+      return <RevealCard view={view} />;
     case "export":
       return <ExportDialog view={view} />;
     case "import":
@@ -88,45 +91,6 @@ export function Overlays({ view }: { view: TableView }) {
     default:
       return null;
   }
-}
-
-function PlayerCardShell({
-  label,
-  children,
-  closeLabel,
-  onClose,
-}: {
-  label: string;
-  children: ReactNode;
-  closeLabel: string;
-  onClose(): void;
-}) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-  }, []);
-  return (
-    <div
-      className="fixed inset-0 z-[200] grid min-h-dvh place-items-center overflow-y-auto bg-crypt p-5"
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      data-player-card
-    >
-      <div className="grid w-[min(400px,100%)] justify-items-center gap-3 rounded-lg bg-card-parchment p-6 text-center text-card-ink shadow-deep">
-        {children}
-      </div>
-      <button
-        ref={closeRef}
-        className="btn min-h-11 min-w-[180px] !justify-center border-edge-2 bg-crypt-2 text-parchment"
-        type="button"
-        data-act="hide-card"
-        onClick={onClose}
-      >
-        {closeLabel}
-      </button>
-    </div>
-  );
 }
 
 function PlayerInfoCard({ view }: { view: TableView }) {
@@ -849,6 +813,14 @@ function MenuDialog({ view }: { view: TableView }) {
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
       <div className="grid max-h-[68dvh] gap-2 overflow-y-auto" data-menu>
+        <button
+          className="btn min-h-11 !justify-center"
+          type="button"
+          data-act="reveal-open"
+          onClick={actions.openReveal}
+        >
+          {t("reveal.title")}
+        </button>
         {state.phase === "day" ? (
           <p className="m-0 text-[13px] leading-[1.45] text-muted" data-day-instruction>
             {t("ui.tableVotes")}
@@ -1275,42 +1247,5 @@ function ImportDialog({ view }: { view: TableView }) {
         onChange={(event) => drafts.setImportText(event.target.value)}
       />
     </ShellDialog>
-  );
-}
-
-function ShellDialog({
-  open,
-  onClose,
-  title,
-  description,
-  closeLabel,
-  footer,
-  bare,
-  children,
-}: {
-  open: boolean;
-  onClose(): void;
-  title: string;
-  description?: string;
-  closeLabel: string;
-  footer?: ReactNode;
-  bare?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-      trigger={HIDDEN_TRIGGER}
-      title={title}
-      {...(description === undefined ? {} : { description })}
-      closeLabel={closeLabel}
-      footer={footer}
-      bare={Boolean(bare)}
-    >
-      {children}
-    </Dialog>
   );
 }

@@ -52,6 +52,23 @@ test("a correction draft follows its original game and deal even when seat IDs r
   assert.notEqual(correctionContext(game), original);
 });
 
+test("a manual reveal survives notes and only closes on a phase change, a winner or another game", () => {
+  const game = fixture();
+  const reveal = () => privateContext(game, "reveal", null);
+  const original = reveal();
+  assert.ok(original);
+  game.notes = "private notes";
+  assert.equal(reveal(), original);
+  game.phase = "day";
+  assert.notEqual(reveal(), original);
+  const won = fixture();
+  won.winner = { team: "good", reason: "test" };
+  assert.notEqual(privateContext(won, "reveal", null), original);
+  const other = fixture();
+  other.createdAt = "another game";
+  assert.notEqual(privateContext(other, "reveal", null), original);
+});
+
 test("a winner invalidates an open handoff before the host victory panel can appear", () => {
   const game = fixture();
   const original = privateContext(game, "player", "1");
