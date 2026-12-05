@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-04
+
 ### Changed
 
 - Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
@@ -19,11 +21,13 @@ All notable changes to Grimoria are recorded here. The format follows
 - Drop the duplicated edition from the role modules; the night sequence and the engine's BMR bookkeeping read the registry edition (#570).
 - Derive the six edition night sequences from the official night order and the registry edition, so a new character needs no night-list edit (#570).
 - Derive the supported role ids, edition pools and team lookup from one character registry, so a character's identity, team and edition live in one record (#570).
+- Retire OpenSpec: GitHub issues and pull requests are the evidence trail, and the risk and evidence check runs in CI (#551).
 - Restore the TypeScript engine as the only production rules engine and discontinue the Rust/WASM migration (#535). The released 0.14.0 engine is the recovery baseline; the migration stays in git history on `archive/rust-wasm-migration`.
 
 ### Fixed
 
 - Keep the journal base in sync with an imported Evil Twin repair, so released v0.14.0 saves import and replay without losing history (#578).
+- Reject an imported journal that does not reproduce its state, and try every pre-v4 storage key in priority order so a corrupt v3 save falls through to a valid v2 save and both originals stay recoverable (#572).
 - Keep prototype-named command ids, such as `__proto__`, as own ledger data instead of writing through the object prototype (#535).
 
 ### Removed
@@ -371,7 +375,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hose1021/grimoria/releases/tag/v0.14.0
 [0.13.0]: https://github.com/hose1021/grimoria/releases/tag/v0.13.0
 [0.12.0]: https://github.com/hose1021/grimoria/releases/tag/v0.12.0
