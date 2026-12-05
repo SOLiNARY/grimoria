@@ -90,6 +90,9 @@ export function TableDock({ view }: { view: TableView }) {
     (player) => player.alive && player.registeredDead,
   );
   const guide = step ? guideForStep(t, ports.guidance.for, state, step) : null;
+  const actor = step?.actorId ? playerById(state, step.actorId) : null;
+  const stepAbility =
+    step?.roleId && actor?.roleId !== "drunk" ? ports.roles.byId(step.roleId)?.ability || "" : "";
   const helpCount = state.phase === "day" ? dayHelpFormCount(state) : 0;
   const outcome = state.phase === "night" ? (step ? stepPreview : nightEndPreview) : dayEndPreview;
   const nextWake =
@@ -120,7 +123,9 @@ export function TableDock({ view }: { view: TableView }) {
     state.phase === "night" && heir
       ? t("pendingHeirText")
       : state.phase === "night" && step
-        ? guide?.check || guide?.host || ""
+        ? guide?.roleCheck
+          ? guide.check
+          : stepAbility || guide?.check || guide?.host || ""
         : state.phase === "day" && target
           ? t("ui.executionTargetHint")
           : "";

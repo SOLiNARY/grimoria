@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "Inventory of the engine wire boundary a future Rust/WASM engine must preserve. Prepared in #519; no Rust code and no adapter rewrite.",
+  "purpose": "Inventory of the engine boundary the TypeScript engine preserves. Prepared in #519; the Rust/WASM migration was discontinued in #535.",
   "boundary": {
     "commands": "src/core/engine/commands.ts",
     "commandResult": "src/core/engine/commands.ts",

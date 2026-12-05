@@ -99,6 +99,7 @@ export interface Guide {
   grimoire: string;
   publicLine: string;
   check: string;
+  roleCheck?: boolean;
 }
 
 /** The information result shape the engine returns for a step. */
@@ -591,6 +592,7 @@ export function guideForStep(
       grimoire: t("guide.drunk.grimoire"),
       publicLine: t("guide.public"),
       check: t("guide.drunk.check"),
+      roleCheck: false,
     };
   }
   return guide(step);

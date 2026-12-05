@@ -1,6 +1,6 @@
 import type { DeadAt, GameState, NightStep, RoleId } from "../model/types.ts";
 import { livingPlayers, playerById, registersAlive, seatName } from "../model/state.ts";
-import { roleTeam } from "../model/rules.ts";
+import { roleEdition, roleTeam } from "../model/rules.ts";
 import type {
   AbilityDecision,
   DayContext,
@@ -199,14 +199,16 @@ function applyEffect(
 ): unknown {
   switch (effect.kind) {
     case "kill":
-      // The ability name and the edition marker are engine bookkeeping, so
-      // they come from the module, not from the role's intent.
+      // The ability name and the edition marker are engine bookkeeping: the
+      // name comes from the module, the edition from the character registry.
       kill(
         state,
         effect.playerId,
         effect.cause || "ability",
         at,
-        module.edition === "bmr" ? { ability: module.id, bmr: true } : { ability: module.id },
+        roleEdition(module.id) === "bmr"
+          ? { ability: module.id, bmr: true }
+          : { ability: module.id },
         ports,
       );
       return null;

@@ -1,6 +1,14 @@
 import type { RoleId, Script } from "./types.js";
+import {
+  CHARACTERS,
+  SUPPORTED_ROLE_IDS,
+  type CharacterEdition,
+  type CharacterRecord,
+  type CharacterTeam,
+} from "./role-ids.ts";
+import { NIGHT_FIRST_ORDER, NIGHT_OTHER_ORDER } from "./night-order.ts";
 
-type RoleTeam = "townsfolk" | "outsider" | "minion" | "demon";
+type RoleTeam = CharacterTeam;
 
 // Pure Trouble Brewing rules data. No DOM, no storage.
 // Sources checked 2026-11-03: official setup sheet, wiki Glossary, official
@@ -24,86 +32,35 @@ export const COMPOSITION: Record<number, readonly [number, number, number, numbe
 
 export const TEAMS: RoleTeam[] = ["townsfolk", "outsider", "minion", "demon"];
 
-export const TB: Record<RoleTeam, RoleId[]> = {
-  townsfolk: [
-    "washerwoman",
-    "librarian",
-    "investigator",
-    "chef",
-    "empath",
-    "fortuneteller",
-    "undertaker",
-    "monk",
-    "ravenkeeper",
-    "virgin",
-    "slayer",
-    "soldier",
-    "mayor",
-  ],
-  outsider: ["butler", "drunk", "recluse", "saint"],
-  minion: ["poisoner", "spy", "scarletwoman", "baron"],
-  demon: ["imp"],
-};
+function editionPools(edition: CharacterEdition): Record<RoleTeam, RoleId[]> {
+  const pools: Record<RoleTeam, RoleId[]> = { townsfolk: [], outsider: [], minion: [], demon: [] };
+  for (const id of SUPPORTED_ROLE_IDS) {
+    const character = CHARACTERS[id];
+    if (character.edition === edition) pools[character.team].push(id);
+  }
+  return pools;
+}
 
-export const ALL_ROLES: RoleId[] = TB.townsfolk.concat(TB.outsider, TB.minion, TB.demon);
+function editionRoles(edition: CharacterEdition): RoleId[] {
+  return SUPPORTED_ROLE_IDS.filter((id) => CHARACTERS[id].edition === edition);
+}
 
-// Bad Moon Rising. The role data and night order come from the official
-// roles.json and nightsheet.json snapshots in docs/official/.
-export const BMR: Record<RoleTeam, RoleId[]> = {
-  townsfolk: [
-    "chambermaid",
-    "courtier",
-    "exorcist",
-    "fool",
-    "gambler",
-    "gossip",
-    "grandmother",
-    "innkeeper",
-    "minstrel",
-    "pacifist",
-    "professor",
-    "sailor",
-    "tealady",
-  ],
-  outsider: ["goon", "lunatic", "moonchild", "tinker"],
-  minion: ["assassin", "devilsadvocate", "godfather", "mastermind"],
-  demon: ["po", "pukka", "shabaloth", "zombuul"],
-};
+export const TB = editionPools("tb");
+export const BMR = editionPools("bmr");
+export const SNV = editionPools("snv");
 
-export const BMR_ALL: RoleId[] = BMR.townsfolk.concat(BMR.outsider, BMR.minion, BMR.demon);
+export const ALL_ROLES = editionRoles("tb");
+export const BMR_ALL = editionRoles("bmr");
+export const SNV_ALL = editionRoles("snv");
+export const SUPPORTED_ROLES: RoleId[] = [...SUPPORTED_ROLE_IDS];
 
-// Sects & Violets. Fang Gu adds one Outsider; Vigormortis removes one.
-export const SNV: Record<RoleTeam, RoleId[]> = {
-  townsfolk: [
-    "artist",
-    "clockmaker",
-    "dreamer",
-    "flowergirl",
-    "juggler",
-    "mathematician",
-    "oracle",
-    "philosopher",
-    "sage",
-    "savant",
-    "seamstress",
-    "snakecharmer",
-    "towncrier",
-  ],
-  outsider: ["barber", "klutz", "mutant", "sweetheart"],
-  minion: ["cerenovus", "eviltwin", "pithag", "witch"],
-  demon: ["fanggu", "nodashii", "vigormortis", "vortox"],
-};
+export const ROLE_TEAM = Object.fromEntries(
+  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].team] as const),
+) as Record<RoleId, RoleTeam>;
 
-export const SNV_ALL: RoleId[] = SNV.townsfolk.concat(SNV.outsider, SNV.minion, SNV.demon);
-export const SUPPORTED_ROLES: RoleId[] = ALL_ROLES.concat(BMR_ALL, SNV_ALL);
-
-export const ROLE_TEAM: Record<RoleId, RoleTeam> = (() => {
-  const map: Record<RoleId, RoleTeam> = {};
-  for (const team of TEAMS) for (const id of TB[team]) map[id] = team;
-  for (const team of TEAMS) for (const id of BMR[team]) map[id] = team;
-  for (const team of TEAMS) for (const id of SNV[team]) map[id] = team;
-  return map;
-})();
+export const ROLE_EDITION = Object.fromEntries(
+  SUPPORTED_ROLE_IDS.map((id) => [id, CHARACTERS[id].edition] as const),
+) as Record<RoleId, CharacterEdition>;
 
 const TB_ROLE_SET = new Set(ALL_ROLES);
 const BMR_ROLE_SET = new Set(BMR_ALL);
@@ -262,104 +219,37 @@ export const ROLE_NAME: Record<RoleId, string> = {
 // Official app night order. The app orders the Spy last so the Spy sees the
 // final grimoire. The Scarlet Woman entry is passive; the engine resolves it
 // at the moment the Demon dies, then records the result in the queue.
-export const NIGHT_FIRST = [
-  "minioninfo",
-  "demoninfo",
-  "poisoner",
-  "washerwoman",
-  "librarian",
-  "investigator",
-  "chef",
-  "empath",
-  "fortuneteller",
-  "butler",
-  "spy",
-];
+// Each sequence is the official order projected onto one edition, so a new
+// character joins its script's night without editing six lists.
+const FIRST_NIGHT_INTROS: Record<string, true> = { minioninfo: true, demoninfo: true };
 
-export const NIGHT_OTHER = [
-  "poisoner",
-  "monk",
-  "scarletwoman",
-  "imp",
-  "ravenkeeper",
-  "empath",
-  "fortuneteller",
-  "undertaker",
-  "butler",
-  "spy",
-];
+function otherNightRoles(edition: CharacterEdition): string[] {
+  return NIGHT_OTHER_ORDER.filter(
+    (id) => CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
+  );
+}
 
-// The official order puts minion info before the Lunatic and demon info after
-// it, so the app emits a combined info pair at that position: the Lunatic must
-// be told its false demon identity without seeing the real Minions first.
-export const BMR_NIGHT_FIRST = [
-  "info",
-  "lunatic",
-  "sailor",
-  "courtier",
-  "godfather",
-  "devilsadvocate",
-  "pukka",
-  "grandmother",
-  "chambermaid",
-];
+// Trouble Brewing prints minion info and demon info separately. BMR and Sects &
+// Violets place one combined introduction instead: BMR before the Lunatic (the
+// Lunatic must be told its false Demon without seeing the real Minions first),
+// Sects & Violets after the Philosopher.
+function firstNightRoles(edition: CharacterEdition): string[] {
+  // System steps are not characters; the Set keeps them out of the edition pools.
+  const roles = NIGHT_FIRST_ORDER.filter(
+    (id) =>
+      FIRST_NIGHT_INTROS[id] === true ||
+      CHARACTERS[id as keyof typeof CHARACTERS]?.edition === edition,
+  );
+  if (edition === "tb") return roles;
+  return [...new Set(roles.map((id) => (FIRST_NIGHT_INTROS[id] === true ? "info" : id)))];
+}
 
-export const BMR_NIGHT_OTHER = [
-  "sailor",
-  "courtier",
-  "innkeeper",
-  "gambler",
-  "devilsadvocate",
-  "lunatic",
-  "exorcist",
-  "zombuul",
-  "pukka",
-  "shabaloth",
-  "po",
-  "assassin",
-  "godfather",
-  "gossip",
-  "professor",
-  "tinker",
-  "moonchild",
-  "grandmother",
-  "chambermaid",
-];
-
-export const SV_NIGHT_FIRST = [
-  "philosopher",
-  "info",
-  "snakecharmer",
-  "eviltwin",
-  "witch",
-  "cerenovus",
-  "clockmaker",
-  "dreamer",
-  "seamstress",
-  "mathematician",
-];
-
-export const SV_NIGHT_OTHER = [
-  "philosopher",
-  "snakecharmer",
-  "witch",
-  "cerenovus",
-  "pithag",
-  "fanggu",
-  "nodashii",
-  "vortox",
-  "vigormortis",
-  "barber",
-  "sweetheart",
-  "sage",
-  "dreamer",
-  "flowergirl",
-  "towncrier",
-  "oracle",
-  "seamstress",
-  "juggler",
-  "mathematician",
-];
+export const NIGHT_FIRST: string[] = firstNightRoles("tb");
+export const NIGHT_OTHER: string[] = otherNightRoles("tb");
+export const BMR_NIGHT_FIRST: string[] = firstNightRoles("bmr");
+export const BMR_NIGHT_OTHER: string[] = otherNightRoles("bmr");
+export const SV_NIGHT_FIRST: string[] = firstNightRoles("snv");
+export const SV_NIGHT_OTHER: string[] = otherNightRoles("snv");
 
 export const SYSTEM_STEPS = {
   minioninfo: "Знакомство Приспешников",
@@ -462,10 +352,7 @@ export function isSupportedRole(id: RoleId): boolean {
 }
 
 export function roleEdition(id: RoleId): "tb" | "bmr" | "snv" | null {
-  if (TB_ROLE_SET.has(id)) return "tb";
-  if (BMR_ROLE_SET.has(id)) return "bmr";
-  if (SNV_ROLE_SET.has(id)) return "snv";
-  return null;
+  return Object.hasOwn(ROLE_EDITION, id) ? (ROLE_EDITION[id] ?? null) : null;
 }
 
 export function editionsIn(roles: RoleId[] = []): Set<"tb" | "bmr" | "snv"> {
@@ -491,20 +378,20 @@ export function isManualScript(script: Script | null | undefined): boolean {
   return Boolean(script && script.manualOnly === true);
 }
 
+// The composition decides the night engine; `edition` is metadata only (ADR
+// 0003 invariant 1: edition membership derives from the characters).
 export function isSnvScript(script: Script | null | undefined): boolean {
   if (!script) return false;
-  if (script.edition === "snv") return true;
   return Array.isArray(script.roles) && script.roles.some((id) => SNV_ROLE_SET.has(id));
 }
 
 export function isBmrScript(script: Script | null | undefined): boolean {
   if (!script) return false;
-  if (script.edition === "bmr") return true;
   return Array.isArray(script.roles) && script.roles.some((id) => BMR_ROLE_SET.has(id));
 }
 
 export function roleTeam(id: RoleId): RoleTeam | null {
-  return ROLE_TEAM[id] || null;
+  return Object.hasOwn(ROLE_TEAM, id) ? ROLE_TEAM[id] || null : null;
 }
 
 export function isGoodRole(id: RoleId): boolean {
@@ -517,11 +404,20 @@ export function isEvilRole(id: RoleId): boolean {
   return team === "minion" || team === "demon";
 }
 
+type OutsiderShift = NonNullable<NonNullable<CharacterRecord["setup"]>["outsiderShift"]>;
+
+function outsiderShiftModifier(id: RoleId): OutsiderShift | undefined {
+  if (!Object.hasOwn(CHARACTERS, id)) return undefined;
+  return (CHARACTERS as Record<string, CharacterRecord>)[id]?.setup?.outsiderShift;
+}
+
 export function outsiderShift(roles: RoleId[] = [], godfatherOutsider: 1 | -1 = 1): number {
-  let shift = roles.includes("baron") ? 2 : 0;
-  if (roles.includes("godfather")) shift += godfatherOutsider === -1 ? -1 : 1;
-  if (roles.includes("fanggu")) shift += 1;
-  if (roles.includes("vigormortis")) shift -= 1;
+  let shift = 0;
+  for (const id of new Set(roles)) {
+    const modifier = outsiderShiftModifier(id);
+    if (!modifier) continue;
+    shift += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
+  }
   return shift;
 }
 
@@ -536,12 +432,17 @@ export function compositionFor(
   if (!base) return null;
   const [townsfolk, baseOutsider, minion, demon] = base;
   let outsider = baseOutsider;
-  if (roles.includes("baron")) outsider += 2;
-  if (roles.includes("godfather")) outsider += godfatherOutsider === -1 ? -1 : 1;
-  if (roles.includes("fanggu")) outsider += 1;
+  const modifiers = [...new Set(roles)].flatMap((id) => outsiderShiftModifier(id) ?? []);
+  for (const modifier of modifiers) {
+    if (!modifier.onlyIfPositive) {
+      outsider += modifier.fromHost ? (godfatherOutsider === -1 ? -1 : 1) : modifier.amount;
+    }
+  }
   // Vigormortis r3015: "if there are no Outsider tokens to remove, do not add
   // a Townsfolk token". With nothing to remove the shift changes nothing.
-  if (roles.includes("vigormortis") && outsider > 0) outsider -= 1;
+  for (const modifier of modifiers) {
+    if (modifier.onlyIfPositive && outsider > 0) outsider += modifier.amount;
+  }
   const shift = outsider - baseOutsider;
   return {
     townsfolk: townsfolk - shift,
@@ -1025,7 +926,10 @@ export function teamLabel(team: string | null | undefined): string {
 }
 
 export function roleLabel(id: RoleId | null | undefined): string {
-  return ROLE_NAME_RU[id || ""] || ROLE_NAME[id || ""] || id || "—";
+  const key = id || "";
+  const ru = Object.hasOwn(ROLE_NAME_RU, key) ? ROLE_NAME_RU[key] : null;
+  const en = Object.hasOwn(ROLE_NAME, key) ? ROLE_NAME[key] : null;
+  return ru || en || id || "—";
 }
 
 export function nightSequence(night: number, edition: string = "tb"): string[] {

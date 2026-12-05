@@ -469,8 +469,9 @@ pins a revision; each link names the exact `oldid` behind a rule claim.
 2. `rules/roles/<role-id>.json` — the per-role registry: rule identifiers,
    the matrix revision each audits, and the asserting tests. Look one role up with
    `node scripts/rules-for.ts <roleId>`.
-3. `openspec/specs/` — the verified behavior contract, proven by tests.
-4. `SPEC.md`, `docs/rules-sources.md`, the current source and tests.
+3. `docs/rules-matrix.md` and the registry rows — each verified rule names its
+   asserting test.
+4. `docs/rules-sources.md`, the current source and tests.
 
 `docs/reference/` is a generated, auxiliary digest for quick lookup. It can be
 wrong or incomplete; never edit it by hand and never cite it as authority.
@@ -508,5 +509,3 @@ preserve unrelated edits, and never commit the ignored snapshots or digest.
 `docs/official/` holds the manifest and official JSON (`roles`, `nightsheet`,
 `jinxes`). `node scripts/fetch-official.ts --check` reports pin drift and never
 rewrites a pin; drift needs a rules review, not an automatic bump.
-`docs/improvement-research.md` and `docs/improvement-implementation.md` are dated
-snapshots, advisory only.

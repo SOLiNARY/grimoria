@@ -138,7 +138,7 @@ test("a runtime, workflow or verification change is not release metadata", () =>
     "src/app.ts",
     ".github/workflows/ci.yml",
     "scripts/check-risk-tier.ts",
-    "openspec/specs/workflow/verification-gates/spec.md",
+    "docs/audits/verification-gates/test-manifest.json",
   ];
   for (const path of cases) {
     const { root, base } = repository();

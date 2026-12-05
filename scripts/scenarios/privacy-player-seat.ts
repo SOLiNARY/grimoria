@@ -1,6 +1,6 @@
 // Privacy: the player handoff and the seat route render projections, never the
-// saved grimoire. SPEC.md treats the app as a local aid, so this checks the
-// projections, not a security boundary.
+// saved grimoire. The app is a local aid, so this checks the projections,
+// not a security boundary.
 import {
   runScenario,
   seedGame,

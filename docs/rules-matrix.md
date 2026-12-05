@@ -7,10 +7,9 @@ It is not a rules authority by itself: a `verified` row cites a permanent wiki
 revision and at least one named test; the other rows record their status. Every
 row with a supported status carries exactly one rule identifier in its first
 column: a role identifier for a role row, and a `SYS-` identifier for a
-cross-cutting row declared in `docs/rules-shared.md`. The durable behavior
-contract derived from the `verified` rows lives in `openspec/specs/`; this matrix
-stays the audit table for `host-choice`, `implemented-unverified` and
-`unsupported` cases. `docs/role-ownership.md` is the generated role-by-role
+cross-cutting row declared in `docs/rules-shared.md`. The asserting test named
+by each registry row is the durable behavior contract; this matrix stays the
+audit table for `host-choice`, `implemented-unverified` and `unsupported` cases. `docs/role-ownership.md` is the generated role-by-role
 ownership view: module declarations, coordinator references and the rule
 identifiers below.
 
@@ -148,8 +147,7 @@ change.
 5. **No event log or replay (resolved by #30).** The audit found a 12-snapshot
    undo ring instead of a deterministic event log. `state.journal` and
    `replay` now replace the ring; see the "Event log and deterministic replay"
-   row and the archive index entry `2026-11-12-event-log-replay` (introduced in
-   `ba014dee07b3`; see `docs/audits/openspec-archive-index.json`).
+   row and the reviewed origin recorded in `ba014dee07b3`.
 6. **Fixed: the Artist and Savant had no engine handling.** Both now have
    recorded private day workflows (`artistQuestion`, `savantVisit`) that keep the
    Storyteller's content and expose the legal answer and truth options. The host

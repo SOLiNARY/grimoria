@@ -2,184 +2,29 @@
   "version": 1,
   "tests": [
     {
-      "key": "scripts/archive-index.test.ts::a dangling archived test reference needs a reviewed correction",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a dangling archived test reference needs a reviewed correction"
+      "key": "scripts/archive-freeze.test.ts::a lightweight tag fails because its target can move",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a lightweight tag fails because its target can move"
     },
     {
-      "key": "scripts/archive-index.test.ts::a delta requirement body must match the baseline at the transition",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a delta requirement body must match the baseline at the transition"
+      "key": "scripts/archive-freeze.test.ts::a missing archived file or a changed file list fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a missing archived file or a changed file list fails"
     },
     {
-      "key": "scripts/archive-index.test.ts::a disappeared historical record stops the index build",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a disappeared historical record stops the index build"
+      "key": "scripts/archive-freeze.test.ts::a retrievable file whose digest changed fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a retrievable file whose digest changed fails"
     },
     {
-      "key": "scripts/archive-index.test.ts::a later archive keeps every historical record",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a later archive keeps every historical record"
+      "key": "scripts/archive-freeze.test.ts::an unreachable commit and a tag moved to another commit fail",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "an unreachable commit and a tag moved to another commit fail"
     },
     {
-      "key": "scripts/archive-index.test.ts::a legacy test path needs one reviewed mapping and must be used",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a legacy test path needs one reviewed mapping and must be used"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a malformed baseline cannot silently drop pinned records",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a malformed baseline cannot silently drop pinned records"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a multi-archive squash keeps the integrated check green",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a multi-archive squash keeps the integrated check green"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a new archive cannot use a fabricated origin",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a new archive cannot use a fabricated origin"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a new archive is appended to the baseline and an accepted hash is never rewritten",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a new archive is appended to the baseline and an accepted hash is never rewritten"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a re-archive takes the provenance the history scan derived",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a re-archive takes the provenance the history scan derived"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a recorded origin must be the first add, not a later one",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a recorded origin must be the first add, not a later one"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a same-commit origin is self-attested and fails",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a same-commit origin is self-attested and fails"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a target-branch archive tree cannot lose or rewrite an accepted change",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a target-branch archive tree cannot lose or rewrite an accepted change"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an archive accepted on the target branch cannot be removed",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an archive accepted on the target branch cannot be removed"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an archive outside the accepted anchor must be finished and applied",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an archive outside the accepted anchor must be finished and applied"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an explicit correction replaces a baseline hash and needs a reason",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an explicit correction replaces a baseline hash and needs a reason"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an indented checklist and evidence line still count",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an indented checklist and evidence line still count"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an origin record must match the index and carry a reason",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an origin record must match the index and carry a reason"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive corrections are unique and target the current tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive corrections are unique and target the current tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive hashes canonicalize text and keep binary bytes",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive hashes canonicalize text and keep binary bytes"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive origins survive repeated feature, squash, release and back-merge cycles",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive origins survive repeated feature, squash, release and back-merge cycles"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive origins survive squash integration into a legacy target",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive origins survive squash integration into a legacy target"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive provenance validates path, date and commit shape",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive provenance validates path, date and commit shape"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::binary bytes without a NUL stay unchanged and index metadata is validated",
-      "file": "scripts/archive-index.test.ts",
-      "name": "binary bytes without a NUL stay unchanged and index metadata is validated"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::every archived change names a test and the anchor matches the target tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "every archived change names a test and the anchor matches the target tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::malformed archive corrections and index files fail closed",
-      "file": "scripts/archive-index.test.ts",
-      "name": "malformed archive corrections and index files fail closed"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::provenance survives a squash with missing origin commits",
-      "file": "scripts/archive-index.test.ts",
-      "name": "provenance survives a squash with missing origin commits"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive check fails closed on an invalid target ref",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive check fails closed on an invalid target ref"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive CLI refuses a bypassed anchor, a re-pin and a malformed index",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive CLI refuses a bypassed anchor, a re-pin and a malformed index"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive index sorts by name and rejects a duplicate entry",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive index sorts by name and rejects a duplicate entry"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the baseline rejects a dropped or rewritten archived tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the baseline rejects a dropped or rewritten archived tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the baseline rejects duplicates, extra records and unpinned trees",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the baseline rejects duplicates, extra records and unpinned trees"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the committed archive index carries an origin and issue reference",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the committed archive index carries an origin and issue reference"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the original anchor cannot gain, lose or change a record",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the original anchor cannot gain, lose or change a record"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the original baseline catches a coordinated archive deletion",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the original baseline catches a coordinated archive deletion"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the target tree, not a working anchor, exempts an introduced archive",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the target tree, not a working anchor, exempts an introduced archive"
+      "key": "scripts/archive-freeze.test.ts::the real archive freeze resolves at the pinned commit and tag",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "the real archive freeze resolves at the pinned commit and tag"
     },
     {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
@@ -225,6 +70,16 @@
       "key": "scripts/build-official-roles.test.ts::wake state comes from the official reminders",
       "file": "scripts/build-official-roles.test.ts",
       "name": "wake state comes from the official reminders"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::a rule row added to the matrix regenerates into the runtime dataset",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a rule row added to the matrix regenerates into the runtime dataset"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::the shipped reference dataset keeps the machine contract of a fresh build",
+      "file": "scripts/build-reference.test.ts",
+      "name": "the shipped reference dataset keeps the machine contract of a fresh build"
     },
     {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
@@ -277,6 +132,11 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
+      "file": "scripts/check-official.test.ts",
+      "name": "--write-known-roster writes nothing outside the repo root"
+    },
+    {
       "key": "scripts/check-official.test.ts::a covered pin passes",
       "file": "scripts/check-official.test.ts",
       "name": "a covered pin passes"
@@ -302,6 +162,11 @@
       "name": "a present localOnly snapshot is still verified"
     },
     {
+      "key": "scripts/check-official.test.ts::a roster that drifts from the known ids fails with the regeneration hint",
+      "file": "scripts/check-official.test.ts",
+      "name": "a roster that drifts from the known ids fails with the regeneration hint"
+    },
+    {
       "key": "scripts/check-official.test.ts::a tree that matches the manifest passes and writes nothing",
       "file": "scripts/check-official.test.ts",
       "name": "a tree that matches the manifest passes and writes nothing"
@@ -322,51 +187,6 @@
       "name": "one changed byte fails with a hash mismatch"
     },
     {
-      "key": "scripts/check-risk-artifacts.test.ts::a runtime path with a quote still needs its capability delta",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "a runtime path with a quote still needs its capability delta"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::a storage change needs the state-and-storage delta spec",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "a storage change needs the state-and-storage delta spec"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archive-only transition keeps the package and its evidence",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archive-only transition keeps the package and its evidence"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archived change resolves by its exact name or date prefix only",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archived change resolves by its exact name or date prefix only"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archived package cannot satisfy a behavior change",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archived package cannot satisfy a behavior change"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an R3 change must name a same-issue OpenSpec package",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an R3 change must name a same-issue OpenSpec package"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::archive evidence must belong to the named transition",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "archive evidence must belong to the named transition"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::files alongside a delta cannot stand in for a changed spec",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "files alongside a delta cannot stand in for a changed spec"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::release metadata needs no OpenSpec package",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "release metadata needs no OpenSpec package"
-    },
-    {
       "key": "scripts/check-risk-tier.test.ts::a changed-file list may be NUL or newline separated",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a changed-file list may be NUL or newline separated"
@@ -382,9 +202,9 @@
       "name": "a mixed gameplay and R3 diff keeps the gameplay evidence"
     },
     {
-      "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without an OpenSpec package",
+      "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without extra artifacts",
       "file": "scripts/check-risk-tier.test.ts",
-      "name": "a proven release metadata diff is R0 without an OpenSpec package"
+      "name": "a proven release metadata diff is R0 without extra artifacts"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::a Verification section is the evidence when no Evidence line exists",
@@ -415,6 +235,11 @@
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "the diff decides the tier from its highest-risk path"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::the shipped pull request template satisfies the R0 evidence check",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "the shipped pull request template satisfies the R0 evidence check"
     },
     {
       "key": "scripts/check-toolchain.test.ts::a format script that still calls prettier is reported",
@@ -717,29 +542,9 @@
       "name": "the public projection exposes aggregates only"
     },
     {
-      "key": "scripts/documentation-consumers.test.ts::the consumer inventory includes readers that join the filename to a directory",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer inventory includes readers that join the filename to a directory"
-    },
-    {
-      "key": "scripts/documentation-consumers.test.ts::the consumer map ignores binary content instead of matching raw bytes",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer map ignores binary content instead of matching raw bytes"
-    },
-    {
-      "key": "scripts/documentation-consumers.test.ts::the consumer map names every file that reads an artifact and not the artifact itself",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer map names every file that reads an artifact and not the artifact itself"
-    },
-    {
-      "key": "scripts/documentation-inventory.test.ts::counts committed blobs and separates active and archived OpenSpec changes",
-      "file": "scripts/documentation-inventory.test.ts",
-      "name": "counts committed blobs and separates active and archived OpenSpec changes"
-    },
-    {
-      "key": "scripts/documentation-inventory.test.ts::reports an empty tree and rejects malformed input instead of undercounting",
-      "file": "scripts/documentation-inventory.test.ts",
-      "name": "reports an empty tree and rejects malformed input instead of undercounting"
+      "key": "scripts/engine-boundary.test.ts::no second engine remains in the source or the build",
+      "file": "scripts/engine-boundary.test.ts",
+      "name": "no second engine remains in the source or the build"
     },
     {
       "key": "scripts/engine-boundary.test.ts::the boundary records its invariants and the conformance pilot status",
@@ -792,16 +597,6 @@
       "name": "the real matrix yields every pinned revision"
     },
     {
-      "key": "scripts/guidance-map.test.ts::every root guidance section has a canonical home that exists",
-      "file": "scripts/guidance-map.test.ts",
-      "name": "every root guidance section has a canonical home that exists"
-    },
-    {
-      "key": "scripts/guidance-map.test.ts::the section scan keeps each heading separate and counts its bytes",
-      "file": "scripts/guidance-map.test.ts",
-      "name": "the section scan keeps each heading separate and counts its bytes"
-    },
-    {
       "key": "scripts/harness.test.ts::mapLimit propagates a worker failure",
       "file": "scripts/harness.test.ts",
       "name": "mapLimit propagates a worker failure"
@@ -825,56 +620,6 @@
       "key": "scripts/harness.test.ts::workerCount defaults to three and clamps the override",
       "file": "scripts/harness.test.ts",
       "name": "workerCount defaults to three and clamps the override"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a change is archive-ready only with a finished checklist and every requirement in the baseline",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a change is archive-ready only with a finished checklist and every requirement in the baseline"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta file may mix ADDED and MODIFIED sections",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta file may mix ADDED and MODIFIED sections"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta that cannot be applied to the baseline is a conflict, not a sync",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta that cannot be applied to the baseline is a conflict, not a sync"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta without an operation header or capability path is rejected",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta without an operation header or capability path is rejected"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a matching requirement heading with a different body is not a sync",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a matching requirement heading with a different body is not a sync"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a modified requirement ends before the next operation heading",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a modified requirement ends before the next operation heading"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a removed requirement counts as synced only when the baseline no longer holds it",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a removed requirement counts as synced only when the baseline no longer holds it"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a RENAMED operation is rejected explicitly",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a RENAMED operation is rejected explicitly"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::an unsynced delta and an open task both block an archive",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "an unsynced delta and an open task both block an archive"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::missing evidence and empty task lists block an archive separately",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "missing evidence and empty task lists block an archive separately"
     },
     {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
@@ -915,21 +660,6 @@
       "key": "scripts/release-metadata.test.ts::root paths named after Object members are not release metadata",
       "file": "scripts/release-metadata.test.ts",
       "name": "root paths named after Object members are not release metadata"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a differing target first add needs the reviewed record",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a differing target first add needs the reviewed record"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a record that differs from the index fails",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a record that differs from the index fails"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a target first add that equals the index needs no record",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a target first add that equals the index needs no record"
     },
     {
       "key": "scripts/role-ownership.test.ts::a migrated attack keeps the references of the shared succession, not of the step completion",
@@ -1192,9 +922,9 @@
       "name": "a missing argument exits non-zero with one message and no other output"
     },
     {
-      "key": "scripts/rules-for.test.ts::a supported role prints all five sections",
+      "key": "scripts/rules-for.test.ts::a supported role prints all four sections",
       "file": "scripts/rules-for.test.ts",
-      "name": "a supported role prints all five sections"
+      "name": "a supported role prints all four sections"
     },
     {
       "key": "scripts/rules-for.test.ts::an unknown role exits non-zero with one message and no other output",
@@ -1270,11 +1000,6 @@
       "key": "scripts/verification/findings.test.ts::F-012 a registering Spy does not make every not-in-play role legal without the pair",
       "file": "scripts/verification/findings.test.ts",
       "name": "F-012 a registering Spy does not make every not-in-play role legal without the pair"
-    },
-    {
-      "key": "scripts/verification/findings.test.ts::F-013 the spec allows a dead player to be executed",
-      "file": "scripts/verification/findings.test.ts",
-      "name": "F-013 the spec allows a dead player to be executed"
     },
     {
       "key": "scripts/verification/findings.test.ts::F-014 the correction form exposes effect and shown changes",
@@ -1567,6 +1292,11 @@
       "name": "a corrupt save is backed up, left in place and reported with an explicit error"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a corrupt v3 save falls through to v2 and both originals remain"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a damaged legacy save remains recoverable when a duplicate backup cannot fit",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a damaged legacy save remains recoverable when a duplicate backup cannot fit"
@@ -1772,9 +1502,24 @@
       "name": "an identical repeated failure does not publish another snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal does not reproduce its state is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal does not reproduce its state is rejected"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal has entries but no base is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal has entries but no base is rejected"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an import with a failed write leaves the game unchanged",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an import with a failed write leaves the game unchanged"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an imported own __proto__ key stays data and never changes the prototype"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
@@ -1832,6 +1577,11 @@
       "name": "redo restores the undone id without losing a coalesced accepted id"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::replaceState keeps an own __proto__ key as data",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "replaceState keeps an own __proto__ key as data"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "storage denying reads cannot overwrite an unread save even if writes are available"
@@ -1845,6 +1595,11 @@
       "key": "src/application/store/create-game-store.test.ts::the committed state stays visible throughout a dispatch that fails its storage write",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the import command rejects a non-reproducing journal"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::the live game can retry a repair after multiple external damaged writes while backups were blocked",
@@ -3225,6 +2980,11 @@
       "key": "src/core/engine/commands.test.ts::preview reports consequences and delayed effects without mutating",
       "file": "src/core/engine/commands.test.ts",
       "name": "preview reports consequences and delayed effects without mutating"
+    },
+    {
+      "key": "src/core/engine/commands.test.ts::prototype-named command ids are own ledger data (F-05)",
+      "file": "src/core/engine/commands.test.ts",
+      "name": "prototype-named command ids are own ledger data (F-05)"
     },
     {
       "key": "src/core/engine/commands.test.ts::record-only command identities keep the saved state linear",
@@ -5177,6 +4937,11 @@
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
@@ -5222,6 +4987,11 @@
       "name": "a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "an unknown character stays explicitly unsupported (MIXED-SAFETY-01)"
@@ -5242,6 +5012,11 @@
       "name": "the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::the script composition selects the night path, not the edition label (MIXED-LABEL-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the script composition selects the night path, not the edition label (MIXED-LABEL-01)"
+    },
+    {
       "key": "src/core/engine/model-based.test.ts::a legal Bad Moon Rising game keeps state, journal and privacy invariants",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Bad Moon Rising game keeps state, journal and privacy invariants"
@@ -5255,6 +5030,76 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save has exact provenance and a valid ledger"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save replays to its canonical state",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save replays to its canonical state"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the 18-entry legacy journal is present and replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the 18-entry legacy journal is present and replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers every accepted ruleset identity",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the corpus covers every accepted ruleset identity"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a journal with entries and no base stays rejected at both explicit entry points",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a journal with entries and no base stays rejected at both explicit entry points"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a save written after the repair imports again",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a save written after the repair imports again"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a tampered save stays rejected at both explicit entry points",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a tampered save stays rejected at both explicit entry points"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "an imported repair keeps journal entries and the undo baseline"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::loading the released save repairs the base before the next write",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "loading the released save repairs the base before the next write"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the core parser accepts the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the core parser accepts the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the engine command imports the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the engine command imports the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the imported journal replays to the repaired state",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the imported journal replays to the repaired state"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the store imports the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the store imports the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
@@ -7152,6 +6997,26 @@
       "name": "repair keeps chosen roles and fills the missing teams"
     },
     {
+      "key": "src/core/model/role-ids.test.ts::an unknown or prototype-named id has no edition",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "an unknown or prototype-named id has no edition"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::every character record is the one source of its team and edition",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "every character record is the one source of its team and edition"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::the edition pools are derived from the registry in model order",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "the edition pools are derived from the registry in model order"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::the official snapshot team and edition agree with the registry",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "the official snapshot team and edition agree with the registry"
+    },
+    {
       "key": "src/core/model/role-ids.test.ts::the supported role tuple lists every supported role once in model order",
       "file": "src/core/model/role-ids.test.ts",
       "name": "the supported role tuple lists every supported role once in model order"
@@ -7167,9 +7032,24 @@
       "name": "bag problems carry the values the localized reason interpolates"
     },
     {
+      "key": "src/core/model/rules.test.ts::guarded rules lookups never read inherited object keys",
+      "file": "src/core/model/rules.test.ts",
+      "name": "guarded rules lookups never read inherited object keys"
+    },
+    {
       "key": "src/core/model/rules.test.ts::modifier and mask problems name the count and the shown role",
       "file": "src/core/model/rules.test.ts",
       "name": "modifier and mask problems name the count and the shown role"
+    },
+    {
+      "key": "src/core/model/rules.test.ts::the composition, not the edition label, routes the night engine",
+      "file": "src/core/model/rules.test.ts",
+      "name": "the composition, not the edition label, routes the night engine"
+    },
+    {
+      "key": "src/core/model/rules.test.ts::the outsider-count modifiers reproduce the legacy formula",
+      "file": "src/core/model/rules.test.ts",
+      "name": "the outsider-count modifiers reproduce the legacy formula"
     },
     {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
@@ -7182,9 +7062,19 @@
       "name": "a mixed script of verified characters is automatically runnable"
     },
     {
+      "key": "src/core/model/script-definition.test.ts::a null script exposes no known-unsupported characters",
+      "file": "src/core/model/script-definition.test.ts",
+      "name": "a null script exposes no known-unsupported characters"
+    },
+    {
       "key": "src/core/model/script-definition.test.ts::a registered jinx with an asserting behavior is verified and automatic",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a registered jinx with an asserting behavior is verified and automatic"
+    },
+    {
+      "key": "src/core/model/script-definition.test.ts::an official character this build does not implement is known-unsupported",
+      "file": "src/core/model/script-definition.test.ts",
+      "name": "an official character this build does not implement is known-unsupported"
     },
     {
       "key": "src/core/model/script-definition.test.ts::an official script is imported data, not the only supported shape",
@@ -7215,6 +7105,11 @@
       "key": "src/core/model/scripts.test.ts::accepts plain role ids and object scripts",
       "file": "src/core/model/scripts.test.ts",
       "name": "accepts plain role ids and object scripts"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::an empty catalog still accepts implemented characters",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "an empty catalog still accepts implemented characters"
     },
     {
       "key": "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported",
@@ -7352,6 +7247,11 @@
       "name": "the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)"
     },
     {
+      "key": "src/core/model/support.test.ts::a hostile id cannot resolve a prototype member from the registry or the support map",
+      "file": "src/core/model/support.test.ts",
+      "name": "a hostile id cannot resolve a prototype member from the registry or the support map"
+    },
+    {
       "key": "src/core/model/support.test.ts::a jinx lookup names the pair, or the verdict marks an unknown character unsupported",
       "file": "src/core/model/support.test.ts",
       "name": "a jinx lookup names the pair, or the verdict marks an unknown character unsupported"
@@ -7365,6 +7265,11 @@
       "key": "src/core/model/support.test.ts::a script reports the three support levels instead of claiming full support",
       "file": "src/core/model/support.test.ts",
       "name": "a script reports the three support levels instead of claiming full support"
+    },
+    {
+      "key": "src/core/model/support.test.ts::an official character this build does not implement is known-unsupported",
+      "file": "src/core/model/support.test.ts",
+      "name": "an official character this build does not implement is known-unsupported"
     },
     {
       "key": "src/core/model/support.test.ts::an unknown character is an explicit unsupported result, not a silent fallback",
@@ -7390,6 +7295,16 @@
       "key": "src/core/model/support.test.ts::the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)",
       "file": "src/core/model/support.test.ts",
       "name": "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the known roster module equals the official ids in snapshot order",
+      "file": "src/core/model/support.test.ts",
+      "name": "the known roster module equals the official ids in snapshot order"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the status split ignores the object prototype",
+      "file": "src/core/model/support.test.ts",
+      "name": "the status split ignores the object prototype"
     },
     {
       "key": "src/core/model/support.test.ts::the three support levels name exactly the roles the matrix records",
@@ -8177,14 +8092,9 @@
       "name": "a role the game does not support has no module"
     },
     {
-      "key": "src/core/roles/registry.test.ts::each module names its own key and the edition the model gives the role",
+      "key": "src/core/roles/registry.test.ts::each module names its own key",
       "file": "src/core/roles/registry.test.ts",
-      "name": "each module names its own key and the edition the model gives the role"
-    },
-    {
-      "key": "src/core/roles/registry.test.ts::the module edition matches the official snapshot edition",
-      "file": "src/core/roles/registry.test.ts",
-      "name": "the module edition matches the official snapshot edition"
+      "name": "each module names its own key"
     },
     {
       "key": "src/core/roles/registry.test.ts::the registry keeps one module for every supported role",
@@ -8852,9 +8762,9 @@
       "name": "the reference shows only user-facing rule text, not internal rule ids"
     },
     {
-      "key": "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors every rule and example of the English dataset",
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors the English structure and keeps its examples",
       "file": "src/ui/screens/reference/reference-data.test.ts",
-      "name": "the Russian reference mirrors every rule and example of the English dataset"
+      "name": "the Russian reference mirrors the English structure and keeps its examples"
     },
     {
       "key": "src/ui/screens/seat-projection.test.ts::a player without a name still occupies a seat",
@@ -9509,6 +9419,11 @@
       "name": "mayor-redirect"
     },
     {
+      "key": "scripts/browser-check.ts::minion-intro",
+      "file": "scripts/browser-check.ts",
+      "name": "minion-intro"
+    },
+    {
       "key": "scripts/browser-check.ts::mixed-script",
       "file": "scripts/browser-check.ts",
       "name": "mixed-script"
@@ -9637,6 +9552,11 @@
       "key": "scripts/browser-check.ts::step-action",
       "file": "scripts/browser-check.ts",
       "name": "step-action"
+    },
+    {
+      "key": "scripts/browser-check.ts::step-role-ability",
+      "file": "scripts/browser-check.ts",
+      "name": "step-role-ability"
     },
     {
       "key": "scripts/browser-check.ts::storefront-welcome",

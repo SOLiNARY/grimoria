@@ -190,7 +190,6 @@ export const rewrittenDemonStep: RoleEffect = {
 // module has no resolver field of its own.
 export const resolverBesideCapabilities: RoleModule = {
   id: "gambler",
-  edition: "bmr",
   // @ts-expect-error -- a module declares no resolver outside a capability
   ability: { resolve: () => ({ kind: "no-effect" }) },
 };

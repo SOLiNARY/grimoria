@@ -22,7 +22,6 @@ function sageAfterDemonDeath(
 
 export const role = {
   id: "sage",
-  edition: "snv",
   capabilities: [
     {
       kind: "night-step",

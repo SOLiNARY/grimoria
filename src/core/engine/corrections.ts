@@ -226,7 +226,7 @@ export function manualCorrection(
   ports: CommandExecutionContext = systemPorts,
 ) {
   const result = applyManualCorrection(state, change, ports);
-  if (result && result.ok && isSnvScript(state.script)) {
+  if (result && result.ok) {
     reconcileNoDashiiPoison(state);
   }
   return result;

@@ -15,7 +15,8 @@ import {
   roleLabel,
   roleTeam,
 } from "../../core/model/rules.ts";
-import { roleSupportEntries, scriptSupport, type SupportLevel } from "../../core/model/support.ts";
+import { roleSupportEntries, scriptSupport } from "../../core/model/support.ts";
+import type { SupportLevel } from "../../core/model/role-ids.ts";
 import { scriptCompatibility } from "../../core/model/script-definition.ts";
 import { SetupShell } from "../components/setup-shell.tsx";
 import { useShellPorts } from "../ports.ts";

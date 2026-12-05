@@ -3,7 +3,6 @@
 - Status: Accepted for implementation by the owner directive in [#475](https://github.com/hose1021/grimoria/issues/475)
 - Date: 2026-11-23
 - Extends: [ADR 0003](0003-script-agnostic-engine.md)
-- OpenSpec change: `openspec/changes/verified-jinx-behaviors`
 
 ## Context
 
@@ -76,7 +75,7 @@ are either shared mechanics (Drunk, Fool, Mayor, Soldier, Tea Lady, Virgin,
 Goon, Mastermind, Scarlet Woman, Minstrel) or role-specific completion slices
 that need a new decision shape (Artist, Savant, Mutant, and the BMR/S&V outcome
 panels). Each remaining reference is listed with a reason and follow-up in
-`docs/audits/211-remaining-adapters.md`.
+`docs/audits/verification-gates/known-findings.md`.
 
 ## Consequences
 

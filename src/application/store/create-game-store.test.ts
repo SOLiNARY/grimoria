@@ -59,11 +59,13 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
       return "pg.game.broken.1";
     },
     readFallback() {
-      for (const key of ["pg.game.v3", "pg.game.v2"]) {
-        const value = values.get(key);
-        if (value) return { key, value };
-      }
-      return null;
+      return this.readFallbacks()[0] ?? null;
+    },
+    readFallbacks(this: { values: Map<string, string> }) {
+      return ["pg.game.v3", "pg.game.v2"].flatMap((key) => {
+        const value = this.values.get(key);
+        return value ? [{ key, value }] : [];
+      });
     },
     watch: function (this: { listeners: (() => void)[] }, listener: () => void) {
       this.listeners.push(listener);
@@ -994,6 +996,93 @@ test("a malformed import is rejected without a write", () => {
   assert.equal(game.getSnapshot().state, before.state);
 });
 
+test("an imported own __proto__ key stays data and never changes the prototype", () => {
+  const { game } = store();
+  const text = JSON.stringify(JSON.parse(game.exportGame()) as Record<string, unknown>).replace(
+    '"game":{',
+    '"game":{"__proto__":{"notes":"POLLUTED"},',
+  );
+  const result = game.importGame(text);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.equal(Object.hasOwn(game.state, "__proto__"), true);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
+  assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
+});
+
+test("replaceState keeps an own __proto__ key as data", () => {
+  const { game } = store();
+  const text = JSON.stringify(game.state).replace(/^\{/, '{"__proto__":{"notes":"POLLUTED"},');
+  const result = game.replaceState(JSON.parse(text));
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+});
+
+test("an import whose journal does not reproduce its state is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  exported.game.notes = "edited without a command";
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
+test("the import command rejects a non-reproducing journal", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  exported.game.notes = "edited without a command";
+  const before = game.getSnapshot().state;
+  const writes = storage.writes;
+  const outcome = game.dispatch(
+    command(game, { type: "importGame", payload: { text: JSON.stringify(exported) } }),
+  );
+  assert.equal(outcome.status, "rejected");
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.writes, writes, "a rejected import writes nothing");
+});
+
+test("an import whose journal has entries but no base is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as {
+    game: { journal: { base: unknown; entries: unknown[] } };
+  };
+  exported.game.journal.base = null;
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
 test("export and import round-trip the canonical state and the journal", () => {
   const { game } = store();
   assert.equal(
@@ -1155,6 +1244,18 @@ test("a failed legacy migration write reports the error and can be retried", () 
   assert.equal(game.state.storageError, null);
   assert.equal(storage.values.get("pg.game.v3"), raw);
   assert.equal(store(storage).game.state.notes, "legacy notes");
+});
+
+test("a corrupt v3 save falls through to v2 and both originals remain", () => {
+  const v2 = JSON.stringify({ ...createGame(7), v: 2, notes: "v2 table" });
+  const storage = memoryStorage(null, { "pg.game.v3": "{", "pg.game.v2": v2 });
+  const { game } = store(storage);
+  assert.equal(game.state.notes, "v2 table");
+  assert.equal(game.loadStatus.ok, true);
+  assert.equal(game.loadStatus.failedFallbackKey, "pg.game.v3");
+  assert.equal(storage.values.get("pg.game.v3"), "{");
+  assert.equal(storage.values.get("pg.game.v2"), v2);
+  assert.ok(storage.readRaw());
 });
 
 test("an unknown schema version is rejected instead of migrated", () => {

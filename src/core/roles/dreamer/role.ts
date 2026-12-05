@@ -13,7 +13,6 @@ const evilCharacters = SUPPORTED_ROLES.filter(
 
 export const role = {
   id: "dreamer",
-  edition: "snv",
   capabilities: [
     {
       kind: "night-step",

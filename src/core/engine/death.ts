@@ -9,14 +9,7 @@ import type {
 } from "../model/types.ts";
 
 // Trouble Brewing domain: death. No DOM or persistence.
-import {
-  isBmrScript,
-  isManualScript,
-  isMixedEdition,
-  isSnvScript,
-  roleLabel,
-  roleTeam,
-} from "../model/rules.ts";
+import { isManualScript, roleLabel, roleTeam } from "../model/rules.ts";
 import {
   livingPlayers,
   nowIso,
@@ -76,11 +69,9 @@ export function kill(
 ): Death | null {
   const player = playerById(state, playerId);
   if (!player || !player.alive) return null;
-  // A mixed script keeps the BMR protection rules for every edition's deaths:
-  // the Fool, Tea Lady, Sailor and Zombuul must still stop the kill, and the
-  // single-edition gate would skip them outside a pure BMR game.
-  const mixedScript = isMixedEdition(state.script.roles);
-  if (!isManualScript(state.script) && (isBmrScript(state.script) || mixedScript)) {
+  // The Fool, Tea Lady, Sailor and Zombuul must still stop the kill in any
+  // script that carries them.
+  if (!isManualScript(state.script)) {
     // Keep the real cause so the Innkeeper (any ability) and the Devil's
     // Advocate (execution) still resolve. The Soldier is safe from the Demon
     // only, so it reads a separate attribution rather than the cause alone.
@@ -439,42 +430,35 @@ export function checkWin(
   // the winner after resolving the roles at the table.
   if (isManualScript(state.script)) return null;
   if (demonChangePending(state)) return null;
-  // A mixed script carries the same shared win rules as the editions it
-  // composes: the Mastermind suspends the win, the Evil Twin and the Vortox
-  // resolve at their own timing, and the Mayor stays shared.
-  const mixed = isMixedEdition(state.script.roles);
-  if ((isBmrScript(state.script) || mixed) && state.mastermind && state.mastermind.active)
-    return null;
-  if (isSnvScript(state.script) || mixed) {
-    // "If the good player is executed, evil wins." A Cerenovus or Mutant
-    // madness execution can happen at night, outside the day's single
-    // execution; the death record carries the phase.
-    const executionDeath = [...state.deaths]
-      .reverse()
-      .find(
-        (death) =>
-          death.cause === "execution" &&
-          (death.phase === "day"
-            ? death.number === (state.day?.number ?? -1)
-            : death.number === state.night.number),
-      );
-    const executedId = executionDeath?.playerId ?? state.day?.execution?.playerId ?? null;
-    const twins = evilTwinPair(state, { executingId: executedId });
-    if (executedId && twins && realTeamOf(twins.good) === "good" && executedId === twins.good.id) {
-      return setWinner(state, "evil", "evil-twin", ports);
-    }
-    if (endOfDay && state.day && !state.day.execution) {
-      const living = livingPlayers(state);
-      if (
-        living.some(
-          (player) => player.roleId === "vortox" && !isImpaired(state, player.id, dayAt(state)),
-        )
-      ) {
-        return setWinner(state, "evil", "vortox", ports);
-      }
+  if (state.mastermind?.active && state.script.roles.includes("mastermind")) return null;
+  // "If the good player is executed, evil wins." A Cerenovus or Mutant
+  // madness execution can happen at night, outside the day's single
+  // execution; the death record carries the phase.
+  const executionDeath = [...state.deaths]
+    .reverse()
+    .find(
+      (death) =>
+        death.cause === "execution" &&
+        (death.phase === "day"
+          ? death.number === (state.day?.number ?? -1)
+          : death.number === state.night.number),
+    );
+  const executedId = executionDeath?.playerId ?? state.day?.execution?.playerId ?? null;
+  const twins = evilTwinPair(state, { executingId: executedId });
+  if (executedId && twins && realTeamOf(twins.good) === "good" && executedId === twins.good.id) {
+    return setWinner(state, "evil", "evil-twin", ports);
+  }
+  if (endOfDay && state.day && !state.day.execution) {
+    const livingNow = livingPlayers(state);
+    if (
+      livingNow.some(
+        (player) => player.roleId === "vortox" && !isImpaired(state, player.id, dayAt(state)),
+      )
+    ) {
+      return setWinner(state, "evil", "vortox", ports);
     }
   }
-  if ((isBmrScript(state.script) || mixed) && state.day && state.day.execution) {
+  if (state.day && state.day.execution) {
     const execution = state.day.execution;
     const death = execution.deathId
       ? state.deaths.find((candidate) => candidate.id === execution.deathId)
@@ -528,7 +512,7 @@ export function checkWin(
 
   const demon = living.find((player) => roleTeam(player.roleId || "") === "demon");
   if (!demon) {
-    const twins = isSnvScript(state.script) || mixed ? evilTwinPair(state) : null;
+    const twins = evilTwinPair(state);
     if (twins && twins.evil.alive && twins.good.alive) {
       // Evil Twin r3101 removes the good win while both twins live; it does
       // not suspend the separate two-alive evil win (Rules Explanation r1310).
