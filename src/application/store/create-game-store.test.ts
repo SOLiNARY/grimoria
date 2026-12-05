@@ -585,6 +585,52 @@ test("undo and redo persist the replayed game instead of skipping the save", () 
   assert.equal(redone.journal.entries.length, 1);
 });
 
+test("a reload undoes the last command when the loaded journal reproduces the state", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  const changed = [...first.getSnapshot().state.order];
+  const revision = first.getSnapshot().gameRevision;
+  const writes = storage.writes;
+
+  const second = createGameStore(ports(storage));
+  assert.deepEqual(second.getSnapshot().state.order, changed);
+  assert.equal(second.canUndo(), true, "a replayable loaded journal stays undoable");
+  assert.equal(second.undoBlockedReason(), null);
+
+  const undone = second.undo();
+  assert.equal(undone.ok, true, undone.ok ? "" : `${undone.errorCode}: ${undone.error}`);
+  assert.deepEqual(second.getSnapshot().state.order, original);
+  assert.equal(storage.writes, writes + 1, "the undo writes the replayed game");
+  assert.equal(JSON.parse(storage.readRaw() as string).revision, revision + 1);
+  assert.equal(second.canRedo(), true);
+
+  assert.equal(second.redo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, changed);
+});
+
+test("a loaded journal that no longer reproduces its state keeps undo off and names the reason", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  const changed = [...first.getSnapshot().state.order];
+  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  saved.notes = "edited outside the journal";
+  storage.values.set(KEY, JSON.stringify(saved));
+
+  const second = createGameStore(ports(storage));
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canUndo(), false, "a divergent loaded journal cannot be undone");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
+  const denied = second.undo();
+  assert.equal(denied.ok, false);
+  assert.equal(denied.ok ? null : denied.errorCode, "nothing-to-undo");
+  assert.deepEqual(second.getSnapshot().state.order, changed);
+  assert.equal(second.hasLocalChanges(), false);
+});
+
 test("legacy run undo restores the loaded undo floor", () => {
   const storage = memoryStorage();
   const first = createGameStore(ports(storage));
@@ -594,7 +640,7 @@ test("legacy run undo restores the loaded undo floor", () => {
   const loaded = [...first.getSnapshot().state.order];
 
   const second = createGameStore(ports(storage));
-  assert.equal(second.canUndo(), false, "loaded entries are history, not undo");
+  assert.equal(second.canUndo(), true, "a replayable loaded journal is undoable");
   const result = second.run((state) => {
     state.notes = "legacy change";
     return { ok: true };
@@ -604,7 +650,7 @@ test("legacy run undo restores the loaded undo floor", () => {
   assert.equal(second.undo().ok, true);
   assert.deepEqual(second.getSnapshot().state.order, loaded);
   assert.equal(second.getSnapshot().state.notes, "");
-  assert.equal(second.canUndo(), false, "the loaded entries stay outside undo");
+  assert.equal(second.canUndo(), true, "the restored loaded journal stays undoable");
 });
 
 test("a reset command clears the legacy undo snapshot", () => {
@@ -1133,6 +1179,19 @@ test("the store works without browser globals", () => {
   assert.equal(game.getSnapshot().state.v, 4);
 });
 
+test("a replayable save adopted from another window keeps its history read-only", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const second = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  storage.emit();
+
+  assert.deepEqual(second.getSnapshot().state.order, first.getSnapshot().state.order);
+  assert.equal(second.canUndo(), false, "adopted commands are another window's history");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
+});
+
 test("a newer save from another window is adopted and clears history", () => {
   const storage = memoryStorage();
   const { game } = store(storage);
@@ -1348,7 +1407,7 @@ test("a game saved before the zero became the Librarian's alone continues, and u
     ),
     true,
   );
-  assert.equal(game.canUndo(), false, "the commands that arrived with the load are history");
+  assert.equal(game.canUndo(), true, "a replayable loaded journal is undoable");
 
   const open = currentStep(game.state);
   assert.equal(open?.roleId, "chef");
@@ -1382,7 +1441,7 @@ test("a game saved after a mid-game seat reorder keeps that order through replay
   const loaded = canonicalState(game.getSnapshot().state);
   const recorded = game.state.journal.entries.length;
   assert.equal(game.state.phase, "day");
-  assert.equal(game.canUndo(), false, "the commands that arrived with the load are history");
+  assert.equal(game.canUndo(), true, "a replayable loaded journal is undoable");
   assert.equal(
     game.state.journal.entries.some(
       (entry) =>

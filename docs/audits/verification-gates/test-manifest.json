@@ -1402,6 +1402,11 @@
       "name": "a legacy save without a journal keeps its log and accepts a command"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a loaded journal that no longer reproduces its state keeps undo off and names the reason",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a loaded journal that no longer reproduces its state keeps undo off and names the reason"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a local edit before the first save protects the draft from another window",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a local edit before the first save protects the draft from another window"
@@ -1437,6 +1442,11 @@
       "name": "a rejected, Storyteller-choice or preview command cannot mutate or persist"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a reload undoes the last command when the loaded journal reproduces the state",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a reload undoes the last command when the loaded journal reproduces the state"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a repeated id with another payload or a foreign ruleset version is rejected unsaved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a repeated id with another payload or a foreign ruleset version is rejected unsaved"
@@ -1450,6 +1460,11 @@
       "key": "src/application/store/create-game-store.test.ts::a repeated record-only command stays idempotent after journal coalescing",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a repeated record-only command stays idempotent after journal coalescing"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a replayable save adopted from another window keeps its history read-only",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a replayable save adopted from another window keeps its history read-only"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a reset command clears the legacy undo snapshot",
@@ -8980,6 +8995,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::a countdown ticks only while it runs and releases its clock when stopped",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "a countdown ticks only while it runs and releases its clock when stopped"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::a failed undo or redo carries its store reason into the rejection banner",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a failed undo or redo carries its store reason into the rejection banner"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::a player card names the shown role, not the real role",

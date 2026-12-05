@@ -83,3 +83,10 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
   history and must not be recreated under another directory. R3 no longer binds
   a runtime path to a documentation package: the PR evidence, the verification
   gates and the independent review carry that obligation.
+
+## 2026-12-05 - A loaded journal is undoable when it reproduces the save
+
+- Date: 2026-12-05
+- Decision: On load and reload, undo the journal that arrived with the save when replaying it rebuilds the saved state; keep the read-only floor when it does not, and surface a rejected undo or redo in the console banner.
+- Reason: The journal and its base are persisted and replayable, so disabling undo after every reload contradicted the recorded history, and a silent rejection left the host without a reason.
+- Consequence: A divergent, repaired or migrated journal still keeps undo off with a named reason; the existing canonical reproduction check gates load-time undo, and undo/redo return their outcome to the UI.

@@ -22,6 +22,7 @@ import {
   nextSelection,
   overlayOutlivesWin,
   rejectionOf,
+  rejectionOfHistory,
   rejectionText,
 } from "./helpers.ts";
 import type { Rejection } from "./helpers.ts";
@@ -178,10 +179,20 @@ export function TableScreen() {
     rejection,
     dismissRejection: () => setRejection(null),
     undo: () => {
-      if (ports.history.undo()) closeOverlay();
+      const result = ports.history.undo();
+      if (!result.ok) {
+        setRejection(rejectionOfHistory(result));
+        return;
+      }
+      closeOverlay();
     },
     redo: () => {
-      if (ports.history.redo()) closeOverlay();
+      const result = ports.history.redo();
+      if (!result.ok) {
+        setRejection(rejectionOfHistory(result));
+        return;
+      }
+      closeOverlay();
     },
     closeOverlay,
     closeRole: () => {

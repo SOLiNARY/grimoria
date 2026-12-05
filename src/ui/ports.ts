@@ -195,6 +195,15 @@ export type LibraryEdit =
   | { type: "removeBag" | "removePool"; id: string }
   | { type: "replace"; library: BagLibrary; signal?: AbortSignal };
 
+/** A failed undo or redo keeps the state; the code names the visible reason. */
+export type HistoryOutcome =
+  | { ok: true }
+  | {
+      ok: false;
+      errorCode: "persist-failed" | "nothing-to-undo" | "nothing-to-redo" | "journal-dependency";
+      error: string;
+    };
+
 export interface ShellPorts {
   readonly notes: NotesDraft;
   readonly router: RouterPort;
@@ -241,9 +250,11 @@ export interface ShellPorts {
   /** Undo and redo are store methods, not a `CommandInput`. */
   readonly history: {
     canUndo(): boolean;
-    undo(): boolean;
+    /** Why undo is off although the save carries commands, for the button hint. */
+    undoBlockedReason(): "journal-dependency" | null;
+    undo(): HistoryOutcome;
     canRedo(): boolean;
-    redo(): boolean;
+    redo(): HistoryOutcome;
   };
   readonly guidance: {
     for(step: NightStep): Guidance;

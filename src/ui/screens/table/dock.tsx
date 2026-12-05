@@ -17,6 +17,7 @@ import {
   rejectionOf,
   roleNameOf,
   stepTitle,
+  historyReasonKey,
 } from "./helpers.ts";
 import { Countdown } from "./countdown.tsx";
 import { HeirChoice } from "./cards.tsx";
@@ -157,6 +158,14 @@ export function TableDock({ view }: { view: TableView }) {
   const ringBlocker =
     context?.blockers.find((blocker) => blocker === "targets" || blocker === "secrets") ?? null;
   const blocked = ringBlocker !== null;
+  // A disabled history button says why: an empty history or a loaded journal
+  // that no longer replays.
+  const undoable = ports.history.canUndo();
+  const redoable = ports.history.canRedo();
+  const undoTitle = undoable
+    ? t("undo")
+    : t(historyReasonKey(ports.history.undoBlockedReason() ?? "nothing-to-undo"));
+  const redoTitle = redoable ? t("redo") : t(historyReasonKey("nothing-to-redo"));
 
   return (
     <footer
@@ -195,9 +204,9 @@ export function TableDock({ view }: { view: TableView }) {
             className={`${ICON_BUTTON} disabled:cursor-not-allowed disabled:opacity-40`}
             type="button"
             data-act="undo"
-            aria-label={t("undo")}
-            title={t("undo")}
-            disabled={!ports.history.canUndo()}
+            aria-label={undoTitle}
+            title={undoTitle}
+            disabled={!undoable}
             onClick={actions.undo}
           >
             <svg
@@ -216,9 +225,9 @@ export function TableDock({ view }: { view: TableView }) {
             className={`${ICON_BUTTON} disabled:cursor-not-allowed disabled:opacity-40`}
             type="button"
             data-act="redo"
-            aria-label={t("redo")}
-            title={t("redo")}
-            disabled={!ports.history.canRedo()}
+            aria-label={redoTitle}
+            title={redoTitle}
+            disabled={!redoable}
             onClick={actions.redo}
           >
             <svg

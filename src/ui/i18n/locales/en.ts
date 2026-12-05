@@ -861,6 +861,9 @@ export default {
     "The command journal is damaged or has no base state: replay is impossible and the game is unchanged.",
   "journal-dependency":
     "A journal entry does not replay: the recorded history does not reproduce, and the game is unchanged.",
+  "ui.nothingToUndo": "Nothing to undo.",
+  "ui.nothingToRedo": "Nothing to redo.",
+  "ui.undoSaveFailed": "The game could not be saved: nothing was applied.",
   "invariant-violation":
     "The command broke state invariants and was rejected: the state was not changed.",
   scriptUntitled: "Custom script",

@@ -854,6 +854,9 @@ export default {
     "Əmr jurnalı korlanıb və ya baza vəziyyəti daşımır: təkrar mümkün deyil, oyun dəyişməyib.",
   "journal-dependency":
     "Jurnal qeydi təkrar oynamır: qeydə alınmış tarixçə bərpa olunmur, oyun dəyişməyib.",
+  "ui.nothingToUndo": "Geri alınacaq bir şey yoxdur.",
+  "ui.nothingToRedo": "Təkrar ediləcək bir şey yoxdur.",
+  "ui.undoSaveFailed": "Oyunu yadda saxlamaq alınmadı: heç nə tətbiq olunmadı.",
   "invariant-violation":
     "Əmr vəziyyət invariantlarını pozdu və rədd edildi: vəziyyət dəyişdirilmədi.",
   scriptUntitled: "Öz ssenarim",
