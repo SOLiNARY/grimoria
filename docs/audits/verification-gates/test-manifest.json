@@ -9242,9 +9242,9 @@
       "name": "stepTitle names the role, the system step or the generic step"
     },
     {
-      "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms the sheet can show",
+      "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",
       "file": "src/ui/screens/table/helpers.test.ts",
-      "name": "the day-help count names the role forms the sheet can show"
+      "name": "the day-help count names the role forms plus the host actions the sheet shows"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help sheet offers a borrowed ability and hides a Drunk's shown one (SNV-PHILOSOPHER-02)",

@@ -47,13 +47,14 @@ async function nightQueue(page: Page) {
   });
 }
 
-/** Resolves one madness review in the table menu, the host's only surface. */
+/** Resolves one madness review in the day-help sheet, the host's only surface. */
 async function madnessReview(
   page: Page,
   playerId: string,
   { execute = false, reason }: { execute?: boolean; reason: string },
 ) {
   await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.waitForSelector(`[data-madness-player="${playerId}"]`);
   await page.locator(`[data-madness-reason="${playerId}"]`).fill(reason);
   await page
@@ -425,6 +426,7 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
   await playNight(page, { ...SKIPS, fanggu: { skip: true } }, { skipUnplanned: true });
 
   await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.waitForSelector('[data-madness-player="9"]');
   const answers = await page
     .locator('[data-madness-player="9"] [data-madness-action]')

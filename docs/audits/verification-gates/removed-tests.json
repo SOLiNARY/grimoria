@@ -229,6 +229,7 @@
     "scripts/release-provenance.test.ts::a target first add that equals the index needs no record": "#551: retired with OpenSpec and its documentation-only checks.",
     "scripts/verification/findings.test.ts::F-013 the spec allows a dead player to be executed": "#551: the OpenSpec day-and-win requirement was retired; the behavior stays asserted by engine.test.ts 'a dead player may be executed again on a later day without a second death (EXEC-007)'.",
     "scripts/rules-for.test.ts::a supported role prints all five sections": "#551: renamed to 'a supported role prints all four sections' after the spec requirement section was retired.",
-    "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors every rule and example of the English dataset": "#551: renamed to 'the Russian reference mirrors the English structure and keeps its examples': translated example prose may lag an English matrix edit, while roles, rule ids, status, source and interactions stay in step."
+    "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors every rule and example of the English dataset": "#551: renamed to 'the Russian reference mirrors the English structure and keeps its examples': translated example prose may lag an English matrix edit, while roles, rule ids, status, source and interactions stay in step.",
+    "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms the sheet can show": "Renamed for #589: the day-help sheet now also owns the host actions, so the test counts role forms plus host actions instead of role forms alone."
   }
 }

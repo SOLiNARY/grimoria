@@ -94,7 +94,7 @@ export function TableDock({ view }: { view: TableView }) {
   const actor = step?.actorId ? playerById(state, step.actorId) : null;
   const stepAbility =
     step?.roleId && actor?.roleId !== "drunk" ? ports.roles.byId(step.roleId)?.ability || "" : "";
-  const helpCount = state.phase === "day" ? dayHelpFormCount(state) : 0;
+  const helpCount = dayHelpFormCount(state);
   const outcome = state.phase === "night" ? (step ? stepPreview : nightEndPreview) : dayEndPreview;
   const nextWake =
     state.phase === "night" && step
@@ -554,14 +554,16 @@ export function TableDock({ view }: { view: TableView }) {
                   <span>{t("ui.pacifistSurvives")}</span>
                 </label>
               ) : null}
-              <DockButton
-                className={ACTION_OUTLINE}
-                act="day-help"
-                onClick={() => drafts.setOverlay("day")}
-              >
-                {t("ui.dayHelp")} · {helpCount}
-              </DockButton>
             </>
+          ) : null}
+          {helpCount && (state.phase === "day" || state.phase === "night") ? (
+            <DockButton
+              className={ACTION_OUTLINE}
+              act="day-help"
+              onClick={() => drafts.setOverlay("day")}
+            >
+              {t("ui.dayHelp")} · {helpCount}
+            </DockButton>
           ) : null}
         </div>
       </div>

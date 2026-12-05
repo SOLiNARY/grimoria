@@ -15,7 +15,12 @@ import {
   roleTeam,
 } from "../../../core/model/rules.ts";
 import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
-import { artistProjection, savantProjection } from "../../../application/read-models/table.ts";
+import {
+  abnormalLedgerConsumer,
+  artistProjection,
+  madnessReviewProjection,
+  savantProjection,
+} from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
 
 /** The loose engine result the normalizer accepts; no engine values imported. */
@@ -407,6 +412,39 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
   return forms;
 }
 
+type DayHostAction = "madness" | "abnormal" | "tinker" | "winner";
+
+/**
+ * The host actions the day-help sheet offers beside the role forms: the
+ * madness review, the abnormal ability mark, the Tinker's daytime death and
+ * the manual winner (manual scripts only). This is the one placement rule:
+ * the day-help sheet is the single entry point for a host action, and the
+ * table menu keeps a plain link to the sheet instead of its own copy.
+ */
+export function dayHostActions(state: GameState): DayHostAction[] {
+  const actions: DayHostAction[] = [];
+  if (madnessReviewProjection(state).length) actions.push("madness");
+  if (
+    !state.winner &&
+    (state.phase === "day" || state.phase === "night") &&
+    abnormalLedgerConsumer(state)
+  )
+    actions.push("abnormal");
+  if (dayTinker(state)) actions.push("tinker");
+  if (isManualScript(state.script)) actions.push("winner");
+  return actions;
+}
+
+/** The living Tinker whose true ability may end them on a day in progress. */
+export function dayTinker(state: GameState): Player | null {
+  if (state.phase !== "day" || state.day.execution || state.day.ended || state.winner) return null;
+  if (!state.script || !Array.isArray(state.script.roles) || !state.script.roles.includes("tinker"))
+    return null;
+  return (
+    orderedPlayers(state).find((player) => hasTrueAbility(player, "tinker") && player.alive) ?? null
+  );
+}
+
 /**
  * The identity of the current day for the execution drafts. A new day, a new
  * night or a phase change moves it, so the table screen clears the execution
@@ -416,9 +454,13 @@ export function executionDraftKey(state: GameState): string {
   return state.phase + ":" + state.day.number + ":" + state.night.number;
 }
 
-/** How many role forms the day-help sheet holds; the dock shows it. */
+/**
+ * How many entries the day-help sheet holds: the role forms plus the host
+ * actions. The dock shows it, so a sheet with no role forms still counts the
+ * host actions and the two surfaces agree.
+ */
 export function dayHelpFormCount(state: GameState): number {
-  return dayHelpForms(state).length;
+  return (state.phase === "day" ? dayHelpForms(state).length : 0) + dayHostActions(state).length;
 }
 
 /** The six states the issue keeps apart in the step card and the log. */

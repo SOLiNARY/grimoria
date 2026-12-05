@@ -1,7 +1,6 @@
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
-  abnormalLedgerConsumer,
   artistProjection,
   madnessReviewProjection,
   nominatorChoices,
@@ -31,6 +30,8 @@ import {
   canMarkStepDeaths,
   causeText,
   dayHelpForms,
+  dayHostActions,
+  dayTinker,
   displayName,
   givenLabelKey,
   guideForStep,
@@ -959,13 +960,7 @@ function BmrOutcome({
   );
 }
 
-export function DayCard({
-  view,
-  roleFormsOnly = false,
-}: {
-  view: TableView;
-  roleFormsOnly?: boolean;
-}) {
+export function DayCard({ view, sheet = false }: { view: TableView; sheet?: boolean }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
   // The execution choice and its survival flag live in the shared drafts, so
@@ -1006,7 +1001,7 @@ export function DayCard({
       </p>
       <h1 className={CARD_TITLE}>{t("ui.dayResult")}</h1>
 
-      {!roleFormsOnly && !day.execution && !day.ended ? (
+      {!sheet && !day.execution && !day.ended ? (
         <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
           <span className="label">{t("ui.executedWho")}</span>
           <div className={INLINE}>
@@ -1110,7 +1105,7 @@ export function DayCard({
         </form>
       ) : null}
 
-      {!roleFormsOnly && executed ? (
+      {!sheet && executed ? (
         <div className="my-2.5 rounded-md border border-crimson-dim bg-crimson-dim/20 p-2.5">
           <span className="label">{t("execution")}</span>
           <b className="my-0.5 block text-[18px]">{displayName(executed, t)}</b>
@@ -1135,9 +1130,10 @@ export function DayCard({
 }
 
 /**
- * The day actions that are not role forms: the madness review, the manual
- * winner (manual scripts only) and the Tinker's daytime death. They live in the
- * table menu, not in the day-help sheet, which only resolves role forms.
+ * The day actions that are not role forms: the madness review, the abnormal
+ * ability mark, the manual winner (manual scripts only) and the Tinker's
+ * daytime death. They render inside the day-help sheet only; the table menu
+ * keeps a plain link to that sheet rather than a second copy.
  */
 export function DayActionsPanel({ view }: { view: TableView }) {
   const { state, ports, drafts, actions } = view;
@@ -1145,23 +1141,18 @@ export function DayActionsPanel({ view }: { view: TableView }) {
   const [madnessReasons, setMadnessReasons] = useState<Record<string, string>>({});
   const [abnormalPlayer, setAbnormalPlayer] = useState("");
   const [abnormalReason, setAbnormalReason] = useState("");
+  // One projection decides which sections exist, so the dock count and the
+  // sheet cannot disagree about an action that is offered here.
+  const hostActions = dayHostActions(state);
+  if (!hostActions.length) return null;
   const madnessReviews = madnessReviewProjection(state);
   const night = state.phase === "night";
   const abnormalMarks = state.abnormal || [];
-  const canAbnormal =
-    !state.winner &&
-    (state.phase === "day" || state.phase === "night") &&
-    abnormalLedgerConsumer(state);
   const day = state.day;
-  const manual = isManualScript(state.script);
-  const tinker =
-    state.script && Array.isArray(state.script.roles) && state.script.roles.includes("tinker")
-      ? orderedPlayers(state).find((player) => hasTrueAbility(player, "tinker") && player.alive)
-      : null;
-  if (!madnessReviews.length && !manual && !tinker && !canAbnormal) return null;
+  const tinker = hostActions.includes("tinker") ? dayTinker(state) : null;
   return (
     <>
-      {canAbnormal ? (
+      {hostActions.includes("abnormal") ? (
         <div className="grid gap-1.5 rounded-sm border border-edge p-2.5" data-abnormal-panel>
           <span className="label">{t("ui.abnormalTitle")}</span>
           <p className={`${MUTED} m-0`}>{t("ui.abnormalHint")}</p>
@@ -1217,7 +1208,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           ))}
         </div>
       ) : null}
-      {tinker && state.phase === "day" && !day.execution && !day.ended && !state.winner ? (
+      {hostActions.includes("tinker") && tinker ? (
         <div className="grid gap-1.5 rounded-sm border border-edge p-2.5" data-tinker-day>
           <span className="label">{t("ui.tinkerDay")}</span>
           <p className={`${MUTED} m-0`}>{t("ui.tinkerDayHint")}</p>
@@ -1231,7 +1222,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           </button>
         </div>
       ) : null}
-      {madnessReviews.length ? (
+      {hostActions.includes("madness") ? (
         <div
           className={`${SECTION} grid gap-2 border border-edge-2 border-l-2 border-l-accent p-2.5`}
           data-madness-review
@@ -1334,7 +1325,7 @@ export function DayActionsPanel({ view }: { view: TableView }) {
           })}
         </div>
       ) : null}
-      {manual ? (
+      {hostActions.includes("winner") ? (
         <div className="grid gap-1.5 rounded-sm border border-edge p-2.5">
           <span className="label">{t("manualWinner")}</span>
           <div className={INLINE}>
