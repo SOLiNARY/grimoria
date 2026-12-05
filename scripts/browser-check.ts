@@ -2494,9 +2494,17 @@ async function playerBubbleVoting() {
   const registeredDead = await page.evaluate(async () => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const game = model.createGame(5);
-    game.script = { id: "bmr", name: "Bad Moon Rising", edition: "bmr", roles: [...rules.BMR_ALL] };
-    game.scriptId = "bmr";
-    const assignment = { 1: "exorcist", 2: "courtier", 3: "gambler", 4: "assassin", 5: "zombuul" };
+    // The Virgin form is the day's nominator picker; a custom list keeps it
+    // legal beside the BMR seats this fixture needs.
+    game.script = {
+      id: "custom",
+      name: "Custom",
+      edition: "custom",
+      source: "custom",
+      roles: [...rules.BMR_ALL, "virgin"],
+    };
+    game.scriptId = "custom";
+    const assignment = { 1: "virgin", 2: "courtier", 3: "gambler", 4: "assassin", 5: "zombuul" };
     game.setup.roles = Object.values(assignment);
     game.setup.bluffs = [];
     const dealt = engine.dealGame(game, { assignment });
@@ -2512,6 +2520,8 @@ async function playerBubbleVoting() {
       );
     engine.kill(game, "5", "demon");
     engine.endNight(game);
+    const invalid = model.validateState(game);
+    if (invalid.length) return { ok: false, invalid };
     store.replaceState(game);
     return {
       ok: true,
@@ -2536,6 +2546,24 @@ async function playerBubbleVoting() {
     await page.locator('[data-seat-open="5"] [data-seat-badge="no-ghost-vote"]').count(),
     1,
   );
+
+  // #573: the day nomination picker never offers the registered-dead Zombuul
+  // as a nominator, while a living seat stays available.
+  await page.locator('[data-act="day-help"]').click();
+  const nominatorForm = page.locator('[data-virgin-form] select[name="nominator"]');
+  await nominatorForm.waitFor();
+  const nominatorOptions = await nominatorForm.evaluateAll((nodes) =>
+    nodes.flatMap((node) =>
+      Array.from((node as HTMLSelectElement).options).map((option) => option.value),
+    ),
+  );
+  assert.equal(
+    nominatorOptions.includes("5"),
+    false,
+    "the registered-dead Zombuul is not offered as a nominator",
+  );
+  assert.ok(nominatorOptions.includes("1"), "a living seat is offered as a nominator");
+  await page.keyboard.press("Escape");
 }
 
 async function verificationContracts() {
