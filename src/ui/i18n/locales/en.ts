@@ -526,12 +526,16 @@ export default {
   "ui.noActiveEffects": "No active effects affect this step.",
   "ui.madnessReviewTitle": "Madness review",
   "ui.madnessReviewHint":
-    "The Storyteller judges whether the player tried to convince the group. The app cannot assess the table conversation.",
-  "ui.madnessCerenovus": "{name} must convince the group they are {role}.",
-  "ui.madnessMutant": "{name} must convince the group they are an Outsider.",
+    "The Storyteller judges whether the player tried to convince the group. The app cannot assess the table conversation. The app records one decision per day; a no-penalty decision can still become an execution on the same day.",
+  "ui.madnessCerenovus":
+    "{name} must convince the group they are {role}. The window is the next day and that night; a daytime execution uses that day's one execution.",
+  "ui.madnessMutant":
+    "{name} is not required to convince anyone; if {name} does try to convince the group they are an Outsider, the Storyteller may execute them. This can happen any time while {name} lives, even at night: a night execution may go ahead even if an execution already happened that day, and another execution may still happen the next day.",
   "ui.chooseTwinPartner": "Choose the other Twin",
-  "ui.madnessPending": "Review this madness before ending the day.",
-  "ui.madnessNightActive": "Active: you may execute at night if the player broke madness.",
+  "ui.madnessPending":
+    "Review this madness before ending the day. The app records one decision per day; a no-penalty decision can still become an execution on the same day.",
+  "ui.madnessNightActive":
+    "Active: you may execute at night if the player broke madness. One decision per day; a no-penalty decision can still become an execution on the same day.",
   "ui.madnessTransitionBlock": "Review every active madness effect before ending the day.",
   "ui.madnessReviewedExecute": "Reviewed: the player was executed for breaking madness.",
   "ui.madnessReviewedNone": "Reviewed: no penalty. You can change this if new evidence comes up.",

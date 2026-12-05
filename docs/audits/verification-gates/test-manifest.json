@@ -8692,6 +8692,21 @@
       "name": "the audit win reasons and host copy are translated in ru, en and az"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the madness decision copy names the one-decision and same-day upgrade contract",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the madness decision copy names the one-decision and same-day upgrade contract"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the Mutant copy makes madness a prohibition and frees the next day's execution",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the Russian guide and error copy do not drift from the pinned rules"

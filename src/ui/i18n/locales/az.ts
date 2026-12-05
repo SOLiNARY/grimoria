@@ -525,12 +525,16 @@ export default {
   "ui.noActiveEffects": "Bu addıma təsir edən effekt yoxdur.",
   "ui.madnessReviewTitle": "Dəlilik yoxlaması",
   "ui.madnessReviewHint":
-    "Oyunçunun qrupu inandırmağa çalışıb-çalışmadığını aparıcı qiymətləndirir. Tətbiq masa arxasındakı söhbəti qiymətləndirə bilməz.",
-  "ui.madnessCerenovus": "{name} qrupu onun {role} olduğuna inandırmalıdır.",
-  "ui.madnessMutant": "{name} qrupu onun Kənar oyunçu olduğuna inandırmalıdır.",
+    "Aparıcı oyunçunun qrupu inandırmağa çalışıb-çalışmadığını qiymətləndirir. Tətbiq masa arxasındakı söhbəti qiymətləndirə bilməz. Tətbiq gündə bir qərar yazır; cəzasızlıq qərarını həmin gün hələ edama dəyişmək olar.",
+  "ui.madnessCerenovus":
+    "{name} qrupu onun {role} olduğuna inandırmalıdır. Pəncərə növbəti gündüz və həmin gecədir; gündüz edamı həmin günün yeganə edamını istifadə edir.",
+  "ui.madnessMutant":
+    "{name} heç kimi inandırmağa borclu deyil; {name} qrupu onun Kənar oyunçu olduğuna inandırmağa çalışarsa, aparıcı onu edam edə bilər. Bu, {name} sağ olduqca istənilən vaxt, gecə də daxil mümkündür: gecə edamı həmin gün artıq edam olubsa da baş verə bilər və edam növbəti gün də hələ mümkündür.",
   "ui.chooseTwinPartner": "Digər Əkizi seçin",
-  "ui.madnessPending": "Gecəyə keçməzdən əvvəl bu dəliliyi yoxlayın.",
-  "ui.madnessNightActive": "Dəlilik davam edir: oyunçu pozursa, gecə edam edə bilərsiniz.",
+  "ui.madnessPending":
+    "Gecəyə keçməzdən əvvəl bu dəliliyi yoxlayın. Tətbiq gündə bir qərar yazır; cəzasızlıq qərarını həmin gün hələ edama dəyişmək olar.",
+  "ui.madnessNightActive":
+    "Dəlilik davam edir: oyunçu pozursa, gecə edam edə bilərsiniz. Gündə bir qərar; cəzasızlıq qərarını həmin gün hələ edama dəyişmək olar.",
   "ui.madnessTransitionBlock": "Günü bitirməzdən əvvəl bütün aktiv dəlilik effektlərini yoxlayın.",
   "ui.madnessReviewedExecute": "Yoxlanıldı: oyunçu dəliliyi pozduğuna görə edam edildi.",
   "ui.madnessReviewedNone":
