@@ -21,6 +21,7 @@ export {
   mayorRedirects,
   butlerMaster,
   bmrDrunkEffect,
+  bmrCannotDie,
 } from "./effects.ts";
 export type { InfoResult } from "./information.ts";
 export {
@@ -108,6 +109,7 @@ export {
   activeMadness,
   madnessReviewsDue,
   MADNESS_PENALTIES,
+  DEMON_ROLES,
 } from "./sv.ts";
 export {
   HOST_CHOICE_CASES,

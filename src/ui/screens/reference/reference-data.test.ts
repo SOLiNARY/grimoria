@@ -70,7 +70,7 @@ test("the reference shows only user-facing rule text, not internal rule ids", ()
   const en = load("reference.json");
   const ru = load("reference.ru.json");
   const total = Object.values(en).reduce((count, entry) => count + entry.rules.length, 0);
-  assert.equal(total, 130);
+  assert.equal(total, 134);
   for (const [id, entry] of Object.entries(ru)) {
     for (const rule of entry.rules) {
       const text = [rule.when, rule.behavior, rule.decision, ...rule.examples].join(" ");

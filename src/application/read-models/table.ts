@@ -5,10 +5,13 @@ import {
   attackNeedsRedirect,
   bmrDrunkEffect,
   butlerMaster,
+  bmrCannotDie,
   canSkipStep,
   characterChoices,
+  currentAt,
   currentStep,
   demonChangePending,
+  DEMON_ROLES,
   executionThreshold,
   evilTwinHolder,
   infoForStep,
@@ -169,6 +172,13 @@ export interface StepProjection {
   effects: Effect[];
   needsRedirect: boolean;
   actorImpaired: boolean;
+  /** The deaths the outcome control starts with. */
+  defaultDeaths: string[];
+  /** The seats a Sects & Violets Demon may mark; null keeps the other controls. */
+  deathChoices: string[] | null;
+  /** The legal death count for a Sects & Violets Demon outcome. */
+  minDeaths: number;
+  maxDeaths: number;
 }
 
 export function stepProjection(
@@ -181,6 +191,21 @@ export function stepProjection(
   const options = input.registrations
     ? { targetIds, registrations: input.registrations }
     : { targetIds };
+  const actorImpaired = step.actorId ? isImpaired(state, step.actorId) : false;
+  // A Sects & Violets Demon kills the player it chose (Fang Gu r2974). Only
+  // the chosen targets are legal, a living unprotected target must die, and an
+  // impaired or dead-target night may record no death.
+  const svDemon = Boolean(step.sv && DEMON_ROLES.has(step.roleId || ""));
+  const chosen = svDemon ? [...new Set(targetIds.map(String))] : [];
+  const target = chosen[0] ? playerById(state, chosen[0]) : null;
+  const at = currentAt(state);
+  const defaultDeaths = target && target.alive && !actorImpaired ? [target.id] : [];
+  const mandatory =
+    svDemon &&
+    defaultDeaths.length === 1 &&
+    Boolean(step.actorId) &&
+    !protectionFor(state, target!.id, at) &&
+    !bmrCannotDie(state, target!.id, at, { cause: "ability", demonAttack: true });
   return {
     info: infoForStep(state, step, options),
     effects: activeEffects(state, null).filter(
@@ -189,7 +214,15 @@ export function stepProjection(
         (effect.targetId != null && ids.includes(String(effect.targetId))),
     ),
     needsRedirect: mayorRedirectNeeded(state, step, targetIds[0] || ""),
-    actorImpaired: step.actorId ? isImpaired(state, step.actorId) : false,
+    actorImpaired,
+    defaultDeaths,
+    deathChoices: svDemon
+      ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
+      : null,
+    minDeaths: mandatory ? 1 : 0,
+    maxDeaths: svDemon
+      ? Number(step.maxTargets || 0) || Math.max(1, chosen.length)
+      : Number.MAX_SAFE_INTEGER,
   };
 }
 

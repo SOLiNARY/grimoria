@@ -26919,7 +26919,8 @@
       },
       "engineRuleIds": [
         "SNV-VORTOX-01",
-        "SNV-VORTOX-02"
+        "SNV-VORTOX-02",
+        "SNV-VORTOX-03"
       ],
       "engineTests": [
         {
@@ -26932,7 +26933,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33059,6 +33076,31 @@
       "source": "registry"
     },
     {
+      "id": "SNV-FANGGU-05",
+      "role": "fanggu",
+      "level": "verified",
+      "revision": "r2974",
+      "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "SNV-FLOWERGIRL-01",
       "role": "flowergirl",
       "level": "verified",
@@ -33319,6 +33361,31 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the No Dashii poison ends when the No Dashii dies (SNV-NODASHII-02)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "SNV-NODASHII-03",
+      "role": "nodashii",
+      "level": "verified",
+      "revision": "r3158",
+      "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33746,6 +33813,31 @@
       "source": "registry"
     },
     {
+      "id": "SNV-VIGORMORTIS-05",
+      "role": "vigormortis",
+      "level": "verified",
+      "revision": "r3015",
+      "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        }
+      ],
+      "source": "registry"
+    },
+    {
       "id": "SNV-VORTOX-01",
       "role": "vortox",
       "level": "verified",
@@ -33795,6 +33887,31 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        }
+      ],
+      "source": "registry"
+    },
+    {
+      "id": "SNV-VORTOX-03",
+      "role": "vortox",
+      "level": "verified",
+      "revision": "r3017",
+      "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -37810,7 +37927,7 @@
   ],
   "summary": {
     "officialRules": 523,
-    "engineRules": 172,
+    "engineRules": 176,
     "uiContracts": 87,
     "ENGINE_VERIFIED": 392,
     "UI_COVERED": 210,

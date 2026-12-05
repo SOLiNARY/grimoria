@@ -203,7 +203,7 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
       ...SKIPS,
       witch: { skip: true },
       cerenovus: { skip: true },
-      fanggu: { targets: ["11"], click: ['[data-bmr-death][data-id="11"]'] },
+      fanggu: { targets: ["11"] },
     },
     { skipUnplanned: true },
   );
@@ -240,7 +240,7 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
       ...SKIPS,
       witch: { skip: true },
       cerenovus: { skip: true },
-      fanggu: { targets: ["10"], click: ['[data-bmr-death][data-id="10"]'] },
+      fanggu: { targets: ["10"] },
       sweetheart: { skip: true },
     },
     { skipUnplanned: true },
@@ -295,7 +295,7 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
       ...SKIPS,
       witch: { skip: true },
       cerenovus: { skip: true },
-      vigormortis: { targets: ["10"], click: ['[data-bmr-death][data-id="10"]'] },
+      vigormortis: { targets: ["10"] },
     },
     { skipUnplanned: true },
   );
@@ -369,7 +369,7 @@ await runScenario("sv-12-evil-twin", async ({ page }) => {
     {
       ...SKIPS,
       witch: { skip: true },
-      fanggu: { targets: ["12"], click: ['[data-bmr-death][data-id="12"]'] },
+      fanggu: { targets: ["12"] },
     },
     { skipUnplanned: true },
   );

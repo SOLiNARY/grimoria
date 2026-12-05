@@ -155,6 +155,7 @@ test("the Fang Gu jump leaves the Scarlet Woman a Minion (JINX-FANGGU-01)", () =
     },
   );
   const fanggu = stepFor(state, "fanggu");
+  assert.equal(completeStep(state, fanggu.key, { targetIds: ["8"] }).ok, true);
   const outcome = recordSvOutcome(state, fanggu.key, { deathIds: ["8"] });
   assert.equal(outcome.ok, true, JSON.stringify(outcome));
   assert.equal(state.players["2"].roleId, "scarletwoman");

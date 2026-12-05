@@ -270,6 +270,111 @@ test("a step projection asks for the mayor redirect only on an Imp attack", () =
   assert.equal(stepProjection(game, empath, { targetIds: ["1"] }).needsRedirect, false);
 });
 
+function svDemonState(): GameState {
+  const game = createGame(8);
+  for (const player of Object.values(game.players)) {
+    player.claimed = true;
+    player.name = "Player " + player.seat;
+  }
+  const roles = [
+    "clockmaker",
+    "oracle",
+    "towncrier",
+    "klutz",
+    "flowergirl",
+    "savant",
+    "cerenovus",
+    "vortox",
+  ];
+  game.setup.count = 8;
+  game.setup.roles = roles.slice();
+  game.order.forEach((id, index) => {
+    game.players[id].roleId = roles[index]!;
+    game.players[id].shownRoleId = roles[index]!;
+  });
+  game.phase = "night";
+  game.night.number = 2;
+  return game;
+}
+
+function svDemonStep(actorId = "8"): NightStep {
+  return {
+    key: "n2-9-vortox-" + actorId,
+    kind: "role",
+    roleId: "vortox",
+    sv: true,
+    bmr: false,
+    actorId,
+    actorName: "Player " + actorId,
+    actorAlive: true,
+    actorIds: [],
+    order: 9,
+    targetMode: "one-any",
+    minTargets: 1,
+    maxTargets: 1,
+    infoKind: "none",
+    targetIds: [],
+    given: null,
+    result: null,
+    note: null,
+    pending: null,
+    done: false,
+    skipped: false,
+    completedAt: null,
+  } as NightStep;
+}
+
+test("a Sects & Violets Demon outcome offers only its chosen living target", () => {
+  const state = svDemonState();
+  const step = svDemonStep();
+  const living = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(living.defaultDeaths, ["2"]);
+  assert.deepEqual(living.deathChoices, ["2"]);
+  assert.equal(living.minDeaths, 1, "a living unprotected target must die");
+  assert.equal(living.maxDeaths, 1);
+
+  state.players["2"].alive = false;
+  const dead = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(dead.defaultDeaths, [], "a dead target is not pre-marked");
+  assert.deepEqual(dead.deathChoices, []);
+  assert.equal(dead.minDeaths, 0, "a dead-target night may record no death");
+});
+
+test("an impaired Sects & Violets Demon cannot pre-mark a death", () => {
+  const state = svDemonState();
+  const step = svDemonStep();
+  state.effects.push({
+    id: "projection-poison-8",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "8",
+    start: { phase: "night", number: 2 },
+    expires: null,
+    active: true,
+  });
+  const derived = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(derived.defaultDeaths, []);
+  assert.deepEqual(derived.deathChoices, [], "an impaired Demon records no death");
+  assert.equal(derived.minDeaths, 0);
+});
+
+test("a protected Sects & Violets target keeps the death clearable", () => {
+  const state = svDemonState();
+  const step = svDemonStep();
+  state.effects.push({
+    id: "projection-protected-2",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "2",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const derived = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(derived.defaultDeaths, ["2"], "the host starts from the chosen death");
+  assert.equal(derived.minDeaths, 0, "protection makes an empty night legal");
+});
+
 test("a seat projection reports its impairment, protection and butler master", () => {
   const game = scene();
   const baseline = seatProjection(game, "1");

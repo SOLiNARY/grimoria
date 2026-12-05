@@ -77,6 +77,7 @@ import {
   recordsAttackSource,
   recordsEvilTwinShown,
   requiresInfoPair,
+  validatesSvDemonDeath,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
@@ -1895,6 +1896,45 @@ export function recordSvOutcome(
       errorCode: "error.52",
       error: "Способность не сработала: игрок отравлен или пьян.",
     };
+  }
+  if (demon && validatesSvDemonDeath(ports.rulesetVersion)) {
+    const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
+    // Fang Gu r2974: "Each night*, choose a player: they die." The Sects &
+    // Violets outcome may only repeat the chosen target, and at most the
+    // number the step allows.
+    if (deathIds.some((id) => !chosenTargets.includes(id))) {
+      return {
+        ok: false,
+        errorCode: "error.51",
+        error: "Смерть должна совпадать с выбранными целями.",
+      };
+    }
+    const maximum = Number(step.maxTargets || 0);
+    if (maximum && deathIds.length > maximum) {
+      return {
+        ok: false,
+        errorCode: "error.51",
+        error: "Смертей больше, чем позволяет способность.",
+      };
+    }
+    // Sects & Violets has no role that stops a Demon's kill except a dead or
+    // protected target and an impaired Demon, so a working Demon cannot record
+    // an empty night for a living, unprotected target.
+    if (!deathIds.length && step.actorId && !isImpaired(state, step.actorId, at)) {
+      const target = chosenTargets[0] ? playerById(state, chosenTargets[0]) : null;
+      if (
+        target &&
+        target.alive &&
+        !protectionFor(state, target.id, at) &&
+        !bmrCannotDie(state, target.id, at, { cause: "ability", demonAttack: true })
+      ) {
+        return {
+          ok: false,
+          errorCode: "error.51",
+          error: "Демон убивает выбранную цель.",
+        };
+      }
+    }
   }
   const deaths = [];
   let jumped = false;

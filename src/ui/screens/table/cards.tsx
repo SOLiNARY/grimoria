@@ -201,7 +201,7 @@ function StepCard({
     redirect: redirect ?? null,
     registrations,
     given: given ?? null,
-    bmrDeaths: drafts.bmrDeaths.get(draftKey) || [],
+    bmrDeaths: context.payload.deathIds ?? [],
     bmrResurrect: drafts.bmrResurrect.get(draftKey) || null,
     bmrRoles: drafts.bmrRoles.get(draftKey) || null,
     bmrDrunk: drafts.bmrDrunk.get(draftKey) || null,
@@ -469,7 +469,15 @@ function StepCard({
         </Warn>
       ) : null}
 
-      <BmrOutcome view={view} step={step} draftKey={draftKey} />
+      <BmrOutcome
+        view={view}
+        step={step}
+        draftKey={draftKey}
+        deaths={context.payload.deathIds ?? []}
+        deathChoices={derived.deathChoices}
+        minDeaths={derived.minDeaths}
+        maxDeaths={derived.maxDeaths}
+      />
     </section>
   );
 }
@@ -757,16 +765,27 @@ function BmrOutcome({
   view,
   step,
   draftKey,
+  deaths,
+  deathChoices,
+  minDeaths,
+  maxDeaths,
 }: {
   view: TableView;
   step: NightStep;
   draftKey: string;
+  deaths: string[];
+  deathChoices: string[] | null;
+  minDeaths: number;
+  maxDeaths: number;
 }) {
   const { state, drafts, ports } = view;
   const t = ports.strings.t;
   if (!step.bmr && !step.sv) return null;
   const dead = orderedPlayers(state).filter((player) => !player.alive);
-  const deaths = drafts.bmrDeaths.get(draftKey) || [];
+  const deathSeats =
+    deathChoices === null
+      ? orderedPlayers(state).filter((player) => player.alive)
+      : orderedPlayers(state).filter((player) => deathChoices.includes(player.id));
   const chosenDeath = drafts.bmrResurrect.get(draftKey) || "";
   const poisonChoices = step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths) : [];
   const key = step.key;
@@ -825,34 +844,39 @@ function BmrOutcome({
         step.roleId,
         drafts.bmrRoles.get(draftKey) || null,
         Boolean(step.canKill),
-      ) && step.roleId !== "tinker" ? (
+      ) &&
+      step.roleId !== "tinker" &&
+      (deathChoices === null || deathChoices.length > 0) ? (
         <div className="grid gap-1 rounded-sm border border-edge p-2" data-bmr-decision="marking">
           <div className={TARGET_GRID}>
-            {orderedPlayers(state)
-              .filter((player) => player.alive)
-              .map((player) => (
-                <button
-                  key={player.id}
-                  className={`${TARGET} ${deaths.includes(player.id) ? TARGET_ON : ""}`}
-                  type="button"
-                  data-bmr-death={key}
-                  data-id={player.id}
-                  onClick={() => {
-                    const list = deaths.slice();
-                    const at = list.indexOf(player.id);
-                    if (at === -1) list.push(player.id);
-                    else list.splice(at, 1);
-                    drafts.putBmrDeaths(draftKey, list);
-                  }}
-                >
-                  <span className="block text-[12px]">
-                    {player.seat} · {displayName(player, t)}
-                  </span>
-                  <small className="mt-0.5 block text-[12px] text-muted">
-                    {roleNameOf(player.roleId, ports.roles.byId)}
-                  </small>
-                </button>
-              ))}
+            {deathSeats.map((player) => (
+              <button
+                key={player.id}
+                className={`${TARGET} ${deaths.includes(player.id) ? TARGET_ON : ""}`}
+                type="button"
+                data-bmr-death={key}
+                data-id={player.id}
+                onClick={() => {
+                  const list = deaths.slice();
+                  const at = list.indexOf(player.id);
+                  if (at === -1) {
+                    if (list.length >= maxDeaths) return;
+                    list.push(player.id);
+                  } else {
+                    if (list.length <= minDeaths) return;
+                    list.splice(at, 1);
+                  }
+                  drafts.putBmrDeaths(draftKey, list);
+                }}
+              >
+                <span className="block text-[12px]">
+                  {player.seat} · {displayName(player, t)}
+                </span>
+                <small className="mt-0.5 block text-[12px] text-muted">
+                  {roleNameOf(player.roleId, ports.roles.byId)}
+                </small>
+              </button>
+            ))}
           </div>
           <p className={MUTED}>
             {t("bmrDeaths")}: {targetNames(deaths, state, t) || "—"}

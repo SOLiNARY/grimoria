@@ -250,6 +250,103 @@ async function gameEndChronicle() {
   await page.screenshot({ path: join(screenshots, "over-chronicle-390.png") });
 }
 
+// A Sects & Violets Demon kills the player it chose (Fang Gu r2974). The
+// outcome control marks that death by itself, and the Storyteller can clear it
+// when a protection, an impairment or an already dead seat stops the kill.
+async function svDemonOutcomePrefill() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const assignment = {
+      1: "clockmaker",
+      2: "oracle",
+      3: "towncrier",
+      4: "klutz",
+      5: "flowergirl",
+      6: "savant",
+      7: "cerenovus",
+      8: "vortox",
+    };
+    const game = model.createGame(Object.keys(assignment).length);
+    game.scriptId = "snv";
+    game.script = {
+      ...game.script,
+      id: "snv",
+      name: "Sects & Violets",
+      edition: "snv",
+      source: "official",
+      roles: rules.SNV_ALL.slice(),
+    };
+    game.setup.count = Object.keys(assignment).length;
+    game.setup.roles = Object.values(assignment);
+    game.setup.bluffs = ["sage", "mathematician", "seamstress"];
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    for (let guard = 0; guard < 40; guard += 1) {
+      const step = engine.currentStep(game);
+      if (!step) break;
+      window.fixtureSkip(engine, game, step.key, "browser check");
+    }
+    if (!engine.endNight(game).ok) return { ok: false, error: "night 1 did not end" };
+    if (!engine.executeByDecision(game, "6").ok)
+      return { ok: false, error: "the day did not execute" };
+    if (!engine.endDay(game).ok) return { ok: false, error: "day 1 did not end" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "vortox") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "vortox") {
+      return { ok: false, error: "the Vortox does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-target][data-id="2"]').click();
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-bmr-death][data-id="2"]').waitFor();
+  const marked = await page
+    .locator('[data-bmr-death][data-id="2"]')
+    .evaluate((element) => element.className.includes("!bg-selected"));
+  assert.equal(marked, true, "the chosen target is pre-marked as the night's death");
+  assert.equal(
+    await page.locator('[data-bmr-death][data-id="3"]').count(),
+    0,
+    "an unchosen seat is not offered as a death",
+  );
+  await page.locator('[data-bmr-death][data-id="2"]').click();
+  await settled();
+  const stillMarked = await page
+    .locator('[data-bmr-death][data-id="2"]')
+    .evaluate((element) => element.className.includes("!bg-selected"));
+  assert.equal(stillMarked, true, "the mandatory chosen death cannot be cleared");
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  const after = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return {
+      alive: store.state.players["2"].alive,
+      lastDeath: store.state.deaths.at(-1)?.playerId ?? null,
+    };
+  });
+  assert.deepEqual(after, { alive: false, lastDeath: "2" }, "the prefilled death lands on confirm");
+  await overflow();
+  await page.screenshot({ path: join(screenshots, "sv-demon-prefill-390.png") });
+}
+
 const focusedName = process.env.PG_BROWSER_CHECK;
 const focusedChecks: Record<string, () => Promise<void>> = {
   "reference-reading": referenceReading,
@@ -305,6 +402,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "storefront-welcome": storefrontWelcomeAt390,
   "heir-reload": heirChoiceSurvivesReload,
   "vortox-label": vortoxFalseInformationLabel,
+  "sv-demon-prefill": svDemonOutcomePrefill,
   "cerenovus-privacy": cerenovusMadnessStaysPrivate,
   "adjudication-persistence": adjudicationPersistence,
   "game-end-chronicle": gameEndChronicle,
@@ -11376,12 +11474,12 @@ async function fullChecks() {
   await timed("storefront-welcome", storefrontWelcomeAt390);
   await timed("heir-reload", heirChoiceSurvivesReload);
   await timed("vortox-label", vortoxFalseInformationLabel);
+  await timed("sv-demon-prefill", svDemonOutcomePrefill);
   await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
   await timed("adjudication-persistence", adjudicationPersistence);
   await timed("game-end-chronicle", gameEndChronicle);
   await timed("reveal-placards", privateRevealPlacards);
   await timed("step-reveal", stepRevealThroughTable);
-  await timed("game-end-chronicle", gameEndChronicle);
   await timed("bluffs-card", bluffsCard);
   if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));
   assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);

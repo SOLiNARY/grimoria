@@ -56,6 +56,17 @@ export function stepContext(
   const registrations = drafts.registrations.get(draftKey) || {};
   const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, { targetIds: selected, registrations });
+  // A stored death list is stale after the target changes, so it must match
+  // the outcome's legal choices and counts or the projection wins.
+  const storedDeaths = drafts.bmrDeaths.get(draftKey);
+  const validStoredDeaths =
+    storedDeaths !== undefined &&
+    storedDeaths.length >= derived.minDeaths &&
+    storedDeaths.length <= derived.maxDeaths &&
+    new Set(storedDeaths).size === storedDeaths.length &&
+    (derived.deathChoices === null ||
+      storedDeaths.every((id) => derived.deathChoices!.includes(id)));
+  const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
   const info = derived.info;
   const given = drafts.givens.get(draftKey);
   const { min: minTargets, max: maxTargets } = targetBounds(step);
@@ -76,10 +87,7 @@ export function stepContext(
     (step.roleId === "sailor" || step.roleId === "innkeeper") &&
     !targetsIncomplete &&
     !drafts.bmrDrunk.get(draftKey);
-  const poisonChoices =
-    step.roleId === "vigormortis"
-      ? poisonChoicesProjection(state, drafts.bmrDeaths.get(draftKey) || [])
-      : [];
+  const poisonChoices = step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths) : [];
   const payload = {
     key: step.key,
     targetIds: selected,
@@ -90,7 +98,7 @@ export function stepContext(
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
     poisonId: drafts.bmrPoison.get(draftKey) || poisonChoices[0] || null,
-    deathIds: drafts.bmrDeaths.get(draftKey) || [],
+    deathIds: deaths,
   };
   return {
     draftKey,

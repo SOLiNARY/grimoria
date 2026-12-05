@@ -186,7 +186,7 @@ await runScenario("sv-15-roles", async ({ page }) => {
     page,
     {
       snakecharmer: { targets: ["15"] },
-      nodashii: { targets: ["7"], click: ['[data-bmr-death][data-id="7"]'] },
+      nodashii: { targets: ["7"] },
       barber: { targets: ["6", "12"] },
     },
     { skipUnplanned: true },
@@ -261,7 +261,7 @@ await runScenario("sv-15-roles", async ({ page }) => {
   await playNight(
     page,
     {
-      nodashii: { targets: ["10"], click: ['[data-bmr-death][data-id="10"]'] },
+      nodashii: { targets: ["10"] },
       sweetheart: { targets: ["2"] },
     },
     { skipUnplanned: true },
@@ -289,7 +289,7 @@ await runScenario("sv-15-roles", async ({ page }) => {
   await playNight(page, {}, { skipUnplanned: true });
   await playDay(page, {});
   await playNightUntilOver(page, {
-    nodashii: { targets: ["10"], click: ['[data-bmr-death][data-id="10"]'] },
+    nodashii: { targets: ["10"] },
     klutz: { targets: ["12"] },
   });
   shot = await snapshot(page);

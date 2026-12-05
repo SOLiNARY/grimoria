@@ -71,6 +71,7 @@ import { systemPorts } from "../model/ports.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
+import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
 
 // A fixture skips a step as the recorded ruleset did, so its journal, notes and
 // log ids stay the ones the expectations name.
@@ -720,6 +721,7 @@ test("a protected Outsider does not become the new Fang Gu (SNV-FANGGU-01, BMR-T
   state.players["4"].roleId = "clockmaker";
   state.players["4"].team = "good";
   const step = stepFor(state, "fanggu");
+  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true);
   assert.equal(recordSvOutcome(state, step.key, { deathIds: ["2"] }).ok, true);
   assert.equal(state.players["2"].alive, true, "the Tea Lady prevents the death");
   assert.equal(state.players["2"].roleId, "klutz", "a protected target does not jump");
@@ -2656,10 +2658,13 @@ test("death-triggered wakes are inserted in their shared priority order", () => 
     );
     laterNight(state);
     const demon = stepFor(state, "nodashii");
+    // A Sects & Violets Demon kills only its chosen target, so the other death
+    // is recorded before the outcome. Both still trigger their death steps.
+    kill(state, deathIds[1]!, "ability", { phase: "night", number: state.night.number });
     const result = runStep(state, "two-deaths-" + deathIds.join("-"), {
       key: demon.key,
       targetIds: [deathIds[0]],
-      deathIds,
+      deathIds: [deathIds[0]],
     });
     assert.equal(result.status, "allowed", JSON.stringify(result));
     return state.night.queue.map((step) => step.roleId || step.system);
@@ -6496,6 +6501,121 @@ test("a poisoned Sects & Violets Demon's step completes without a failure note, 
     });
     assert.deepEqual(canonicalState(state), before, demon + " leaves the state unchanged");
   }
+});
+
+test("a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  for (const demon of SV_DEMONS) {
+    const state = svDemonGame(demon);
+    startNight(state);
+    svSkipRemaining(state);
+    svToNextNight(state);
+    const step = svSkipTo(state, demon);
+    assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true, demon);
+    const before = canonicalState(state);
+    const outcome = recordSvOutcome(state, step.key, { deathIds: ["3"] });
+    assert.equal(outcome.ok, false, demon);
+    assert.equal(outcome.errorCode, "error.51", demon);
+    assert.equal(state.players["3"].alive, true, demon + " did not choose seat 3");
+    assert.deepEqual(canonicalState(state), before, demon + " leaves the state unchanged");
+  }
+});
+
+test("a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  const state = svDemonGame("nodashii");
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "nodashii");
+  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true);
+  const before = canonicalState(state);
+  const outcome = recordSvOutcome(state, step.key, { deathIds: ["2", "2"] });
+  assert.equal(outcome.ok, false);
+  assert.equal(outcome.errorCode, "error.51");
+  assert.equal(state.players["2"].alive, true, "two marked deaths exceed the single target");
+  assert.deepEqual(canonicalState(state), before, "the rejected outcome changes nothing");
+});
+
+test("a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  for (const demon of SV_DEMONS) {
+    const state = svDemonGame(demon);
+    startNight(state);
+    svSkipRemaining(state);
+    svToNextNight(state);
+    const step = svSkipTo(state, demon);
+    assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true, demon);
+    assert.equal(state.players["8"].alive, true, demon + " is healthy");
+    const outcome = recordSvOutcome(state, step.key, { deathIds: [] });
+    assert.equal(outcome.ok, false, demon);
+    assert.equal(outcome.errorCode, "error.51", demon);
+    assert.equal(state.players["2"].alive, true, demon + " must kill its chosen target");
+  }
+});
+
+test("a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  const at = { phase: "night" as const, number: 2 };
+  const protectedState = svDemonGame("vortox");
+  startNight(protectedState);
+  svSkipRemaining(protectedState);
+  svToNextNight(protectedState);
+  const protectedStep = svSkipTo(protectedState, "vortox");
+  protectedState.effects.push({
+    id: "test-protected-2",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "2",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  assert.equal(completeStep(protectedState, protectedStep.key, { targetIds: ["2"] }).ok, true);
+  const prevented = recordSvOutcome(protectedState, protectedStep.key, { deathIds: ["2"] });
+  assert.equal(prevented.ok, true, JSON.stringify(prevented));
+  assert.deepEqual(prevented.deaths, [], "the protection prevents the death");
+  assert.equal(protectedState.players["2"].alive, true);
+
+  const impairedState = svDemonGame("vortox");
+  startNight(impairedState);
+  svSkipRemaining(impairedState);
+  svToNextNight(impairedState);
+  const impairedStep = svSkipTo(impairedState, "vortox");
+  impairedState.effects.push({
+    id: "test-poison-8",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "8",
+    start: at,
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  assert.equal(completeStep(impairedState, impairedStep.key, { targetIds: ["2"] }).ok, true);
+  const impaired = recordSvOutcome(impairedState, impairedStep.key, { deathIds: [] });
+  assert.equal(impaired.ok, true, JSON.stringify(impaired));
+  assert.deepEqual(impaired.deaths, [], "an impaired Demon kills nobody");
+  assert.equal(impairedState.players["2"].alive, true);
+
+  const deadState = svDemonGame("vortox");
+  startNight(deadState);
+  svSkipRemaining(deadState);
+  svToNextNight(deadState);
+  const deadStep = svSkipTo(deadState, "vortox");
+  assert.equal(completeStep(deadState, deadStep.key, { targetIds: ["2"] }).ok, true);
+  deadState.players["2"].alive = false;
+  const alreadyDead = recordSvOutcome(deadState, deadStep.key, { deathIds: ["2"] });
+  assert.equal(alreadyDead.ok, true, JSON.stringify(alreadyDead));
+  assert.deepEqual(alreadyDead.deaths, [], "an already dead target causes no death");
+});
+
+test("a Sects & Violets Demon outcome recorded under the earlier ruleset keeps its death", () => {
+  const state = svDemonGame("nodashii");
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "nodashii");
+  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true);
+  const ports = { ...systemPorts, rulesetVersion: STEP_CHOICE_LOG_RULESET_VERSION };
+  const outcome = recordSvOutcome(state, step.key, { deathIds: ["3"] }, ports);
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  assert.equal(state.players["3"].alive, false, "the old journal replays as recorded");
 });
 
 test("the Outsider the Fang Gu jumps into wakes as the Fang Gu from the next night (SNV-FANGGU-01)", () => {

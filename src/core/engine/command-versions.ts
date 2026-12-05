@@ -86,7 +86,13 @@ export const STEP_CHOICE_LOG_RULESET_VERSION = "tb-bmr-snv-2026-11-24";
  * such step, so replay must not insert one and break equality.
  */
 export const REVEAL_STEPS_RULESET_VERSION = "tb-bmr-snv-2026-12-05";
-export const RULESET_VERSION = REVEAL_STEPS_RULESET_VERSION;
+/**
+ * The first version that repeats only the chosen target on a Sects & Violets
+ * Demon outcome and refuses an empty night for a working Demon (Fang Gu
+ * r2974). Older journals keep the deaths they recorded.
+ */
+export const SV_DEMON_DEATH_RULESET_VERSION = "tb-bmr-snv-2026-12-05.1";
+export const RULESET_VERSION = SV_DEMON_DEATH_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
   ANY_ROLE_ZERO_RULESET_VERSION,
@@ -106,6 +112,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   DEMON_ATTACK_SOURCE_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
   REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -129,7 +136,8 @@ export function requiresInfoPair(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -148,7 +156,8 @@ export function recordsAttackSource(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -162,7 +171,8 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
     version == null ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -174,8 +184,19 @@ export function recordsStepChoice(version: string | undefined): boolean {
   return (
     version == null ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
+}
+
+/**
+ * Whether a command recorded under this version validates the Sects & Violets
+ * Demon outcome: only the chosen target, no more deaths than the step allows,
+ * and no empty night for a sober, healthy Demon. A direct call without a
+ * version uses the new rule; older journals keep what they recorded.
+ */
+export function validatesSvDemonDeath(version: string | undefined): boolean {
+  return version == null || version === SV_DEMON_DEATH_RULESET_VERSION;
 }
 
 /**
@@ -248,7 +269,8 @@ export function rejectsMandatorySkip(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -266,7 +288,8 @@ export function restrictsSeatOrder(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -283,7 +306,8 @@ export function buildsFirstNightTinker(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -300,7 +324,8 @@ export function validatesOneOfTwoAnswer(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
@@ -316,11 +341,12 @@ export function recordsEvilTwinShown(version: string | undefined): boolean {
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
     version === STEP_CHOICE_LOG_RULESET_VERSION ||
-    version === REVEAL_STEPS_RULESET_VERSION
+    version === REVEAL_STEPS_RULESET_VERSION ||
+    version === SV_DEMON_DEATH_RULESET_VERSION
   );
 }
 
 /** Whether a command recorded under this version queues the change reveals. */
 export function queuesChangeReveals(version: string | undefined): boolean {
-  return version === REVEAL_STEPS_RULESET_VERSION;
+  return version === REVEAL_STEPS_RULESET_VERSION || version === SV_DEMON_DEATH_RULESET_VERSION;
 }
