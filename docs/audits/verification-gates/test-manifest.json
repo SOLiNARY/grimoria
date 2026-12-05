@@ -1232,6 +1232,16 @@
       "name": "target bounds follow the step's fixed target mode"
     },
     {
+      "key": "src/application/read-models/table.test.ts::the abnormal panel is not offered in a manual script without a consumer",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the abnormal panel is not offered in a manual script without a consumer"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::the Artist and Savant projections see a borrowed Philosopher ability",
       "file": "src/application/read-models/table.test.ts",
       "name": "the Artist and Savant projections see a borrowed Philosopher ability"
@@ -9428,6 +9438,11 @@
     }
   ],
   "browser": [
+    {
+      "key": "scripts/browser-check.ts::abnormal-ledger",
+      "file": "scripts/browser-check.ts",
+      "name": "abnormal-ledger"
+    },
     {
       "key": "scripts/browser-check.ts::adjudication-persistence",
       "file": "scripts/browser-check.ts",

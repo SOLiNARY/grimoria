@@ -60,6 +60,21 @@ export function nominatorChoices(state: GameState): Player[] {
   return livingPlayers(state).filter(registersAlive);
 }
 
+// Only an actual Mathematician wake reads the abnormal ledger
+// (Mathematician r3153). A script declaring the Mathematician, the Pit-Hag,
+// the Philosopher or the Professor does not consume anything by itself; a
+// queued Mathematician step covers a holder created mid-night before that
+// step resolves. An inert mark is busywork, so no consumer means no panel.
+export function abnormalLedgerConsumer(state: GameState): boolean {
+  const queued = state.night.queue.some(
+    (step) => !step.done && !step.skipped && step.roleId === "mathematician",
+  );
+  if (queued) return true;
+  return orderedPlayers(state).some(
+    (player) => player.alive && hasAbility(player, "mathematician"),
+  );
+}
+
 export interface TableProjection {
   step: NightStep | null;
   skippable: boolean;

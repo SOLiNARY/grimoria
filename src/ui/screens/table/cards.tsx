@@ -1,6 +1,7 @@
 // The phase cards: night, day, deal/setup and the over/review card. Each card
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
+  abnormalLedgerConsumer,
   artistProjection,
   madnessReviewProjection,
   nominatorChoices,
@@ -1147,7 +1148,10 @@ export function DayActionsPanel({ view }: { view: TableView }) {
   const madnessReviews = madnessReviewProjection(state);
   const night = state.phase === "night";
   const abnormalMarks = state.abnormal || [];
-  const canAbnormal = !state.winner && (state.phase === "day" || state.phase === "night");
+  const canAbnormal =
+    !state.winner &&
+    (state.phase === "day" || state.phase === "night") &&
+    abnormalLedgerConsumer(state);
   const day = state.day;
   const manual = isManualScript(state.script);
   const tinker =

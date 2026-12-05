@@ -24,6 +24,7 @@ import type { CommandInput } from "../../core/commands/contracts.ts";
 import type { Command, Effect, GameState, NightStep } from "../../core/model/types.ts";
 import { previewOnState } from "../dispatch/preview.ts";
 import {
+  abnormalLedgerConsumer,
   artistProjection,
   mayorRedirectNeeded,
   madnessReviewProjection,
@@ -655,6 +656,82 @@ test("the Savant projection offers only the legal truth patterns", () => {
     truth: "neither",
   };
   assert.equal(savantProjection(state)?.visitedToday, true);
+});
+
+test("the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)", () => {
+  const scriptContainsCreators = scene();
+  scriptContainsCreators.script = {
+    id: "snv",
+    name: "Sects & Violets",
+    edition: "snv",
+    roles: [
+      "mathematician",
+      "pithag",
+      "philosopher",
+      "professor",
+      "clockmaker",
+      "cerenovus",
+      "dreamer",
+      "savant",
+      "mutant",
+      "fanggu",
+    ],
+  };
+  assert.equal(
+    abnormalLedgerConsumer(scriptContainsCreators),
+    false,
+    "a script naming the Mathematician, Pit-Hag, Philosopher or Professor has no active consumer",
+  );
+
+  const holder = scene();
+  holder.players["2"].roleId = "mathematician";
+  assert.equal(abnormalLedgerConsumer(holder), true, "a living Mathematician reads the ledger");
+  holder.players["2"].alive = false;
+  assert.equal(
+    abnormalLedgerConsumer(holder),
+    false,
+    "a dead Mathematician cannot read the ledger, even when the script names creators",
+  );
+
+  const borrowed = scene();
+  borrowed.players["2"].used.philosopherAbility = "mathematician";
+  assert.equal(
+    abnormalLedgerConsumer(borrowed),
+    true,
+    "a Philosopher-borrowed Mathematician ability reads the ledger",
+  );
+
+  const queued = scene();
+  queued.night.queue.push({
+    key: "queued-mathematician",
+    kind: "role",
+    roleId: "mathematician",
+    done: false,
+  });
+  assert.equal(
+    abnormalLedgerConsumer(queued),
+    true,
+    "an unfinished Mathematician step covers a holder created mid-night",
+  );
+
+  const finished = scene();
+  finished.night.queue.push({
+    key: "finished-mathematician",
+    kind: "role",
+    roleId: "mathematician",
+    done: true,
+  });
+  assert.equal(
+    abnormalLedgerConsumer(finished),
+    false,
+    "an already resolved Mathematician step is not a consumer",
+  );
+});
+
+test("the abnormal panel is not offered in a manual script without a consumer", () => {
+  const manual = scene();
+  manual.script = { id: "custom", name: "Custom", edition: "custom", roles: [] };
+  assert.equal(abnormalLedgerConsumer(manual), false);
 });
 
 test("a registered-dead Zombuul is not offered as a nominator", () => {

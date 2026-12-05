@@ -32,6 +32,10 @@
         {
           "file": "src/core/roles/mathematician/role.test.ts",
           "name": "the Mathematician module declares its step every night and owns its count (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         }
       ]
     },
