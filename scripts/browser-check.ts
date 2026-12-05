@@ -37,6 +37,141 @@ const dist = artifacts ? join(artifacts, "dist") : join(root, "dist");
 const distRoot = artifacts ? join(artifacts, "dist-root") : join(root, "dist-root");
 const run = promisify(execFile);
 
+// #591: the demon bluffs have a private card of their own in the table menu.
+// It reads the same list as the first-night demon info card of the same save,
+// so the two compare token for token in both phases.
+async function bluffsCard() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7);
+  await route("/table");
+  const opened = await page.evaluate(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    const game = structuredClone(store.state);
+    const step = game.night.queue.find((entry) => entry.system === "demoninfo");
+    if (!step) return "no demoninfo step";
+    for (let index = 0; index < game.night.queue.length; index++) {
+      const entry = game.night.queue[index];
+      if (entry === step) break;
+      engine.completeStep(game, entry.key, {});
+    }
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return "ok";
+  });
+  assert.equal(opened, "ok", "the demon info step is reached");
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-info"]').click();
+  await page.waitForSelector("[data-info-bluffs]");
+  const nightBluffs = await page
+    .locator("[data-info-bluffs] > *")
+    .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ""));
+  assert.equal(nightBluffs.length, 3, "the demon info card lists the three bluffs");
+  await page.locator('[data-act="hide-card"]').click();
+  await settled();
+  // The info card returns to the step sheet; close it before the menu opens.
+  await page.keyboard.press("Escape");
+  await settled();
+
+  const cardTokens = async () => {
+    await page.locator('[data-act="menu"]').click();
+    await page.locator('[data-act="bluffs-card"]').click();
+    await page.waitForSelector("[data-bluffs-card]");
+    const ids = await page
+      .locator("[data-bluffs-card] [data-role-token]")
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-role-token") ?? ""));
+    const names = await page
+      .locator("[data-bluffs-card] [data-role-token]")
+      .evaluateAll((nodes) => nodes.map((node) => node.textContent?.trim() ?? ""));
+    const body = await page.locator("[data-bluffs-card]").innerText();
+    await page.keyboard.press("Escape");
+    await page.locator("[data-bluffs-card]").waitFor({ state: "detached" });
+    return { ids, names, body };
+  };
+  const nightCard = await cardTokens();
+  assert.deepEqual(
+    nightCard.ids,
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.bluffs),
+    "the card renders exactly the saved bluffs",
+  );
+  assert.deepEqual(
+    nightCard.names,
+    nightBluffs,
+    "the card names the same three bluffs as the demon info card",
+  );
+  for (const leak of ["herring", "notes", "shownRoleId", "Селёдка"]) {
+    assert.equal(nightCard.body.includes(leak), false, `the bluffs card leaks ${leak}`);
+  }
+
+  // The card opens after the first night too, and keeps the same three tokens.
+  await finishNight();
+  const dayCard = await cardTokens();
+  assert.deepEqual(dayCard.ids, nightCard.ids, "the bluffs card survives into the day phase");
+  assert.deepEqual(dayCard.names, nightBluffs, "the day card names the same bluffs");
+
+  // The card is a private handoff, not a live read: a changed bluffs list
+  // published while the recipient holds it is replaced by the covered surface
+  // instead of redrawing under their eyes.
+  await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-act="bluffs-card"]').click();
+  await page.waitForSelector("[data-bluffs-card]");
+  const changed = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const next = structuredClone(store.state);
+    next.bluffs = ["soldier", "monk", "butler"];
+    const replaced = store.replaceState(next);
+    return { ok: replaced.ok, bluffs: next.bluffs };
+  });
+  assert.equal(changed.ok, true, "a changed bluffs list is an accepted save");
+  await page.locator("[data-handoff-covered]").waitFor();
+  assert.equal(
+    await page.locator("[data-bluffs-card]").count(),
+    0,
+    "a changed bluffs list replaces the open card instead of redrawing it",
+  );
+  assert.equal(
+    await page.locator("[data-bluffs-empty]").count(),
+    0,
+    "the live list never reaches the open card",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await page.waitForSelector("[data-console]");
+
+  // A 5–6 player game deals no bluffs: the card says so instead of rendering empty.
+  const five = await page.evaluate(async () => {
+    const { model, engine, store } = await window.PG_MODULES();
+    const game = model.createGame(5);
+    const assignment = { "1": "chef", "2": "empath", "3": "soldier", "4": "poisoner", "5": "imp" };
+    game.setup.roles = Object.values(assignment);
+    game.setup.bluffs = [];
+    game.order.forEach((id) => {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    game.phase = "seat";
+    const started = engine.startNight(game);
+    if (!started.ok) return started;
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(five.ok, true, JSON.stringify(five));
+  await route("/table");
+  await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-act="bluffs-card"]').click();
+  await page.waitForSelector("[data-bluffs-card]");
+  assert.equal(await page.locator("[data-bluffs-card]").getAttribute("data-bluffs-card"), "none");
+  assert.match(
+    await page.locator("[data-bluffs-empty]").innerText(),
+    /Нет блефов|No bluffs|Blef yoxdur/,
+    "a game without bluffs says so",
+  );
+  await page.keyboard.press("Escape");
+  await page.locator("[data-bluffs-card]").waitFor({ state: "detached" });
+}
+
 // The game-over review shows the whole narrative log, not only the side-panel
 // preview. The chronicle is rebuilt from the saved log and keeps the winner.
 async function gameEndChronicle() {
@@ -172,6 +307,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "cerenovus-privacy": cerenovusMadnessStaysPrivate,
   "adjudication-persistence": adjudicationPersistence,
   "game-end-chronicle": gameEndChronicle,
+  "bluffs-card": bluffsCard,
 };
 if (focusedName && !focusedChecks[focusedName]) {
   throw new Error("Unknown browser check: " + focusedName);
@@ -11066,6 +11202,7 @@ async function fullChecks() {
   await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
   await timed("adjudication-persistence", adjudicationPersistence);
   await timed("game-end-chronicle", gameEndChronicle);
+  await timed("bluffs-card", bluffsCard);
   if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));
   assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
   console.log(

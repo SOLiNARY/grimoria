@@ -8982,9 +8982,19 @@
       "name": "a winner invalidates an open handoff before the host victory panel can appear"
     },
     {
+      "key": "src/ui/screens/table/handoff.test.ts::an older save with no dealt bluffs uses the setup list and still invalidates on a change",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "an older save with no dealt bluffs uses the setup list and still invalidates on a change"
+    },
+    {
       "key": "src/ui/screens/table/handoff.test.ts::both night handoffs lose their context when the wake or the game changes",
       "file": "src/ui/screens/table/handoff.test.ts",
       "name": "both night handoffs lose their context when the wake or the game changes"
+    },
+    {
+      "key": "src/ui/screens/table/handoff.test.ts::the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::a blocked attack result is a prevented death",
@@ -9327,6 +9337,11 @@
       "key": "scripts/browser-check.ts::bag-edit-races",
       "file": "scripts/browser-check.ts",
       "name": "bag-edit-races"
+    },
+    {
+      "key": "scripts/browser-check.ts::bluffs-card",
+      "file": "scripts/browser-check.ts",
+      "name": "bluffs-card"
     },
     {
       "key": "scripts/browser-check.ts::cerenovus-privacy",

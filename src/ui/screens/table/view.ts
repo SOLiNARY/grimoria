@@ -30,6 +30,8 @@ export interface TableActions {
   /** Selects or deselects a target on the table for the current night step. */
   selectSeat(playerId: string): void;
   openGrimoire(): void;
+  /** Opens the private demon-bluffs card without touching game state. */
+  openBluffs(): void;
   /** Opens the manual reveal picker without touching game state. */
   openReveal(): void;
   /** Freezes one reveal and shows it on the private handoff surface. */

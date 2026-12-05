@@ -22,6 +22,7 @@ export type Overlay =
   | "export"
   | "import"
   | "day"
+  | "bluffs"
   | "revealPick"
   | "reveal"
   | null;

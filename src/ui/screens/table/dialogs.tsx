@@ -67,6 +67,8 @@ export function Overlays({ view }: { view: TableView }) {
       return <MenuDialog view={view} />;
     case "execute":
       return <ExecutionConfirm view={view} />;
+    case "bluffs":
+      return <BluffsCard view={view} />;
     case "day":
       return (
         <ShellDialog
@@ -807,6 +809,37 @@ function RosterDialog({ view }: { view: TableView }) {
   );
 }
 
+/**
+ * The demon's three bluff tokens, and nothing else. It renders the list the
+ * handoff froze when the card opened (`Overlays` receives the handed-out
+ * state), falling back to the setup selection of an older save. A game that
+ * dealt no bluffs says so instead of rendering an empty card.
+ */
+function BluffsCard({ view }: { view: TableView }) {
+  const { state, ports, actions } = view;
+  const t = ports.strings.t;
+  const bluffs = state.bluffs && state.bluffs.length ? state.bluffs : state.setup.bluffs || [];
+  return (
+    <PlayerCardShell label={t("ui.bluffs")} closeLabel={t("close")} onClose={actions.closeOverlay}>
+      <h2 data-bluffs-title className="m-0 font-role text-[30px] leading-tight text-card-ink">
+        {t("ui.bluffs")}
+      </h2>
+      <div
+        data-bluffs-card={bluffs.length ? "dealt" : "none"}
+        className="flex flex-wrap justify-center gap-2"
+      >
+        {bluffs.length ? (
+          bluffs.map((id) => <RoleToken key={id} id={id} ports={ports} />)
+        ) : (
+          <p data-bluffs-empty className="m-0 text-[15px] text-ink-2">
+            {t("ui.noBluffs")}
+          </p>
+        )}
+      </div>
+    </PlayerCardShell>
+  );
+}
+
 function MenuDialog({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
@@ -820,6 +853,14 @@ function MenuDialog({ view }: { view: TableView }) {
           onClick={actions.openReveal}
         >
           {t("reveal.title")}
+        </button>
+        <button
+          className="btn min-h-11 !justify-center"
+          type="button"
+          data-act="bluffs-card"
+          onClick={actions.openBluffs}
+        >
+          {t("ui.bluffs")}
         </button>
         {state.phase === "day" ? (
           <p className="m-0 text-[13px] leading-[1.45] text-muted" data-day-instruction>

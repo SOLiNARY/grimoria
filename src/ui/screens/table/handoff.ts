@@ -3,7 +3,7 @@ import type { GameState } from "../../../core/model/types.ts";
 import { handoffSession } from "../player-projection.ts";
 import { cardRoleId } from "./helpers.ts";
 
-export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal";
+export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal" | "bluffs";
 
 export function correctionContext(state: GameState): string {
   return JSON.stringify([
@@ -25,6 +25,12 @@ export function privateContext(
   // a phase change or a winner replaces the card the recipient is reading.
   if (kind === "reveal") {
     return JSON.stringify([session, state.phase, Boolean(state.winner)]);
+  }
+  // The bluffs card freezes the list exactly as the Demon learns it: another
+  // game, a phase change, a winner or a redrawn list replaces the card.
+  if (kind === "bluffs") {
+    const bluffs = state.bluffs?.length ? state.bluffs : state.setup.bluffs;
+    return JSON.stringify([session, state.phase, Boolean(state.winner), bluffs]);
   }
   if (kind === "player") {
     const player = key ? state.players[key] : null;
