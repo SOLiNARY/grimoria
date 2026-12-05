@@ -512,6 +512,7 @@ const ROLE_VARS: Record<string, true> = {
   roleId: true,
   twinRole: true,
   shown: true,
+  demon: true,
   bluffs: true,
   outsiders: true,
 };

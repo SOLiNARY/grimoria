@@ -144,6 +144,7 @@ export default {
   "reveal.recipient": "Show to",
   "reveal.alignment": "Alignment",
   "reveal.show": "Show card",
+  "reveal.showYouAre": "Show the YOU ARE card",
   "reveal.empty": "Choose at least one part.",
   "reveal.placard.this-demon": "This is the Demon",
   "reveal.placard.your-minions": "These are your Minions",
@@ -672,6 +673,8 @@ export default {
   "system.minioninfo": "Minion introduction",
   "system.demoninfo": "Demon introduction",
   "system.demonchange": "Demon changed",
+  "system.youare": "You are …",
+  "system.rolechange": "New character",
   infoPairResult: "One of these players is {role}: {pair}.",
   numberResult: "Number: {value}.",
   answerResult: "Answer: {value}.",
@@ -1228,9 +1231,9 @@ export default {
   "note.skipped": "Skipped: {reason}",
   "note.skippedNone": "Skipped",
   "note.demonChanged":
-    "The Demon changed. Wake the new Demon and show the Devil token. The new Demon does not act again tonight.",
+    "The Demon changed. Wake the new Demon and show the {demon} token. The new Demon does not act again tonight.",
   "note.demonChangedDay":
-    "The Demon changed. Wake the new Demon, show the YOU ARE token, then the Imp token. The new Demon acts tonight.",
+    "The Demon changed. Wake the new Demon, show the YOU ARE token, then the {demon} token. The new Demon acts tonight.",
   "note.roleChangedDemon": "The role changed before the step: it is now the Demon.",
 
   "ui.blockRole": "Choose the character the ability names.",

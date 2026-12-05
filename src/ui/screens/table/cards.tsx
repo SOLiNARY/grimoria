@@ -21,6 +21,7 @@ import {
   orderedPlayers,
   playerById,
 } from "../../../core/model/state.ts";
+import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
 import { roleSupportEntries } from "../../../core/model/support.ts";
 import type { ArtistAnswer, NightStep, SavantTruth } from "../../../core/model/types.ts";
@@ -182,6 +183,7 @@ function StepCard({
   const role = step.roleId ? ports.roles.byId(step.roleId) : null;
   const roleSupport = step.roleId ? roleSupportEntries([step.roleId])[0] : undefined;
   const actor = step.actorId ? playerById(state, step.actorId) : null;
+  const reveal = stepReveal(state, step);
   const key = step.key;
   const context = stepContext(state, drafts, step);
   const { draftKey, selected, registrations, given, redirect, derived } = context;
@@ -248,6 +250,22 @@ function StepCard({
       ) : null}
       {step.deadTonight ? <p className={`${ALERT} text-danger`}>{t("ui.deadWake")}</p> : null}
       {derived.actorImpaired ? <p className={`${ALERT} text-danger`}>{t("ui.impaired")}</p> : null}
+
+      {reveal ? (
+        <div className="mt-2 flex items-center gap-2">
+          <button
+            className="btn min-h-11"
+            type="button"
+            data-act="show-step-reveal"
+            onClick={() => actions.showReveal(reveal)}
+          >
+            {t("reveal.showYouAre")}
+          </button>
+          <span className="truncate text-[12px] text-muted">
+            {displayName(reveal.recipientId ? playerById(state, reveal.recipientId) : null, t)}
+          </span>
+        </div>
+      ) : null}
 
       <details
         className="my-2.5 overflow-hidden rounded-sm border border-edge bg-crypt-3"

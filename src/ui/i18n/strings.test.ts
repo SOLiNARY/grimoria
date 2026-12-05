@@ -260,6 +260,7 @@ test("engine notes and the new console copy are translated in ru, en and az", ()
     first: "F",
     second: "S",
     reason: "R",
+    demon: "D",
   };
   for (const lang of ["en", "ru", "az"]) {
     setUiLang(lang);

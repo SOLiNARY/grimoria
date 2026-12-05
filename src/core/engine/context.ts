@@ -27,9 +27,53 @@ import {
 
 import { idSuffix } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
+import type { RevealStepKind } from "../model/reveal.ts";
 
 export function nightAt(state: GameState): DeadAt {
   return { phase: "night", number: Math.max(1, state.night.number || 1) };
+}
+
+export function stepKey(
+  state: GameState,
+  sequenceIndex: number,
+  roleId: string | null,
+  actorId: string | null,
+): string {
+  return ["n" + nightAt(state).number, sequenceIndex, roleId || "system", actorId || "all"].join(
+    "-",
+  );
+}
+
+/** Adds a rule-driven private reveal step that shows the player a handoff. */
+export function insertRevealStep(
+  state: GameState,
+  kind: RevealStepKind,
+  player: Player,
+  order: number,
+): NightStep {
+  const step: NightStep = {
+    key: stepKey(state, order, kind, player.id),
+    kind: "system",
+    system: kind,
+    roleId: null,
+    actorId: player.id,
+    actorName: player.name,
+    actorAlive: player.alive,
+    actorIds: [],
+    order,
+    targetMode: "none",
+    infoKind: "none",
+    targetIds: [],
+    given: null,
+    result: null,
+    note: null,
+    pending: null,
+    done: false,
+    skipped: false,
+    completedAt: null,
+  };
+  insertStepInto(state.night.queue, step);
+  return step;
 }
 
 export function executionThreshold(livingCount: number): number {

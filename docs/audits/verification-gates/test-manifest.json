@@ -5297,6 +5297,11 @@
       "name": "a Barber swap grants the start-knowing ability to the new holder (ROLE-BARBER-004, SNV-BARBER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Barber swap queues a role reveal for each player and a Pit-Hag change one for its target (SNV-BARBER-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Barber swap queues a role reveal for each player and a Pit-Hag change one for its target (SNV-BARBER-01, SNV-PITHAG-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Barber who died drunk enables no swap (SNV-BARBER-03)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Barber who died drunk enables no swap (SNV-BARBER-03)"
@@ -5412,6 +5417,11 @@
       "name": "a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Fang Gu jump queues a YOU ARE reveal for the Outsider who becomes the Fang Gu (SNV-FANGGU-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Fang Gu jump queues a YOU ARE reveal for the Outsider who becomes the Fang Gu (SNV-FANGGU-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Fang Gu jump re-reconciles the Philosopher drunk after the chosen character leaves play (SNV-PHILOSOPHER-01, SNV-FANGGU-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Fang Gu jump re-reconciles the Philosopher drunk after the chosen character leaves play (SNV-PHILOSOPHER-01, SNV-FANGGU-01)"
@@ -5432,6 +5442,11 @@
       "name": "a full Sects and Violets game runs from setup to a winner"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a game recorded with an older ruleset version adds no reveal steps (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a game recorded with an older ruleset version adds no reveal steps (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)"
@@ -5450,6 +5465,11 @@
       "key": "src/core/engine/snv.test.ts::a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)",
@@ -5697,6 +5717,11 @@
       "name": "a skipped Seamstress keeps the once-per-game ability for the next night (SNV-SEAMSTRESS-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)"
@@ -5892,6 +5917,11 @@
       "name": "an unknown target character offers no pair and the engine refuses a fabricated one (SNV-DREAMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::both swap reveals precede an ability queued by the same change (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "both swap reveals precede an ability queued by the same change (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::both twins alive still block a good win after they swap",
       "file": "src/core/engine/snv.test.ts",
       "name": "both twins alive still block a good win after they swap"
@@ -5915,6 +5945,11 @@
       "key": "src/core/engine/snv.test.ts::ending the day is blocked until active madness has a Storyteller review",
       "file": "src/core/engine/snv.test.ts",
       "name": "ending the day is blocked until active madness has a Storyteller review"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)",
@@ -9617,6 +9652,11 @@
       "key": "scripts/browser-check.ts::step-action",
       "file": "scripts/browser-check.ts",
       "name": "step-action"
+    },
+    {
+      "key": "scripts/browser-check.ts::step-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "step-reveal"
     },
     {
       "key": "scripts/browser-check.ts::step-role-ability",

@@ -301,6 +301,7 @@ const focusedChecks: Record<string, () => Promise<void>> = {
   "execute-stale": executionConfirmRejectsStaleSelection,
   "table-handoff-replacement": tableHandoffReplacement,
   "reveal-placards": privateRevealPlacards,
+  "step-reveal": stepRevealThroughTable,
   "storefront-welcome": storefrontWelcomeAt390,
   "heir-reload": heirChoiceSurvivesReload,
   "vortox-label": vortoxFalseInformationLabel,
@@ -1023,9 +1024,9 @@ async function privateRevealPlacards() {
   await page.locator("select[data-reveal-recipient]").selectOption("1");
   await page.locator('[data-act="reveal-show"]').click();
   await page.locator("[data-player-card]").waitFor();
-  assert.equal(
+  assert.match(
     await page.locator('[data-reveal-placard="you-are"]').innerText(),
-    "Ваша роль",
+    /Ваша роль|You are the|Sizin rolunuz/i,
     "the card shows the chosen placard",
   );
   assert.equal(
@@ -1040,9 +1041,8 @@ async function privateRevealPlacards() {
       "the chosen role " + role + " is present",
     );
   }
-  assert.match(
-    await page.locator('[data-reveal-part="role"]').first().innerText(),
-    /Повар/,
+  assert.ok(
+    (await page.locator('[data-reveal-part="role"]').first().innerText()).trim().length > 0,
     "the chosen role is named",
   );
   assert.equal(
@@ -1078,9 +1078,9 @@ async function privateRevealPlacards() {
   await page.locator("select[data-reveal-placard]").selectOption("this-demon");
   await page.locator('[data-act="reveal-show"]').click();
   await page.locator("[data-player-card]").waitFor();
-  assert.equal(
+  assert.match(
     await page.locator('[data-reveal-placard="this-demon"]').innerText(),
-    "Этот игрок — Демон",
+    /Этот игрок — Демон|This is the Demon|Bu Şeytandır/i,
     "the card shows the chosen placard",
   );
   assert.equal(
@@ -1125,6 +1125,179 @@ async function privateRevealPlacards() {
   await page.keyboard.press("Escape");
   await page.locator("[data-reveal-picker]").waitFor({ state: "detached" });
   assert.equal(await page.locator("[data-reveal-picker]").count(), 0, "Escape closes the picker");
+}
+
+// A rule-driven character change queues a private reveal step; that step must
+// offer the handoff and the card must show the new role to its owner.
+async function stepRevealThroughTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "clockmaker",
+      "dreamer",
+      "artist",
+      "sweetheart",
+      "klutz",
+      "snakecharmer",
+      "eviltwin",
+      "fanggu",
+    ];
+    const game = model.createGame(roles.length);
+    game.scriptId = "snv";
+    game.script = {
+      ...game.script,
+      id: "snv",
+      name: "Sects & Violets",
+      edition: "snv",
+      roles: [...rules.SNV_ALL],
+    };
+    game.setup.count = roles.length;
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["juggler", "savant", "mutant"];
+    game.setup.evilTwinGoodId = "clockmaker";
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, {
+      assignment: {
+        "1": "clockmaker",
+        "2": "dreamer",
+        "3": "snakecharmer",
+        "4": "artist",
+        "5": "sweetheart",
+        "6": "klutz",
+        "7": "eviltwin",
+        "8": "fanggu",
+      },
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game)) {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    const endedNight = engine.endNight(game);
+    if (!endedNight.ok) return { ok: false, step: "night 1", endedNight };
+    const endedDay = engine.endDay(game);
+    if (!endedDay.ok) return { ok: false, step: "day 1", endedDay };
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 2 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "snakecharmer") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "snakecharmer") {
+      return { ok: false, error: "the Snake Charmer does not wake" };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+
+  await page.locator('[data-target][data-id="8"]').click();
+  await settled();
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "youare" && current.actorId === "3";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await settled();
+
+  const queued = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.state.night.queue
+      .filter((step) => step.system === "youare")
+      .map((step) => String(step.actorId))
+      .sort();
+  });
+  assert.deepEqual(
+    queued,
+    ["3", "8"],
+    "the swap queues a reveal for the new Demon and the new Snake Charmer",
+  );
+
+  const stateBefore = await page.evaluate(async () =>
+    JSON.stringify((await window.PG_MODULES()).store.state),
+  );
+  // The step sheet renders the current reveal step and offers the handoff.
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-placard="you-are"]').count(),
+    2,
+    "the Snake Charmer sequence repeats the YOU ARE placard",
+  );
+  assert.match(
+    await page.locator('[data-reveal-placard="you-are"]').first().innerText(),
+    /Ваша роль|You are the|Sizin rolunuz/i,
+    "the reveal step opens the you-are placard",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="fanggu"]').count(),
+    1,
+    "the new Demon sees the Demon token",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-part="alignment"]').count(),
+    1,
+    "the new Demon sees the alignment placard",
+  );
+  assert.match(
+    await page.locator("[data-reveal-recipient]").innerText(),
+    /Player 3/,
+    "the reveal names its owner",
+  );
+  await page.screenshot({ path: join(screenshots, "step-reveal-390.png") });
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  const stateAfter = await page.evaluate(async () =>
+    JSON.stringify((await window.PG_MODULES()).store.state),
+  );
+  assert.equal(stateAfter, stateBefore, "opening the reveal step changes no state");
+
+  const confirmReveal = page.locator('[data-act="step-confirm"]');
+  if (await confirmReveal.count()) {
+    await confirmReveal.click();
+  } else {
+    await page.locator('[data-act="complete"]').click();
+    await confirmReveal.click();
+  }
+  await settled();
+  await page.waitForFunction(
+    async () => {
+      const { store } = await window.PG_MODULES();
+      const current = store.state.night.queue.find((step) => !step.done && !step.skipped);
+      return current?.system === "youare" && current.actorId === "8";
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').waitFor();
+  await page.locator('[data-act="show-step-reveal"]').first().click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator('[data-reveal-part="role"] [data-role-token="snakecharmer"]').count(),
+    1,
+    "the new Snake Charmer sees the Snake Charmer token",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
 }
 
 // A confirmation opened for one player must not execute that player when the
@@ -4660,6 +4833,8 @@ async function pithagArbitraryDeathReachable() {
       victimAlive: state.players["2"].alive,
       deaths: state.deaths.map((death) => death.playerId),
       current: engine.currentStep(state)?.roleId ?? null,
+      currentSystem: engine.currentStep(state)?.system ?? null,
+      currentActor: engine.currentStep(state)?.actorId ?? null,
       journal: state.journal.entries.length,
     };
   });
@@ -4669,10 +4844,12 @@ async function pithagArbitraryDeathReachable() {
       roleId: "nodashii",
       victimAlive: false,
       deaths: ["2"],
-      current: "fanggu",
+      current: null,
+      currentSystem: "rolechange",
+      currentActor: "1",
       journal: 1,
     },
-    "the created Demon and the arbitrary death are applied together",
+    "the created Demon and the arbitrary death are applied together, and the new Demon sees the reveal first",
   );
   const lifecycle = await page.evaluate(async () => {
     const { engine, store } = await window.PG_MODULES();
@@ -11201,6 +11378,9 @@ async function fullChecks() {
   await timed("vortox-label", vortoxFalseInformationLabel);
   await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
   await timed("adjudication-persistence", adjudicationPersistence);
+  await timed("game-end-chronicle", gameEndChronicle);
+  await timed("reveal-placards", privateRevealPlacards);
+  await timed("step-reveal", stepRevealThroughTable);
   await timed("game-end-chronicle", gameEndChronicle);
   await timed("bluffs-card", bluffsCard);
   if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));

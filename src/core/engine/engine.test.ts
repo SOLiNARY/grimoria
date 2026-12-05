@@ -19,6 +19,7 @@ import {
 } from "../model/rules.ts";
 import { presetBag } from "../model/presets.ts";
 import { badMoonRisingScript, sectsAndVioletsScript } from "../model/scripts.ts";
+import { stepReveal } from "../model/reveal.ts";
 import {
   createGame,
   importGame,
@@ -94,6 +95,7 @@ import {
 import { moduleInfoForStep } from "./information.ts";
 import type { InformationContext, InformationDecision } from "../roles/ability.ts";
 import type { RoleModule } from "../roles/types.ts";
+import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import type { DeadAt, GameState, NightStep, Nomination, RoleId } from "../model/types.ts";
 
@@ -7460,9 +7462,17 @@ test("the new Demon is woken the night after a daytime Scarlet Woman succession 
 
   // Scarlet Woman r3117, How to Run: "That night, wake the new Imp, show them
   // the YOU ARE info token, then show them the Imp token."
-  assert.equal(endDay(state).ok, true);
+  assert.equal(endDay(state, { ...systemPorts, rulesetVersion: RULESET_VERSION }).ok, true);
   const change = state.night.queue.find((step) => step.system === "demonchange");
   assert.ok(change, "the new Imp is woken after a daytime succession");
+  assert.deepEqual(
+    stepReveal(state, change)?.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId: "imp" },
+    ],
+    "Scarlet Woman r3117: YOU ARE, then the Imp token",
+  );
   assert.equal(completeStep(state, change.key, {}).ok, true);
   assert.equal(state.night.queue.find((step) => step.key === change.key)!.done, true);
 });

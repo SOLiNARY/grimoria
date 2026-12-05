@@ -156,6 +156,7 @@ export default {
   "reveal.recipient": "Kimə göstər",
   "reveal.alignment": "Tərəf",
   "reveal.show": "Kartı göstər",
+  "reveal.showYouAre": "«Siz — …» kartını göstər",
   "reveal.empty": "Ən azı bir hissə seçin.",
   "reveal.placard.this-demon": "Bu Şeytandır",
   "reveal.placard.your-minions": "Bunlar sizin Qulluqçularınızdır",
@@ -668,6 +669,8 @@ export default {
   "system.minioninfo": "Minionların tanışlığı",
   "system.demoninfo": "Demonun tanışlığı",
   "system.demonchange": "Demon dəyişdi",
+  "system.youare": "Siz — …",
+  "system.rolechange": "Yeni personaj",
   infoPairResult: "Bu oyunçulardan biri {role} rolundadır: {pair}.",
   numberResult: "Say: {value}.",
   answerResult: "Cavab: {value}.",
@@ -1213,9 +1216,9 @@ export default {
   "note.skipped": "Keçildi: {reason}",
   "note.skippedNone": "Keçildi",
   "note.demonChanged":
-    "Demon dəyişdi. Yeni Demonu oyadın və Şeytan nişanını göstərin. Yeni Demon bu gecə yenidən hərəkət etmir.",
+    "Demon dəyişdi. Yeni Demonu oyadın və {demon} nişanını göstərin. Yeni Demon bu gecə yenidən hərəkət etmir.",
   "note.demonChangedDay":
-    "Demon dəyişdi. Yeni Demonu oyadın, «SƏN DEMONSAN» nişanını, sonra İmp nişanını göstərin. Yeni Demon bu gecə hərəkət edir.",
+    "Demon dəyişdi. Yeni Demonu oyadın, «SƏN DEMONSAN» nişanını, sonra {demon} nişanını göstərin. Yeni Demon bu gecə hərəkət edir.",
   "note.roleChangedDemon": "Rol addımdan əvvəl dəyişdi: indi Demon.",
 
   "ui.blockRole": "Qabiliyyətin adlandırdığı rolu seçin.",

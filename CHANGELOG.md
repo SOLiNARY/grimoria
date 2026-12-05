@@ -19,6 +19,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
+- Queue a private character-change card when a rule changes a player's character or alignment — a Snake Charmer swap, a Barber swap, a Pit-Hag creation, a Fang Gu jump or a Demon change — so the player sees their new role and, for a change of Demon or alignment, the side they now serve (#594, #595).
 - Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
 - Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
 - Declare the four outsider-count setup modifiers on their character records and derive composition from the declarations instead of named ids (#570).

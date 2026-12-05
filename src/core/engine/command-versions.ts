@@ -80,7 +80,13 @@ export const DEMON_ATTACK_SOURCE_RULESET_VERSION = "tb-bmr-snv-2026-11-23";
  * add them and break equality.
  */
 export const STEP_CHOICE_LOG_RULESET_VERSION = "tb-bmr-snv-2026-11-24";
-export const RULESET_VERSION = STEP_CHOICE_LOG_RULESET_VERSION;
+/**
+ * The first version that queues a private reveal step for every rule-driven
+ * character or alignment change (issues #594, #595). Older journals added no
+ * such step, so replay must not insert one and break equality.
+ */
+export const REVEAL_STEPS_RULESET_VERSION = "tb-bmr-snv-2026-12-05";
+export const RULESET_VERSION = REVEAL_STEPS_RULESET_VERSION;
 export const SUPPORTED_RULESET_VERSIONS = new Set([
   LEGACY_RULESET_VERSION,
   ANY_ROLE_ZERO_RULESET_VERSION,
@@ -99,6 +105,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   EVIL_TWIN_SHOWN_RULESET_VERSION,
   DEMON_ATTACK_SOURCE_RULESET_VERSION,
   STEP_CHOICE_LOG_RULESET_VERSION,
+  REVEAL_STEPS_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */
@@ -121,7 +128,8 @@ export function requiresInfoPair(version: string | undefined): boolean {
     version === FIRST_NIGHT_TINKER_RULESET_VERSION ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -139,7 +147,8 @@ export function recordsAttackSource(version: string | undefined): boolean {
     version === FIRST_NIGHT_TINKER_RULESET_VERSION ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -152,7 +161,8 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
   return (
     version == null ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -161,7 +171,11 @@ export function recordsDemonAttackSource(version: string | undefined): boolean {
  * and the Courtier's character to the log. Older journals stay as recorded.
  */
 export function recordsStepChoice(version: string | undefined): boolean {
-  return version == null || version === STEP_CHOICE_LOG_RULESET_VERSION;
+  return (
+    version == null ||
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
+  );
 }
 
 /**
@@ -233,7 +247,8 @@ export function rejectsMandatorySkip(version: string | undefined): boolean {
     version === FIRST_NIGHT_TINKER_RULESET_VERSION ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -250,7 +265,8 @@ export function restrictsSeatOrder(version: string | undefined): boolean {
     version === FIRST_NIGHT_TINKER_RULESET_VERSION ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -266,7 +282,8 @@ export function buildsFirstNightTinker(version: string | undefined): boolean {
     version === FIRST_NIGHT_TINKER_RULESET_VERSION ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -282,7 +299,8 @@ export function validatesOneOfTwoAnswer(version: string | undefined): boolean {
     version === FIRST_NIGHT_TINKER_RULESET_VERSION ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
 }
 
@@ -297,6 +315,12 @@ export function recordsEvilTwinShown(version: string | undefined): boolean {
     version == null ||
     version === EVIL_TWIN_SHOWN_RULESET_VERSION ||
     version === DEMON_ATTACK_SOURCE_RULESET_VERSION ||
-    version === STEP_CHOICE_LOG_RULESET_VERSION
+    version === STEP_CHOICE_LOG_RULESET_VERSION ||
+    version === REVEAL_STEPS_RULESET_VERSION
   );
+}
+
+/** Whether a command recorded under this version queues the change reveals. */
+export function queuesChangeReveals(version: string | undefined): boolean {
+  return version === REVEAL_STEPS_RULESET_VERSION;
 }

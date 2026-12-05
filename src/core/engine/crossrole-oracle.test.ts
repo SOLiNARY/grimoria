@@ -1086,7 +1086,12 @@ test("a Snake Charmer swap keeps the new Snake Charmer poisoned across dawn, and
   assert.equal(demonStep.actorId, "6");
   assert.equal(
     state.night.queue.filter(
-      (candidate) => candidate.actorId === "7" && !candidate.done && !candidate.skipped,
+      (candidate) =>
+        candidate.actorId === "7" &&
+        !candidate.done &&
+        !candidate.skipped &&
+        candidate.system !== "youare" &&
+        candidate.system !== "rolechange",
     ).length,
     0,
     "the new Snake Charmer does not wake again this night",
