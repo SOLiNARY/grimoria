@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
+- Read every character's tips on the role sheet: a tips control on each row opens the main advice first, then the rest, the wiki's nested bullets and the bluff section, translated into Russian (#654).
 - Open a role's rule from the table without losing the current selection (#640).
 - Open the demon's three bluff tokens as a private card from the table menu, in either phase and after the first night (#591).
 - Show the Exorcist's block to the blocked Demon, the Cerenovus madness to its target, the in-play Outsider tokens to the Godfather, the Twin pair to each twin and the Lunatic's pick to the real Demon, each as the existing private reveal card opened from the step that caused it (#596, #597, #598, #599).

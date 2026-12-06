@@ -9827,6 +9827,21 @@
       "name": "the all-roles sheet lists every Traveller once"
     },
     {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 72 supported characters",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the advice covers all 72 supported characters"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the lead tip is not repeated among the other tips"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Russian tips mirror every role, tip and nested bullet of the English set",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Russian tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
       "key": "src/ui/screens/structure.test.ts::no screen module imports the engine or the legacy tree",
       "file": "src/ui/screens/structure.test.ts",
       "name": "no screen module imports the engine or the legacy tree"

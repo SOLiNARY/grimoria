@@ -286,6 +286,12 @@ export default {
   roleSheetCount: "ролей",
   roleSheetHint:
     "Выберите сценарий; странники показываются отдельно. Способности — в текущем переводе.",
+  sheetTips: "Советы",
+  sheetTipsTitle: "Советы: {role}",
+  sheetTipsMore: "Показать все ({count})",
+  sheetTipsLess: "Свернуть",
+  sheetTipsBluff: "Блеф ({count})",
+  sheetTipsSource: "Из вики. Это советы игрокам, а не правила движка.",
   sheetScenario: "Сценарий",
   sheetScenarioTb: "Trouble Brewing",
   sheetScenarioBmr: "Bad Moon Rising",

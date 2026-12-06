@@ -14,6 +14,8 @@ export interface RoleCardProps {
   orientation?: "stack" | "row";
   reminders?: string[];
   footer?: ReactNode;
+  /** A control the row layout shows under the ability, such as the tips button. */
+  action?: ReactNode;
   className?: string;
 }
 
@@ -24,6 +26,7 @@ export function RoleCard({
   orientation = "stack",
   reminders = [],
   footer,
+  action,
   className,
 }: RoleCardProps) {
   const compact = mode === "compact";
@@ -41,9 +44,12 @@ export function RoleCard({
           <span className="text-[10px] uppercase tracking-[.08em] text-brass">
             {role.teamLabel}
           </span>
-          <h3 className="m-0 font-role text-base leading-tight text-player-role-text">
-            {role.name}
-          </h3>
+          <div className="flex items-start justify-between gap-2">
+            <h3 className="m-0 font-role text-base leading-tight text-player-role-text">
+              {role.name}
+            </h3>
+            {action}
+          </div>
           <p className="mt-1 text-[14px] leading-relaxed text-text">{role.ability}</p>
         </div>
       </article>

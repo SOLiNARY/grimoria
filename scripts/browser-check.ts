@@ -11321,6 +11321,74 @@ async function legacyRoutesAndSheet() {
     "the native sheet never writes the saved game",
   );
 
+  // Every role row opens its own advice. The dialog leads with the main tip,
+  // previews the rest, keeps the nested wiki bullets and closes on Escape.
+  await sheetRoute("/sheet/en");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForFunction(
+    () =>
+      document.querySelectorAll(".sheet-role").length >= 22 &&
+      document.querySelector('[data-role-tips="chef"]') !== null,
+  );
+  assert.equal(
+    await page.locator('[data-role-tips="chef"]').innerText(),
+    "TIPS",
+    "the control is labelled in the current locale",
+  );
+  await page.locator('[data-role-tips="chef"]').click();
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  const chefTips = await page.evaluate(() => {
+    const dialog = document.querySelector<HTMLElement>('[data-tips-dialog="chef"]');
+    if (!dialog) return null;
+    return {
+      main: dialog.firstElementChild?.textContent ?? "",
+      preview: dialog.querySelectorAll(":scope > div > ul > li").length,
+      bluff: dialog.querySelector("h3")?.textContent ?? "",
+      more: Array.from(dialog.querySelectorAll("button")).map((b) => b.textContent),
+      source: dialog.lastElementChild?.textContent ?? "",
+    };
+  });
+  assert.ok(chefTips && chefTips.main.length > 20, "the dialog leads with the main tip");
+  assert.equal(chefTips.preview, 3, "three tips show before the control expands them");
+  assert.match(chefTips.bluff, /Bluffing/, "the bluff section is named");
+  assert.match(chefTips.more.join(" "), /Show all/, "the expand control names the remainder");
+  assert.match(chefTips.source, /wiki/i, "the dialog marks the text as wiki advice");
+  await page.locator('[data-tips-dialog="chef"] button:has-text("Show all")').first().click();
+  assert.equal(
+    await page.locator('[data-tips-dialog="chef"] > div > ul > li').count(),
+    8,
+    "expanding shows every remaining Chef tip",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
+
+  await page.locator('[data-scenario="snv"]').click();
+  await page.waitForSelector('[data-role-id="philosopher"]');
+  await page.locator('[data-role-tips="philosopher"]').scrollIntoViewIfNeeded();
+  await page.locator('[data-role-tips="philosopher"]').click();
+  await page.waitForSelector('[data-tips-dialog="philosopher"]');
+  assert.ok(
+    (await page.locator('[data-tips-dialog="philosopher"] li li').count()) > 5,
+    "the nested wiki bullets survive into the dialog",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="philosopher"]', { state: "detached" });
+
+  await sheetRoute("/sheet/ru");
+  await page.waitForSelector(".sheet-page");
+  await page.locator('[data-scenario="tb"]').click();
+  await page.waitForSelector('[data-role-id="chef"]');
+  await page.locator('[data-role-tips="chef"]').click();
+  await page.waitForSelector('[data-tips-dialog="chef"]');
+  assert.match(
+    (await page.locator('[data-tips-dialog="chef"] p').first().textContent()) ?? "",
+    /[А-Яа-я]/,
+    "the Russian sheet shows the Russian advice",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector('[data-tips-dialog="chef"]', { state: "detached" });
+
   await sheetRoute("/sheet/en");
   await page.waitForSelector(".sheet-page");
   await route("/table");
