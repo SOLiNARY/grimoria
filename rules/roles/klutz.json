@@ -11,6 +11,14 @@
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)"
         },
         {
@@ -19,7 +27,31 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
         }
       ]
     },

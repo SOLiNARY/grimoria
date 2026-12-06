@@ -58,6 +58,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         }
       ]
     }

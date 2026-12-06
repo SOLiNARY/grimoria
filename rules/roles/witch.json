@@ -20,6 +20,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Witch loses a placed curse only when exactly three players live (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
         }
       ]
     }

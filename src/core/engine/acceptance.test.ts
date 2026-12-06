@@ -216,12 +216,21 @@ function playNight(state: GameState, host: Host, rng: () => number) {
         targetIds: string[];
         deathIds?: string[];
         drunkId?: string;
+        roleId?: string;
         given?: InfoResult;
       } = { key: step.key, targetIds };
+      // Cerenovus r3329: the step needs a player and a good character.
+      if (step.roleId === "cerenovus" && step.roleChoices && step.roleChoices.length) {
+        payload.roleId = step.roleChoices[0];
+      }
       // The Sailor and the Innkeeper must name one of their choices as drunk.
       if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targetIds.length) {
         payload.drunkId = targetIds[0];
       }
+      // A step that declares characters takes the first offered one. The
+      // Gambler's guess is mandatory; the Courtier's is optional and stays
+      // empty only when no character is offered.
+      if (step.roleChoices?.length) payload.roleId = step.roleChoices[0];
       // A killing step records the chosen deaths the same way the console does.
       if (step.canKill && targetIds.length) payload.deathIds = targetIds.slice();
       const given = givenFrom(info, rng);

@@ -14,6 +14,10 @@
           "name": "the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -32,6 +36,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
         }
       ]
     },

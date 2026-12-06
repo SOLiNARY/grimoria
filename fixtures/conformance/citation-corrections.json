@@ -11,6 +11,54 @@
         "name": "the Artist command rejects an empty question, an invalid answer and a player without the character (SNV-ARTIST-01)"
       },
       "reason": "The test was renamed and now also asserts an invalid answer; it is the same assertion site."
+    },
+    {
+      "id": "SNV-CERENOVUS-01",
+      "from": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+      },
+      "to": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+      },
+      "reason": "An incomplete choice no longer closes the step, so the old test was replaced by the command contract it now asserts (#630)."
+    },
+    {
+      "id": "SNV-KLUTZ-01",
+      "from": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+      },
+      "to": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
+      },
+      "reason": "The choice now happens after the death announcement, so the same claim is asserted on the day path (#630)."
+    },
+    {
+      "id": "SNV-PITHAG-01",
+      "from": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+      },
+      "to": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+      },
+      "reason": "A created Demon now takes an optional wake, so the old suppression test asserts the new optional step and the same death attribution (#630)."
+    },
+    {
+      "id": "SNV-PITHAG-01",
+      "from": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+      },
+      "to": {
+        "file": "src/core/engine/snv.test.ts",
+        "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+      },
+      "reason": "The created Demon may now be woken; the host still marks the night's deaths on the Pit-Hag step (#630)."
     }
   ]
 }

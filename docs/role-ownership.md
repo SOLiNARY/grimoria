@@ -37,7 +37,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `barber` | snv | capability:night-step, capability:death-step | sv.ts×5 | SNV-BARBER-01 (verified, r3341)<br>SNV-BARBER-02 (verified, r3341)<br>SNV-BARBER-03 (verified, r3341)<br>SNV-BARBER-04 (verified, r3341) | capability + engine reference |
 | `baron` | tb | — | — | TB-BARON-01 (verified, r3268) | declarative (shared mechanic) |
 | `butler` | tb | capability:night-step | effects.ts×2, day.ts×1 | TB-BUTLER-01 (verified, r3262) | capability + engine reference |
-| `cerenovus` | snv | capability:night-step | day.ts×1, sv.ts×3 | SNV-CERENOVUS-01 (host-choice, r3329) | capability + engine reference |
+| `cerenovus` | snv | capability:night-step | effects.ts×2, day.ts×1, sv.ts×3, ability.ts×2 | SNV-CERENOVUS-01 (host-choice, r3329) | capability + engine reference |
 | `chambermaid` | bmr | capability:night-step, capability:information | night.ts×1, bmr.ts×1 | BMR-CHAMBERMAID-01 (verified, r3310)<br>BMR-CHAMBERMAID-02 (verified, r3310)<br>BMR-CHAMBERMAID-03 (verified, r3310)<br>BMR-CHAMBERMAID-04 (host-choice, r3310)<br>BMR-CHAMBERMAID-05 (verified, r3310) | capability + engine reference |
 | `chef` | tb | capability:night-step, capability:information | information.ts×1 | TB-CHEF-01 (verified, r3193)<br>TB-CHEF-02 (host-choice, r3193) | capability + engine reference |
 | `clockmaker` | snv | capability:night-step, capability:information | sv.ts×2 | SNV-CLOCKMAKER-01 (verified, r3369)<br>SNV-CLOCKMAKER-02 (verified, r3369)<br>SNV-CLOCKMAKER-03 (verified, r3369) | capability + engine reference |
@@ -46,24 +46,24 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `dreamer` | snv | capability:night-step, capability:information | night.ts×1, sv.ts×2, host-choice.ts×1 | SNV-DREAMER-01 (host-choice, r3368) | capability + engine reference |
 | `drunk` | tb | — | model/state.ts×2, effects.ts×2, night.ts×1, day.ts×2, setup.ts×2, information.ts×1, bmr.ts×2, sv.ts×5 | TB-DRUNK-01 (verified, r3271) | engine branch |
 | `empath` | tb | capability:night-step, capability:information | — | TB-EMPATH-01 (verified, r3197)<br>TB-EMPATH-02 (host-choice, r3197)<br>TB-EMPATH-03 (host-choice, r3197) | capability |
-| `eviltwin` | snv | capability:night-step, capability:information | model/state.ts×1, death.ts×2, setup.ts×3, sv.ts×4, corrections.ts×1 | SNV-EVILTWIN-01 (verified, r3323)<br>SNV-EVILTWIN-02 (verified, r3323)<br>SNV-EVILTWIN-03 (host-choice, r3323)<br>SNV-EVILTWIN-04 (verified, r3323)<br>SNV-EVILTWIN-05 (host-choice, r3323) | capability + engine reference |
-| `exorcist` | bmr | capability:night-step | bmr.ts×2 | BMR-EXORCIST-01 (verified, r3309)<br>BMR-EXORCIST-02 (verified, r3309) | capability + engine reference |
+| `eviltwin` | snv | capability:night-step, capability:information | model/state.ts×1, death.ts×2, setup.ts×3, sv.ts×7, corrections.ts×1 | SNV-EVILTWIN-01 (verified, r3323)<br>SNV-EVILTWIN-02 (verified, r3323)<br>SNV-EVILTWIN-03 (host-choice, r3323)<br>SNV-EVILTWIN-04 (verified, r3323)<br>SNV-EVILTWIN-05 (host-choice, r3323) | capability + engine reference |
+| `exorcist` | bmr | capability:night-step | bmr.ts×3 | BMR-EXORCIST-01 (verified, r3309)<br>BMR-EXORCIST-02 (verified, r3309) | capability + engine reference |
 | `fanggu` | snv | capability:night-step | sv.ts×5 | SNV-FANGGU-01 (verified, r3320)<br>SNV-FANGGU-02 (verified, r3320)<br>SNV-FANGGU-03 (verified, r3320)<br>SNV-FANGGU-04 (verified, r3320)<br>SNV-FANGGU-05 (verified, r3320) | capability + engine reference |
 | `flowergirl` | snv | capability:night-step, capability:information | sv.ts×3, host-choice.ts×1 | SNV-FLOWERGIRL-01 (verified, r3362)<br>SNV-FLOWERGIRL-02 (verified, r3362) | capability + engine reference |
 | `fool` | bmr | — | effects.ts×1, death.ts×1, bmr.ts×1 | BMR-FOOL-01 (verified, r3288) | engine branch |
 | `fortuneteller` | tb | capability:night-step, capability:information | setup.ts×3, information.ts×1 | TB-FORTUNETELLER-01 (verified, r3200) | capability + engine reference |
 | `gambler` | bmr | capability:night-step | bmr.ts×1 | BMR-GAMBLER-01 (verified, r3304)<br>BMR-GAMBLER-02 (verified, r3304) | capability + engine reference |
-| `godfather` | bmr | capability:night-step | bmr.ts×2 | BMR-GODFATHER-01 (verified, r3279)<br>BMR-GODFATHER-02 (verified, r3279)<br>BMR-GODFATHER-03 (verified, r3279) | capability + engine reference |
+| `godfather` | bmr | capability:night-step | bmr.ts×5 | BMR-GODFATHER-01 (verified, r3279)<br>BMR-GODFATHER-02 (verified, r3279)<br>BMR-GODFATHER-03 (verified, r3279) | capability + engine reference |
 | `goon` | bmr | — | effects.ts×1, bmr.ts×6, sv.ts×1 | BMR-GOON-01 (verified, r3286) | engine branch |
 | `gossip` | bmr | capability:night-step | day.ts×1 | BMR-GOSSIP-01 (verified, r3302) | capability + engine reference |
 | `grandmother` | bmr | capability:night-step | night.ts×1, bmr.ts×11 | BMR-GRANDMOTHER-01 (verified, r3313)<br>BMR-GRANDMOTHER-02 (verified, r3313) | capability + engine reference |
 | `imp` | tb | capability:night-step, capability:death-trigger | death.ts×2, night.ts×1, becoming.ts×1 | TB-IMP-01 (verified, r3242) | capability + engine reference |
 | `innkeeper` | bmr | capability:night-step | effects.ts×2, night.ts×1 | BMR-INNKEEPER-01 (verified, r3305) | capability + engine reference |
 | `investigator` | tb | capability:night-step, capability:information | setup.ts×2 | TB-INVESTIGATOR-01 (verified, r3194) | capability + engine reference |
-| `juggler` | snv | capability:night-step | day.ts×3, sv.ts×2 | SNV-JUGGLER-01 (verified, r3347)<br>SNV-JUGGLER-02 (verified, r3347) | capability + engine reference |
+| `juggler` | snv | capability:night-step | day.ts×4, sv.ts×2 | SNV-JUGGLER-01 (verified, r3347)<br>SNV-JUGGLER-02 (verified, r3347) | capability + engine reference |
 | `klutz` | snv | capability:death-step | sv.ts×6 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
-| `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×7, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
+| `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×11, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
 | `mastermind` | bmr | — | death.ts×2, night.ts×1, day.ts×4 | BMR-MASTERMIND-01 (verified, r3253) | engine branch |
 | `mathematician` | snv | capability:night-step, capability:information | night.ts×3, sv.ts×6 | SNV-MATHEMATICIAN-01 (verified, r3365)<br>SNV-MATHEMATICIAN-02 (host-choice, r3365)<br>SNV-MATHEMATICIAN-03 (host-choice, r3365)<br>SNV-MATHEMATICIAN-04 (verified, r3365) | capability + engine reference |
 | `mayor` | tb | — | effects.ts×1, death.ts×1, night.ts×1 | TB-MAYOR-01 (verified, r3261) | engine branch |
@@ -93,16 +93,16 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `snakecharmer` | snv | capability:night-step, capability:transformation | sv.ts×4 | SNV-SNAKECHARMER-01 (verified, r3367) | capability + engine reference |
 | `soldier` | tb | — | effects.ts×3 | TB-SOLDIER-01 (verified, r3260) | engine branch |
 | `spy` | tb | capability:night-step, capability:information, capability:adjudication | day.ts×2, setup.ts×2, information-facts.ts×4 | TB-SPY-01 (verified, r3269) | capability + engine reference |
-| `sweetheart` | snv | capability:night-step, capability:death-step | sv.ts×4 | SNV-SWEETHEART-01 (verified, r3338)<br>SNV-SWEETHEART-02 (verified, r3338) | capability + engine reference |
+| `sweetheart` | snv | capability:night-step, capability:death-step | night.ts×2, sv.ts×4 | SNV-SWEETHEART-01 (verified, r3338)<br>SNV-SWEETHEART-02 (verified, r3338) | capability + engine reference |
 | `tealady` | bmr | — | effects.ts×2 | BMR-TEALADY-01 (verified, r3293) | engine branch |
 | `tinker` | bmr | capability:night-step | day.ts×2, bmr.ts×4 | BMR-TINKER-01 (host-choice, r3282) | capability + engine reference |
 | `towncrier` | snv | capability:night-step, capability:information | sv.ts×1, host-choice.ts×1 | SNV-TOWNCRIER-01 (verified, r3360) | capability + engine reference |
 | `undertaker` | tb | capability:night-step, capability:information | — | TB-UNDERTAKER-01 (verified, r3202) | capability |
-| `vigormortis` | snv | capability:night-step | sv.ts×2 | SNV-VIGORMORTIS-01 (verified, r3318)<br>SNV-VIGORMORTIS-02 (verified, r3318)<br>SNV-VIGORMORTIS-03 (verified, r3318)<br>SNV-VIGORMORTIS-04 (verified, r3318)<br>SNV-VIGORMORTIS-05 (verified, r3318) | capability + engine reference |
+| `vigormortis` | snv | capability:night-step | sv.ts×3 | SNV-VIGORMORTIS-01 (verified, r3318)<br>SNV-VIGORMORTIS-02 (verified, r3318)<br>SNV-VIGORMORTIS-03 (verified, r3318)<br>SNV-VIGORMORTIS-04 (verified, r3318)<br>SNV-VIGORMORTIS-05 (verified, r3318) | capability + engine reference |
 | `virgin` | tb | — | day.ts×5 | TB-VIRGIN-01 (verified, r3211) | engine branch |
 | `vortox` | snv | capability:night-step | death.ts×2, sv.ts×2 | SNV-VORTOX-01 (verified, r3316)<br>SNV-VORTOX-02 (host-choice, r3316)<br>SNV-VORTOX-03 (verified, r3316) | capability + engine reference |
 | `washerwoman` | tb | capability:night-step, capability:information | setup.ts×3 | TB-WASHERWOMAN-01 (verified, r2630) | capability + engine reference |
-| `witch` | snv | capability:night-step | effects.ts×1, day.ts×2, sv.ts×3 | SNV-WITCH-01 (verified, r3332) | capability + engine reference |
+| `witch` | snv | capability:night-step | effects.ts×2, day.ts×2, sv.ts×3 | SNV-WITCH-01 (verified, r3332) | capability + engine reference |
 | `zombuul` | bmr | capability:night-step | effects.ts×2, death.ts×1, bmr.ts×2 | BMR-ZOMBUUL-01 (verified, r3263)<br>BMR-ZOMBUUL-02 (verified, r3263) | capability + engine reference |
 
 ## Coordinator ownership

@@ -15,7 +15,7 @@ import {
   settle,
   assert,
 } from "../scenario-kit.ts";
-import type { NightPlan, SeedOptions } from "../scenario-kit.ts";
+import type { SeedOptions } from "../scenario-kit.ts";
 import type { Shot } from "../scenario-kit.ts";
 import type { Page } from "../playwright.ts";
 
@@ -92,45 +92,6 @@ function player(shot: Shot, id: number | string) {
   const found = shot.players.find((candidate) => candidate.id === String(id));
   assert.ok(found, `player ${id} missing from the table`);
   return found;
-}
-
-/**
- * The shared loop needs a next step or the end-night control after every step,
- * and the over card has neither. The Klutz's lost game ends inside the night, so
- * this night is played with its own loop that stops when the win lands.
- */
-async function playNightUntilOver(page: Page, plan: NightPlan) {
-  for (let guard = 0; guard < 80; guard += 1) {
-    const step = await currentStep(page);
-    if (!step) {
-      const end = page.locator('[data-act="end-night"]');
-      if (await end.count()) await end.click();
-      await settle(page);
-      return;
-    }
-    const spec = (step.roleId && plan[step.roleId]) || plan[step.key] || { skip: true };
-    if (spec.skip) {
-      await advanceStep(page);
-      continue;
-    }
-    const targets = Array.isArray(spec.targets)
-      ? spec.targets
-      : typeof spec.targets === "number"
-        ? [spec.targets]
-        : [];
-    for (const id of targets) {
-      await page.locator(`[data-target][data-id="${id}"]:not(:disabled)`).click();
-    }
-    await page.locator('[data-act="complete"]').click();
-    await page.waitForSelector('[data-act="step-confirm"]');
-    for (const selector of spec.click || []) {
-      const control = page.locator(selector).first();
-      if (await control.count()) await control.click();
-    }
-    await page.locator('[data-act="step-confirm"]').click();
-    await settle(page);
-  }
-  throw new Error("night did not finish");
 }
 
 /** Skips every wake that precedes the step under test. */
@@ -283,17 +244,31 @@ await runScenario("sv-15-roles", async ({ page }) => {
   rules.push("demon execution");
 
   // --------------------------------------------------------------- game 2 --
-  // Klutz: the public choice of an evil player loses the game immediately, in
-  // the middle of the night.
+  // Klutz: the Demon kills the Klutz in the night, but the choice waits for the
+  // dawn announcement; the public choice of an evil player then loses the game
+  // immediately.
   await seedGame(page, deal({ 10: "klutz", 11: "barber" }));
   await playNight(page, {}, { skipUnplanned: true });
   await playDay(page, {});
-  await playNightUntilOver(page, {
-    nodashii: { targets: ["10"] },
-    klutz: { targets: ["12"] },
-  });
+  await playNight(
+    page,
+    { nodashii: { targets: ["10"] }, klutz: { skip: true } },
+    { skipUnplanned: true },
+  );
   shot = await snapshot(page);
+  assert.equal(shot.phase, "day", "Klutz rule: the night ends before the death is announced");
   assert.equal(player(shot, "10").alive, false, "Klutz rule: the Demon killed the Klutz");
+  const choice = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.dispatch({
+      id: "scenario-klutz-" + crypto.randomUUID(),
+      type: "recordKlutzChoice",
+      payload: { targetId: "12" },
+    });
+  });
+  assert.equal(choice.status, "allowed", JSON.stringify(choice));
+  await settle(page);
+  shot = await snapshot(page);
   assert.equal(
     player(shot, "12").roleId,
     "witch",

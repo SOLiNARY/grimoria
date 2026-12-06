@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "note": "Draft journals captured from the original builds. A compatible entry replays to the same state in the full build. An incompatible entry shares a ruleset number with a different behavior; the import is refused with the .11 explanation and the source file is not rewritten. Nothing here is a released save.",
+  "saves": [
+    {
+      "id": "token-reveals-12-06",
+      "path": "src/core/engine/fixtures/draft-token-reveals-12-06-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-06",
+      "capturedFrom": "e5156bfa9f (PR #626)",
+      "status": "compatible",
+      "reason": "The #626 build records the token reveal; the full build keeps the .12-06 behavior for this journal."
+    },
+    {
+      "id": "sv-contracts-11",
+      "path": "src/core/engine/fixtures/draft-sv-contracts-11-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-06.11",
+      "capturedFrom": "4bc545c05b (PR #647 head)",
+      "status": "compatible",
+      "reason": "The .11 identity means the #630 command contracts; this journal replays under it unchanged."
+    },
+    {
+      "id": "merged-629-11",
+      "path": "src/core/engine/fixtures/draft-merged-629-11-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-06.11",
+      "capturedFrom": "1c3ca1d10e (local #629 merge)",
+      "status": "incompatible",
+      "reason": "This .11 journal was recorded with the #629 rules on. The same number .11 now means the #630 contracts only, so the recorded death order no longer replays. The import is refused with the explicit .11 message, and the file is not rewritten or migrated."
+    }
+  ]
+}

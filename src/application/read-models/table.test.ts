@@ -6,6 +6,7 @@ import {
   applyCommand,
   autoSecrets,
   butlerMaster,
+  canonicalState,
   currentStep,
   dealGame,
   demonChangePending,
@@ -20,6 +21,7 @@ import {
 } from "../../core/engine/index.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../core/engine/command-versions.ts";
 import { createGame, livingPlayers } from "../../core/model/state.ts";
+import { badMoonRisingScript } from "../../core/model/scripts.ts";
 import type { CommandInput } from "../../core/commands/contracts.ts";
 import type { Command, Effect, GameState, NightStep } from "../../core/model/types.ts";
 import { previewOnState } from "../dispatch/preview.ts";
@@ -29,6 +31,7 @@ import {
   mayorRedirectNeeded,
   madnessReviewProjection,
   nominatorChoices,
+  professorSeatDisabled,
   progressProjection,
   resurrectChoices,
   savantProjection,
@@ -376,6 +379,89 @@ test("a protected Sects & Violets target keeps the death clearable", () => {
   assert.equal(derived.minDeaths, 0, "protection makes an empty night legal");
 });
 
+test("a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "shabaloth";
+  state.players["1"]!.shownRoleId = "shabaloth";
+  const step: NightStep = {
+    ...svDemonStep("1"),
+    key: "n2-9-shabaloth-1",
+    roleId: "shabaloth",
+    sv: false,
+    bmr: true,
+    canKill: true,
+    targetMode: "two",
+    minTargets: 2,
+    maxTargets: 2,
+  };
+  const prefill = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(prefill.defaultDeaths, ["2", "3"], "both chosen living targets prefill");
+  assert.equal(prefill.minDeaths, 0, "a cleared or protected draft stays legal");
+  assert.equal(prefill.deathChoices, null, "the other outcome controls stay available");
+
+  state.effects.push({
+    id: "projection-protected-3",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "3",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const protectedTarget = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(protectedTarget.defaultDeaths, ["2"], "a protected target prefills nothing");
+
+  state.effects.push({
+    id: "projection-poison-1",
+    kind: "poison",
+    sourceId: "2",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const impaired = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(impaired.defaultDeaths, [], "an impaired actor prefills nothing");
+});
+
+test("a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stops protecting (BMR-SHABALOTH-01, BMR-TEALADY-01)", () => {
+  const state = svDemonState();
+  state.script = badMoonRisingScript();
+  state.players["1"]!.roleId = "shabaloth";
+  state.players["1"]!.shownRoleId = "shabaloth";
+  state.players["2"]!.roleId = "chambermaid";
+  state.players["2"]!.team = "good";
+  state.players["3"]!.roleId = "tealady";
+  state.players["3"]!.team = "good";
+  state.players["4"]!.roleId = "sailor";
+  state.players["4"]!.team = "good";
+  const step: NightStep = {
+    ...svDemonStep("1"),
+    key: "n2-9-shabaloth-1",
+    roleId: "shabaloth",
+    sv: false,
+    bmr: true,
+    canKill: true,
+    targetMode: "two",
+    minTargets: 2,
+    maxTargets: 2,
+  };
+  const before = canonicalState(state);
+  const teaFirst = stepProjection(state, step, { targetIds: ["3", "2"] });
+  assert.deepEqual(
+    teaFirst.defaultDeaths,
+    ["3", "2"],
+    "the Tea Lady dies first, so her neighbour loses the protection",
+  );
+  const neighbourFirst = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(
+    neighbourFirst.defaultDeaths,
+    ["3"],
+    "the neighbour chosen first is protected while the Tea Lady still lives",
+  );
+  assert.deepEqual(canonicalState(state), before, "a preview never changes the real state");
+});
+
 test("a seat projection reports its impairment, protection and butler master", () => {
   const game = scene();
   const baseline = seatProjection(game, "1");
@@ -461,6 +547,17 @@ test("a seat projection exposes a scheduled death, a registered death and an eff
   assert.equal(seatProjection(game, "4").registeredDead, true);
 });
 
+test("the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul", () => {
+  const game = scene();
+  game.players["4"]!.registeredDead = true;
+  game.players["6"]!.alive = false;
+  assert.deepEqual(
+    ["1", "4", "6"].map((id) => professorSeatDisabled(game.players[id]!)),
+    [true, false, false],
+    "only a registered-alive player is illegal; a registered-dead or dead one is legal",
+  );
+});
+
 test("the setup and secrets projections report a broken bag", () => {
   const game = scene();
   assert.deepEqual(setupProjection(game).errors, setupErrors(game));
@@ -476,6 +573,8 @@ test("the day projection exposes pending and reviewed madness to the Storyteller
   const game = scene();
   game.phase = "day";
   game.day.number = 1;
+  // The token's source must still hold the character (Glossary r3403).
+  game.players["4"]!.roleId = "cerenovus";
   game.effects.push({
     id: "cerenovus-review",
     kind: "madness",
@@ -505,6 +604,7 @@ test("a madness told on the current night waits for the next day in the projecti
   const game = scene();
   game.phase = "night";
   game.night.number = 1;
+  game.players["4"]!.roleId = "cerenovus";
   game.effects.push({
     id: "cerenovus-fresh",
     kind: "madness",

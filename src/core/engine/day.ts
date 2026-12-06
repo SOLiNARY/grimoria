@@ -39,7 +39,11 @@ import type { Juggler } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
 import { appendConditionalSteps, buildNightQueue } from "./night.ts";
-import { repeatsDemonWake } from "./command-versions.ts";
+import {
+  enforcesSvCommandContracts,
+  rejectsRegisteredDeadChoice,
+  repeatsDemonWake,
+} from "./command-versions.ts";
 import {
   MADNESS_PENALTIES,
   activeMadness,
@@ -118,7 +122,7 @@ export function nominate(
 
   // The Witch's curse kills the nominator when they nominate, but does not
   // cancel the nomination: it still proceeds to a vote.
-  const curse = activeWitchCurse(state, nominator);
+  const curse = activeWitchCurse(state, nominator, ports.rulesetVersion);
   const witchDeath = (deathCause: string) => {
     if (!curse) return null;
     curse.active = false;
@@ -262,7 +266,7 @@ export function nominate(
 
 // States r1039: a Witch curse is suspended while the Witch is impaired and
 // resumes on recovery. Vigormortis r3318 may preserve a dead Witch's ability.
-function activeWitchCurse(state: GameState, nominator: Player) {
+function activeWitchCurse(state: GameState, nominator: Player, version?: string) {
   if (livingPlayers(state).length <= 3) return null;
   return (
     state.effects.find(
@@ -270,7 +274,7 @@ function activeWitchCurse(state: GameState, nominator: Player) {
         candidate.kind === "witch" &&
         candidate.targetId === nominator.id &&
         candidate.day === state.day.number &&
-        effectActive(state, candidate, dayAt(state)),
+        effectActive(state, candidate, dayAt(state), null, version),
     ) || null
   );
 }
@@ -706,7 +710,10 @@ export function moonchildChoice(
   );
   if (!moonchild) return { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
   const target = playerById(state, targetId);
-  if (!target || !target.alive)
+  const targetAlive = rejectsRegisteredDeadChoice(ports.rulesetVersion)
+    ? registersAlive(target)
+    : Boolean(target && target.alive);
+  if (!target || !targetAlive)
     return { ok: false, errorCode: "error.31", error: "Цель должна быть живой." };
   moonchild.used = moonchild.used || {};
   moonchild.used.moonchildTarget = target.id;
@@ -749,13 +756,27 @@ function jugglerRecordFor(state: GameState, holderId: string): Juggler | null {
   return Object.keys(state.jugglers || {}).length ? null : legacy;
 }
 
-function jugglerDayGuard(state: GameState, actorId?: string | null) {
+// Juggler r3347: "On your 1st day, publicly guess". The printed Juggler has
+// been in play since setup, so their first day is day one. A holder who gained
+// or borrowed the character later is not bounded here: the per-holder ledger
+// recorded at the end of their first day already refuses every later guess.
+function jugglerFirstDay(holder: Player): number | null {
+  const borrowed = holder.used ? holder.used.philosopherAbility : null;
+  if (holder.changedFrom != null || borrowed === "juggler") return null;
+  return 1;
+}
+
+function jugglerDayGuard(state: GameState, actorId?: string | null, version?: string) {
   const guard = lifecycleGuard(state, "jugglerGuess");
   if (guard) return guard;
   const holder = jugglerHolder(state, actorId);
   if (!holder) return { ok: false, errorCode: "error.29", error: "Жонглёра нет в игре." };
   const current = jugglerRecordFor(state, holder.id);
   if (current && typeof current.day === "number" && current.day !== state.day.number) {
+    return { ok: false, errorCode: "error.7", error: "Жонглёр угадывает в свой первый день." };
+  }
+  const first = jugglerFirstDay(holder);
+  if (enforcesSvCommandContracts(version) && first !== null && state.day.number > first) {
     return { ok: false, errorCode: "error.7", error: "Жонглёр угадывает в свой первый день." };
   }
   return { ok: true as const, holderId: holder.id };
@@ -769,7 +790,7 @@ export function reportJugglerGuesses(
   ports: CommandExecutionContext = systemPorts,
   actorId?: string | null,
 ) {
-  const guard = jugglerDayGuard(state, actorId);
+  const guard = jugglerDayGuard(state, actorId, ports.rulesetVersion);
   if (guard.ok === false) return guard;
   if (!Array.isArray(guesses)) {
     return { ok: false, errorCode: "error.39", error: "Передайте список догадок Жонглёра." };
@@ -820,7 +841,7 @@ export function jugglerGuess(
   ports: CommandExecutionContext = systemPorts,
   actorId?: string | null,
 ) {
-  const guard = jugglerDayGuard(state, actorId);
+  const guard = jugglerDayGuard(state, actorId, ports.rulesetVersion);
   if (guard.ok === false) return guard;
   const target = playerById(state, playerId);
   if (!target) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
@@ -969,7 +990,15 @@ export function savantVisit(
   const lookup = dayAbilityHolder(state, playerId, "savant", "savantVisit");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
-  if (state.savant && state.savant.day === state.day.number && state.savant.playerId === player.id)
+  const latest = state.savant;
+  const latestToday =
+    latest != null && latest.day === state.day.number && latest.playerId === player.id;
+  const earlierToday =
+    enforcesSvCommandContracts(ports.rulesetVersion) &&
+    (state.savantVisits || []).some(
+      (visit) => visit.day === state.day.number && visit.playerId === player.id,
+    );
+  if (latestToday || earlierToday)
     return {
       ok: false,
       errorCode: "error.69",
@@ -1237,10 +1266,10 @@ export function applyMadnessPenalty(
   if (guard) return guard;
   const at = currentAt(state);
   const effect = effectId
-    ? madnessEffects(state, at).find(
+    ? madnessEffects(state, at, ports.rulesetVersion).find(
         (candidate) => candidate.id === effectId && candidate.targetId === playerId,
       )
-    : activeMadness(state, playerId, at);
+    : activeMadness(state, playerId, at, ports.rulesetVersion);
   if (!effect)
     return { ok: false, errorCode: "error.62", error: "У игрока нет активного безумия." };
   // A token told on this night covers the next day and night, not this one.
@@ -1309,7 +1338,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   const guard = lifecycleGuard(state, "endDay");
   if (guard) return guard;
 
-  const madnessDue = madnessReviewsDue(state);
+  const madnessDue = madnessReviewsDue(state, ports.rulesetVersion);
   if (madnessDue.length) {
     return {
       ok: false,

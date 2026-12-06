@@ -93,7 +93,13 @@ export {
 } from "./day.ts";
 export { setupErrors, secretsErrors, autoSecrets, dealGame, claimSeat } from "./setup.ts";
 export { manualCorrection, bagSummary } from "./corrections.ts";
-export { bmrInfoForStep, recordBmrOutcome, resurrectPlayer } from "./bmr.ts";
+export {
+  bmrInfoForStep,
+  bmrKillableTargets,
+  professorTargetLegal,
+  recordBmrOutcome,
+  resurrectPlayer,
+} from "./bmr.ts";
 export {
   abnormalCount,
   recordAbnormal,

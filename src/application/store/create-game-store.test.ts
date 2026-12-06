@@ -25,6 +25,8 @@ import {
   OPEN_TINKER_STEP_RULESET_VERSION,
   REPEATED_DEMON_WAKE_RULESET_VERSION,
   RULESET_VERSION,
+  SV_COMMAND_CONTRACTS_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
@@ -218,6 +220,66 @@ test("a rejected, Storyteller-choice or preview command cannot mutate or persist
   assert.equal(game.getSnapshot(), before, "no outcome may publish a snapshot");
   assert.equal(published, 0);
   assert.equal(storage.writes, writes, "no outcome may write the save");
+});
+
+test("a compatible draft save imports and an ambiguous .11 save is refused without a write", () => {
+  const tokenText = readFileSync(
+    new URL(
+      "../../../src/core/engine/fixtures/draft-token-reveals-12-06-game.json",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const svText = readFileSync(
+    new URL("../../../src/core/engine/fixtures/draft-sv-contracts-11-game.json", import.meta.url),
+    "utf8",
+  );
+  const incompatibleText = readFileSync(
+    new URL("../../../src/core/engine/fixtures/draft-merged-629-11-game.json", import.meta.url),
+    "utf8",
+  );
+  const { game, storage } = store();
+  const before = game.getSnapshot();
+  const raw = storage.readRaw();
+  const writes = storage.writes;
+
+  const incompatible = game.importGame(incompatibleText);
+  assert.equal(incompatible.ok, false, "the ambiguous .11 journal is refused");
+  assert.match(incompatible.error ?? "", /tb-bmr-snv-2026-12-06\.11/);
+  assert.equal(game.getSnapshot(), before, "the live game is not replaced");
+  assert.equal(storage.readRaw(), raw, "the saved game is not rewritten");
+  assert.equal(storage.writes, writes, "a refusal performs no write");
+  assert.equal(
+    readFileSync(
+      new URL("../../../src/core/engine/fixtures/draft-merged-629-11-game.json", import.meta.url),
+      "utf8",
+    ),
+    incompatibleText,
+    "the source file is unchanged",
+  );
+
+  const token = game.importGame(tokenText);
+  assert.equal(token.ok, true, token.ok ? "" : token.error);
+  const tokenState = importSavedGame(tokenText);
+  assert.equal(tokenState.ok, true, "the #626 save is a valid state");
+  if (tokenState.ok) {
+    assert.equal(
+      tokenState.state.journal?.entries.at(-1)?.rulesetVersion,
+      TOKEN_REVEALS_RULESET_VERSION,
+      "the #626 draft keeps its own identity",
+    );
+  }
+  const sv = game.importGame(svText);
+  assert.equal(sv.ok, true, sv.ok ? "" : sv.error);
+  const svState = importSavedGame(svText);
+  assert.equal(svState.ok, true, "the #647 save is a valid state");
+  if (svState.ok) {
+    assert.equal(
+      svState.state.journal?.entries.at(-1)?.rulesetVersion,
+      SV_COMMAND_CONTRACTS_RULESET_VERSION,
+      "the #647 draft keeps its own identity",
+    );
+  }
 });
 
 test("a repeated id with another payload or a foreign ruleset version is rejected unsaved", () => {

@@ -44,7 +44,7 @@ import { currentAt } from "./context.ts";
 import { defaultRuntime, hashString } from "./runtime.ts";
 import type { Runtime } from "./runtime.ts";
 
-import { completeStep, endNight, skipStep, startNight } from "./night.ts";
+import { completeStep, endNight, skipStep, startNight, svDemonOutcomeMissing } from "./night.ts";
 import {
   applyMadnessPenalty,
   artistQuestion,
@@ -71,9 +71,9 @@ import {
 import { autoSecrets, claimSeat, dealGame } from "./setup.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { manualCorrection } from "./corrections.ts";
-import { recordBmrOutcome, resurrectPlayer } from "./bmr.ts";
+import { recordBmrOutcome, resurrectPlayer, unrecordedBmrDeath } from "./bmr.ts";
 import { resolveSuspendedPukkaDeaths } from "./pukka.ts";
-import { recordAbnormal, recordKlutzChoice, recordSvOutcome } from "./sv.ts";
+import { DEMON_ROLES, recordAbnormal, recordKlutzChoice, recordSvOutcome } from "./sv.ts";
 import { chooseDemonHeir, setWinner } from "./death.ts";
 import { commandVersion, recordJournalEntry } from "./command-journal.ts";
 import {
@@ -101,7 +101,11 @@ import {
 } from "./setup-commands.ts";
 
 export { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
-import { SUPPORTED_RULESET_VERSIONS } from "./command-versions.ts";
+import {
+  SUPPORTED_RULESET_VERSIONS,
+  enforcesSvCommandContracts,
+  requiresBmrKillingOutcome,
+} from "./command-versions.ts";
 export const COMMAND_STATUS = {
   ALLOWED: "allowed",
   REJECTED: "rejected",
@@ -217,9 +221,29 @@ function completeNightStep(
   if (payload.given != null) options.given = payload.given;
   const result = completeStep(state, payload.key, options, ports);
   if (!result || result.ok === false) return result;
+  if (step.bmr) {
+    const deathIds = payload.deathIds || [];
+    if (requiresBmrKillingOutcome(ports.rulesetVersion)) {
+      const missing = unrecordedBmrDeath(state, step, deathIds);
+      if (missing) {
+        return {
+          ok: false,
+          errorCode: "error.51",
+          error: "Способность убивает выбранную цель: отметьте смерть.",
+        };
+      }
+    }
+  }
   if (step.bmr || step.sv) {
     const deathIds = payload.deathIds || [];
-    if (deathIds.length || payload.resurrectId) {
+    // A Sects & Violets Demon step reaches its own validator even with no
+    // death marked: the contract lives there, and an empty outcome for a
+    // working Demon is exactly what it must refuse.
+    const checksEmptyDemon =
+      Boolean(step.sv) &&
+      enforcesSvCommandContracts(ports.rulesetVersion) &&
+      DEMON_ROLES.has(step.roleId || "");
+    if (deathIds.length || payload.resurrectId || checksEmptyDemon) {
       const outcome = step.sv
         ? recordSvOutcome(
             state,
@@ -272,13 +296,19 @@ interface CommandSpec<K extends keyof CommandPayloads> {
 const COMMANDS = {
   startNight: { apply: (state, _payload, ports) => startNight(state, ports) },
   completeStep: {
-    apply: (state, payload, ports) =>
-      completeStep(
+    apply: (state, payload, ports) => {
+      const result = completeStep(
         state,
         payload.key,
         payload.options as Parameters<typeof completeStep>[2],
         ports,
-      ),
+      );
+      const step = state.night.queue.find((candidate) => candidate.key === payload.key);
+      if (step && svDemonOutcomeMissing(state, ports.rulesetVersion) === step.roleId) {
+        return { ok: false, errorCode: "error.51", error: "Демон убивает выбранную цель." };
+      }
+      return result;
+    },
   },
   completeNightStep: { apply: (state, payload, ports) => completeNightStep(state, payload, ports) },
   endNight: { apply: (state, _payload, ports) => endNight(state, ports) },

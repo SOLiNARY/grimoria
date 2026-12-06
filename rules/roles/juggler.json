@@ -20,6 +20,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler command has limits (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
         }
       ]
     },

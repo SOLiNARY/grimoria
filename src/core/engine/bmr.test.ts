@@ -42,6 +42,7 @@ import {
   setupErrors,
   skipStep,
   startNight,
+  pruneDeadSteps,
 } from "./index.ts";
 import {
   applyCommand,
@@ -53,7 +54,12 @@ import {
 } from "./index.ts";
 import { badMoonRisingScript } from "../model/scripts.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  ANY_STEP_RESURRECTS_RULESET_VERSION,
+  MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+} from "./command-versions.ts";
 import type {
   AllowedResult,
   DomainEvent,
@@ -63,6 +69,7 @@ import type {
   RoleId,
 } from "../model/types.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
+import { stepReveal } from "../model/reveal.ts";
 
 // A fixture skips a step as the recorded ruleset did, so its journal, notes and
 // log ids stay the ones the expectations name.
@@ -176,10 +183,18 @@ function finishNight(state: GameState): void {
     }
     const drunkId =
       (step.roleId === "sailor" || step.roleId === "innkeeper") && ids.length ? ids[0] : undefined;
+    // The Gambler must name a character. Guessing the target's real character
+    // keeps the fixture's advance of the night harmless, as it was before the
+    // guess became mandatory (BMR-GAMBLER-01).
+    const roleId =
+      step.roleId === "gambler"
+        ? state.players[ids[0]!]?.roleId || (step.roleChoices || [])[0]
+        : undefined;
     const result: Record<string, unknown> = completeStep(state, step.key, {
       targetIds: ids,
       given,
       ...(drunkId ? { drunkId } : {}),
+      ...(roleId ? { roleId } : {}),
     });
     if (!result.ok) {
       assert.equal(result.needsChoice, true, JSON.stringify(result));
@@ -1702,6 +1717,100 @@ test("the Moonchild picks a living player after dying", () => {
   assert.equal(state.players["4"].used.moonchildTarget, "1");
 });
 
+test("the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)", () => {
+  const setup = () => {
+    const state = make(
+      {
+        1: "chambermaid",
+        2: "courtier",
+        3: "sailor",
+        4: "moonchild",
+        5: "devilsadvocate",
+        6: "zombuul",
+        7: "fool",
+      },
+      { count: 9 },
+    );
+    state.players["4"].alive = false;
+    state.phase = "day";
+    state.day = {
+      number: 1,
+      morning: [],
+      nominations: [],
+      activeNominationId: null,
+      execution: null,
+      ended: false,
+      open: true,
+    };
+    return state;
+  };
+
+  const state = setup();
+  const current = {
+    ...systemPorts,
+    rulesetVersion: MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  };
+  state.players["6"].alive = true;
+  state.players["6"].registeredDead = true;
+  const rejected = moonchildChoice(state, "6", current);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.errorCode, "error.31");
+  assert.equal(
+    state.players["4"].used && state.players["4"].used.moonchildTarget,
+    undefined,
+    "a rejected choice records nothing",
+  );
+
+  state.players["3"].alive = false;
+  assert.equal(
+    moonchildChoice(state, "3", current).ok,
+    false,
+    "a physically dead target still rejects",
+  );
+
+  assert.equal(moonchildChoice(state, "1", current).ok, true);
+  assert.equal(state.players["4"].used.moonchildTarget, "1");
+  assert.equal(state.players["4"].used.moonchildTargetEvil, false);
+
+  const evil = setup();
+  assert.equal(moonchildChoice(evil, "5", current).ok, true);
+  assert.equal(evil.players["4"].used.moonchildTargetEvil, true);
+});
+
+test("a Moonchild choice recorded before the registered-dead rule keeps the Zombuul (BMR-MOONCHILD-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "moonchild",
+      5: "devilsadvocate",
+      6: "zombuul",
+      7: "fool",
+    },
+    { count: 9 },
+  );
+  state.players["4"].alive = false;
+  state.phase = "day";
+  state.day = {
+    number: 1,
+    morning: [],
+    nominations: [],
+    activeNominationId: null,
+    execution: null,
+    ended: false,
+    open: true,
+  };
+  state.players["6"].alive = true;
+  state.players["6"].registeredDead = true;
+  const recorded = moonchildChoice(state, "6", {
+    ...systemPorts,
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(recorded.ok, true);
+  assert.equal(state.players["4"].used.moonchildTarget, "6");
+});
+
 test("the Exorcist stops the chosen Demon's wake", () => {
   const state = make(
     {
@@ -2188,6 +2297,92 @@ test("the Tea Lady does not protect when a living neighbour is evil", () => {
   const death = kill(state, "5", "ability", at);
   assert.ok(death, "an evil neighbour cancels the Tea Lady's protection");
   assert.equal(state.players["5"].alive, false);
+});
+
+test("a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "zombuul", 2: "tealady", 3: "chambermaid", 4: "courtier", 5: "assassin" },
+    { count: 5 },
+  );
+  // The Zombuul registers dead, and the other two seats really are dead, so
+  // seat 3 is the Tea Lady's only registered-alive neighbour.
+  state.players["1"].registeredDead = true;
+  state.players["4"].alive = false;
+  state.players["5"].alive = false;
+  const at = { phase: "night" as const, number: 1 };
+  const death = kill(state, "3", "ability", at);
+  assert.ok(death, "a single good neighbour is not a pair");
+  assert.equal(state.players["3"].alive, false);
+});
+
+test("a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "chambermaid", 2: "tealady", 3: "courtier", 4: "assassin", 5: "po" },
+    { count: 5 },
+  );
+  const at = { phase: "night" as const, number: 1 };
+  assert.equal(kill(state, "1", "ability", at), null, "one good neighbour survives");
+  assert.equal(kill(state, "3", "ability", at), null, "the other good neighbour survives");
+  assert.equal(state.players["1"].alive, true);
+  assert.equal(state.players["3"].alive, true);
+});
+
+test("one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "assassin", 2: "tealady", 3: "chambermaid", 4: "courtier", 5: "po" },
+    { count: 5 },
+  );
+  const at = { phase: "night" as const, number: 1 };
+  const death = kill(state, "3", "ability", at);
+  assert.ok(death, "the evil neighbour cancels the pair");
+  assert.equal(state.players["3"].alive, false);
+});
+
+test("a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "chambermaid", 2: "tealady", 3: "courtier", 4: "assassin", 5: "po" },
+    { count: 5 },
+  );
+  state.players["1"].alive = false;
+  state.players["4"].alive = false;
+  state.players["5"].alive = false;
+  const at = { phase: "night" as const, number: 1 };
+  const death = kill(state, "3", "ability", at);
+  assert.ok(death, "the only other living player is not a pair");
+  assert.equal(state.players["3"].alive, false);
+});
+
+test("a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)", () => {
+  const state = make(
+    { 1: "gossip", 2: "tealady", 3: "zombuul", 4: "mastermind", 5: "chambermaid" },
+    { count: 5 },
+  );
+  // Same shape as the old save: the Zombuul registers dead, the other two
+  // seats are dead, so seat 1 is the Tea Lady's only registered-alive
+  // neighbour. From this version a single neighbour is not a pair.
+  state.players["3"].registeredDead = true;
+  state.players["4"].alive = false;
+  state.players["5"].alive = false;
+  startNight(state);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(gossipStatement(state, true).ok, true);
+  assert.equal(endDay(state).ok, true);
+  const gossip = state.night.queue.find((step) => step.roleId === "gossip");
+  assert.ok(gossip, "the true statement queues the Gossip's victim");
+  assert.equal(completeStep(state, gossip.key, { targetIds: ["1"] }).ok, true);
+  const outcome = applyCommand(state, {
+    id: "tealady-live-kill",
+    type: "recordBmrOutcome",
+    payload: { stepKey: gossip.key, options: { deathIds: ["1"] } },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(
+    state.players["1"].alive,
+    false,
+    "one good neighbour is not a pair at the current ruleset",
+  );
 });
 
 test("a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)", () => {
@@ -3077,6 +3272,101 @@ test("the Shabaloth kills two players and can regurgitate a target from last nig
   assert.equal(state.players["2"].alive, true, "the previous choice is regurgitated");
 });
 
+// The two attack tests below pin the printed "in the order chosen" sentence:
+// the host points at the players one at a time, and the marked deaths resolve
+// in that order even when the outcome marks them in a different order. A Tea
+// Lady chosen first dies before her neighbour, so she no longer protects it.
+function chosenOrderNight(roleId: RoleId): { state: GameState; key: string } {
+  const state = make(
+    {
+      1: roleId,
+      2: "chambermaid",
+      3: "tealady",
+      4: "courtier",
+      5: "gossip",
+      6: "devilsadvocate",
+      7: "fool",
+    },
+    { count: 8 },
+  );
+  if (roleId === "po") state.players["1"].used = { poNoOne: true };
+  state.night.number = 2;
+  assert.equal(startNight(state).ok, true);
+  const step = state.night.queue.find((candidate) => candidate.roleId === roleId);
+  assert.ok(step, "the attack step exists on the second night");
+  return { state, key: step.key };
+}
+
+test("the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)", () => {
+  const first = chosenOrderNight("shabaloth");
+  const firstResult = applyCommand(first.state, {
+    id: "shabaloth-order-3-4",
+    type: "completeNightStep",
+    payload: { key: first.key, targetIds: ["3", "4"], deathIds: ["4", "3"] },
+  });
+  assert.equal(firstResult.status, "allowed", JSON.stringify(firstResult));
+  assert.equal(first.state.players["3"].alive, false, "the Tea Lady chosen first dies");
+  assert.equal(
+    first.state.players["4"].alive,
+    false,
+    "her neighbour dies after the protection ends with her death",
+  );
+
+  const reverse = chosenOrderNight("shabaloth");
+  const reverseResult = applyCommand(reverse.state, {
+    id: "shabaloth-order-4-3",
+    type: "completeNightStep",
+    payload: { key: reverse.key, targetIds: ["4", "3"], deathIds: ["3", "4"] },
+  });
+  assert.equal(reverseResult.status, "allowed", JSON.stringify(reverseResult));
+  assert.equal(reverse.state.players["3"].alive, false, "the Tea Lady chosen second still dies");
+  assert.equal(
+    reverse.state.players["4"].alive,
+    true,
+    "her neighbour was chosen first and is protected while she lives",
+  );
+});
+
+test("the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)", () => {
+  const first = chosenOrderNight("po");
+  const firstResult = applyCommand(first.state, {
+    id: "po-order-3-4-5",
+    type: "completeNightStep",
+    payload: { key: first.key, targetIds: ["3", "4", "5"], deathIds: ["5", "4", "3"] },
+  });
+  assert.equal(firstResult.status, "allowed", JSON.stringify(firstResult));
+  assert.equal(first.state.players["3"].alive, false, "the Tea Lady chosen first dies");
+  assert.equal(first.state.players["4"].alive, false, "her neighbour dies after her death");
+  assert.equal(first.state.players["5"].alive, false, "the third chosen player dies");
+
+  const reverse = chosenOrderNight("po");
+  const reverseResult = applyCommand(reverse.state, {
+    id: "po-order-4-5-3",
+    type: "completeNightStep",
+    payload: { key: reverse.key, targetIds: ["4", "5", "3"], deathIds: ["3", "5", "4"] },
+  });
+  assert.equal(reverseResult.status, "allowed", JSON.stringify(reverseResult));
+  assert.equal(reverse.state.players["4"].alive, true, "the protected neighbour is chosen first");
+  assert.equal(reverse.state.players["5"].alive, false, "the second chosen player dies");
+  assert.equal(reverse.state.players["3"].alive, false, "the Tea Lady chosen last dies");
+});
+
+test("a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)", () => {
+  const { state, key } = chosenOrderNight("shabaloth");
+  const result = applyCommand(state, {
+    id: "shabaloth-order-now",
+    type: "completeNightStep",
+    payload: { key, targetIds: ["3", "4"], deathIds: ["4", "3"] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.deepEqual(
+    state.deaths.map((death) => death.playerId),
+    ["3", "4"],
+    "the chosen order, not the marked order, decides when each death lands",
+  );
+});
+
 test("the Shabaloth cannot regurgitate after a skipped night", () => {
   const state = make(
     {
@@ -3459,6 +3749,61 @@ test("the Professor resurrects only a dead Townsfolk (BMR-PROFESSOR-02)", () => 
   assert.equal(state.players["2"].alive, false, "an Outsider is not resurrected");
 });
 
+test("the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)", () => {
+  const state = make(
+    {
+      1: "professor",
+      2: "chambermaid",
+      3: "courtier",
+      4: "sailor",
+      5: "gossip",
+      6: "zombuul",
+      7: "moonchild",
+    },
+    { count: 8 },
+  );
+  // The real first-death path replaces the death: alive, registered dead, flag set.
+  assert.equal(kill(state, "6", "ability", { phase: "night", number: 1 }), null);
+  assert.equal(state.players["6"].alive, true);
+  assert.equal(state.players["6"].registeredDead, true);
+  assert.equal(state.players["6"].used.zombuul, true);
+  finishNight((startNight(state), state));
+  assert.equal(endNight(state).ok, true);
+  assert.equal(endDay(state).ok, true);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "professor");
+  assert.ok(step);
+  const logBefore = state.log.length;
+  const result = completeStep(state, step.key, { targetIds: ["6"] });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(
+    state.players["1"].used!.professor,
+    true,
+    "a registered-dead target spends the once-per-game ability",
+  );
+  assert.equal(state.players["6"].alive, true, "the registered-dead Zombuul stays alive");
+  assert.equal(state.players["6"].registeredDead, true, "and still registers as dead");
+  assert.equal(state.players["6"].used.zombuul, true, "its first death stays spent");
+  const outcome = recordBmrOutcome(state, step.key, { resurrectId: "6" });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  assert.equal(state.players["6"].alive, true);
+  assert.equal(state.players["6"].registeredDead, true);
+  assert.equal(state.players["6"].used.zombuul, true);
+  assert.equal(
+    state.log.filter((entry) => entry.consequence === "revived").length,
+    0,
+    "nobody is resurrected",
+  );
+  assert.equal(
+    JSON.stringify(result).includes("zombuul"),
+    false,
+    "the command result names no role",
+  );
+  for (const entry of state.log.slice(logBefore)) {
+    const text = [entry.title, entry.detail ?? "", entry.noteKey ?? ""].join(" ");
+    assert.equal(/zombuul|зомбул/i.test(text), false, "the step log names no role: " + text);
+  }
+});
+
 test("the Professor ability is once per game (BMR-PROFESSOR-03)", () => {
   const state = make(
     {
@@ -3702,6 +4047,40 @@ test("the Storyteller picks any players as the Lunatic's first-night Minions", (
   );
   assert.equal(state.deaths.length, 0);
   assert.equal(step.noteKey, "note.bmr.lunaticFirst", "the first-night note stays");
+});
+
+test("the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)", () => {
+  // Lunatic r3112: "During the first night, wake the Lunatic and act as if they
+  // are the Demon." Pukka r3249: "Unlike other Demons, the Pukka acts during
+  // the first night." So the pretend pick is the Pukka's one-player attack, and
+  // the real Pukka must learn it before it acts.
+  const state = make({ 1: "lunatic", 5: "pukka", 6: "mastermind" }, { count: 8 });
+  assert.equal(state.setup.lunaticShownId, "pukka");
+  startNight(state);
+
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.equal(lunatic.minTargets, 1, "the pretend Pukka picks one player");
+  assert.equal(lunatic.maxTargets, 1);
+  assert.equal(lunatic.targetMode, "one-any");
+  assert.equal(lunatic.noteKey, "note.bmr.lunaticFirst", "the Minion and bluff note stays");
+
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka")!;
+  assert.equal(bmrInfoForStep(state, pukka, {}).kind, "note");
+
+  const pretend = aliveExcept(state, ["1", "5", "6"])[0]!;
+  const done = completeStep(state, lunatic.key, { targetIds: [pretend] });
+  assert.equal(done.ok, true, JSON.stringify(done));
+  assert.equal(
+    state.players["1"].used.lunaticTarget,
+    pretend,
+    "the first-night pretend choice is recorded",
+  );
+  assert.equal(state.deaths.length, 0, "the pretend attack kills nobody");
+
+  const after = bmrInfoForStep(state, pukka, {});
+  assert.equal(after.kind, "note");
+  assert.match(after.text!, /P1/, "the real Pukka learns the Lunatic");
+  assert.match(after.text!, new RegExp(state.players[pretend].name), "and the pretend pick");
 });
 
 test("the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)", () => {
@@ -4529,6 +4908,168 @@ test("a regurgitated start-knowing player wakes to use the ability again (BMR10)
   );
   assert.ok(grandmother, "the Grandmother's start-knowing step is restored");
   assert.equal(grandmother.actorId, "2");
+  const later = state.night.queue.filter(
+    (step) => !step.done && !step.skipped && step.order! > second.order!,
+  );
+  assert.equal(later[0]?.key, grandmother.key, "she wakes as soon as the Shabaloth goes to sleep");
+});
+
+test("a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)", () => {
+  const state = make(
+    {
+      1: "professor",
+      2: "grandmother",
+      3: "chambermaid",
+      4: "sailor",
+      5: "gossip",
+      6: "po",
+    },
+    { count: 8 },
+  );
+  state.players["2"].alive = false;
+  nextNight(state);
+  const professor = skipUntil(state, (step) => step.roleId === "professor");
+  assert.ok(professor, "the Professor wakes on the second night");
+  assert.equal(completeStep(state, professor.key, { targetIds: ["2"] }).ok, true);
+  const outcome = recordBmrOutcome(state, professor.key, { resurrectId: "2" });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  assert.equal(state.players["2"].alive, true);
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother");
+  assert.ok(grandmother, "the Grandmother's start-knowing step is restored");
+  assert.equal(grandmother.actorId, "2");
+  assert.equal(grandmother.infoKind, "character", "it is the start-knowing declaration");
+  assert.equal(grandmother.order, professor.order! + 0.1);
+  const later = state.night.queue.filter(
+    (step) => !step.done && !step.skipped && step.order! > professor.order!,
+  );
+  assert.equal(later[0]?.key, grandmother.key, "ahead of every later open step");
+});
+
+test("a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)", () => {
+  const state = make(
+    {
+      1: "professor",
+      2: "grandmother",
+      3: "chambermaid",
+      4: "sailor",
+      5: "gossip",
+      6: "po",
+    },
+    { count: 8 },
+  );
+  state.players["2"].alive = false;
+  nextNight(state);
+  const professor = state.night.queue.find((step) => step.roleId === "professor")!;
+  const done = applyCommand(state, {
+    id: "now-professor-complete",
+    type: "completeStep",
+    payload: { key: professor.key, options: { targetIds: ["2"] } },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(done.status, "allowed", JSON.stringify(done));
+  const outcome = applyCommand(state, {
+    id: "now-professor-outcome",
+    type: "recordBmrOutcome",
+    payload: { stepKey: professor.key, options: { resurrectId: "2" } },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  const grandmother = state.night.queue.find((step) => step.roleId === "grandmother")!;
+  assert.equal(grandmother.actorId, "2");
+  assert.equal(grandmother.infoKind, "character", "the start-knowing declaration");
+  assert.equal(grandmother.order, professor.order! + 0.1);
+  const later = state.night.queue.filter(
+    (step) => !step.done && !step.skipped && step.order! > professor.order!,
+  );
+  assert.equal(later[0]?.key, grandmother.key, "ahead of every later open step");
+});
+
+test("a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)", () => {
+  const state = make(
+    {
+      1: "shabaloth",
+      2: "godfather",
+      3: "chambermaid",
+      4: "sailor",
+      5: "gossip",
+    },
+    { count: 8 },
+  );
+  nextNight(state);
+  const first = state.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.equal(completeStep(state, first.key, { targetIds: ["2", "4"] }).ok, true);
+  assert.equal(recordBmrOutcome(state, first.key, { deathIds: ["2"] }).ok, true);
+  assert.equal(state.players["2"].alive, false, "no Outsider died that day");
+  nextNight(state);
+  const second = state.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.equal(completeStep(state, second.key, { targetIds: ["3", "4"] }).ok, true);
+  const outcome = recordBmrOutcome(state, second.key, { resurrectId: "2" });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  assert.equal(state.players["2"].alive, true);
+  const godfather = state.night.queue.find((step) => step.roleId === "godfather");
+  assert.ok(godfather, "the Godfather's start-knowing step is restored");
+  assert.equal(godfather.actorId, "2");
+  assert.equal(godfather.order, second.order! + 0.1);
+  assert.equal(godfather.noteKey, "note.bmr.godfatherOutsiders");
+  const info = bmrInfoForStep(state, godfather, {});
+  assert.equal(info.kind, "note");
+  assert.equal(info.textKey, "note.bmr.godfatherOutsiders");
+  const outsiders = state.order
+    .filter((id) => roleTeam(state.players[id].roleId || "") === "outsider")
+    .map((id) => roleLabel(state.players[id].roleId!));
+  assert.ok(outsiders.length > 0);
+  for (const name of outsiders) {
+    assert.ok(String(info.text).includes(name), "the character token " + name + ": " + info.text);
+  }
+});
+
+test("a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)", () => {
+  // Godfather r3279 prints two sentences on one role: "You start knowing which
+  // Outsiders are in play" and "If 1 died today, choose a player tonight: they
+  // die." A Godfather regurgitated on the night an Outsider died today must get
+  // both steps, the list first and the kill after it.
+  const state = make(
+    {
+      1: "shabaloth",
+      2: "godfather",
+      3: "chambermaid",
+      4: "sailor",
+      5: "gossip",
+    },
+    { count: 9 },
+  );
+  nextNight(state); // night 2
+  const first = state.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.equal(completeStep(state, first.key, { targetIds: ["2", "3"] }).ok, true);
+  assert.equal(recordBmrOutcome(state, first.key, { deathIds: ["2"] }).ok, true);
+  assert.equal(state.players["2"].alive, false);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  const outsider = state.order.find(
+    (id) => state.players[id].alive && roleTeam(state.players[id].roleId || "") === "outsider",
+  );
+  assert.ok(outsider, "an Outsider is in play");
+  assert.ok(kill(state, outsider, "execution", { phase: "day", number: state.day.number }));
+  assert.equal(endDay(state).ok, true); // night 3, an Outsider died today
+  const second = state.night.queue.find((candidate) => candidate.roleId === "shabaloth")!;
+  assert.equal(completeStep(state, second.key, { targetIds: ["3", "4"] }).ok, true);
+  const outcome = recordBmrOutcome(state, second.key, { resurrectId: "2" });
+  assert.equal(outcome.ok, true, JSON.stringify(outcome));
+  const godfatherSteps = state.night.queue
+    .filter((step) => step.roleId === "godfather")
+    .sort((a, b) => (a.order || 0) - (b.order || 0));
+  assert.equal(godfatherSteps.length, 2, "the list and the revenge kill");
+  const [list, revenge] = godfatherSteps;
+  assert.equal(bmrInfoForStep(state, list!).textKey, "note.bmr.godfatherOutsiders");
+  assert.equal(list!.noteKey, "note.bmr.godfatherOutsiders");
+  assert.ok(list!.order! < revenge!.order!, "the list comes before the kill");
+  assert.notEqual(list!.key, revenge!.key);
+  assert.equal(revenge!.targetMode, "one-any");
+  assert.equal(revenge!.minTargets, 1);
+  assert.equal(revenge!.maxTargets, 1);
+  assert.equal(revenge!.canKill, true);
+  const chambermaid = state.night.queue.filter((step) => step.roleId === "chambermaid");
+  assert.equal(chambermaid.length, 1, "no other role gains a step");
 });
 
 test("the Shabaloth regurgitates before its new kills, so protection is active (BMR11)", () => {
@@ -4679,6 +5220,54 @@ test("a Demon blocked by the Exorcist is not counted as having woken (BMR-CHAMBE
   const info = bmrInfoForStep(state, chambermaid, { targetIds: [shabaloth.actorId] });
   assert.equal(info.kind, "number");
   assert.equal(info.value, 0, "the blocked Demon did not wake to use its ability");
+});
+
+test("the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)", () => {
+  const state = assassinNightTwo();
+  const assassin = assassinStep(state);
+  assert.ok(assassin?.actorId, "the Assassin wakes on the second night");
+  assert.equal(skipStep(state, assassin.key, "declined").ok, true);
+  const sailor = state.night.queue.find((step) => step.roleId === "sailor");
+  assert.ok(sailor?.actorId, "the Sailor has a mandatory wake");
+  skipFixtureStep(state, sailor);
+  const chambermaid = state.night.queue.find((step) => step.roleId === "chambermaid");
+  assert.ok(chambermaid, "the Chambermaid wakes");
+  const info = bmrInfoForStep(state, chambermaid, {
+    targetIds: [assassin.actorId, sailor.actorId],
+  });
+  assert.equal(info.kind, "number");
+  assert.equal(
+    info.value,
+    1,
+    "the declined Assassin woke; the Sailor's unresolved mandatory wake is not counted",
+  );
+});
+
+test("a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)", () => {
+  const state = assassinNightTwo();
+  const sailor = state.night.queue.find(
+    (step) => step.roleId === "sailor" && !step.done && !step.skipped,
+  );
+  assert.ok(sailor?.actorId, "the Sailor has a mandatory wake");
+  assert.equal(completeStep(state, sailor.key, { targetIds: ["1"], drunkId: "1" }).ok, true);
+  const assassin = assassinStep(state);
+  assert.ok(assassin?.actorId, "the Assassin wakes on the second night");
+  assert.equal(skipStep(state, assassin.key, "declined").ok, true);
+  const chambermaid = state.night.queue.find((step) => step.roleId === "chambermaid");
+  assert.ok(chambermaid, "the Chambermaid wakes");
+  const result = applyCommand(state, {
+    id: "chambermaid-declined-wake",
+    type: "completeNightStep",
+    payload: { key: chambermaid.key, targetIds: [assassin.actorId, sailor.actorId] },
+    rulesetVersion: RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  const stored = state.night.queue.find((step) => step.key === chambermaid.key)!;
+  assert.deepEqual(
+    stored.given,
+    { kind: "number", value: 2, impaired: false, needsChoice: false, options: [] },
+    "the live command counts both the Sailor and the declined Assassin",
+  );
 });
 
 test("the Chambermaid does not wake with fewer than two other living players (BMR-CHAMBERMAID-02)", () => {
@@ -5222,6 +5811,7 @@ test("the Pukka has a step on every night and the Gambler from the second night 
       actorId: "1",
       actorName: "P1",
       noteKey: "note.bmr.gambler",
+      requiresRoleChoice: true,
       roleChoices: state.script!.roles,
     });
   }
@@ -5368,31 +5958,31 @@ test("a Pukka who is drunk on the first night poisons nobody (BMR-PUKKA-03)", ()
   assert.equal(isImpaired(state, "2"), false);
 });
 
-test("a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)", () => {
+test("a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)", () => {
   const { state, step } = gamblerSecondNight();
-  const logged = state.log.length;
-  assert.equal(completeStep(state, step.key, { targetIds: ["2"] }).ok, true);
+  const before = canonicalState(state);
+  const rejected = completeStep(state, step.key, { targetIds: ["2"] });
+  assert.equal(rejected.ok, false, "a target without a guessed character is rejected");
+  assert.equal(rejectionCode(rejected), "error.gambler-guess");
+  assert.equal(step.done, false, "the step stays open");
   assert.equal(state.players["1"].alive, true);
   assert.deepEqual(state.deaths, []);
-  assert.deepEqual(recordOf(step), {
-    ...OPEN_STEP,
-    key: "n2-3-gambler-1",
-    order: 3,
-    roleId: "gambler",
-    actorId: "1",
-    actorName: "P1",
-    note: "Шаг выполнен.",
-    noteKey: "note.finished",
-    noteVars: null,
-    targetIds: ["2"],
-    done: true,
-    impaired: false,
-    roleChoices: state.script!.roles,
-  });
-  assert.deepEqual(
-    state.log.slice(logged).map((line) => [line.kind, line.title, line.detail]),
-    [["night", roleLabel("gambler"), "Шаг выполнен."]],
-  );
+  assert.deepEqual(canonicalState(state), before, "a rejected guess changes nothing");
+});
+
+test("a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)", () => {
+  // The mandatory guess arrives with `GAMBLER_GUESS_RULESET_VERSION`; a command
+  // recorded under it, or sent without one, is rejected on a target alone
+  // (Gambler r3073, issue #629). A journal recorded before it keeps the old
+  // target-only completion, which the persistence corpus proves.
+  const { state, step } = gamblerSecondNight();
+  assert.equal(step.requiresRoleChoice, true, "the new queue stamps the marker");
+  const ports: CommandExecutionContext = { ...systemPorts, rulesetVersion: RULESET_VERSION };
+  const rejected = completeStep(state, step.key, { targetIds: ["2"] }, ports);
+  assert.equal(rejected.ok, false);
+  assert.equal(rejectionCode(rejected), "error.gambler-guess");
+  assert.equal(step.done, false);
+  assert.deepEqual(state.deaths, []);
 });
 
 test("a wrong Gambler guess leaves the death on the step's log and no result on the step (BMR-GAMBLER-01)", () => {
@@ -5760,8 +6350,8 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
       targetMode: "two",
       minTargets: 2,
       maxTargets: 2,
-      note: "Защищены: P2, P6. Пьян до заката: P2.",
-      noteKey: "note.bmr.innkeeperChoice",
+      note: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
+      noteKey: "note.bmr.innkeeperSelfDrunk",
       targetIds: ["2", "6"],
       done: true,
       impaired: true,
@@ -5834,18 +6424,70 @@ test("the Innkeeper's two players are safe tonight, one is drunk until dusk and 
         phase: "Ночь 3",
         kind: "night",
         title: "Трактирщик",
-        detail: "Защищены: P2, P6. Пьян до заката: P2.",
+        detail: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
         playerId: null,
         secret: true,
         roleId: "innkeeper",
         phaseCode: "night",
         phaseNumber: 3,
-        noteKey: "note.bmr.innkeeperChoice",
+        noteKey: "note.bmr.innkeeperSelfDrunk",
         noteVars: { targets: "P2, P6", drunk: "P2" },
       },
     ],
     draws: ["id:4", "id:4", "id:4", "clock", "id:5", "clock"],
   });
+});
+
+test("an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)", () => {
+  // The truthful note arrives with `INNKEEPER_NOTE_RULESET_VERSION`; a command
+  // recorded under it, or sent without one, says there is no protection when
+  // the Innkeeper made themself drunk (Innkeeper r3305, issue #629). A journal
+  // recorded before it keeps the note it recorded, which the persistence
+  // corpus proves.
+  const state = sailorAndInnkeeper();
+  startNight(state);
+  skipRemaining(state);
+  endNightToNext(state);
+  const step = roleStepOf(state, "innkeeper");
+  const { ports } = recordingPorts();
+  const result = completeStep(
+    state,
+    step.key,
+    { targetIds: ["2", "6"], drunkId: "2" },
+    { ...ports, rulesetVersion: RULESET_VERSION },
+  );
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(step.noteKey, "note.bmr.innkeeperSelfDrunk");
+  assert.equal(step.note, "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.");
+  assert.deepEqual(step.noteVars, { targets: "P2, P6", drunk: "P2" });
+});
+
+test("a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)", () => {
+  // Innkeeper r3305: "An Innkeeper that chooses themself might become drunk,
+  // which means they have no ability and may die tonight, and the other player
+  // they chose to protect isn't safe either."
+  const state = sailorAndInnkeeper();
+  startNight(state);
+  skipRemaining(state);
+  endNightToNext(state);
+  const run = runRoleStep(state, "innkeeper", { targetIds: ["2", "6"], drunkId: "2" });
+  assert.equal(run.ok, true);
+  assert.equal(run.step.impaired, true);
+  assert.equal(run.step.noteKey, "note.bmr.innkeeperSelfDrunk");
+  assert.equal(run.step.note, "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.");
+  assert.deepEqual(run.step.noteVars, { targets: "P2, P6", drunk: "P2" });
+  assert.doesNotMatch(String(run.step.note), /Защищены/);
+  assert.match(String(run.step.note), /P2/);
+  assert.match(String(run.step.note), /P6/);
+  const safe = state.effects.filter(
+    (effect) =>
+      effect.kind === "protected" && effect.bmr === "innkeeper" && effect.sourceId === "2",
+  );
+  assert.deepEqual(
+    safe.map((effect) => effectActive(state, effect, { phase: "night", number: 2 })),
+    [false, false],
+    "the drunk Innkeeper protects nobody",
+  );
 });
 
 test("a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)", () => {
@@ -9104,4 +9746,262 @@ test("a dead Shabaloth has no step and cannot regurgitate itself (ROLE-SHABALOTH
     { count: 8 },
   );
   assert.equal(resurrectPlayer(living, "1"), null, "a living player cannot be regurgitated");
+});
+
+// ---------------------------------------------------------------------------
+// Token reveals: the Exorcist block, the Godfather Outsiders, the Lunatic pick
+// (#596, #597, #599)
+
+function godfatherGame(): GameState {
+  return make(
+    {
+      1: "godfather",
+      2: "chambermaid",
+      3: "sailor",
+      4: "moonchild",
+      5: "tinker",
+      6: "po",
+    },
+    { count: 8 },
+  );
+}
+
+test("the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "exorcist",
+      5: "devilsadvocate",
+      6: "po",
+      7: "grandmother",
+    },
+    { count: 9 },
+  );
+  nextNight(state);
+  const exorcist = state.night.queue.find((step) => step.roleId === "exorcist")!;
+  assert.equal(completeStep(state, exorcist.key, { targetIds: ["6"] }).ok, true);
+
+  const card = state.night.queue.find((candidate) => candidate.system === "exorcist");
+  assert.ok(card, "the blocked Demon gets a card");
+  assert.equal(card.actorId, "6", "the card goes to the Demon");
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    [
+      { kind: "placard", placard: "selected-you" },
+      { kind: "role", roleId: "exorcist" },
+      { kind: "player", playerId: "4" },
+    ],
+    "Exorcist r2973: THIS CHARACTER SELECTED YOU, the Exorcist token, the Exorcist's seat",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) > state.night.queue.indexOf(exorcist),
+    "the card follows the Exorcist step in the actual queue",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) <
+      state.night.queue.indexOf(state.night.queue.find((c) => c.roleId === "po")!),
+    "the card sits before the blocked Demon's own step",
+  );
+});
+
+test("a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)", () => {
+  const state = make(
+    {
+      1: "chambermaid",
+      2: "courtier",
+      3: "sailor",
+      4: "exorcist",
+      5: "devilsadvocate",
+      6: "po",
+      7: "grandmother",
+    },
+    { count: 9 },
+  );
+  nextNight(state);
+  const exorcist = state.night.queue.find((step) => step.roleId === "exorcist")!;
+  assert.equal(completeStep(state, exorcist.key, { targetIds: ["1"] }).ok, true);
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "exorcist"),
+    false,
+    "a choice that misses the Demon reveals nothing",
+  );
+});
+
+test("the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)", () => {
+  const state = godfatherGame();
+  startNight(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "godfather")!;
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "godfather"),
+    false,
+    "the card does not exist before the step resolves",
+  );
+
+  const outsiders = state.order
+    .filter((id) => roleTeam(state.players[id].roleId || "") === "outsider")
+    .map((id) => state.players[id].roleId);
+  assert.ok(outsiders.length > 0, "the fixture has Outsiders in play");
+  assert.equal(completeStep(state, step.key).ok, true);
+  assert.equal(step.noteKey, "note.bmr.godfatherOutsiders", "the note stays the host's script");
+
+  const card = state.night.queue.find((candidate) => candidate.system === "godfather");
+  assert.ok(card, "the Godfather gets a card on the first night");
+  assert.equal(card.actorId, "1");
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    outsiders.map((roleId) => ({ kind: "role", roleId })),
+    "Godfather r2394: the character tokens of all Outsiders in play",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) > state.night.queue.indexOf(step),
+    "the card follows its step in the actual queue",
+  );
+});
+
+test("a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)", () => {
+  const state = godfatherGame();
+  startNight(state);
+  for (const id of state.order) {
+    if (roleTeam(state.players[id].roleId || "") === "outsider") state.players[id].alive = false;
+  }
+  const step = state.night.queue.find((candidate) => candidate.roleId === "godfather")!;
+  assert.equal(completeStep(state, step.key).ok, true);
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "godfather"),
+    false,
+    "with nothing to show there is no card",
+  );
+});
+
+test("the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)", () => {
+  const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
+  state.players["2"].roleId = "pukka";
+  state.players["2"].shownRoleId = "pukka";
+  state.players["2"].team = "evil";
+  nextNight(state);
+  const pukka = state.night.queue.find((step) => step.roleId === "pukka" && !step.done)!;
+  pukka.done = true;
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic" && !step.done)!;
+  const done = completeStep(state, lunatic.key, { targetIds: ["5"] });
+  assert.equal(done.ok, true, JSON.stringify(done));
+  const card = state.night.queue.find((step) => step.system === "lunatic")!;
+  assert.ok(card, "the waking Demon gets a card");
+  assert.equal(card.actorId, "6", "the card goes to the Demon that still wakes");
+});
+
+test("the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)", () => {
+  const state = make(
+    { 1: "lunatic", 4: "exorcist", 6: "zombuul" },
+    {
+      count: 9,
+      lunaticShownId: "zombuul",
+    },
+  );
+  // Seat 1 is the dead Demon, seat 2 the living Lunatic, seat 6 the Demon that
+  // still wakes. The card must follow demonStep.actorId, not the first seat.
+  state.players["1"].roleId = "po";
+  state.players["1"].shownRoleId = "po";
+  state.players["1"].team = "evil";
+  state.players["1"].alive = false;
+  state.players["2"].roleId = "lunatic";
+  state.players["2"].shownRoleId = "lunatic";
+  state.players["2"].team = "good";
+  nextNight(state);
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic" && !step.done)!;
+  const done = completeStep(state, lunatic.key, { targetIds: ["5"] });
+  assert.equal(done.ok, true, JSON.stringify(done));
+  const card = state.night.queue.find((step) => step.system === "lunatic")!;
+  assert.ok(card, "the waking Demon gets a card");
+  assert.equal(card.actorId, "6", "the card goes to the living Demon, not the dead seat 1");
+});
+
+test("a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)", () => {
+  const state = godfatherGame();
+  startNight(state);
+  state.effects.push({
+    id: "fixture-poison-godfather",
+    kind: "poison",
+    sourceId: "3",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  });
+  const step = state.night.queue.find((candidate) => candidate.roleId === "godfather")!;
+  assert.equal(completeStep(state, step.key).ok, true);
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "godfather"),
+    false,
+    "an impaired Godfather gets no card holding the true list",
+  );
+  assert.equal(step.noteKey, "note.bmr.godfatherOutsiders", "the note stays the host's script");
+});
+
+test("the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)", () => {
+  const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
+  nextNight(state);
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.equal(completeStep(state, lunatic.key, { targetIds: ["3"] }).ok, true);
+
+  // The card is its own reveal step just before the Demon's wake, so no role
+  // step carries a payload and a blocked wake removes the card with it.
+  const demon = state.night.queue.find((step) => step.roleId === "po")!;
+  const card = state.night.queue.find((step) => step.system === "lunatic")!;
+  assert.ok(card, "the real Demon gets a card");
+  assert.equal(demon.revealParts, undefined, "the Demon's role step carries no reveal payload");
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    [
+      { kind: "player", playerId: "1" },
+      { kind: "role", roleId: "lunatic" },
+      { kind: "player", playerId: "3" },
+    ],
+    "Lunatic r3112: point at the Lunatic, show the Lunatic token, point at the picks",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) > state.night.queue.indexOf(lunatic),
+    "the card follows the Lunatic's report",
+  );
+  assert.ok(
+    state.night.queue.indexOf(card) < state.night.queue.indexOf(demon),
+    "the card sits before the Demon's wake",
+  );
+
+  const exorcist = state.night.queue.find((step) => step.roleId === "exorcist")!;
+  assert.ok(
+    state.night.queue.indexOf(exorcist) < state.night.queue.indexOf(demon),
+    "the Exorcist acts before the Demon",
+  );
+  assert.equal(completeStep(state, exorcist.key, { targetIds: ["6"] }).ok, true);
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "lunatic"),
+    false,
+    "a blocked Demon does not wake, so the Lunatic card is gone",
+  );
+  assert.ok(
+    state.night.queue.some((candidate) => candidate.system === "exorcist"),
+    "the Demon still learns who blocked it",
+  );
+});
+
+test("a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)", () => {
+  const state = make({ 1: "lunatic", 4: "exorcist", 6: "po" }, { count: 9, lunaticShownId: "po" });
+  nextNight(state);
+  const lunatic = state.night.queue.find((step) => step.roleId === "lunatic")!;
+  assert.equal(completeStep(state, lunatic.key, { targetIds: ["3"] }).ok, true);
+  const demon = state.night.queue.find((step) => step.roleId === "po")!;
+  assert.ok(
+    state.night.queue.some((candidate) => candidate.system === "lunatic"),
+    "the card exists while the wake is open",
+  );
+  kill(state, demon.actorId!, "ability", { phase: "night", number: 2 });
+  pruneDeadSteps(state, systemPorts);
+  assert.equal(demon.skipped, true, "death removes the Demon's wake");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "lunatic"),
+    false,
+    "a wake removed by death cannot leave a card behind",
+  );
 });

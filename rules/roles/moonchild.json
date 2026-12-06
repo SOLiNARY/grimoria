@@ -27,6 +27,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild picks a living player after dying"
         },
         {

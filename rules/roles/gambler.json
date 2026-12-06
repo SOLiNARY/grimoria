@@ -11,6 +11,10 @@
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {

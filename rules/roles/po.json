@@ -11,11 +11,15 @@
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+          "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -23,15 +27,27 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
+          "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
-        },
-        {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         }
       ]
     }

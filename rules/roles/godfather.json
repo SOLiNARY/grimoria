@@ -12,6 +12,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
         }
       ]
     },
@@ -25,19 +45,23 @@
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
+          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ]
     },

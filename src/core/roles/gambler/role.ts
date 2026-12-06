@@ -8,7 +8,12 @@ export const role = {
       // Gambler r3073: "Each night*". The Gambler does not act on the first
       // night.
       timing: "other",
-      step: { target: "one-any", canKill: false, noteKey: "note.bmr.gambler" },
+      step: {
+        target: "one-any",
+        canKill: false,
+        noteKey: "note.bmr.gambler",
+        requiresRoleChoice: true,
+      },
       resolve({ actorId, targetIds, chosenRoleId, impaired, actualRoleOf, hasPlayer }) {
         if (impaired) return { kind: "suppressed" };
         const target = targetIds[0];

@@ -20,6 +20,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
         }
       ]
     },
@@ -34,6 +42,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
         }
       ]
     }

@@ -34,6 +34,10 @@
           "name": "the Innkeeper's two players are safe tonight, one is drunk until dusk and the next choice ends them (BMR-INNKEEPER-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
           "file": "src/core/roles/innkeeper/role.test.ts",
           "name": "a healthy Innkeeper makes both players safe tonight and one drunk until dusk (BMR-INNKEEPER-01)"
         }

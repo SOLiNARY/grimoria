@@ -11,6 +11,18 @@
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
         },
         {

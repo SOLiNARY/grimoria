@@ -38,11 +38,14 @@ import {
   isImpaired,
   kill,
   replay,
+  skipStep,
   startNight,
   targetBounds,
   validateCommand,
 } from "./index.ts";
 import type { AllowedResult, GameState, NightStep, RoleId, Script } from "../model/types.ts";
+import { systemPorts } from "../model/ports.ts";
+import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import type { InfoResult } from "./information.ts";
 
 const EDITIONS: Record<string, { script: () => Script; table: typeof TB; all: RoleId[] }> = {
@@ -137,6 +140,17 @@ function finishNight(state: GameState): void {
       (id) => state.players[id].alive && id !== step.actorId && id !== step.previousTarget,
     );
     const targetIds = pool.slice(0, targetBounds(step).min);
+    // Cerenovus r3329: the step needs a player and a good character, and this
+    // fixture does not play abilities it is not about. Skip it the way an
+    // older recorded journal does.
+    if (step.roleId === "cerenovus") {
+      const skipped = skipStep(state, step.key, "fixture", {
+        ...systemPorts,
+        rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
+      });
+      assert.equal(skipped.ok, true, step.key + ": " + JSON.stringify(skipped));
+      continue;
+    }
     const info = infoForStep(state, step, { targetIds });
     const given = givenFor(info);
     const payload: Record<string, unknown> = { targetIds };

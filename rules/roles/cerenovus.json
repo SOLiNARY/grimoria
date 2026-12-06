@@ -19,7 +19,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -84,6 +88,34 @@
         {
           "file": "src/core/roles/cerenovus/role.test.ts",
           "name": "a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         }
       ]
     }

@@ -11,6 +11,14 @@
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer swaps characters and alignments with the chosen Demon (SNV-SNAKECHARMER-01)"
         },
         {

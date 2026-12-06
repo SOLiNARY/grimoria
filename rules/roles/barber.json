@@ -11,6 +11,10 @@
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -20,6 +24,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",

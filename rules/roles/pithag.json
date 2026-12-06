@@ -11,19 +11,15 @@
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "the Pit-Hag replaces a character atomically (SNV-PITHAG-01)"
+          "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -31,19 +27,39 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a player the Pit-Hag makes the Town Crier wakes in its slot and one made the Clockmaker wakes at once (INFO-006, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
+          "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Pit-Hag replaces a character atomically (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",

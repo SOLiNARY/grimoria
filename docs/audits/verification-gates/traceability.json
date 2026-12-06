@@ -4237,6 +4237,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4246,6 +4250,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4289,6 +4305,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4298,6 +4318,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4341,6 +4373,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4350,6 +4386,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4393,6 +4441,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4402,6 +4454,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4445,6 +4509,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4454,6 +4522,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4497,6 +4577,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4506,6 +4590,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -4549,6 +4645,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -4558,6 +4658,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5323,11 +5435,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5343,7 +5467,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5363,6 +5495,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5376,6 +5512,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5436,11 +5580,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5456,7 +5612,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5476,6 +5640,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5489,6 +5657,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5549,11 +5725,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5569,7 +5757,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5589,6 +5785,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5602,6 +5802,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5662,11 +5870,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5682,7 +5902,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5702,6 +5930,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5715,6 +5947,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5775,11 +6015,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5795,7 +6047,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5815,6 +6075,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5828,6 +6092,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5888,11 +6160,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5908,7 +6192,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -5928,6 +6220,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -5941,6 +6237,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6001,11 +6305,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6021,7 +6337,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6041,6 +6365,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)"
         },
         {
@@ -6054,6 +6382,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Cerenovus needs a good character before it records madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -6124,6 +6460,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -6201,6 +6541,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Chambermaid counts only characters who woke due to their ability (BMR-CHAMBERMAID-01)"
         }
       ],
@@ -6240,6 +6584,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Chambermaid counts only characters who woke due to their ability (BMR-CHAMBERMAID-01)"
         }
       ],
@@ -6276,6 +6624,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -8643,6 +8995,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)"
         },
         {
@@ -8652,6 +9008,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
         },
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
@@ -8726,6 +9086,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)"
         },
         {
@@ -8735,6 +9099,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
         },
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
@@ -8809,6 +9177,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)"
         },
         {
@@ -8818,6 +9190,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
         },
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
@@ -8892,6 +9268,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)"
         },
         {
@@ -8901,6 +9281,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
         },
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
@@ -9116,6 +9500,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)"
         },
         {
@@ -9129,6 +9517,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
         },
         {
           "file": "src/core/engine/twin-correction.test.ts",
@@ -9196,6 +9588,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
@@ -9216,7 +9612,15 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -9307,6 +9711,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
@@ -9327,7 +9735,15 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -9366,6 +9782,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
@@ -9386,7 +9806,15 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -9425,6 +9853,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
@@ -9445,7 +9877,15 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -9485,6 +9925,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
@@ -9513,11 +9957,19 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist cannot resolve a Pukka death scheduled for a later night (BMR-EXORCIST-02)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Exorcist stops the chosen Demon's wake"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         },
         {
           "file": "src/core/roles/exorcist/role.test.ts",
@@ -11012,6 +11464,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -11061,6 +11517,10 @@
         "BMR-GAMBLER-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
@@ -11114,6 +11574,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -11163,6 +11627,10 @@
         "BMR-GAMBLER-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
@@ -11216,6 +11684,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -11265,6 +11737,10 @@
         "BMR-GAMBLER-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
@@ -11356,7 +11832,27 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
         }
       ],
       "engineLevels": [
@@ -11405,6 +11901,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11448,6 +11948,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11491,6 +11995,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11534,6 +12042,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "engineLevels": [
@@ -11883,6 +12395,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -11919,6 +12435,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -11955,6 +12475,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -11991,6 +12515,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -12027,6 +12555,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -12063,6 +12595,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -12099,6 +12635,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "engineLevels": [
@@ -13238,6 +13778,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13295,6 +13839,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -13358,6 +13906,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13415,6 +13967,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -13478,6 +14034,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13535,6 +14095,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -13598,6 +14162,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "an impaired Sailor or Innkeeper makes nobody drunk or protected (BMR-SAILOR-01, BMR-INNKEEPER-01)"
         },
         {
@@ -13655,6 +14223,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a poisoned Sailor or Innkeeper gives no effect and still ends the last choice (BMR-SAILOR-01, BMR-INNKEEPER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -14060,6 +14632,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14069,6 +14645,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14106,6 +14686,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14119,6 +14703,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler's answer counts the guesses from the guessing day (SNV-JUGGLER-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14155,6 +14743,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14164,6 +14756,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14200,6 +14796,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14209,6 +14809,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14245,6 +14849,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14254,6 +14862,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14290,6 +14902,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)"
         },
         {
@@ -14299,6 +14915,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler may guess zero times and still learns zero (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14336,11 +14956,27 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14348,7 +14984,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14385,11 +15037,27 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14397,7 +15065,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14433,7 +15117,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14441,7 +15141,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14477,7 +15193,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14485,7 +15217,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14521,7 +15269,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14529,7 +15293,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -14566,11 +15346,27 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14578,7 +15374,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
         }
       ],
       "engineLevels": [
@@ -15142,7 +15954,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15189,7 +16017,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15236,7 +16080,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15283,7 +16143,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15330,7 +16206,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15377,7 +16269,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
         },
         {
           "file": "src/core/engine/setup.test.ts",
@@ -15645,6 +16553,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
@@ -15702,6 +16614,10 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -15827,6 +16743,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
@@ -15887,6 +16807,26 @@
         {
           "file": "src/application/read-models/table.test.ts",
           "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -16973,6 +17913,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills a Goon that was good when chosen (BMR-MOONCHILD-01)"
         },
         {
@@ -17034,6 +17978,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Moonchild sober at night kills the chosen good player even when poisoned at the choice (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -17138,6 +18086,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild does not kill an evil target (BMR-MOONCHILD-02)"
         },
         {
@@ -17206,6 +18158,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills a Goon that was good when chosen (BMR-MOONCHILD-01)"
         },
         {
@@ -17270,6 +18226,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills a Goon that was good when chosen (BMR-MOONCHILD-01)"
         },
         {
@@ -17331,6 +18291,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Moonchild sober at night kills the chosen good player even when poisoned at the choice (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -18007,11 +18971,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18050,11 +19026,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18093,11 +19081,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18136,11 +19136,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18179,11 +19191,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
         },
         {
           "file": "src/core/roles/oracle/role.test.ts",
@@ -18795,7 +19819,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18807,7 +19835,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18862,7 +19902,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18874,7 +19918,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18929,7 +19985,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18941,7 +20001,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -18996,7 +20068,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19008,7 +20084,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19063,7 +20151,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19075,7 +20167,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19130,7 +20234,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19142,7 +20250,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19197,7 +20317,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19209,7 +20333,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -19268,6 +20404,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19277,6 +20417,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19325,6 +20477,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19334,6 +20490,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19382,6 +20550,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19391,6 +20563,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19439,6 +20623,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19448,6 +20636,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19496,6 +20696,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19505,6 +20709,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19553,6 +20769,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19562,6 +20782,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19610,6 +20842,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
@@ -19619,6 +20855,18 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
@@ -19994,6 +21242,10 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
         },
         {
@@ -20003,6 +21255,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Professor ability is once per game (BMR-PROFESSOR-03)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -20090,11 +21346,19 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a resurrected player regains a used once-per-game ability (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -20151,11 +21415,19 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a resurrected player regains a used once-per-game ability (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -21240,7 +22512,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -21252,7 +22528,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -21942,6 +23230,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
         },
         {
@@ -22037,6 +23329,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
         },
         {
@@ -22091,6 +23387,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -22217,6 +23517,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -22744,6 +24048,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -22768,12 +24076,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -22815,6 +24139,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -22839,12 +24167,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -22886,6 +24230,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -22910,12 +24258,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -22957,6 +24321,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -22981,12 +24349,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -23028,6 +24412,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -23052,12 +24440,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -23099,6 +24503,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -23123,12 +24531,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -23170,6 +24594,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -23194,12 +24622,28 @@
           "name": "the Shabaloth records its two players with last night's, and a poisoned or Goon-drunk Shabaloth records nothing (BMR-SHABALOTH-01, BMR-GOON-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a journal recorded while any night step resurrected replays and undoes as written (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -23504,7 +24948,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23572,7 +25024,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23640,7 +25100,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23708,7 +25176,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23776,7 +25252,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23844,7 +25328,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23912,7 +25404,15 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24538,6 +26038,14 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
         },
         {
@@ -24582,6 +26090,14 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
         },
         {
@@ -24624,6 +26140,14 @@
         "SNV-SWEETHEART-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
@@ -24671,7 +26195,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24731,7 +26267,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24786,7 +26338,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24841,7 +26409,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24896,7 +26480,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -24951,7 +26551,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -25007,7 +26623,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -26313,6 +27945,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a transformed dead Minion loses its retained night step (SNV-VIGORMORTIS-06)"
         },
         {
@@ -26431,6 +28067,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a transformed dead Minion loses its retained night step (SNV-VIGORMORTIS-06)"
         },
         {
@@ -26487,6 +28127,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a drunk Vigormortis releases its poison at the next conditional step (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -26941,11 +28585,23 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox leaves a character-change note truthful (SNV-VORTOX-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -26973,11 +28629,23 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an impaired Clockmaker under a living Vortox is offered only false numbers (SNV-CLOCKMAKER-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "an impaired information role demands the host's answer"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27633,7 +29301,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27680,7 +29360,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27727,7 +29419,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27774,7 +29478,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27821,7 +29537,19 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -27889,6 +29617,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -27949,6 +29681,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28009,6 +29745,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28074,6 +29814,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28134,6 +29878,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28194,6 +29942,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -28254,6 +30006,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "engineLevels": [
@@ -31562,6 +33318,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
         }
       ],
       "source": "registry"
@@ -31747,6 +33507,18 @@
         {
           "file": "src/core/roles/exorcist/role.test.ts",
           "name": "a healthy Exorcist who chooses the Demon records the choice and keeps the Demon asleep (BMR-EXORCIST-01, BMR-EXORCIST-02)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ],
       "source": "registry"
@@ -31801,6 +33573,10 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Gambler death records the ability and a dead target is legal (BMR-GAMBLER-01)"
         },
         {
@@ -31848,6 +33624,26 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
         }
       ],
       "source": "registry"
@@ -31860,19 +33656,23 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
+          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a night Outsider death does not wake the Godfather (ROLE-GODFATHER-004)"
+          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Godfather kills only after an Outsider died today (BMR-GODFATHER-02)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
         }
       ],
       "source": "registry"
@@ -31924,6 +33724,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ],
       "source": "registry"
@@ -32001,6 +33805,10 @@
           "name": "the Innkeeper's two players are safe tonight, one is drunk until dusk and the next choice ends them (BMR-INNKEEPER-01)"
         },
         {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
+        },
+        {
           "file": "src/core/roles/innkeeper/role.test.ts",
           "name": "a healthy Innkeeper makes both players safe tonight and one drunk until dusk (BMR-INNKEEPER-01)"
         }
@@ -32015,6 +33823,14 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/persistence-corpus.test.ts",
+          "name": "a first night recorded before the pretend fix still replays its Minion tips"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Lunatic's target is reported to the real Demon (BMR-LUNATIC-01)"
         },
         {
@@ -32024,6 +33840,14 @@
         {
           "file": "src/core/engine/setup.test.ts",
           "name": "unchosen Lunatic bluffs follow the Demon selection through first-night information and replay (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ],
       "source": "registry"
@@ -32075,6 +33899,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills the chosen good player on the next night (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32146,11 +33974,15 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+          "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32158,15 +33990,27 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
+          "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
         },
         {
           "file": "src/core/roles/po/role.test.ts",
           "name": "an impaired Po's choice is recorded the same way: the next night still takes three players (BMR-PO-01)"
-        },
-        {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "the Po's no-one is a recorded decision and a skip is refused (BMR-PO-01)"
         }
       ],
       "source": "registry"
@@ -32180,6 +34024,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
@@ -32200,6 +34048,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
         }
       ],
       "source": "registry"
@@ -32422,6 +34274,10 @@
       "revision": "r3265",
       "citations": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+        },
+        {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "a game whose older ruleset brought a player back on the Tinker's step refuses that now, and undo replays its journal (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
         },
@@ -32431,15 +34287,19 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
-        },
-        {
-          "file": "src/core/engine/bmr.test.ts",
           "name": "a Shabaloth blocked after prior choices still regurgitates last night's target (BMR-EXORCIST-01, BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a multi-target night step rejects the same player twice (BMR-INNKEEPER-01, BMR-SHABALOTH-01, BMR-PO-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Shabaloth kills two players and can regurgitate a target from last night (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32452,6 +34312,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a night step whose ability does not resurrect brings no one back (BMR-PROFESSOR-01, BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
         },
         {
           "file": "src/core/roles/shabaloth/role.test.ts",
@@ -32489,6 +34361,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Tea Lady does not protect when a living neighbour is evil"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
@@ -32546,11 +34434,15 @@
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Zombuul survives its first death but registers as dead (BMR-ZOMBUUL-01)"
+          "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
+          "name": "executing a corpse leaves the Zombuul free to attack (ROLE-ZOMBUUL-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Zombuul survives its first death but registers as dead (BMR-ZOMBUUL-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -32558,15 +34450,15 @@
         },
         {
           "file": "src/core/engine/engine.test.ts",
-          "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "executing a corpse leaves the Zombuul free to attack (ROLE-ZOMBUUL-006)"
+          "file": "src/core/engine/engine.test.ts",
+          "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ],
       "source": "registry"
@@ -32613,6 +34505,10 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Barber swap gives the new holder a fresh once-per-game ability (ROLE-BARBER-004)"
         },
         {
@@ -32622,6 +34518,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Barber rejects another Demon but allows the Demon to swap itself"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -32689,7 +34597,11 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+          "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -32754,6 +34666,34 @@
         {
           "file": "src/core/roles/cerenovus/role.test.ts",
           "name": "a healthy Cerenovus makes the chosen player mad about the character until the next dawn (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus whose character is swapped away no longer owns the madness"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
         }
       ],
       "source": "registry"
@@ -32935,6 +34875,14 @@
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
           "name": "the introduction names the Evil Twin first and the Good Twin second (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
         }
       ],
       "source": "registry"
@@ -33112,6 +35060,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33175,6 +35147,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Juggler command has limits (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
         }
       ],
       "source": "registry"
@@ -33200,6 +35180,14 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)"
         },
         {
@@ -33208,7 +35196,31 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
+          "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
         }
       ],
       "source": "registry"
@@ -33232,6 +35244,10 @@
       "level": "verified",
       "revision": "r3365",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
@@ -33269,6 +35285,22 @@
       "level": "host-choice",
       "revision": "r3365",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Mathematician requires a host number when impaired or under a Vortox (SNV-MATHEMATICIAN-02)"
@@ -33406,6 +35438,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33416,6 +35472,18 @@
       "level": "verified",
       "revision": "r3358",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
@@ -33497,19 +35565,15 @@
       "citations": [
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "the Pit-Hag replaces a character atomically (SNV-PITHAG-01)"
+          "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
+          "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
-          "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
+          "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33517,19 +35581,39 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a player the Pit-Hag makes the Town Crier wakes in its slot and one made the Clockmaker wakes at once (INFO-006, SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
-          "name": "a character created mid-game gains its start-knowing information that night (INFO-006, ROLE-PITHAG-003, SNV-PITHAG-01)"
+          "name": "the Pit-Hag choosing a character already in play records that nothing happens (SNV-PITHAG-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Pit-Hag replaces a character atomically (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Pit-Hag turns a player into a character not in play, does nothing for one in play, and fails while poisoned (SNV-PITHAG-01)"
-        },
-        {
-          "file": "src/core/engine/snv.test.ts",
-          "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
         },
         {
           "file": "src/core/roles/pithag/role.test.ts",
@@ -33627,6 +35711,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         }
       ],
       "source": "registry"
@@ -33650,6 +35738,14 @@
       "level": "verified",
       "revision": "r3367",
       "citations": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Snake Charmer swaps characters and alignments with the chosen Demon (SNV-SNAKECHARMER-01)"
@@ -33702,6 +35798,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Sweetheart drunk starts at the death, not at the Sweetheart night slot (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
         }
       ],
       "source": "registry"
@@ -33715,6 +35819,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
         }
       ],
       "source": "registry"
@@ -33782,6 +35890,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "executing the Vigormortis ends its poison while another Demon lives (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -33853,6 +35965,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33932,6 +36068,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ],
       "source": "registry"
@@ -33953,6 +36113,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Witch loses a placed curse only when exactly three players live (SNV-WITCH-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
         }
       ],
       "source": "registry"

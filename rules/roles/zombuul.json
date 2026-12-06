@@ -11,11 +11,15 @@
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Zombuul survives its first death but registers as dead (BMR-ZOMBUUL-01)"
+          "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
+          "name": "executing a corpse leaves the Zombuul free to attack (ROLE-ZOMBUUL-006)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Zombuul survives its first death but registers as dead (BMR-ZOMBUUL-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -23,15 +27,15 @@
         },
         {
           "file": "src/core/engine/engine.test.ts",
-          "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
-        },
-        {
-          "file": "src/core/engine/engine.test.ts",
           "name": "a registered-dead Zombuul is not a Tea Lady neighbour but still counts as alive (BMR-TEALADY-01, BMR-ZOMBUUL-01)"
         },
         {
-          "file": "src/core/engine/bmr.test.ts",
-          "name": "executing a corpse leaves the Zombuul free to attack (ROLE-ZOMBUUL-006)"
+          "file": "src/core/engine/engine.test.ts",
+          "name": "the Zombuul's first death is recorded and keeps it from waking that night (BMR-ZOMBUUL-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
         }
       ]
     },

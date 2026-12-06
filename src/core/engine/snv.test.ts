@@ -24,6 +24,7 @@ import {
   validateState,
 } from "../model/state.ts";
 import {
+  abnormalCount,
   applyCommand,
   appendConditionalSteps,
   tinkerDeath,
@@ -50,6 +51,7 @@ import {
   openNominations,
   previewCommand,
   reconcileVigormortisPoison,
+  pruneDeadSteps,
   recordKlutzChoice,
   recordSvOutcome,
   recordVotes,
@@ -72,8 +74,14 @@ import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  REVEAL_STEPS_RULESET_VERSION,
+  SV_DEMON_DEATH_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
+} from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
+import { RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
 import { abnormalLedgerConsumer } from "../../application/read-models/table.ts";
 
@@ -84,7 +92,7 @@ const FIXTURE_PORTS: CommandExecutionContext = {
   rulesetVersion: ANY_STEP_RESURRECTS_RULESET_VERSION,
 };
 
-type MakeOptions = { count?: number };
+type MakeOptions = { count?: number; evilTwinGoodId?: RoleId };
 
 // completeStep returns several structural shapes; this view names the fields
 // the tests read after an ok/needsChoice assertion.
@@ -120,6 +128,7 @@ function make(assignment: Record<string, RoleId>, options: MakeOptions = {}): Ga
   }
   state.setup.roles = roles;
   state.setup.bluffs = SNV_ALL.filter((id) => !roles.includes(id)).slice(0, count >= 7 ? 3 : 0);
+  if (options.evilTwinGoodId) state.setup.evilTwinGoodId = options.evilTwinGoodId;
   state.setup.evilTwinGoodId = roles.includes("eviltwin")
     ? roles.find((id) => roleTeam(id) === "townsfolk" || roleTeam(id) === "outsider")!
     : null;
@@ -140,6 +149,13 @@ function finishNight(state: GameState): void {
     if (!step) return;
     const pool = state.order.filter((id) => state.players[id].alive && id !== step.actorId);
     const targets = pool.slice(0, step.minTargets || 0);
+    // Cerenovus r3329: the step needs a player and a good character, and the
+    // helper advances the night without playing abilities. Skip it the way a
+    // fixture save does instead of inventing the host's choice.
+    if (step.roleId === "cerenovus") {
+      svSkipFixtureStep(state, step);
+      continue;
+    }
     const options: { targetIds: string[]; given?: Record<string, unknown> } = {
       targetIds: targets,
     };
@@ -696,6 +712,74 @@ test("the Witch loses a placed curse only when exactly three players live (SNV-W
   assert.equal(result.ok, true);
   assert.equal(result.curse, false, "with three living the Witch has no ability");
   assert.equal(state.players["1"].alive, true);
+});
+
+test("a Witch whose character is swapped away no longer curses, and the cursed player nominates safely", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
+  // The Barber swaps the Witch's character away (Barber r1757): the character
+  // changes, the alignment does not, and the ability goes with the character
+  // (States r1039, Glossary r3403).
+  const witchSeat = state.players["6"];
+  const otherSeat = state.players["2"];
+  witchSeat.roleId = otherSeat.roleId;
+  otherSeat.roleId = "witch";
+  witchSeat.shownRoleId = witchSeat.roleId;
+  otherSeat.shownRoleId = "witch";
+  madnessDay(state);
+  const result = nominate(state, "1", "2");
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.curse, false, "the former Witch no longer owns the curse");
+  assert.equal(state.players["1"].alive, true, "the cursed nominator survives");
+});
+
+test("a Witch who becomes drunk loses the curse while impaired and regains it when healthy", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
+  madnessDay(state);
+  const drunk = {
+    id: "witch-drunk",
+    kind: "drunk" as const,
+    sourceId: "7",
+    targetId: "6",
+    start: { phase: "day" as const, number: 1 },
+    expires: { phase: "night" as const, number: 2 },
+    active: true,
+  };
+  state.effects.push(drunk);
+  assert.equal(isImpaired(state, "6"), true);
+  assert.equal(nominate(state, "1", "2").curse, false, "the drunk Witch's curse is suspended");
+  assert.equal(state.players["1"].alive, true);
+  drunk.active = false;
+  state.day.nominations = [];
+  state.day.activeNominationId = null;
+  assert.equal(nominate(state, "1", "3").curse, true, "the curse resumes when she is sober");
+  assert.equal(state.players["1"].alive, false);
+});
+
+test("a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)", () => {
+  const state = make({ 1: "clockmaker", 6: "witch", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  const witch = state.night.queue.find((step) => step.roleId === "witch")!;
+  assert.equal(completeStep(state, witch.key, { targetIds: ["1"] }).ok, true);
+  state.players["6"].roleId = state.players["2"].roleId;
+  state.players["2"].roleId = "witch";
+  madnessDay(state);
+  const result = applyCommand(state, {
+    id: "legacy-witch-nomination",
+    type: "nominate",
+    payload: { nominatorId: "1", nomineeId: "3" },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.players["1"].alive, false, "the old journal still curses");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
 test("a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03)", () => {
@@ -1926,6 +2010,144 @@ test("a second living Demon may make the Barber swap (SNV-BARBER-01)", () => {
   assert.equal(state.players["4"].roleId, beforeEight);
 });
 
+test("the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const pithag = stepFor(state, "pithag");
+  const created = runStep(state, "barber-dead-demon-create", {
+    key: pithag.key,
+    targetIds: ["3"],
+    roleId: "vortox",
+    deathIds: ["2"],
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const barber = stepFor(state, "barber");
+  kill(
+    state,
+    "8",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "vortox", attackerId: "3" },
+  );
+  assert.equal(state.players["8"].alive, false, "the Fang Gu is dead");
+  const before = canonicalState(state);
+  const rejected = runStep(state, "barber-dead-demon", {
+    key: barber.key,
+    targetIds: ["8", "4"],
+  });
+  assert.equal(rejected.status, "rejected", JSON.stringify(rejected));
+  assert.equal("errorCode" in rejected ? rejected.errorCode : null, "error.53");
+  assert.equal(state.players["8"].roleId, "fanggu", "the dead Demon keeps its character");
+  assert.deepEqual(canonicalState(state), before, "a rejected pair moves no character");
+});
+
+test("the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const pithag = stepFor(state, "pithag");
+  const created = runStep(state, "barber-dead-partner-create", {
+    key: pithag.key,
+    targetIds: ["3"],
+    roleId: "vortox",
+    deathIds: ["2"],
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const barber = stepFor(state, "barber");
+  kill(
+    state,
+    "4",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "vortox", attackerId: "3" },
+  );
+  assert.equal(state.players["4"].alive, false, "the partner is dead");
+  const demonRole = state.players["3"].roleId;
+  const deadRole = state.players["4"].roleId;
+  const swap = runStep(state, "barber-dead-partner", {
+    key: barber.key,
+    targetIds: ["3", "4"],
+  });
+  assert.equal(swap.status, "allowed", JSON.stringify(swap));
+  assert.equal(state.players["3"].roleId, deadRole);
+  assert.equal(state.players["4"].roleId, demonRole);
+  assert.equal(state.players["4"].alive, false, "the swapped dead player stays dead");
+});
+
+test("a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const newDemon = ["nodashii", "vortox", "vigormortis"].find(
+    (id) => !rolesInPlay(state).includes(id),
+  ) as RoleId;
+  const created = runStep(state, "pithag-skip-create", {
+    key: step.key,
+    targetIds: ["3"],
+    roleId: newDemon,
+    deathIds: ["2"],
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const wake = stepFor(state, newDemon);
+  const skipped = skipStep(state, wake.key, "the host decides that no one dies");
+  assert.equal(skipped.ok, true, JSON.stringify(skipped));
+  assert.equal(wake.skipped, true, "the host may decide the new Demon does not wake");
+  assert.equal(
+    state.deaths.filter((entry) => entry.playerId === "4").length,
+    0,
+    "no attack is attributed to the created Demon",
+  );
+});
+
+test("a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const newDemon = ["nodashii", "vortox", "vigormortis"].find(
+    (id) => !rolesInPlay(state).includes(id),
+  ) as RoleId;
+  assert.equal(
+    runStep(state, "pithag-empty-create", { key: step.key, targetIds: ["3"], roleId: newDemon })
+      .status,
+    "allowed",
+  );
+  const wake = stepFor(state, newDemon);
+  const before = state.deaths.length;
+  const completed = runStep(state, "pithag-empty-wake", {
+    key: wake.key,
+    targetIds: ["4"],
+    deathIds: [],
+  });
+  assert.equal(completed.status, "allowed", JSON.stringify(completed));
+  assert.equal(state.deaths.length, before, "the host decided that no one dies");
+  assert.equal(state.players["4"].alive, true);
+});
+
+test("a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const newDemon = ["nodashii", "vortox", "vigormortis"].find(
+    (id) => !rolesInPlay(state).includes(id),
+  ) as RoleId;
+  assert.equal(
+    runStep(state, "pithag-arbitrary-create", { key: step.key, targetIds: ["3"], roleId: newDemon })
+      .status,
+    "allowed",
+  );
+  const wake = stepFor(state, newDemon);
+  const completed = runStep(state, "pithag-arbitrary-wake", {
+    key: wake.key,
+    targetIds: ["5"],
+    deathIds: ["4", "5"],
+  });
+  assert.equal(completed.status, "allowed", JSON.stringify(completed));
+  assert.deepEqual(
+    state.deaths.map((entry) => entry.playerId).sort(),
+    ["4", "5"],
+    "the created Demon kills the players the host marked, not only its chosen one",
+  );
+});
+
 function evilTwinBarberSwap(state: GameState) {
   laterNight(state);
   kill(state, "2", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
@@ -2854,11 +3076,50 @@ test("a dead Cerenovus ends the madness (SNV-CERENOVUS-01)", () => {
   );
 });
 
+test("a Cerenovus whose character is swapped away no longer owns the madness", () => {
+  const { state } = cerenovusMadness();
+  madnessDay(state);
+  assert.ok(activeMadness(state, "2"), "the madness is active");
+  // The character changed; the alignment did not (States r1039, Barber r1757).
+  state.players["6"].roleId = state.players["1"].roleId;
+  state.players["1"].roleId = "cerenovus";
+  assert.equal(
+    activeMadness(state, "2"),
+    null,
+    "Glossary r3403: the ability goes with the character",
+  );
+});
+
+test("a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired", () => {
+  const state = make({ 1: "clockmaker", 6: "cerenovus", 8: "vigormortis" }, { count: 8 });
+  startNight(state);
+  const step = stepFor(state, "cerenovus");
+  const goodRole = state.players["1"].roleId;
+  assert.equal(completeStep(state, step.key, { targetIds: ["2"], roleId: goodRole }).ok, true);
+  madnessDay(state);
+  kill(state, "6", "ability", { phase: "day", number: 1 }, { demon: true, ability: "vigormortis" });
+  assert.equal(minionRetainsAbility(state, "6"), true);
+  assert.ok(activeMadness(state, "2"), "Vigormortis r3318: the retained Minion keeps it");
+  state.effects.push({
+    id: "vigormortis-poison",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "6",
+    start: { phase: "day", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  });
+  assert.equal(activeMadness(state, "2"), null, "an impaired retained Minion has no ability");
+});
+
 test("the Cerenovus needs a good character before it records madness", () => {
   const state = make({ 1: "clockmaker", 6: "cerenovus", 7: "fanggu" }, { count: 7 });
   startNight(state);
-  const missing = completeStep(state, stepFor(state, "cerenovus").key, { targetIds: ["2"] });
-  assert.equal(missing.ok, true, JSON.stringify(missing));
+  const step = stepFor(state, "cerenovus");
+  const missing = stepOutcome(completeStep(state, step.key, { targetIds: ["2"] }));
+  assert.equal(missing.ok, false, JSON.stringify(missing));
+  assert.equal(missing.errorCode, "error.2");
+  assert.equal(step.done, false, "an incomplete choice leaves the step open");
   assert.deepEqual(madnessEffects(state, { phase: "night", number: 1 }), []);
 
   const other = make({ 1: "clockmaker", 6: "cerenovus", 7: "fanggu" }, { count: 7 });
@@ -3317,7 +3578,7 @@ test("the Vigormortis minion keeps its ability and poisons one Townsfolk neighbo
   const retained = state.night.queue.find((candidate) => candidate.roleId === "cerenovus");
   assert.ok(retained, "the dead Minion keeps its night step");
   assert.equal(retained.actorId, "2");
-  const done = completeStep(state, retained.key, { targetIds: ["1"] });
+  const done = completeStep(state, retained.key, { targetIds: ["1"], roleId: "artist" });
   assert.equal(done.ok, true, JSON.stringify(done));
 });
 
@@ -3337,6 +3598,66 @@ test("the Vigormortis retention ends when the Vigormortis dies (SNV-VIGORMORTIS-
   const poison = state.effects.find((effect) => effect.vigormortis === true)!;
   assert.ok(poison, "the poison was applied at the kill");
   assert.equal(poison.active, false, "the poison ends with the Vigormortis");
+});
+
+test("a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)", () => {
+  const state = make({ 1: "clockmaker", 2: "oracle", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "fanggu");
+  const rejected = applyCommand(state, {
+    id: "legacy-demon-empty",
+    type: "completeStep",
+    payload: { key: step.key, options: { targetIds: ["2"] } },
+  });
+  assert.equal(rejected.status, "rejected", JSON.stringify(rejected));
+  assert.equal("errorCode" in rejected ? rejected.errorCode : null, "error.51");
+  assert.equal(state.players["2"].alive, true, "no death was recorded");
+  const allowed = applyCommand(state, {
+    id: "app-demon-death",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["2"], deathIds: ["2"] },
+  });
+  assert.equal(allowed.status, "allowed", JSON.stringify(allowed));
+  assert.equal(state.players["2"].alive, false, "the app path records the death");
+});
+
+test("a completeStep recorded under the previous ruleset keeps its empty Demon outcome (SNV-FANGGU-05)", () => {
+  const state = make({ 1: "clockmaker", 2: "oracle", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "fanggu");
+  const legacy = applyCommand(state, {
+    id: "legacy-demon-complete",
+    type: "completeStep",
+    payload: { key: step.key, options: { targetIds: ["2"] } },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(legacy.status, "allowed", JSON.stringify(legacy));
+  assert.equal(state.players["2"].alive, true, "the old journal recorded no death");
+});
+
+test("a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)", () => {
+  const state = make(
+    { 1: "clockmaker", 2: "cerenovus", 3: "sage", 8: "vigormortis" },
+    { count: 8 },
+  );
+  laterNight(state);
+  const step = stepFor(state, "vigormortis");
+  completeStep(state, step.key, { targetIds: ["2"] });
+  recordSvOutcome(state, step.key, { deathIds: ["2"] });
+  const death = state.deaths.find((entry) => entry.playerId === "2")!;
+  assert.equal(death.killerBinding, true, "the new death binds its killer");
+  assert.equal(minionRetainsAbility(state, "2"), true, "the killer keeps the ability");
+  // The killer loses the character, and another character becomes a Vigormortis.
+  replaceCharacter(state, "8", "vortox");
+  replaceCharacter(state, "3", "vigormortis");
+  assert.equal(
+    minionRetainsAbility(state, "2"),
+    false,
+    "the old kill does not follow a new holder",
+  );
+  reconcileVigormortisPoison(state);
+  const poison = state.effects.find((effect) => effect.vigormortis === true)!;
+  assert.equal(poison.active, false, "the poisoned neighbour is healthy again");
 });
 
 test("executing the Vigormortis ends its poison while another Demon lives (SNV-VIGORMORTIS-02)", () => {
@@ -4411,14 +4732,25 @@ test("the Juggler command has limits (SNV-JUGGLER-01)", () => {
   assert.equal(jugglerGuess(limited, "2", "clockmaker").ok, false, "the first day is over");
 });
 
+// The Klutz step queues only the debt: the choice is recorded once the death
+// is announced, so the fixture skips it and closes the night. Every claim below
+// then reads the public day path the Storyteller actually uses.
+function klutzChoiceOwedAtDawn(state: GameState): void {
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
+  assert.ok(step, "the dead Klutz has a step");
+  assert.equal(skipStep(state, step.key, "announce at dawn").ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true, "the death-triggered step may stay skipped");
+  assert.equal(state.phase, "day");
+}
+
 test("the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)", () => {
   const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
   laterNight(state);
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(state);
-  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
-  assert.ok(step, "the dead Klutz has a step");
-  const result = completeStep(state, step.key, { targetIds: ["7"] });
+  klutzChoiceOwedAtDawn(state);
+  const result = recordKlutzChoice(state, "7");
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(state.winner && state.winner.team, "evil");
   assert.equal(state.winner && state.winner!.reason, "klutz");
@@ -4430,8 +4762,8 @@ test("an evil Klutz choosing an evil player loses for evil", () => {
   kill(evil, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   evil.players["1"].team = "evil";
   appendConditionalSteps(evil);
-  const evilStep = evil.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(evil, evilStep.key, { targetIds: ["7"] }).ok, true);
+  klutzChoiceOwedAtDawn(evil);
+  assert.equal(recordKlutzChoice(evil, "7").ok, true);
   assert.equal(evil.winner && evil.winner.team, "good", "the evil Klutz's team is the loser");
   assert.equal(evil.winner && evil.winner.reason, "klutz");
 
@@ -4440,8 +4772,8 @@ test("an evil Klutz choosing an evil player loses for evil", () => {
   kill(good, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   good.players["1"].team = "evil";
   appendConditionalSteps(good);
-  const goodStep = good.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(good, goodStep.key, { targetIds: ["2"] }).ok, true);
+  klutzChoiceOwedAtDawn(good);
+  assert.equal(recordKlutzChoice(good, "2").ok, true);
   assert.equal(good.winner, null, "a non-evil target does not lose");
 });
 
@@ -4450,16 +4782,16 @@ test("the Klutz choosing a non-evil player does not lose, and a dead choice is r
   laterNight(same);
   kill(same, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(same);
-  const sameStep = same.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(same, sameStep.key, { targetIds: ["2"] }).ok, true);
+  klutzChoiceOwedAtDawn(same);
+  assert.equal(recordKlutzChoice(same, "2").ok, true);
   assert.equal(same.winner, null, "a non-evil target does not lose");
 
   const dead = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
   laterNight(dead);
   kill(dead, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(dead);
-  const deadStep = dead.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  const rejected = stepOutcome(completeStep(dead, deadStep.key, { targetIds: ["1"] }));
+  klutzChoiceOwedAtDawn(dead);
+  const rejected = recordKlutzChoice(dead, "1");
   assert.equal(rejected.ok, false);
   assert.equal(rejected.errorCode, "error.55");
   assert.equal(dead.winner, null);
@@ -4479,14 +4811,16 @@ test("a drunk Klutz cannot lose the game for their team", () => {
   });
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(state);
-  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz");
-  assert.ok(step, "the dead Klutz has a step");
   assert.equal(isImpaired(state, "1"), true, "the Klutz is drunk");
-  const result = completeStep(state, step.key, { targetIds: ["8"] });
+  klutzChoiceOwedAtDawn(state);
+  const result = recordKlutzChoice(state, "8");
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(state.winner, null, "an impaired Klutz does not decide the game");
   assert.equal(state.players["1"].used.klutz, true, "the choice is still spent");
-  assert.match(step.note || "", /не сработала/, "the step states the ability failed");
+  const noted = state.log
+    .filter((entry) => entry.kind === "ability" && entry.playerId === "1")
+    .pop();
+  assert.match(noted ? noted.detail : "", /не сработала/, "the choice states the ability failed");
 });
 
 test("a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)", () => {
@@ -4504,8 +4838,8 @@ test("a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   state.effects = state.effects.filter((effect) => effect.id !== "klutz-death-poison");
   appendConditionalSteps(state);
-  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
-  assert.equal(completeStep(state, step.key, { targetIds: ["8"] }).ok, true);
+  klutzChoiceOwedAtDawn(state);
+  assert.equal(recordKlutzChoice(state, "8").ok, true);
   assert.equal(state.winner, null, "the ability triggered while poisoned is wasted");
 });
 
@@ -4565,6 +4899,45 @@ test("a Sweetheart poisoned at death makes nobody drunk even after recovering (S
   assert.equal(
     state.effects.some((effect) => effect.kind === "drunk" && effect.targetId === "2"),
     false,
+  );
+});
+
+test("a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)", () => {
+  const state = make({ 1: "sweetheart", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = stepFor(state, "sweetheart");
+  const skipped = skipStep(state, step.key, "no drunk");
+  assert.equal(skipped.ok, false, "the healthy Sweetheart owes the drunk");
+  assert.equal(skipped.errorCode, "error.80");
+  assert.equal(step.skipped, false, "the refused skip leaves the step open");
+  assert.equal(step.done, false);
+  const closed = endNight(state);
+  assert.equal(closed.ok, false, "the night cannot close without the drunk");
+});
+
+test("a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)", () => {
+  const state = make({ 1: "sweetheart", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  state.effects.push({
+    id: "sweetheart-skip-poison",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  state.effects = state.effects.filter((effect) => effect.id !== "sweetheart-skip-poison");
+  appendConditionalSteps(state);
+  const step = stepFor(state, "sweetheart");
+  assert.equal(skipStep(state, step.key, "ability failed").ok, true);
+  assert.equal(
+    state.effects.some((effect) => effect.kind === "drunk"),
+    false,
+    "a failed ability records no drunk",
   );
 });
 
@@ -4640,9 +5013,12 @@ function finishWholeNight(
     const targets = (step.maxTargets || 0) > 0 ? living.slice(0, step.minTargets || 1) : [];
     const info = infoForStep(state, step, { targetIds: targets });
     if (step.roleId === "juggler") seen.juggler = info.value;
-    const options: { targetIds: string[]; given?: Record<string, unknown> } = {
+    const options: { targetIds: string[]; given?: Record<string, unknown>; roleId?: string } = {
       targetIds: targets,
     };
+    if (step.roleId === "cerenovus" && step.roleChoices && step.roleChoices.length) {
+      options.roleId = step.roleChoices[0];
+    }
     if (info.needsChoice) options.given = falseInfo(info);
     const result = completeStep(state, step.key, options);
     assert.equal(
@@ -4690,6 +5066,7 @@ test("a full Sects and Violets game runs from setup to a winner", () => {
     const executed = executeByDecision(state, victim);
     assert.equal(executed.ok, true, JSON.stringify(executed));
     if (state.winner) break;
+    reviewMadness(state);
     assert.equal(endDay(state).ok, true);
   }
   assert.ok(state.winner, "the game reaches a winner");
@@ -4723,31 +5100,239 @@ test("the Klutz public choice resolves the game as soon as the Klutz learns of t
   assert.equal(state.players["1"].used.klutzTarget, "8", "the public choice is recorded");
 });
 
-test("a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)", () => {
+test("the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)", () => {
   const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
   laterNight(state);
   kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
   appendConditionalSteps(state);
   const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
   assert.ok(step, "the dead Klutz has a step");
+  // Klutz r3335: the choice happens when the death is announced, so the night
+  // step is skipped and the choice is recorded on the day that follows.
+  assert.equal(skipStep(state, step.key, "announce at dawn").ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
   // The target the player meant to choose died first: the host must be able to
   // choose any player who is alive at the moment of the public choice.
   const rejected = recordKlutzChoice(state, "1");
   assert.equal(rejected.ok, false);
   assert.equal(rejected.errorCode, "error.55", "a dead target is refused, not stranded");
   assert.equal(recordKlutzChoice(state, "2").ok, true, "another living player is legal");
-  assert.equal(step.done, true, "the public choice completes the queued step");
-  assert.deepEqual(step.targetIds, ["2"]);
+  assert.equal(state.players["1"].used.klutz, true, "the public choice is recorded");
+  assert.equal(state.players["1"].used.klutzTarget, "2");
   assert.equal(state.winner, null, "a good choice does not lose");
 });
 
-test("a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)", () => {
+test("the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const before = canonicalState(state);
+  const result = recordKlutzChoice(state, "8");
+  assert.equal(result.ok, false, "the night is not the announcement");
+  assert.equal(result.errorCode, "error.81");
+  assert.deepEqual(canonicalState(state), before, "a refused choice records nothing");
+  assert.equal(state.players["1"].used.klutz, undefined);
+  assert.equal(state.winner, null);
+});
+
+test("the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  assert.equal(skipStep(state, step.key, "announce at dawn").ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true, "the death-triggered step may stay skipped");
+  assert.equal(state.phase, "day");
+  const result = recordKlutzChoice(state, "8");
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(state.winner && state.winner.team, "evil");
+  assert.equal(state.winner && state.winner.reason, "klutz");
+  assert.equal(state.players["1"].used.klutz, true, "the late record is stored");
+  assert.equal(state.players["1"].used.klutzTarget, "8");
+});
+
+test("a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  assert.ok(step, "the dead Klutz has a step");
+  const result = runStep(state, "klutz-night-completion", { key: step.key, targetIds: ["8"] });
+  assert.equal(result.status, "rejected", "the night is not the announcement");
+  assert.equal(result.errorCode, "error.81");
+  assert.equal(state.winner, null, "no winner is set before the announcement");
+  assert.equal(state.players["1"].used.klutzTarget, undefined, "no public choice is recorded");
+  assert.equal(state.players["1"].used.klutz, undefined, "the once-per-game is not spent");
+  assert.equal(step.done, false, "the step stays open");
+  assert.equal(step.skipped, false, "the refused completion does not skip the step");
+});
+
+test("the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  const skipped = applyCommand(state, {
+    id: "klutz-skip-night",
+    type: "skipStep",
+    payload: { key: step.key, reason: "announce at dawn" },
+  });
+  assert.equal(skipped.status, "allowed", "the death-triggered step stays skippable at night");
+  finishNight(state);
+  const nightEnd = applyCommand(state, { id: "klutz-night-end", type: "endNight" });
+  assert.equal(nightEnd.status, "allowed", JSON.stringify(nightEnd));
+  assert.equal(state.phase, "day");
+  const recorded = applyCommand(state, {
+    id: "klutz-day-choice",
+    type: "recordKlutzChoice",
+    payload: { targetId: "8" },
+  });
+  assert.equal(recorded.status, "allowed", JSON.stringify(recorded));
+  assert.equal(state.winner && state.winner.team, "evil", "an evil choice loses on the day");
+  assert.equal(state.winner && state.winner.reason, "klutz");
+  assert.equal(state.players["1"].used.klutzTarget, "8");
+});
+
+test("a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = state.night.queue.find((candidate) => candidate.roleId === "klutz")!;
+  const result = applyCommand(state, {
+    id: "legacy-klutz-step",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["8"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.winner && state.winner.reason, "klutz");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) {
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+    assert.equal(replayed.state.winner && replayed.state.winner.reason, "klutz");
+  }
+});
+
+test("a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)", () => {
+  const state = make({ 1: "sweetheart", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const step = stepFor(state, "sweetheart");
+  const skipped = applyCommand(state, {
+    id: "legacy-sweetheart-skip",
+    type: "skipStep",
+    payload: { key: step.key, reason: "recorded before the gate" },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(skipped.status, "allowed", JSON.stringify(skipped));
+  assert.equal(state.night.queue.find((candidate) => candidate.key === step.key)!.skipped, true);
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)", () => {
+  const state = make({ 1: "klutz", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  kill(state, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  appendConditionalSteps(state);
+  const result = applyCommand(state, {
+    id: "legacy-klutz-choice",
+    type: "recordKlutzChoice",
+    payload: { targetId: "8" },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.winner && state.winner.reason, "klutz");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) {
+    assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+    assert.equal(replayed.state.winner && replayed.state.winner.reason, "klutz");
+  }
+});
+
+test("a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const created = applyCommand(state, {
+    id: "legacy-pithag-create",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3"], roleId: "nodashii", deathIds: ["2"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  assert.equal(state.players["3"].roleId, "nodashii");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.roleId === "nodashii"),
+    false,
+    "the old journal queues no created Demon step",
+  );
+  assert.deepEqual(
+    state.deaths.map((death) => [death.playerId, death.cause, death.demon, death.ability]),
+    [["2", "ability", false, "pithag"]],
+    "the recorded death keeps its attribution",
+  );
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)", () => {
+  const state = make({ 1: "clockmaker", 2: "barber", 6: "pithag", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  // The death precedes the first recorded command, so the journal base carries
+  // it and the replay rebuilds the same state.
+  kill(
+    state,
+    "8",
+    "ability",
+    { phase: "night", number: 2 },
+    { demon: true, ability: "vortox", attackerId: "3" },
+  );
+  const pithag = stepFor(state, "pithag");
+  const created = applyCommand(state, {
+    id: "legacy-barber-create",
+    type: "completeNightStep",
+    payload: { key: pithag.key, targetIds: ["3"], roleId: "vortox", deathIds: ["2"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  const barber = stepFor(state, "barber");
+  const moved = state.players["8"].roleId;
+  const other = state.players["4"].roleId;
+  const swap = applyCommand(state, {
+    id: "legacy-barber-dead-demon",
+    type: "completeNightStep",
+    payload: { key: barber.key, targetIds: ["8", "4"] },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(swap.status, "allowed", JSON.stringify(swap));
+  assert.equal(state.players["8"].roleId, other, "the old pair rule still swaps");
+  assert.equal(state.players["4"].roleId, moved);
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)", () => {
   const state = make({ 1: "clockmaker", 2: "sage", 6: "pithag", 8: "fanggu" }, { count: 8 });
   laterNight(state);
   const step = stepFor(state, "pithag");
   const newDemon = ["nodashii", "vortox", "vigormortis"].find(
     (id) => !rolesInPlay(state).includes(id),
   ) as RoleId;
+  assert.equal(step.canKill, false, "a fresh Pit-Hag step offers no death");
   const created = runStep(state, "pithag-demon-create", {
     key: step.key,
     targetIds: ["3"],
@@ -4755,14 +5340,15 @@ test("a Pit-Hag-created Demon does not take the Demon turn and its deaths are no
   });
   assert.equal(created.status, "allowed", JSON.stringify(created));
   assert.equal(state.players["3"].roleId, newDemon);
-  assert.equal(
-    state.night.queue.some(
-      (candidate) => candidate.roleId === newDemon && !candidate.done && !candidate.skipped,
-    ),
-    false,
-    "the created Demon does not wake again tonight",
+  const wake = state.night.queue.find(
+    (candidate) => candidate.roleId === newDemon && !candidate.done && !candidate.skipped,
   );
-  assert.equal(step.canKill, false, "the fresh step offers no death");
+  assert.ok(
+    wake,
+    "the created Demon wakes in its own slot: " + JSON.stringify(svQueueRoles(state)),
+  );
+  assert.equal(wake.actorId, "3");
+  assert.equal(wake.optional, true, "the created Demon's wake is optional");
   const completed = stepFor(state, "pithag");
   assert.equal(
     completed.canKill,
@@ -5432,7 +6018,8 @@ test("a Philosopher who borrowed the Klutz still makes the public choice after d
     (candidate) => candidate.roleId === "klutz" && candidate.actorId === "1",
   );
   assert.ok(step, "the borrowed Klutz ability wakes after the Philosopher dies");
-  assert.equal(completeStep(state, step.key, { targetIds: ["7"] }).ok, true);
+  klutzChoiceOwedAtDawn(state);
+  assert.equal(recordKlutzChoice(state, "7").ok, true);
   assert.equal(state.winner && state.winner.reason, "klutz");
   assert.equal(state.winner && state.winner.team, "evil");
 });
@@ -5686,6 +6273,53 @@ test("each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)", () =>
   assert.equal(state.jugglers?.["1"]?.guesses.length, 1);
 });
 
+test("the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)", () => {
+  // Juggler r3347: "On your 1st day, publicly guess". A save from before the
+  // end-of-day fallback carries no day-one ledger, and the printed Juggler
+  // still may not guess on the second day.
+  const state = make(
+    { 1: "juggler", 2: "clockmaker", 3: "barber", 7: "pithag", 8: "fanggu" },
+    { count: 8 },
+  );
+  dayOne(state);
+  state.day.number = 2;
+  assert.equal(state.juggler, null);
+  const guess = applyCommand(state, {
+    id: "juggler-day-two",
+    type: "jugglerGuess",
+    payload: { playerId: "2", roleId: "clockmaker" },
+  });
+  assert.equal(guess.status, "rejected", JSON.stringify(guess));
+  assert.equal("errorCode" in guess ? guess.errorCode : null, "error.7");
+  assert.equal(state.juggler, null);
+});
+
+test("a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)", () => {
+  // Juggler r3347: the first day is the holder's first day with the ability.
+  // A Philosopher who borrows it on the third night guesses on day three.
+  const state = make(
+    { 1: "philosopher", 2: "clockmaker", 3: "barber", 7: "pithag", 8: "fanggu" },
+    { count: 8 },
+  );
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svStepOf(state, "philosopher");
+  assert.equal(completeStep(state, step.key, { roleId: "juggler" }).ok, true);
+  svSkipRemaining(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(state.day.number, 3);
+  const guess = applyCommand(state, {
+    id: "juggler-late-borrow",
+    type: "jugglerGuess",
+    payload: { playerId: "2", roleId: "clockmaker" },
+  });
+  assert.equal(guess.status, "allowed", JSON.stringify(guess));
+  assert.equal(state.jugglers?.["1"]?.day, 3, "the borrowed holder records on the first day");
+});
+
 test("the living new Fang Gu wakes even when the dead old Demon holds a lower seat", () => {
   const state = make(
     { 1: "fanggu", 2: "klutz", 3: "clockmaker", 4: "dreamer", 5: "artist", 6: "cerenovus" },
@@ -5756,11 +6390,45 @@ test("a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
   assert.equal(state.savantVisits!.length, 2);
 });
 
+test("one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)", () => {
+  // Savant r3356: "Each day, you may visit the Storyteller". Every holder gets
+  // one visit per day; the record keeps every visit and the latest one.
+  const state = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "savant";
+  const real = applyCommand(state, {
+    id: "savant-real-first",
+    type: "savantVisit",
+    payload: { playerId: "2", statements: ["A", "B"], truth: "first" },
+  });
+  assert.equal(real.status, "allowed", JSON.stringify(real));
+  const borrowed = applyCommand(state, {
+    id: "savant-borrowed-first",
+    type: "savantVisit",
+    payload: { playerId: "1", statements: ["C", "D"], truth: "second" },
+  });
+  assert.equal(borrowed.status, "allowed", JSON.stringify(borrowed));
+  const again = applyCommand(state, {
+    id: "savant-real-second",
+    type: "savantVisit",
+    payload: { playerId: "2", statements: ["E", "F"], truth: "second" },
+  });
+  assert.equal(again.status, "rejected", JSON.stringify(again));
+  assert.equal("errorCode" in again ? again.errorCode : null, "error.69");
+  assert.deepEqual(
+    state.savantVisits!.map((visit) => visit.playerId),
+    ["2", "1"],
+    "the rejected visit writes no record",
+  );
+  assert.equal(state.savant!.playerId, "1", "savant stays the latest record");
+});
+
 test("a Philosopher who borrowed the Klutz records the public choice (SNV-PHILOSOPHER-02)", () => {
   const state = make({ 1: "philosopher", 2: "clockmaker", 6: "pithag", 7: "fanggu" }, { count: 7 });
   startNight(state);
   state.players["1"].used.philosopherAbility = "klutz";
   kill(state, "1", "ability", { phase: "night", number: 1 }, { demon: true, ability: "fanggu" });
+  dayOne(state);
   const result = recordKlutzChoice(state, "7");
   assert.equal(result.ok, true, JSON.stringify(result));
 });
@@ -6300,6 +6968,15 @@ function svDemonGame(demon: (typeof SV_DEMONS)[number]): GameState {
   });
 }
 
+/** The second night of a Demon game, with the Demon's step ready. */
+function svDemonNightTwo(demon: (typeof SV_DEMONS)[number]): GameState {
+  const state = svDemonGame(demon);
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  return state;
+}
+
 function svRecordingPorts(): { ports: CommandExecutionContext; draws: string[] } {
   const draws: string[] = [];
   let ids = 0;
@@ -6523,6 +7200,7 @@ test("a Sects & Violets Demon's step changes nothing but the step, and the host'
             demon: true,
             ability: demon,
             attackerId: "8",
+            ...(demon === "vigormortis" ? { killerBinding: true } : {}),
           },
         ],
       },
@@ -6681,6 +7359,136 @@ test("a Sects & Violets Demon outcome recorded under the earlier ruleset keeps i
   const outcome = recordSvOutcome(state, step.key, { deathIds: ["3"] }, ports);
   assert.equal(outcome.ok, true, JSON.stringify(outcome));
   assert.equal(state.players["3"].alive, false, "the old journal replays as recorded");
+});
+
+test("the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  for (const demon of SV_DEMONS) {
+    const state = svDemonNightTwo(demon);
+    const step = svSkipTo(state, demon);
+    const before = canonicalState(state);
+    const revision = state.revision;
+    const refused = runStep(state, "public-empty-" + demon, {
+      key: step.key,
+      targetIds: ["2"],
+      deathIds: [],
+    });
+    assert.equal(refused.status, "rejected", demon + ": " + JSON.stringify(refused));
+    assert.equal("errorCode" in refused ? refused.errorCode : null, "error.51", demon);
+    assert.equal(step.done, false, demon + " leaves the step open");
+    assert.equal(state.players["2"].alive, true, demon + " leaves the chosen target alive");
+    assert.equal(state.revision, revision, demon + " leaves the revision alone");
+    assert.deepEqual(canonicalState(state), before, demon + " changes nothing");
+  }
+});
+
+test("a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  // Fang Gu r2974, No Dashii r3317, Vigormortis r3318 and Vortox r3316 say the
+  // chosen player dies. A protected player cannot die, so the host records no
+  // death and the public command still completes the step.
+  const state = svDemonNightTwo("fanggu");
+  state.effects.push({
+    id: "public-protection-2",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "2",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const step = svSkipTo(state, "fanggu");
+  const applied = runStep(state, "public-protected", {
+    key: step.key,
+    targetIds: ["2"],
+    deathIds: [],
+  });
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+  assert.equal(state.players["2"].alive, true);
+});
+
+test("an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  // States r1039: a drunk or poisoned player has no ability, so an impaired
+  // Demon kills nobody and the empty night is the recorded outcome.
+  const state = svDemonNightTwo("nodashii");
+  state.effects.push({
+    id: "public-poison-8",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "8",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const step = svSkipTo(state, "nodashii");
+  const applied = runStep(state, "public-impaired", {
+    key: step.key,
+    targetIds: ["2"],
+    deathIds: [],
+  });
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+});
+
+test("an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  // A death cannot happen twice: the chosen target is already dead, so no new
+  // death exists to record and the step completes.
+  const state = svDemonNightTwo("vortox");
+  const step = svSkipTo(state, "vortox");
+  state.players["2"].alive = false;
+  const applied = runStep(state, "public-already-dead", {
+    key: step.key,
+    targetIds: ["2"],
+    deathIds: [],
+  });
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+  assert.equal(state.players["2"].alive, false);
+});
+
+test("a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  // Pit-Hag r2998: "If a Demon is made, deaths tonight are arbitrary." The
+  // created Demon takes no normal turn, so the step gains the death control.
+  const state = make({ 1: "clockmaker", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  laterNight(state);
+  const step = stepFor(state, "pithag");
+  const empty = runStep(state, "public-pithag-empty", {
+    key: step.key,
+    targetIds: ["2"],
+    roleId: "nodashii",
+    deathIds: [],
+  });
+  assert.equal(empty.status, "allowed", JSON.stringify(empty));
+  assert.equal(state.players["2"].roleId, "nodashii", "the Pit-Hag created the Demon");
+
+  const killing = make({ 1: "clockmaker", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  laterNight(killing);
+  const other = stepFor(killing, "pithag");
+  const deaths = runStep(killing, "public-pithag-deaths", {
+    key: other.key,
+    targetIds: ["2"],
+    roleId: "nodashii",
+    deathIds: ["3"],
+  });
+  assert.equal(deaths.status, "allowed", JSON.stringify(deaths));
+  assert.equal(killing.players["3"].alive, false, "the arbitrary death is recorded");
+});
+
+test("a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)", () => {
+  const state = svDemonNightTwo("nodashii");
+  const step = svSkipTo(state, "nodashii");
+  const applied = applyCommand(state, {
+    id: "legacy-empty-demon-night",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["2"], deathIds: [] },
+    rulesetVersion: "tb-bmr-snv-2026-12-05.1",
+  });
+  assert.equal(applied.status, "allowed", JSON.stringify(applied));
+  assert.equal(
+    state.night.queue.find((candidate) => candidate.key === step.key)!.done,
+    true,
+    "the earlier ruleset closed the step with no death",
+  );
+  assert.equal(state.players["2"].alive, true);
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, JSON.stringify(replayed));
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
 
 test("the Outsider the Fang Gu jumps into wakes as the Fang Gu from the next night (SNV-FANGGU-01)", () => {
@@ -6893,25 +7701,76 @@ test("the Cerenovus makes the chosen player mad about a good character until the
   );
 });
 
-test("a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)", () => {
+test("the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)", () => {
   const state = svDemonGame("nodashii");
   startNight(state);
   const step = svSkipTo(state, "cerenovus");
   const before = canonicalState(state);
-  const refused = applyCommand(state, {
-    id: "cerenovus-evil",
-    type: "completeStep",
-    payload: { key: step.key, options: { targetIds: ["2"], roleId: "nodashii" } },
+  const revision = state.revision;
+  const refusedCalls = [
+    {
+      id: "cerenovus-no-target",
+      payload: { key: step.key, targetIds: [], roleId: "artist" },
+      errorCode: "error.39",
+    },
+    { id: "cerenovus-no-role", payload: { key: step.key, targetIds: ["2"] }, errorCode: "error.2" },
+    {
+      id: "cerenovus-evil-role",
+      payload: { key: step.key, targetIds: ["2"], roleId: "nodashii" },
+      errorCode: "error.2",
+    },
+  ];
+  for (const call of refusedCalls) {
+    const refused = runStep(state, call.id, call.payload);
+    assert.equal(refused.status, "rejected", call.id + ": " + JSON.stringify(refused));
+    assert.equal("errorCode" in refused ? refused.errorCode : null, call.errorCode, call.id);
+    assert.equal(step.done, false, call.id + " leaves the step open");
+    assert.deepEqual(canonicalState(state), before, call.id + " changes nothing");
+  }
+  assert.equal(state.revision, revision);
+});
+
+test("the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)", () => {
+  // Cerenovus r3329: "choose a player & a good character". The healthy choice
+  // records the madness until the next dawn; a drunk or poisoned Cerenovus
+  // still chooses but makes nobody mad.
+  const healthy = svDemonGame("nodashii");
+  startNight(healthy);
+  const healthyStep = svSkipTo(healthy, "cerenovus");
+  const recorded = runStep(healthy, "public-cerenovus-healthy", {
+    key: healthyStep.key,
+    targetIds: ["2"],
+    roleId: "artist",
   });
-  assert.equal(refused.status, "rejected");
-  assert.equal(refused.errorCode, "error.2");
-  assert.deepEqual(canonicalState(state), before, "the refused command changes nothing");
-  const none = runCerenovus(state, { targetIds: ["2"] });
-  assert.equal(none.result.ok, true);
-  assert.equal(none.step.note, "Шаг выполнен.");
-  assert.equal(none.step.noteKey, "note.finished");
-  assert.deepEqual(none.madness, []);
-  assert.deepEqual(none.draws, ["clock", "id:5", "clock"]);
+  assert.equal(recorded.status, "allowed", JSON.stringify(recorded));
+  assert.deepEqual(
+    healthy.effects.filter((effect) => effect.kind === "madness").map((effect) => effect.targetId),
+    ["2"],
+  );
+
+  const impaired = svDemonGame("nodashii");
+  startNight(impaired);
+  impaired.effects.push({
+    id: "public-cerenovus-poison",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "7",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  });
+  const impairedStep = svSkipTo(impaired, "cerenovus");
+  const accepted = runStep(impaired, "public-cerenovus-impaired", {
+    key: impairedStep.key,
+    targetIds: ["2"],
+    roleId: "artist",
+  });
+  assert.equal(accepted.status, "allowed", JSON.stringify(accepted));
+  assert.deepEqual(
+    impaired.effects.filter((effect) => effect.kind === "madness"),
+    [],
+    "an impaired Cerenovus applies no effect",
+  );
 });
 
 test("a poisoned Cerenovus makes nobody mad and gets the shared note, not a failure note (SNV-CERENOVUS-01)", () => {
@@ -7766,7 +8625,7 @@ test("the Pit-Hag turns a player into a character not in play, does nothing for 
   assert.equal(failed.state.players["6"].roleId, "klutz");
 });
 
-test("a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)", () => {
+test("a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)", () => {
   const state = svCharmerGame();
   startNight(state);
   svSkipRemaining(state);
@@ -7777,11 +8636,11 @@ test("a Demon the Pit-Hag makes does not wake tonight, and the host marks the ni
   assert.equal(step.note, "P6 становится: Вортокс. Смерти этой ночью выбирает ведущий.");
   assert.equal(state.players["6"].roleId, "vortox");
   assert.equal(state.players["6"].team, "good", "the alignment does not change");
-  assert.equal(
-    state.night.queue.some((candidate) => candidate.roleId === "vortox"),
-    false,
-    "the new Demon does not take the Demon's turn tonight",
+  const wake = state.night.queue.find(
+    (candidate) => candidate.roleId === "vortox" && candidate.actorId === "6",
   );
+  assert.ok(wake, "the new Demon wakes in its own slot");
+  assert.equal(wake.optional, true, "the host decides whether the new Demon wakes");
   const outcome = recordSvOutcome(state, step.key, { deathIds: ["2"] });
   assert.equal(outcome.ok, true);
   assert.deepEqual(
@@ -8108,6 +8967,194 @@ test("a game recorded with an older ruleset version adds no reveal steps (SNV-SN
   );
 });
 
+test("a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)", () => {
+  // The card is frozen only under the identity that introduced the field. An
+  // older journal must rebuild exactly the shape it recorded, or journal
+  // integrity refuses the save and undo disables itself.
+  for (const version of [
+    REVEAL_STEPS_RULESET_VERSION,
+    SV_DEMON_DEATH_RULESET_VERSION,
+    TOKEN_REVEALS_RULESET_VERSION,
+  ]) {
+    const state = svCharmerGame();
+    startNight(state);
+    svSkipRemaining(state);
+    svToNextNight(state);
+    const step = svSkipTo(state, "snakecharmer");
+    const result = applyCommand(state, {
+      id: "swap-card-freeze-" + version,
+      type: "completeNightStep",
+      rulesetVersion: version,
+      payload: { key: step.key, targetIds: ["8"] },
+    });
+    assert.equal(result.status, "allowed", version + ": " + JSON.stringify(result));
+    const cards = state.night.queue.filter((candidate) => candidate.system === "youare");
+    assert.equal(cards.length, 2, version + " reveals both swapped players");
+    const expected = version === TOKEN_REVEALS_RULESET_VERSION;
+    for (const card of cards) {
+      assert.equal(
+        Boolean(card.revealParts?.length),
+        expected,
+        version + " freezes the card only under the token identity",
+      );
+    }
+    const replayed = replay(state.journal);
+    assert.equal(replayed.ok, true, version + ": " + (replayed.ok ? "" : replayed.error));
+    if (!replayed.ok) continue;
+    assert.deepEqual(
+      canonicalState(replayed.state),
+      canonicalState(state),
+      version + " replays to its canonical state",
+    );
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Token reveals: the Cerenovus madness and the Evil Twin pair (#598, #599)
+
+function cerenovusGame(): GameState {
+  return make(
+    {
+      1: "clockmaker",
+      2: "oracle",
+      3: "towncrier",
+      4: "klutz",
+      5: "cerenovus",
+      6: "sweetheart",
+      7: "nodashii",
+      8: "dreamer",
+    },
+    { count: 9 },
+  );
+}
+
+test("the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus");
+  assert.ok(card, "the mad player gets a card");
+  assert.equal(card.actorId, "3", "the card goes to the chosen player");
+  assert.ok((card.order ?? 0) > (step.order ?? 0), "the card follows the Cerenovus step");
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    [
+      { kind: "placard", placard: "selected-you" },
+      { kind: "role", roleId: "cerenovus" },
+      { kind: "role", roleId: "artist" },
+    ],
+    "Cerenovus r3048: THIS CHARACTER SELECTED YOU, the Cerenovus token, the character",
+  );
+  assert.equal(
+    state.night.queue.filter((candidate) => candidate.system === "cerenovus").length,
+    1,
+    "one card per madness",
+  );
+  assert.equal(
+    JSON.stringify(publicGameView(state)).includes("madness"),
+    false,
+    "the card exposes no madness to a public view",
+  );
+});
+
+test("a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  state.effects.push({
+    id: "fixture-poison-cerenovus",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "5",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  assert.equal(
+    runStep(state, "reveal-cerenovus-poisoned", {
+      key: step.key,
+      targetIds: ["3"],
+      roleId: "artist",
+    }).status,
+    "allowed",
+  );
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "cerenovus"),
+    false,
+    "a failed ability reveals nothing",
+  );
+});
+
+function evilTwinGame(): GameState {
+  // Seven seats hold the one Outsider the composition needs; the deal pairs
+  // the Evil Twin with the Good Twin the host names.
+  const state = make(
+    { 1: "clockmaker", 2: "oracle", 3: "eviltwin", 4: "fanggu" },
+    { count: 7, evilTwinGoodId: "clockmaker" },
+  );
+  return state;
+}
+
+test("the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)", () => {
+  const state = evilTwinGame();
+  startNight(state);
+  const step = stepFor(state, "eviltwin");
+  const good = state.setup.evilTwinGoodPlayerId;
+  const evil = state.setup.evilTwinPlayerId;
+  assert.ok(good && evil, "the deal names the pair");
+  assert.equal(runStep(state, "reveal-eviltwin", { key: step.key }).status, "allowed");
+
+  const cards = state.night.queue.filter((candidate) => candidate.system === "eviltwin");
+  assert.equal(cards.length, 2, "each twin gets a card");
+  assert.deepEqual(cards.map((card) => card.actorId).sort(), [good, evil].sort());
+  const toGood = cards.find((card) => card.actorId === good)!;
+  const toEvil = cards.find((card) => card.actorId === evil)!;
+  assert.deepEqual(
+    stepReveal(state, toGood)!.parts,
+    [
+      { kind: "player", playerId: evil },
+      { kind: "role", roleId: state.players[evil].roleId },
+    ],
+    "Evil Twin r3101: point at the Evil Twin, then show the Evil Twin token",
+  );
+  assert.deepEqual(
+    stepReveal(state, toEvil)!.parts,
+    [
+      { kind: "player", playerId: good },
+      { kind: "role", roleId: state.players[good].roleId },
+    ],
+    "Evil Twin r3101: point at the Good Twin, then show the Good Twin's token",
+  );
+  for (const card of cards) {
+    assert.ok(
+      state.night.queue.indexOf(card) > state.night.queue.indexOf(step),
+      "each card follows the Evil Twin step in the actual queue",
+    );
+  }
+  const first = Math.min(...cards.map((card) => state.night.queue.indexOf(card)));
+  const second = Math.max(...cards.map((card) => state.night.queue.indexOf(card)));
+  assert.ok(second > first, "the two cards keep their own order");
+});
+
+test("an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)", () => {
+  const state = evilTwinGame();
+  startNight(state);
+  const step = stepFor(state, "eviltwin");
+  state.setup.evilTwinGoodPlayerId = null;
+  state.setup.evilTwinPlayerId = null;
+  assert.equal(runStep(state, "reveal-eviltwin-unpaired", { key: step.key }).status, "allowed");
+  assert.equal(
+    state.night.queue.some((candidate) => candidate.system === "eviltwin"),
+    false,
+    "a missing partner keeps the correction path and shows no card",
+  );
+});
+
 // ---------------------------------------------------------------------------
 // Reveal privacy and persistence (#616)
 
@@ -8278,4 +9325,421 @@ test("a queued reveal step survives journal replay, undo, redo and a reloaded sa
 
   const reloaded = createGameStore(revealStorePorts(storage));
   assert.deepEqual(revealKeys(reloaded.state), live, "a reloaded save shows the reveals again");
+});
+
+// Mathematician r3365: "Remove all ABNORMAL reminders" belongs to the wake of
+// a working Mathematician, and States r1039: "A drunk or poisoned player has
+// no ability". The Philosopher's borrowed step wakes in the original's slot,
+// so the drunk original resolves first and used to wipe the ledger the
+// healthy borrower still had to read.
+test("a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)", () => {
+  const state = make({ 1: "mathematician", 2: "philosopher", 7: "fanggu" }, { count: 7 });
+  startNight(state);
+  state.effects.push({
+    id: "drunk-mathematician",
+    kind: "drunk",
+    sourceId: "7",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const borrow = completeStep(state, stepFor(state, "philosopher").key, {
+    roleId: "mathematician",
+  });
+  assert.equal(borrow.ok, true, JSON.stringify(borrow));
+  const original = state.night.queue.find(
+    (candidate) => candidate.roleId === "mathematician" && candidate.actorId === "1",
+  )!;
+  const borrower = state.night.queue.find(
+    (candidate) => candidate.roleId === "mathematician" && candidate.actorId === "2",
+  )!;
+  assert.ok(original && borrower, "both holders have a step");
+  assert.equal(
+    applyCommand(state, {
+      id: "abnormal-borrowed",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Clockmaker's ability failed." },
+    }).status,
+    "allowed",
+  );
+  assert.equal(isImpaired(state, "1"), true, "the original holds the drunk token");
+  assert.equal(isImpaired(state, "2"), false, "the borrower is healthy");
+
+  const finished = completeStep(state, original.key, { given: { kind: "number", value: 0 } });
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  assert.equal(abnormalCount(state), 1, "a drunk holder removes no reminder");
+  assert.equal(infoForStep(state, borrower, {}).value, 1, "the healthy borrower counts the mark");
+});
+
+test("a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)", () => {
+  const state = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  startNight(state);
+  state.effects.push({
+    id: "poison-mathematician",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(
+    applyCommand(state, {
+      id: "abnormal-poisoned",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const finished = completeStep(state, stepFor(state, "mathematician").key, {
+    given: { kind: "number", value: 0 },
+  });
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  assert.equal(abnormalCount(state), 1, "a poisoned holder removes no reminder");
+});
+
+test("a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)", () => {
+  const state = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  startNight(state);
+  assert.equal(
+    applyCommand(state, {
+      id: "abnormal-working",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const finished = completeStep(state, stepFor(state, "mathematician").key, {});
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  assert.deepEqual(state.abnormal, [], "the reminders are removed after the wake");
+});
+
+test("a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)", () => {
+  const skipped = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(skipped);
+  assert.equal(
+    applyCommand(skipped, {
+      id: "abnormal-skipped",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const step = stepFor(skipped, "mathematician");
+  kill(skipped, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  assert.equal(skipStep(skipped, step.key, "fixture").ok, true);
+  assert.equal(abnormalCount(skipped), 1, "a skipped step removes no reminder");
+
+  const pruned = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(pruned);
+  assert.equal(
+    applyCommand(pruned, {
+      id: "abnormal-pruned",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const prunedStep = stepFor(pruned, "mathematician");
+  kill(pruned, "1", "ability", { phase: "night", number: 2 }, { demon: true, ability: "fanggu" });
+  pruneDeadSteps(pruned, systemPorts);
+  assert.equal(prunedStep.skipped, true, "the dead actor's step is pruned");
+  assert.equal(abnormalCount(pruned), 1, "a pruned step removes no reminder");
+});
+
+// Zombuul r3263: "counts as a dead player in almost every way" and is "not an
+// alive neighbor for the Tea Lady". Snake Charmer r3367, Oracle r3358 and
+// Klutz r3335 read the registration, as the Bad Moon Rising checks do.
+// The shipped S&V bag carries no Zombuul, so the registration fixture deals a
+// custom script with one.
+const ZOMBUUL_BAG = [
+  "snakecharmer",
+  "oracle",
+  "artist",
+  "clockmaker",
+  "sage",
+  "klutz",
+  "cerenovus",
+  "zombuul",
+];
+const ZOMBUUL_ASSIGNMENT = {
+  1: "snakecharmer",
+  2: "oracle",
+  3: "artist",
+  4: "clockmaker",
+  5: "sage",
+  6: "klutz",
+  7: "cerenovus",
+  8: "zombuul",
+};
+
+function zombuulGame(): GameState {
+  const state = createGame(8);
+  let index = 0;
+  const run = (type: string, payload: Record<string, unknown>): void => {
+    const result = applyCommand(state, { id: "zombuul-" + ++index, type, payload } as Command);
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+  };
+  run("bagUpdate", {
+    patch: {
+      script: {
+        id: "zombuul-registration",
+        name: "Zombuul registration",
+        edition: "custom",
+        roles: [...ZOMBUUL_BAG, "tealady", "pacifist", "exorcist"],
+      },
+      count: 8,
+      resetRoster: true,
+      roles: ZOMBUUL_BAG,
+      bluffs: ["tealady", "pacifist", "exorcist"],
+    },
+  });
+  run("startGame", { options: { assignment: ZOMBUUL_ASSIGNMENT } });
+  return state;
+}
+
+function zombuulRegistersDead(state: GameState): void {
+  state.players["8"].registeredDead = true;
+  state.players["8"].used = { zombuul: true };
+}
+
+test("the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)", () => {
+  const state = zombuulGame();
+  startNight(state);
+  zombuulRegistersDead(state);
+  const refused = completeStep(state, stepFor(state, "snakecharmer").key, { targetIds: ["8"] });
+  assert.equal(refused.ok, false);
+  assert.equal("errorCode" in refused ? refused.errorCode : null, "error.55");
+});
+
+test("the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)", () => {
+  const state = zombuulGame();
+  startNight(state);
+  const chosen = completeStep(state, stepFor(state, "snakecharmer").key, { targetIds: ["2"] });
+  assert.equal(chosen.ok, true, JSON.stringify(chosen));
+});
+
+test("the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  zombuulRegistersDead(state);
+  assert.equal(state.players["8"].alive, true, "the Zombuul is physically alive");
+  assert.equal(infoForStep(state, stepFor(state, "oracle"), {}).value, 1);
+});
+
+test("the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  assert.equal(infoForStep(state, stepFor(state, "oracle"), {}).value, 0);
+});
+
+test("the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  zombuulRegistersDead(state);
+  kill(state, "6", "ability", { phase: "night", number: 2 }, { demon: true, ability: "zombuul" });
+  appendConditionalSteps(state);
+  klutzChoiceOwedAtDawn(state);
+  const refused = recordKlutzChoice(state, "8");
+  assert.equal(refused.ok, false);
+  assert.equal(refused.errorCode, "error.55");
+});
+
+test("the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  kill(state, "6", "ability", { phase: "night", number: 2 }, { demon: true, ability: "zombuul" });
+  appendConditionalSteps(state);
+  klutzChoiceOwedAtDawn(state);
+  const chosen = recordKlutzChoice(state, "2");
+  assert.equal(chosen.ok, true, JSON.stringify(chosen));
+  assert.equal(state.players["6"].used.klutz, true, "the choice is spent");
+});
+
+test("a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)", () => {
+  const state = make({ 1: "mathematician", 2: "clockmaker", 8: "fanggu" }, { count: 8 });
+  laterNight(state);
+  state.effects.push({
+    id: "legacy-mathematician-poison",
+    kind: "poison",
+    sourceId: "8",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(
+    applyCommand(state, {
+      id: "legacy-mathematician-mark",
+      type: "recordAbnormal",
+      payload: { playerId: "3", reason: "The Oracle woke twice." },
+    }).status,
+    "allowed",
+  );
+  const step = stepFor(state, "mathematician");
+  const result = applyCommand(state, {
+    id: "legacy-mathematician-step",
+    type: "completeNightStep",
+    payload: { key: step.key, given: { kind: "number", value: 0 } },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(abnormalCount(state), 0, "the old journal still removes the reminders");
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)", () => {
+  const state = zombuulGame();
+  laterNight(state);
+  zombuulRegistersDead(state);
+  const step = stepFor(state, "oracle");
+  const legacyPorts = { ...systemPorts, rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION };
+  assert.equal(
+    infoForStep(state, step, {}, legacyPorts).value,
+    0,
+    "the old ruleset reads the Zombuul as alive",
+  );
+  assert.equal(
+    infoForStep(state, step, {}).value,
+    1,
+    "the current ruleset reads the registered death",
+  );
+  const base = clone(state);
+  delete (base as Partial<GameState>).journal;
+  state.journal = { base, entries: [] };
+  state.applied = {};
+  const result = applyCommand(state, {
+    id: "legacy-oracle-step",
+    type: "completeNightStep",
+    payload: { key: step.key },
+    rulesetVersion: SV_DEMON_DEATH_RULESET_VERSION,
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  const replayed = replay(state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+});
+
+test("a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus-dead", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus")!;
+  assert.ok(card, "the card exists");
+  // The chosen player dies between the choice and the card. The rules still
+  // tell the Storyteller to show them what they must be mad about, so the
+  // handoff is not an ability wake and must survive the death sweep.
+  kill(state, "3", "ability", { phase: "night", number: 2 }, { ability: "nodashii" });
+  pruneDeadSteps(state, { ...systemPorts, rulesetVersion: RULESET_VERSION });
+  assert.equal(card.skipped, false, "death does not remove a legal information handoff");
+  assert.equal(card.done, false);
+  assert.equal(
+    runStep(state, "reveal-cerenovus-dead-complete", { key: card.key }).status,
+    "allowed",
+    "a dead recipient can still be shown the card",
+  );
+});
+
+test("a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)", () => {
+  const state = cerenovusGame();
+  laterNight(state);
+  const step = stepFor(state, "cerenovus");
+  assert.equal(
+    runStep(state, "reveal-cerenovus-freeze", { key: step.key, targetIds: ["3"], roleId: "artist" })
+      .status,
+    "allowed",
+  );
+  const card = state.night.queue.find((candidate) => candidate.system === "cerenovus")!;
+  const before = JSON.parse(JSON.stringify(stepReveal(state, card)!.parts));
+  assert.deepEqual(before, [
+    { kind: "placard", placard: "selected-you" },
+    { kind: "role", roleId: "cerenovus" },
+    { kind: "role", roleId: "artist" },
+  ]);
+
+  // The Storyteller corrects the madness to another character.
+  for (const effect of state.effects) {
+    if (effect.kind === "madness" && effect.targetId === "3") effect.roleId = "sage";
+  }
+  assert.deepEqual(
+    stepReveal(state, card)!.parts,
+    before,
+    "the opened card keeps the parts it was created with",
+  );
+  assert.deepEqual(card.revealParts, before, "the step stores the frozen payload");
+});
+
+test("a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)", () => {
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  const state = cerenovusGame();
+  laterNight(state);
+  assert.equal(game.replaceState(state).ok, true);
+  const step = game.state.night.queue.find((candidate) => candidate.roleId === "cerenovus")!;
+
+  const prepared = game.prepare({
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["3"], roleId: "artist" },
+  });
+  assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+  if (!prepared.ok) return;
+  assert.equal(
+    game.state.night.queue.some((c) => c.system === "cerenovus"),
+    false,
+    "preview mutates nothing",
+  );
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const cardKeys = () =>
+    game.state.night.queue
+      .filter((c) => c.system === "cerenovus")
+      .map((c) => c.key)
+      .sort();
+  const partsOf = () => {
+    const card = game.state.night.queue.find((c) => c.system === "cerenovus")!;
+    return game.state.night.queue.length ? stepReveal(game.state, card)!.parts : null;
+  };
+  const live = cardKeys();
+  assert.equal(live.length, 1, "the step queues one card");
+  const frozen = JSON.parse(JSON.stringify(partsOf()));
+
+  const replayed = replay(game.state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (!replayed.ok) return;
+  assert.deepEqual(
+    replayed.state.night.queue
+      .filter((c) => c.system === "cerenovus")
+      .map((c) => c.key)
+      .sort(),
+    live,
+    "replay rebuilds the card",
+  );
+
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(cardKeys(), [], "undo removes the card");
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(cardKeys(), live, "redo restores the card");
+  assert.deepEqual(JSON.parse(JSON.stringify(partsOf())), frozen, "redo restores the same payload");
+
+  const exported = exportGame(game.state);
+  const reloaded = createGameStore(revealStorePorts(revealStorage()));
+  const imported = importGame(exported);
+  assert.equal(imported.ok, true, imported.ok ? "" : imported.error);
+  if (!imported.ok) return;
+  assert.equal(reloaded.replaceState(imported.state).ok, true);
+  const kept = reloaded.state.night.queue.find((c) => c.system === "cerenovus");
+  assert.ok(kept, "an exported save carries the card");
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(stepReveal(reloaded.state, kept)!.parts)),
+    frozen,
+    "a reloaded save shows the same frozen payload",
+  );
 });

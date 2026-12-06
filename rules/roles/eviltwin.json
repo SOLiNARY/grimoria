@@ -56,6 +56,14 @@
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
           "name": "the introduction names the Evil Twin first and the Good Twin second (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
         }
       ]
     },

@@ -2,7 +2,11 @@
 // every action; a seat only reports the target choice, and the hub reads the
 // published state. The rail, the felt and the seats share one contour.
 import { orderedPlayers, playerById } from "../../../core/model/state.ts";
-import { seatProjection, tableProjection } from "../../../application/read-models/table.ts";
+import {
+  professorSeatDisabled,
+  seatProjection,
+  tableProjection,
+} from "../../../application/read-models/table.ts";
 import type { Nomination } from "../../../core/model/types.ts";
 import { displayName, roleNameOf, stepTitle } from "./helpers.ts";
 import {
@@ -91,7 +95,9 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                 player.id === targetStep.actorId) ||
               (targetStep.sv && targetStep.roleId === "snakecharmer" && !player.alive) ||
               targetStep.previousTarget === player.id ||
-              (targetStep.bmr && targetStep.roleId === "professor" && player.alive) ||
+              (targetStep.bmr &&
+                targetStep.roleId === "professor" &&
+                professorSeatDisabled(player)) ||
               (targetStep.bmr &&
                 targetStep.targetMode === "one-any" &&
                 targetStep.canResurrect &&

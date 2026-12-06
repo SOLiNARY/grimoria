@@ -140,6 +140,37 @@ test("the Lunatic's different attack becomes a Mathematician abnormality (JINX-L
   assert.equal(answer.value, 1, "the Lunatic is marked once");
 });
 
+test("a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)", () => {
+  // The card must not depend on the BMR Demon set: a certified mixed script
+  // with a Trouble Brewing Demon is a supported composition.
+  const state = mixed(
+    ["lunatic", "mathematician", "chef", "empath", "soldier", "clockmaker", "poisoner", "imp"],
+    {
+      "1": "lunatic",
+      "2": "mathematician",
+      "3": "chef",
+      "4": "empath",
+      "5": "soldier",
+      "6": "clockmaker",
+      "7": "poisoner",
+      "8": "imp",
+    },
+  );
+  const lunatic = stepFor(state, "lunatic");
+  const imp = stepFor(state, "imp");
+  assert.equal(completeStep(state, lunatic.key, { targetIds: ["3"] }).ok, true);
+  const card = state.night.queue.find((candidate) => candidate.system === "lunatic");
+  assert.ok(card, "the card is queued for a Demon outside the BMR set");
+  assert.equal(card.actorId, "8", "the card belongs to the real Demon");
+  assert.deepEqual(card.targetIds, ["1", "3"], "the card points at the Lunatic and the pick");
+  assert.equal(
+    state.night.queue.indexOf(card) < state.night.queue.indexOf(imp),
+    true,
+    "the card sits before the Demon's wake",
+  );
+  assert.equal(imp.noteKey, "note.bmr.lunaticReport", "the report lands on the Imp's step");
+});
+
 test("the Fang Gu jump leaves the Scarlet Woman a Minion (JINX-FANGGU-01)", () => {
   const state = mixed(
     ["fanggu", "scarletwoman", "soldier", "monk", "chef", "empath", "clockmaker", "klutz"],

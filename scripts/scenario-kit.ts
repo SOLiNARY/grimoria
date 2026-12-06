@@ -376,7 +376,11 @@ export async function playNight(
     await pickGiven(page, spec.given);
     for (const selector of spec.click || []) {
       const control = page.locator(selector).first();
-      if (await control.count()) await control.click();
+      if (!(await control.count())) continue;
+      // The console prefills a killing step's lawful death, so a plan that
+      // names an already-marked seat must not toggle it off.
+      if (await control.getAttribute("aria-pressed")) continue;
+      await control.click();
     }
     for (const { selector, value, index } of spec.selects || []) {
       const control = page.locator(selector).first();

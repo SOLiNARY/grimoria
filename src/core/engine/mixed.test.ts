@@ -750,3 +750,77 @@ test("the script composition selects the night path, not the edition label (MIXE
     "the Trouble Brewing roles choose the Trouble Brewing night path",
   );
 });
+
+// A certified mixed pool must keep every rule-driven reveal. The Godfather's
+// first-night card is a system step, so a queue builder that drops system steps
+// silently loses a card the pinned rules require (Godfather r2394).
+function mixedGodfatherState() {
+  const roles: RoleId[] = ["godfather", "clockmaker", "oracle", "sweetheart", "imp"];
+  const assignment: Record<string, RoleId> = {
+    "1": "godfather",
+    "2": "clockmaker",
+    "3": "oracle",
+    "4": "sweetheart",
+    "5": "imp",
+  };
+  const state = createGame(5);
+  state.script = {
+    id: "custom-mixed-godfather",
+    name: "Mixed Godfather",
+    edition: "custom",
+    source: "file",
+    roles,
+  };
+  state.scriptId = state.script.id;
+  state.setup.count = 5;
+  state.setup.roles = roles.slice();
+  state.setup.bluffs = [];
+  state.phase = "night";
+  state.night.number = 1;
+  for (const [id, roleId] of Object.entries(assignment)) {
+    const player = state.players[id];
+    player.roleId = roleId;
+    player.shownRoleId = roleId;
+    player.team = roleTeam(roleId) === "minion" || roleTeam(roleId) === "demon" ? "evil" : "good";
+  }
+  state.night.queue = buildMixedNightQueue(state);
+  return state;
+}
+
+test("a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)", () => {
+  const state = mixedGodfatherState();
+  const step = state.night.queue.find((candidate) => candidate.roleId === "godfather");
+  assert.ok(step, "the Godfather wakes on the first night");
+  assert.equal(completeStep(state, step.key).ok, true);
+  const card = state.night.queue.find((candidate) => candidate.system === "godfather");
+  assert.ok(card, "the mixed queue keeps the rule-driven reveal instead of dropping it");
+  assert.ok(
+    state.night.queue.indexOf(card) > state.night.queue.indexOf(step),
+    "the card sits after the step it came from in the actual queue",
+  );
+  assert.deepEqual(
+    state.night.queue
+      .filter((candidate) => !candidate.done && !candidate.skipped)
+      .slice(0, 1)
+      .map((candidate) => candidate.roleId || candidate.system),
+    ["godfather"],
+    "the card is reachable as the next unresolved step",
+  );
+});
+
+test("a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)", () => {
+  const state = mixedGodfatherState();
+  const step = state.night.queue.find((candidate) => candidate.roleId === "godfather")!;
+  assert.equal(completeStep(state, step.key).ok, true);
+  const card = state.night.queue.find((candidate) => candidate.system === "godfather")!;
+  const ranks = state.night.queue.map((candidate) => Number(candidate.order) || 0);
+  assert.deepEqual(
+    ranks,
+    [...ranks].sort((a, b) => a - b),
+    "the queue stays in rank order",
+  );
+  assert.ok(
+    Number(card.order) > Number(step.order),
+    "the normalized reveal rank follows the step rank",
+  );
+});

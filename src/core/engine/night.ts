@@ -100,17 +100,22 @@ import {
 } from "../model/state.ts";
 
 import { nightAt, addLog, insertStepInto, setStepNote, stepKey } from "./context.ts";
+import { isChangeReveal, isRevealStep } from "../model/reveal.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import {
   queuesChangeReveals,
   recordsStepChoice,
   rejectsMandatorySkip,
+  requiresSweetheartDeathChoice,
+  requiresWorkingLedgerClear,
+  enforcesSvCommandContracts,
+  requiresGamblerGuess,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { AttackResult } from "./ability.ts";
-import { isImpaired } from "./effects.ts";
+import { isImpaired, mayorRedirects, protectionFor, soldierSafe } from "./effects.ts";
 
 import { infoForStep } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
@@ -122,11 +127,13 @@ import {
   applyBmrGoonTrigger,
   buildBmrNightQueue,
   completeBmrStep,
+  professorTargetLegal,
 } from "./bmr.ts";
 import {
   appendSvConditionalSteps,
   buildSvNightQueue,
   completeSvStep,
+  failedAtDeath,
   reconcileVigormortisPoison,
   recordJinxAbnormalities,
   sageTruePairKeys,
@@ -328,7 +335,13 @@ export function buildMixedNightQueue(
     ...buildTbNightQueue(state),
     ...buildBmrNightQueue(state, ports),
     ...buildSvNightQueue(state),
-  ].filter((step) => step.kind !== "system");
+  ].filter(
+    // The introduction pair is rebuilt below at its official position. Every
+    // other system step is a rule-driven reveal with its own pinned placement,
+    // so dropping it would silently remove a card the rules require.
+    (step) =>
+      step.kind !== "system" || (step.system !== "minioninfo" && step.system !== "demoninfo"),
+  );
   return normalizeMixedQueue([...buildMixedSystemSteps(state, night), ...steps], night);
 }
 
@@ -365,8 +378,9 @@ function mixedStepRank(step: NightStep, night: number): number {
     // printed slot; keep that rank instead of naming the Demon here.
     return Number(step.order) || 1000;
   }
-  if (step.system === "youare" || step.system === "rolechange") {
-    // The change placed its reveal right after the step that caused it.
+  if (isRevealStep(step)) {
+    // The reveal placed itself right after the step that caused it; keep that
+    // rank instead of naming the character here.
     return Number(step.order) || 1000;
   }
   const rank = step.roleId ? nightOrderRank(step.roleId, night) : -1;
@@ -403,19 +417,23 @@ export function insertStepByOrder(state: GameState, step: NightStep) {
 }
 
 export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext) {
+  const pruned = new Set<string>();
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
     if (!step.actorId) continue;
     // Barber r3341 and Pit-Hag r3326 wake the changed player without an alive
-    // restriction, so death must not prune that legal handoff.
-    if (step.system === "youare" || step.system === "rolechange") continue;
+    // restriction, so death must not prune that legal handoff. A reveal is an
+    // information handoff, so every reveal kind survives the death sweep.
+    if (isRevealStep(step)) continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
     const actor = playerById(state, step.actorId);
     if (!actor || actor.alive) continue;
     if (minionRetainsAbility(state, actor.id)) continue;
     step.done = true;
     step.skipped = true;
-    if (step.roleId === "mathematician") state.abnormal = [];
+    pruned.add(step.key);
+    if (step.roleId === "mathematician" && !requiresWorkingLedgerClear(ports.rulesetVersion))
+      state.abnormal = [];
     setStepNote(step, "note.actorDied", null, "Игрок погиб до своего шага.");
     addLog(
       state,
@@ -427,6 +445,15 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
       },
       ports,
     );
+  }
+  if (!pruned.size) return;
+  // A Lunatic card names the wake it belongs to (Lunatic r3112), so a wake
+  // removed by death cannot leave a card addressed to a seat that never wakes.
+  for (let index = state.night.queue.length - 1; index >= 0; index -= 1) {
+    const card = state.night.queue[index]!;
+    if (card.demonKey && pruned.has(card.demonKey) && !card.done && !card.skipped) {
+      state.night.queue.splice(index, 1);
+    }
   }
 }
 
@@ -608,8 +635,7 @@ export function completeStep(
   if (
     actor &&
     !actor.alive &&
-    step.system !== "youare" &&
-    step.system !== "rolechange" &&
+    !isRevealStep(step) &&
     !DEATH_TRIGGERED[step.roleId || ""] &&
     !minionRetainsAbility(state, actor.id)
   ) {
@@ -682,6 +708,22 @@ export function completeStep(
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
   }
+  // A step whose printed ability names a character as well as a player cannot
+  // complete on a target alone; the generic field comes from the role module.
+  // A journal recorded before `GAMBLER_GUESS_RULESET_VERSION` kept its
+  // target-only completion, so the gate leaves it replayable.
+  if (
+    step.bmr &&
+    step.requiresRoleChoice &&
+    !options.roleId &&
+    requiresGamblerGuess(ports.rulesetVersion)
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.gambler-guess",
+      error: "Выберите персонажа, которого называет Игрок.",
+    };
+  }
   if (step.previousTarget && targets.includes(step.previousTarget)) {
     return {
       ok: false,
@@ -720,7 +762,9 @@ export function completeStep(
   if (step.bmr) {
     if (step.roleId === "professor" && targets[0]) {
       const target = playerById(state, targets[0]);
-      if (target && target.alive) {
+      // Professor r3298: "choose a dead player". A registered-dead Zombuul is
+      // dead to every ability, so it is a legal choice that resurrects nobody.
+      if (target && !professorTargetLegal(target)) {
         return {
           ok: false,
           errorCode: "error.professor-dead-only",
@@ -782,7 +826,12 @@ export function completeStep(
       }
       state.setup.grandmotherId = grandchild.id;
     }
-    if (step.roleId === "lunatic" && actor && targets[0]! && nightAt(state).number > 1) {
+    if (
+      step.roleId === "lunatic" &&
+      actor &&
+      targets[0]! &&
+      (nightAt(state).number > 1 || step.pretend === true)
+    ) {
       actor.used = actor.used || {};
       actor.used.lunaticTarget = targets[0]!;
       actor.used.lunaticTargetNight = nightAt(state).number;
@@ -1101,7 +1150,7 @@ export function completeSystemStep(
     );
     return { ok: true, step };
   }
-  if (step.system === "youare" || step.system === "rolechange") {
+  if (isRevealStep(step)) {
     step.done = true;
     step.completedAt = nowIso(ports);
     step.given = { kind: "note", text: step.note || "Роль показана." };
@@ -1110,8 +1159,9 @@ export function completeSystemStep(
       {
         secret: true,
         kind: "night",
-        title: "Смена роли",
-        detail: step.note || "Игрок увидел новую роль.",
+        title: isChangeReveal(step) ? "Смена роли" : "Личная карточка",
+        detail:
+          step.note || (isChangeReveal(step) ? "Игрок увидел новую роль." : "Карточка показана."),
       },
       ports,
     );
@@ -1146,6 +1196,40 @@ export function completeSystemStep(
 
 // ---------------------------------------------------------------------------
 // Information
+
+// A done Sects & Violets Demon step must leave the chosen living, unprotected
+// target dead unless the ability could not kill. The legacy completeStep
+// command records no death, so its handler runs this check.
+export function svDemonOutcomeMissing(state: GameState, version?: string): RoleId | null {
+  if (!enforcesSvCommandContracts(version)) return null;
+  const night = nightAt(state).number;
+  for (const step of state.night.queue) {
+    if (!step.sv || !step.done || step.skipped || step.arbitraryDeaths) continue;
+    if (roleTeam(step.roleId || "") !== "demon") continue;
+    const actor = step.actorId ? playerById(state, step.actorId) : null;
+    if (!actor || !actor.alive || isImpaired(state, actor.id)) continue;
+    const targetId = Array.isArray(step.targetIds) ? step.targetIds[0] : null;
+    const target = targetId ? playerById(state, String(targetId)) : null;
+    if (!target || !target.alive) continue;
+    if (protectionFor(state, target.id) || soldierSafe(state, target.id)) continue;
+    const died = state.deaths.some(
+      (death) =>
+        !death.fake &&
+        death.playerId === target.id &&
+        death.phase === "night" &&
+        death.number === night,
+    );
+    // A working Mayor may redirect the attack to another player.
+    if (!died && mayorRedirects(state, target.id)) {
+      const redirected = state.deaths.some(
+        (death) => !death.fake && death.phase === "night" && death.number === night,
+      );
+      if (redirected) continue;
+    }
+    if (!died) return step.roleId || null;
+  }
+  return null;
+}
 
 export function endNight(state: GameState, ports: CommandExecutionContext = systemPorts) {
   const guard = lifecycleGuard(state, "endNight");
@@ -1207,7 +1291,8 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
 /**
  * Whether the host may leave a step unrecorded. A living actor's mandatory
  * wake must resolve or be refused by its own ability, so only optional steps,
- * steps without a living actor and the death-triggered wakes can be skipped.
+ * steps without a living actor, the death-triggered wakes and a Sweetheart
+ * whose ability failed at the death can be skipped.
  */
 export function canSkipStep(state: GameState, step: NightStep): boolean {
   if (step.done || step.skipped) return false;
@@ -1216,7 +1301,12 @@ export function canSkipStep(state: GameState, step: NightStep): boolean {
   // becomes a mandatory wake the host cannot skip.
   if (step.system) return true;
   if (!step.actorId) return true;
-  if (DEATH_TRIGGERED[step.roleId || ""]) return true;
+  if (DEATH_TRIGGERED[step.roleId || ""]) {
+    // Sweetheart r3338: the death choice is owed while the ability works, so
+    // only an ability that failed at the death leaves nothing to record.
+    if (step.roleId === "sweetheart" && !failedAtDeath(state, step.actorId)) return false;
+    return true;
+  }
   const actor = playerById(state, step.actorId);
   return !actor || !actor.alive;
 }
@@ -1232,7 +1322,12 @@ export function skipStep(
   const step = state.night.queue.find((candidate) => candidate.key === key);
   if (!step) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   if (step.done) return { ok: false, errorCode: "error.46", error: "Шаг уже выполнен." };
-  if (!canSkipStep(state, step) && rejectsMandatorySkip(ports.rulesetVersion)) {
+  const mandatory = !canSkipStep(state, step);
+  const gated =
+    step.roleId === "sweetheart"
+      ? requiresSweetheartDeathChoice(ports.rulesetVersion)
+      : rejectsMandatorySkip(ports.rulesetVersion);
+  if (mandatory && gated) {
     return {
       ok: false,
       errorCode: "error.80",
@@ -1242,7 +1337,8 @@ export function skipStep(
   const note = String(reason || "").trim();
   step.skipped = true;
   step.done = true;
-  if (step.roleId === "mathematician") state.abnormal = [];
+  if (step.roleId === "mathematician" && !requiresWorkingLedgerClear(ports.rulesetVersion))
+    state.abnormal = [];
   if (note) {
     setStepNote(step, "note.skipped", { reason: note }, "Пропущено: " + note);
   } else {

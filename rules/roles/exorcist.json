@@ -40,6 +40,18 @@
         {
           "file": "src/core/roles/exorcist/role.test.ts",
           "name": "a healthy Exorcist who chooses the Demon records the choice and keeps the Demon asleep (BMR-EXORCIST-01, BMR-EXORCIST-02)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
         }
       ]
     },

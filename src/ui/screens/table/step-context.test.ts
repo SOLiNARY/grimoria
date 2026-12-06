@@ -93,6 +93,28 @@ test("a mandatory Demon death cannot be cleared by an empty stale draft", () => 
   assert.deepEqual(context.payload.deathIds, ["3"], "the engine would reject an empty night");
 });
 
+test("a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft", () => {
+  const state = svDemonState();
+  state.players["8"]!.roleId = "shabaloth";
+  state.players["8"]!.shownRoleId = "shabaloth";
+  const step: NightStep = {
+    ...svDemonStep(),
+    key: "n2-9-shabaloth-1",
+    roleId: "shabaloth",
+    sv: false,
+    bmr: true,
+    canKill: true,
+    targetMode: "two",
+    minTargets: 2,
+    maxTargets: 2,
+  };
+  const key = keyOf(state, step);
+  const open = stepContext(state, drafts(key, ["2", "3"], undefined), step);
+  assert.deepEqual(open.payload.deathIds, ["2", "3"], "Open step sends the lawful deaths");
+  const cleared = stepContext(state, drafts(key, ["2", "3"], []), step);
+  assert.deepEqual(cleared.payload.deathIds, [], "a cleared draft wins over the prefill");
+});
+
 test("a protected target keeps an intentionally cleared death draft", () => {
   const state = svDemonState();
   state.effects.push({
