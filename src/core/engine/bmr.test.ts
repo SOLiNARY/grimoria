@@ -1187,6 +1187,63 @@ test("a registered-dead Zombuul cannot nominate and its vote spends the token (B
   );
 });
 
+test("four publicly living players and a first-dead Zombuul require three votes for execution (BMR-ZOMBUUL-02)", () => {
+  for (const otherVoters of [["3"], ["3", "5"]]) {
+    const state = make(
+      { 1: "zombuul", 2: "assassin", 3: "sailor", 4: "courtier", 5: "chambermaid" },
+      { count: 5 },
+    );
+    startNight(state);
+    assert.equal(kill(state, "1", "ability", { phase: "night", number: 1 }), null);
+    assert.ok(state.deaths.some((death) => death.playerId === "1" && death.zombuul === true));
+    assert.equal(state.players["1"].alive, true);
+    assert.equal(state.players["1"].registeredDead, true);
+    skipRemaining(state);
+    assert.equal(endNight(state).ok, true);
+    assert.equal(
+      applyCommand(state, { id: "open", type: "openNominations", payload: {} }).status,
+      "allowed",
+    );
+    assert.equal(
+      applyCommand(state, {
+        id: "nominate",
+        type: "nominate",
+        payload: { nominatorId: "3", nomineeId: "4" },
+      }).status,
+      "allowed",
+    );
+    const nominationId = state.day.activeNominationId!;
+    assert.equal(
+      applyCommand(state, {
+        id: "vote",
+        type: "recordVotes",
+        payload: { nominationId, voterIds: ["1", ...otherVoters] },
+      }).status,
+      "allowed",
+    );
+    assert.equal(state.players["1"].voteToken, false, "the Zombuul casts a dead vote");
+    const nomination = state.day.nominations.find((entry) => entry.id === nominationId)!;
+    assert.equal(nomination.threshold, 3, "the threshold uses the five physically living players");
+    assert.equal(nomination.count, 1 + otherVoters.length);
+    const before = canonicalState(state);
+    const result = applyCommand(state, {
+      id: "execute",
+      type: "execute",
+      payload: { nominationId },
+    });
+    if (otherVoters.length === 1) {
+      assert.equal(result.status, "rejected");
+      assert.equal(result.errorCode, "error.26");
+      assert.deepEqual(canonicalState(state), before);
+      assert.equal(state.players["4"].alive, true);
+    } else {
+      assert.equal(result.status, "allowed", JSON.stringify(result));
+      assert.equal(state.day.execution?.playerId, "4");
+      assert.equal(state.players["4"].alive, false);
+    }
+  }
+});
+
 test("a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)", () => {
   const state = make(
     {

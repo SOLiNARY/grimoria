@@ -2482,6 +2482,11 @@
       "name": "executing an already dead Minion triggers no Minstrel drunk (ROLE-MINSTREL-005)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::four publicly living players and a first-dead Zombuul require three votes for execution (BMR-ZOMBUUL-02)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "four publicly living players and a first-dead Zombuul require three votes for execution (BMR-ZOMBUUL-02)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::Innkeeper protection stops the Godfather and the Gossip but not the Assassin (ROLE-INNKEEPER-007)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "Innkeeper protection stops the Godfather and the Gossip but not the Assassin (ROLE-INNKEEPER-007)"
