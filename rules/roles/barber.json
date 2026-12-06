@@ -6,7 +6,7 @@
       "roleId": "barber",
       "edition": "snv",
       "level": "verified",
-      "revision": "r1757",
+      "revision": "r3341",
       "requirement": "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters.",
       "assertingTests": [
         {
@@ -36,7 +36,7 @@
       "roleId": "barber",
       "edition": "snv",
       "level": "verified",
-      "revision": "r1757",
+      "revision": "r3341",
       "requirement": "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters.",
       "assertingTests": [
         {
@@ -50,7 +50,7 @@
       "roleId": "barber",
       "edition": "snv",
       "level": "verified",
-      "revision": "r1757",
+      "revision": "r3341",
       "requirement": "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters.",
       "assertingTests": [
         {
@@ -64,7 +64,7 @@
       "roleId": "barber",
       "edition": "snv",
       "level": "verified",
-      "revision": "r1757",
+      "revision": "r3341",
       "requirement": "If you died today or tonight, the Demon may choose 2 players (not another Demon) to swap characters.",
       "assertingTests": [
         {

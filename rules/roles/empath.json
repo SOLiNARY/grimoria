@@ -6,7 +6,7 @@
       "roleId": "empath",
       "edition": "tb",
       "level": "verified",
-      "revision": "r1724",
+      "revision": "r3197",
       "requirement": "Each night, you learn how many of your 2 alive neighbors are evil.",
       "assertingTests": [
         {
@@ -44,7 +44,7 @@
       "roleId": "empath",
       "edition": "tb",
       "level": "host-choice",
-      "revision": "r1724",
+      "revision": "r3197",
       "requirement": "Each night, you learn how many of your 2 alive neighbors are evil.",
       "assertingTests": [
         {
@@ -66,7 +66,7 @@
       "roleId": "empath",
       "edition": "tb",
       "level": "host-choice",
-      "revision": "r1724",
+      "revision": "r3197",
       "requirement": "Each night, you learn how many of your 2 alive neighbors are evil.",
       "assertingTests": [
         {

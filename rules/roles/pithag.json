@@ -6,7 +6,7 @@
       "roleId": "pithag",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2998",
+      "revision": "r3326",
       "requirement": "Each night*, choose a player & a character they become (if not in play). If a Demon is made, deaths tonight are arbitrary.",
       "assertingTests": [
         {

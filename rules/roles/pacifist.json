@@ -6,7 +6,7 @@
       "roleId": "pacifist",
       "edition": "bmr",
       "level": "host-choice",
-      "revision": "r2601",
+      "revision": "r3290",
       "requirement": "Executed good players might not die.",
       "assertingTests": [
         {

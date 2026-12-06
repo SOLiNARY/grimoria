@@ -6,7 +6,7 @@
       "roleId": "chef",
       "edition": "tb",
       "level": "verified",
-      "revision": "r2510",
+      "revision": "r3193",
       "requirement": "You start knowing how many pairs of evil players there are.",
       "assertingTests": [
         {
@@ -56,7 +56,7 @@
       "roleId": "chef",
       "edition": "tb",
       "level": "host-choice",
-      "revision": "r2510",
+      "revision": "r3193",
       "requirement": "You start knowing how many pairs of evil players there are.",
       "assertingTests": [
         {

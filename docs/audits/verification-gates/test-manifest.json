@@ -47,6 +47,11 @@
       "name": "a supported jinx pair appears on both roles"
     },
     {
+      "key": "scripts/build-official-roles.test.ts::check mode exits 1 when a generated file is stale",
+      "file": "scripts/build-official-roles.test.ts",
+      "name": "check mode exits 1 when a generated file is stale"
+    },
+    {
       "key": "scripts/build-official-roles.test.ts::check mode reports missing, changed and extra files",
       "file": "scripts/build-official-roles.test.ts",
       "name": "check mode reports missing, changed and extra files"
@@ -147,9 +152,34 @@
       "name": "a file without a manifest entry fails"
     },
     {
+      "key": "scripts/check-official.test.ts::a localOnly marker on a committed snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a localOnly marker on a committed snapshot fails"
+    },
+    {
       "key": "scripts/check-official.test.ts::a manifest entry without a file fails",
       "file": "scripts/check-official.test.ts",
       "name": "a manifest entry without a file fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a matrix ability that differs from the pinned Summary fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a matrix ability that differs from the pinned Summary fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a matrix ability that matches the pinned Summary passes",
+      "file": "scripts/check-official.test.ts",
+      "name": "a matrix ability that matches the pinned Summary passes"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a missing shared-rule snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a missing shared-rule snapshot fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a pinned ability row without a snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a pinned ability row without a snapshot fails"
     },
     {
       "key": "scripts/check-official.test.ts::a pinned revision without a manifest entry fails",
@@ -157,9 +187,9 @@
       "name": "a pinned revision without a manifest entry fails"
     },
     {
-      "key": "scripts/check-official.test.ts::a present localOnly snapshot is still verified",
+      "key": "scripts/check-official.test.ts::a present localOnly snapshot fails on the marker and the hash",
       "file": "scripts/check-official.test.ts",
-      "name": "a present localOnly snapshot is still verified"
+      "name": "a present localOnly snapshot fails on the marker and the hash"
     },
     {
       "key": "scripts/check-official.test.ts::a roster that drifts from the known ids fails with the regeneration hint",
@@ -170,11 +200,6 @@
       "key": "scripts/check-official.test.ts::a tree that matches the manifest passes and writes nothing",
       "file": "scripts/check-official.test.ts",
       "name": "a tree that matches the manifest passes and writes nothing"
-    },
-    {
-      "key": "scripts/check-official.test.ts::an absent localOnly snapshot does not fail",
-      "file": "scripts/check-official.test.ts",
-      "name": "an absent localOnly snapshot does not fail"
     },
     {
       "key": "scripts/check-official.test.ts::manifest.json and README.md need no entry",
@@ -557,6 +582,11 @@
       "name": "the engine boundary names only source files that exist"
     },
     {
+      "key": "scripts/fetch-official.test.ts::a refresh removes a legacy localOnly marker",
+      "file": "scripts/fetch-official.test.ts",
+      "name": "a refresh removes a legacy localOnly marker"
+    },
+    {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",
       "file": "scripts/fetch-official.test.ts",
       "name": "a second run leaves the manifest and snapshots byte-identical"
@@ -582,9 +612,9 @@
       "name": "drift names every moved page, writes nothing and exits 1"
     },
     {
-      "key": "scripts/fetch-official.test.ts::sync writes one localOnly snapshot per pin",
+      "key": "scripts/fetch-official.test.ts::sync writes one committed snapshot per pin without a localOnly marker",
       "file": "scripts/fetch-official.test.ts",
-      "name": "sync writes one localOnly snapshot per pin"
+      "name": "sync writes one committed snapshot per pin without a localOnly marker"
     },
     {
       "key": "scripts/fetch-official.test.ts::the matrix parser deduplicates pins and decodes titles",

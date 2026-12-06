@@ -6,7 +6,7 @@
       "roleId": "clockmaker",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2967",
+      "revision": "r3369",
       "requirement": "You start knowing how many steps from the Demon to its nearest Minion.",
       "assertingTests": [
         {
@@ -36,7 +36,7 @@
       "roleId": "clockmaker",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2967",
+      "revision": "r3369",
       "requirement": "You start knowing how many steps from the Demon to its nearest Minion.",
       "assertingTests": [
         {
@@ -50,7 +50,7 @@
       "roleId": "clockmaker",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2967",
+      "revision": "r3369",
       "requirement": "You start knowing how many steps from the Demon to its nearest Minion.",
       "assertingTests": [
         {

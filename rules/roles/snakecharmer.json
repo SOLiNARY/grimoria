@@ -6,7 +6,7 @@
       "roleId": "snakecharmer",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2905",
+      "revision": "r3367",
       "requirement": "Each night, choose an alive player: a chosen Demon swaps characters & alignments with you & is then poisoned.",
       "assertingTests": [
         {

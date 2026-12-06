@@ -6,7 +6,7 @@
       "roleId": "nodashii",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3158",
+      "revision": "r3317",
       "requirement": "Each night*, choose a player: they die. Your 2 Townsfolk neighbors are poisoned.",
       "assertingTests": [
         {
@@ -40,7 +40,7 @@
       "roleId": "nodashii",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3158",
+      "revision": "r3317",
       "requirement": "Each night*, choose a player: they die. Your 2 Townsfolk neighbors are poisoned.",
       "assertingTests": [
         {
@@ -54,7 +54,7 @@
       "roleId": "nodashii",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3158",
+      "revision": "r3317",
       "requirement": "Each night*, choose a player: they die. Your 2 Townsfolk neighbors are poisoned.",
       "assertingTests": [
         {

@@ -6,7 +6,7 @@
       "roleId": "innkeeper",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3160",
+      "revision": "r3305",
       "requirement": "Each night*, choose 2 players: they can't die tonight, but 1 is drunk until dusk.",
       "assertingTests": [
         {

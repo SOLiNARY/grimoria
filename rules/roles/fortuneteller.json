@@ -6,7 +6,7 @@
       "roleId": "fortuneteller",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3123",
+      "revision": "r3200",
       "requirement": "Each night, choose 2 players: you learn if either is a Demon. There is a good player that registers as a Demon to you.",
       "assertingTests": [
         {

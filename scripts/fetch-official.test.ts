@@ -117,7 +117,7 @@ test("the real matrix yields every pinned revision", async () => {
   assert.ok(pins.some((pin) => pin.title === "Washerwoman" && pin.revid === 2630));
 });
 
-test("sync writes one localOnly snapshot per pin", async () => {
+test("sync writes one committed snapshot per pin without a localOnly marker", async () => {
   const root = await fixture();
   const wiki = fakeWiki();
   const result = await sync({
@@ -133,13 +133,38 @@ test("sync writes one localOnly snapshot per pin", async () => {
   );
   assert.equal(manifest.files.length, 2);
   for (const entry of manifest.files) {
-    assert.equal(entry.localOnly, true);
+    assert.equal(Object.hasOwn(entry, "localOnly"), false);
     assert.equal(entry.retrieved, "2026-11-15");
     assert.match(entry.source, /index\.php\?title=/);
     assert.equal(entry.sha256, sha(wiki.pages.get(entry.revid)?.content ?? ""));
   }
   const file = join(root, "docs", "official", "wiki", "Trouble_Brewing.r100.wikitext");
   assert.equal(await readFile(file, "utf8"), "Trouble Brewing text\n");
+});
+
+test("a refresh removes a legacy localOnly marker", async () => {
+  const root = await fixture();
+  const wiki = fakeWiki();
+  const options = {
+    ...quiet,
+    root,
+    request: wiki.request,
+    delay: 0,
+    now: new Date("2026-11-15"),
+  };
+  await sync(options);
+  const manifestPath = join(root, "docs", "official", "manifest.json");
+  const legacy = JSON.parse(await readFile(manifestPath, "utf8")) as {
+    files: Array<{ localOnly?: boolean }>;
+  };
+  for (const entry of legacy.files) entry.localOnly = true;
+  await writeFile(manifestPath, `${JSON.stringify(legacy, null, 2)}\n`);
+  const result = await sync({ ...options, delay: 0 });
+  assert.equal(result.manifestChanged, true);
+  const refreshed = JSON.parse(await readFile(manifestPath, "utf8")) as {
+    files: Array<Record<string, unknown>>;
+  };
+  assert.ok(refreshed.files.every((entry) => !Object.hasOwn(entry, "localOnly")));
 });
 
 test("a second run leaves the manifest and snapshots byte-identical", async () => {

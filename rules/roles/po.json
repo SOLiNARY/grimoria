@@ -6,7 +6,7 @@
       "roleId": "po",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3104",
+      "revision": "r3266",
       "requirement": "Each night*, you may choose a player: they die. If your last choice was no-one, choose 3 players tonight.",
       "assertingTests": [
         {

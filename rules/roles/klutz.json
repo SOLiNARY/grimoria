@@ -6,7 +6,7 @@
       "roleId": "klutz",
       "edition": "snv",
       "level": "verified",
-      "revision": "r1758",
+      "revision": "r3335",
       "requirement": "When you learn that you died, publicly choose 1 alive player: if they are evil, your team loses.",
       "assertingTests": [
         {
@@ -28,7 +28,7 @@
       "roleId": "klutz",
       "edition": "snv",
       "level": "verified",
-      "revision": "r1758",
+      "revision": "r3335",
       "requirement": "When you learn that you died, publicly choose 1 alive player: if they are evil, your team loses.",
       "assertingTests": [
         {

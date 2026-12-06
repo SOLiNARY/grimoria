@@ -6,7 +6,7 @@
       "roleId": "witch",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2682",
+      "revision": "r3332",
       "requirement": "Each night, choose a player: if they nominate tomorrow, they die. If just 3 players live, you lose this ability.",
       "assertingTests": [
         {

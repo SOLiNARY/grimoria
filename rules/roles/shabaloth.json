@@ -6,7 +6,7 @@
       "roleId": "shabaloth",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1790",
+      "revision": "r3265",
       "requirement": "Each night*, choose 2 players: they die. A dead player you chose last night might be regurgitated.",
       "assertingTests": [
         {

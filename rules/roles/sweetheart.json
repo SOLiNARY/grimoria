@@ -6,7 +6,7 @@
       "roleId": "sweetheart",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2704",
+      "revision": "r3338",
       "requirement": "When you die, 1 player is drunk from now on.",
       "assertingTests": [
         {
@@ -28,7 +28,7 @@
       "roleId": "sweetheart",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2704",
+      "revision": "r3338",
       "requirement": "When you die, 1 player is drunk from now on.",
       "assertingTests": [
         {

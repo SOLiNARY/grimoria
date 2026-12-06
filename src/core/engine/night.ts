@@ -406,7 +406,7 @@ export function pruneDeadSteps(state: GameState, ports: CommandExecutionContext)
   for (const step of state.night.queue) {
     if (step.done || step.skipped) continue;
     if (!step.actorId) continue;
-    // Barber r1757 and Pit-Hag r2998 wake the changed player without an alive
+    // Barber r3341 and Pit-Hag r3326 wake the changed player without an alive
     // restriction, so death must not prune that legal handoff.
     if (step.system === "youare" || step.system === "rolechange") continue;
     if (DEATH_TRIGGERED[step.roleId || ""]) continue;
@@ -492,7 +492,7 @@ function appendTbConditionalSteps(
   if (state.night.demonChanged && !queue.some((step) => step.system === "demonchange")) {
     const impIndex = queue.findIndex((step) => step.roleId === "imp");
     const impOrder = impIndex === -1 ? 100 : queue[impIndex]!.order || 0;
-    // Scarlet Woman r3117: a daytime succession is woken on the following
+    // Scarlet Woman r3267: a daytime succession is woken on the following
     // night, before the Imp step the new Demon will act in (the official order
     // puts Scarlet Woman before Imp). A change at night has already spent the
     // Demon's action, so it is woken after the Imp step and does not act again.
@@ -655,16 +655,16 @@ export function completeStep(
       return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
   }
   // Every step that takes more than one seat requires distinct players. The
-  // printed text says "two/three players" (Innkeeper r3160, Shabaloth r1790,
-  // Po r3104, Barber r1757), and one seat cannot be chosen twice.
+  // printed text says "two/three players" (Innkeeper r3305, Shabaloth r3265,
+  // Po r3266, Barber r3341), and one seat cannot be chosen twice.
   if (
     ((step.maxTargets || 0) > 1 || step.targetMode === "two") &&
     new Set(targets).size !== targets.length
   ) {
     return { ok: false, errorCode: "error.42", error: "Выберите разных игроков." };
   }
-  // Bad Moon Rising target text: Sailor r1768 and Devil's Advocate r2594 choose
-  // an alive/living player, Chambermaid r2966 chooses 2 alive players (not
+  // Bad Moon Rising target text: Sailor r3311 and Devil's Advocate r3278 choose
+  // an alive/living player, Chambermaid r3310 chooses 2 alive players (not
   // themself). A registered-dead Zombuul counts as dead for the ability.
   const registeredLiving = (id: string): boolean => registersAlive(playerById(state, id));
   if (
@@ -924,7 +924,7 @@ function finishAttackStep(
 }
 
 /**
- * Recluse r3007 + Sage r3009 jinx: choosing a pair that names the Recluse is
+ * Recluse r3229 + Sage r3346 jinx: choosing a pair that names the Recluse is
  * the Storyteller's choice to make it register as the Demon. The pair is
  * already a journaled host answer; record the implied registration as the
  * existing secret registration choice so the grimoire and replay show it.
@@ -1179,7 +1179,7 @@ export function endNight(state: GameState, ports: CommandExecutionContext = syst
     ended: false,
     open: false,
   };
-  // Mastermind r2993 retains the intervening night: the extra day starts only
+  // Mastermind r3253 retains the intervening night: the extra day starts only
   // at the following dawn, after the other characters had their night steps.
   if (
     state.mastermind?.active &&

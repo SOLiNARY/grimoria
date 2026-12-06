@@ -6,7 +6,7 @@
       "roleId": "exorcist",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2973",
+      "revision": "r3309",
       "requirement": "Each night*, choose a player (different to last night): the Demon, if chosen, learns who you are then doesn't wake tonight.",
       "assertingTests": [
         {
@@ -48,7 +48,7 @@
       "roleId": "exorcist",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2973",
+      "revision": "r3309",
       "requirement": "Each night*, choose a player (different to last night): the Demon, if chosen, learns who you are then doesn't wake tonight.",
       "assertingTests": [
         {

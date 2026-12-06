@@ -110,6 +110,6 @@ panels). Each remaining reference is listed with a reason and follow-up in
   protected target) and `JINX-LUNATIC-06` (a Mayor redirect compares the chosen
   target, not the death), and `JINX-REPLAY-01` (the journal reproduces the
   ledger).
-- Pinned sources: Chambermaid r2966, Mathematician r3153, Drunk r3165,
-  Fang Gu r2974, Scarlet Woman r3117, Goon r2977, Pit-Hag r2998, Lunatic r3112,
-  Mastermind r2993, Vigormortis r3015, Recluse r3007, Sage r3009.
+- Pinned sources: Chambermaid r3310, Mathematician r3365, Drunk r3271,
+  Fang Gu r3320, Scarlet Woman r3267, Goon r3286, Pit-Hag r3326, Lunatic r3112,
+  Mastermind r3253, Vigormortis r3318, Recluse r3229, Sage r3346.

@@ -6,7 +6,7 @@
       "roleId": "gambler",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3073",
+      "revision": "r3304",
       "requirement": "Each night*, choose a player & guess their character: if you guess wrong, you die.",
       "assertingTests": [
         {
@@ -40,7 +40,7 @@
       "roleId": "gambler",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3073",
+      "revision": "r3304",
       "requirement": "Each night*, choose a player & guess their character: if you guess wrong, you die.",
       "assertingTests": [
         {

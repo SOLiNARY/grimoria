@@ -6,7 +6,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -64,7 +64,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -82,7 +82,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -100,7 +100,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -114,7 +114,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {

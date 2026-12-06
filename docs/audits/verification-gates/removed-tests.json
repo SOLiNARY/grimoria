@@ -230,6 +230,9 @@
     "scripts/verification/findings.test.ts::F-013 the spec allows a dead player to be executed": "#551: the OpenSpec day-and-win requirement was retired; the behavior stays asserted by engine.test.ts 'a dead player may be executed again on a later day without a second death (EXEC-007)'.",
     "scripts/rules-for.test.ts::a supported role prints all five sections": "#551: renamed to 'a supported role prints all four sections' after the spec requirement section was retired.",
     "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors every rule and example of the English dataset": "#551: renamed to 'the Russian reference mirrors the English structure and keeps its examples': translated example prose may lag an English matrix edit, while roles, rule ids, status, source and interactions stay in step.",
-    "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms the sheet can show": "Renamed for #589: the day-help sheet now also owns the host actions, so the test counts role forms plus host actions instead of role forms alone."
+    "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms the sheet can show": "Renamed for #589: the day-help sheet now also owns the host actions, so the test counts role forms plus host actions instead of role forms alone.",
+    "scripts/check-official.test.ts::an absent localOnly snapshot does not fail": "Replaced for #627 by 'a localOnly marker on a committed snapshot fails': committed snapshots may not carry the marker.",
+    "scripts/check-official.test.ts::a present localOnly snapshot is still verified": "Replaced for #627 by 'a present localOnly snapshot fails on the marker and the hash': the marker itself is now a failure.",
+    "scripts/fetch-official.test.ts::sync writes one localOnly snapshot per pin": "Renamed for #627 to 'sync writes one committed snapshot per pin without a localOnly marker': the fetcher always writes committed entries."
   }
 }

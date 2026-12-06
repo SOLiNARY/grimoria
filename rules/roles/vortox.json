@@ -6,7 +6,7 @@
       "roleId": "vortox",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3017",
+      "revision": "r3316",
       "requirement": "Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins.",
       "assertingTests": [
         {
@@ -32,7 +32,7 @@
       "roleId": "vortox",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3017",
+      "revision": "r3316",
       "requirement": "Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins.",
       "assertingTests": [
         {
@@ -62,7 +62,7 @@
       "roleId": "vortox",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3017",
+      "revision": "r3316",
       "requirement": "Each night*, choose a player: they die. Townsfolk abilities yield false info. Each day, if no-one is executed, evil wins.",
       "assertingTests": [
         {

@@ -60,6 +60,7 @@ jobs:
       - run: node --test scripts/fetch-official.test.ts
       - run: node --test scripts/build-official-roles.test.ts
       - run: node scripts/check-official.ts
+      - run: node scripts/build-official-roles.ts --check
 
   unit:
     name: Unit tests

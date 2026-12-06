@@ -6,7 +6,7 @@
       "roleId": "oracle",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2909",
+      "revision": "r3358",
       "requirement": "Each night*, you learn how many dead players are evil.",
       "assertingTests": [
         {

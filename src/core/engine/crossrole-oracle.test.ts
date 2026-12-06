@@ -243,12 +243,12 @@ function assertPublicViewHides(state: GameState, extras: string[] = []): void {
 // ---------------------------------------------------------------------------
 // Trouble Brewing
 
-// Mayor r2995: "If you die at night, another player might die instead." How to
+// Mayor r3261: "If you die at night, another player might die instead." How to
 // Run: the Storyteller chooses "if the Mayor actually dies, or if the Mayor
 // remains alive and another character dies instead". The Summary also fixes the
 // dead/Soldier/Monk cases: "If the Demon attacks the Mayor, and the Storyteller
 // instead chooses a dead player, the Soldier, or a player protected by the Monk,
-// that player does not die tonight." Imp r3116 supplies the attack.
+// that player does not die tonight." Imp r3242 supplies the attack.
 function mayorNightTwo(): GameState {
   const state = make(
     "tb",
@@ -357,8 +357,8 @@ test("a Mayor redirect kills the named player instead, and an impossible redirec
   );
 });
 
-// Slayer r3122: "if the chosen player is an alive Demon, declare that the chosen
-// player dies". Recluse r3007: "You might register as evil & as a Minion or
+// Slayer r3259: "if the chosen player is an alive Demon, declare that the chosen
+// player dies". Recluse r3229: "You might register as evil & as a Minion or
 // Demon, even if dead"; the worked example is the Slayer killing a Recluse that
 // registers as the Imp, and "the game continues". States r1039: execution is
 // different from death, and a dead player cannot die again.
@@ -419,7 +419,7 @@ test("a Slayer shot on a Recluse registered as the Demon kills it without ending
   assert.equal(state.winner?.team, "good");
 });
 
-// Virgin r1729: "The 1st time you are nominated, if the nominator is a
+// Virgin r3211: "The 1st time you are nominated, if the nominator is a
 // Townsfolk, they are executed immediately." How to Run: "End the nomination
 // process and proceed to the night phase. (No one else can be executed today.)"
 test("a Townsfolk nominator of the Virgin is executed at once and the day closes (TB-VIRGIN-01)", () => {
@@ -482,10 +482,10 @@ test("a Townsfolk nominator of the Virgin is executed at once and the day closes
   assert.equal(state.day.execution ?? null, null, "the spent ability does not execute");
 });
 
-// Spy r3118: "You might register as good & as a Townsfolk or Outsider, even if
+// Spy r3269: "You might register as good & as a Townsfolk or Outsider, even if
 // dead." Pinned example: "The Spy nominates the Virgin and is executed by the
 // Virgin's ability, because the Storyteller chooses that the Spy registers as a
-// Townsfolk." Virgin r1729: "The 1st time you are nominated, if the nominator
+// Townsfolk." Virgin r3211: "The 1st time you are nominated, if the nominator
 // is a Townsfolk, they are executed immediately."
 test("a Spy registered as a Townsfolk is executed by the Virgin (TB-SPY-01, TB-VIRGIN-01)", () => {
   const board = (): GameState => {
@@ -620,11 +620,11 @@ function playNight(state: GameState): void {
   assert.fail("the night did not finish");
 }
 
-// Pukka r3074: "Each night, choose a player: they are poisoned. The previously
+// Pukka r3249: "Each night, choose a player: they are poisoned. The previously
 // poisoned player dies then becomes healthy." How to Run: the previous victim
 // dies "each night except the first"; the example fixes the order: the new
 // poison lands first, so a newly poisoned protector cannot save the old victim.
-// Tea Lady r1777 protects her two alive neighbours while she is sober.
+// Tea Lady r3293 protects her two alive neighbours while she is sober.
 function pukkaNightTwo(): GameState {
   const state = make(
     "bmr",
@@ -687,10 +687,10 @@ test("the Pukka's new poison lands before the old victim dies, and undo restores
   assert.equal(sober.deaths.length, 0, "no death was recorded");
 });
 
-// Tea Lady r1777: "If both your alive neighbors are good, they can't die... The
+// Tea Lady r3293: "If both your alive neighbors are good, they can't die... The
 // only exception is the Assassin, who can kill someone protected from death."
-// Assassin r1786: "If the Assassin attacks the Goon, the Goon dies and turns
-// evil." Goon r2977: "Each night, the 1st player to choose you with their
+// Assassin r3273: "If the Assassin attacks the Goon, the Goon dies and turns
+// evil." Goon r3286: "Each night, the 1st player to choose you with their
 // ability is drunk until dusk. You become their alignment."
 test("an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)", () => {
   const state = make(
@@ -745,7 +745,7 @@ test("an Assassin kills the Tea Lady's protected Goon, and the Goon still turns 
   assert.equal(isImpaired(state, "7"), false, "the Goon's drunk ends at dusk");
 });
 
-// Mastermind r2993: "If the Demon dies by execution (ending the game), play for
+// Mastermind r3253: "If the Demon dies by execution (ending the game), play for
 // 1 more day. If a player is then executed, their team loses." Summary: "A dead
 // Demon does not get to attack. They lose their ability, as normal. During this
 // extra night and day, other characters' abilities function as normal."
@@ -825,7 +825,7 @@ test("the Mastermind's intervening night lets the Assassin kill, and the extra-d
   assert.equal(publicGameView(goodDies).winner?.team, "evil");
 });
 
-// Zombuul r3022: "The 1st time you die, you live but register as dead." Summary:
+// Zombuul r3263: "The 1st time you die, you live but register as dead." Summary:
 // "The seemingly dead Zombuul counts as a dead player in almost every way...
 // They cannot nominate... The next time they vote, they lose their vote token.
 // The second time the Zombuul dies, they die for real and good wins."
@@ -902,7 +902,7 @@ test("a registered-dead Zombuul cannot nominate, spends its vote, and its second
 // ---------------------------------------------------------------------------
 // Sects & Violets
 
-// Pit-Hag r2998: "Each night*, choose a player & a character they become (if not
+// Pit-Hag r3326: "Each night*, choose a player & a character they become (if not
 // in play). If a Demon is made, deaths tonight are arbitrary." Summary: "They
 // can't create duplicate characters. If the character is already in play,
 // nothing happens"; the alignment "changes a player's character, but not their
@@ -985,9 +985,9 @@ test("a Pit-Hag character already in play changes nothing (SNV-PITHAG-01)", () =
   );
 });
 
-// Barber r1757: "If you died today or tonight, the Demon may choose 2 players
+// Barber r3341: "If you died today or tonight, the Demon may choose 2 players
 // (not another Demon) to swap characters." The players' alignments stay the
-// same. Evil Twin r3101: "If the good player is executed, evil wins." The pair
+// same. Evil Twin r3323: "If the good player is executed, evil wins." The pair
 // is two players, so a Barber swap does not move the win to the new character.
 test("a Barber swap keeps alignments, and the good twin's execution still wins for evil (SNV-BARBER-01, SNV-EVILTWIN-01)", () => {
   const state = make(
@@ -1060,7 +1060,7 @@ test("a Barber swap keeps alignments, and the good twin's execution still wins f
   assertJournalRoundTrip(state, beforeVerdict);
 });
 
-// Snake Charmer r2905: "Each night, choose an alive player: a chosen Demon swaps
+// Snake Charmer r3367: "Each night, choose an alive player: a chosen Demon swaps
 // characters & alignments with you & is then poisoned." How to Run: the new
 // Demon wakes, and the new Snake Charmer is poisoned permanently, so the new
 // Demon's kill lands that same night.
@@ -1126,7 +1126,7 @@ test("a Snake Charmer swap keeps the new Snake Charmer poisoned across dawn, and
 });
 
 // States r1039: "Regardless of whether the group executes an alive or dead
-// player, this counts as the one execution allowed for the day." Vortox r3017:
+// player, this counts as the one execution allowed for the day." Vortox r3316:
 // "Each day, if no-one is executed, evil wins." A Cerenovus madness execution
 // is therefore an execution, so it suppresses the Vortox's no-execution win.
 test("a madness execution counts as the day's execution and stops the Vortox win (SNV-CERENOVUS-01, SNV-VORTOX-01)", () => {

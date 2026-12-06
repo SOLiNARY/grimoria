@@ -6,7 +6,7 @@
       "roleId": "goon",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2977",
+      "revision": "r3286",
       "requirement": "Each night, the 1st player to choose you with their ability is drunk until dusk. You become their alignment.",
       "assertingTests": [
         {

@@ -6,7 +6,7 @@
       "roleId": "butler",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3120",
+      "revision": "r3262",
       "requirement": "Each night, choose a player (not yourself): tomorrow, you may only vote if they are voting too.",
       "assertingTests": [
         {

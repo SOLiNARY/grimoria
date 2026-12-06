@@ -26,9 +26,9 @@
       "id": "CORE-003",
       "statement": "Днём игроки разговаривают между собой и голосуют за казнь.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Day"
       },
       "status": "non-mechanical-exception",
@@ -39,9 +39,9 @@
       "id": "CORE-004",
       "statement": "Ночью игроки закрывают глаза, а персонажи с ночными способностями просыпаются, чтобы действовать или получить информацию.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Night"
       },
       "status": "non-mechanical-exception",
@@ -130,9 +130,9 @@
       "id": "CORE-011",
       "statement": "Если способность использует слово \"choose\" (\"выберите\"), решение принимает игрок; если это слово отсутствует, решение принимает Ведущий.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Choose"
       },
       "status": "non-mechanical-exception",
@@ -143,9 +143,9 @@
       "id": "CORE-012",
       "statement": "Если способность говорит \"might\" (\"может\"), Ведущий решает, произойдёт ли событие.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Might"
       },
       "status": "non-mechanical-exception",
@@ -156,9 +156,9 @@
       "id": "DAY-001",
       "statement": "Днём игроки открывают глаза, общаются и голосуют за казнь; каждая ночь следует за днём и предшествует следующему дню.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Day"
       },
       "status": "non-mechanical-exception",
@@ -208,9 +208,9 @@
       "id": "EXEC-004",
       "statement": "Изгнание (exile) — это групповое решение убить Traveller в течение дня; изгнаний в день может быть сколько угодно, включая ноль.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Exile"
       },
       "status": "non-mechanical-exception",
@@ -221,9 +221,9 @@
       "id": "EXEC-005",
       "statement": "Любой игрок может поддержать изгнание, включая мёртвых игроков без vote-жетона; изгнание не является голосованием и казнью.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Exile"
       },
       "status": "non-mechanical-exception",
@@ -234,9 +234,9 @@
       "id": "EXEC-006",
       "statement": "Способности персонажей никак не могут влиять на решение об изгнании.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Exile"
       },
       "status": "non-mechanical-exception",
@@ -260,9 +260,9 @@
       "id": "INFO-007",
       "statement": "Воскрешённый игрок получает способность обратно, даже если это \"once per game\", которая уже была использована; способность \"first night only\" срабатывает в ночь воскрешения.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Resurrected / Regurgitated / Reborn / Raised"
       },
       "status": "covered-but-unmapped",
@@ -286,9 +286,9 @@
       "id": "NIGHT-002",
       "statement": "Ведущий будит игрока двумя касаниями плеча или колена; на рассвете говорит \"eyes open, everybody\".",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Wake"
       },
       "status": "non-mechanical-exception",
@@ -312,9 +312,9 @@
       "id": "NIGHT-005",
       "statement": "Игроки могут обсуждать своих персонажей только после первой ночи.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "First night"
       },
       "status": "non-mechanical-exception",
@@ -432,9 +432,9 @@
       "id": "ST-001",
       "statement": "Ведущий ведёт Grimoire, соблюдает правила и принимает окончательное решение при необходимости судейства.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Storyteller"
       },
       "status": "non-mechanical-exception",
@@ -458,15 +458,15 @@
       "id": "ST-003",
       "statement": "Когда способность срабатывает очевидным образом, группа узнаёт только что произошло, но не почему.",
       "source": {
-        "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+        "file": "docs/official/wiki/Pacifist.r3290.wikitext",
         "page": "Pacifist",
-        "revision": 2601,
+        "revision": 3290,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
       "reason": "Storyteller presentation: the group learns what happened, not why. The engine records the cause in the secret journal and the public view names only the death, so no engine branch can enforce the spoken explanation.",
       "evidence": [
-        "wiki: docs/official/wiki/Pacifist.r2601.wikitext § Summary — \"when abilities like this function in obvious ways, the group is not told why something has happened, only what has happened.\""
+        "wiki: docs/official/wiki/Pacifist.r3290.wikitext § Summary — \"when abilities like this function in obvious ways, the group is not told why something has happened, only what has happened.\""
       ]
     },
     {
@@ -486,9 +486,9 @@
       "id": "ST-005",
       "statement": "Если в тексте способности нет слова \"choose\", цель или результат определяет Ведущий.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Choose"
       },
       "status": "non-mechanical-exception",
@@ -499,9 +499,9 @@
       "id": "ST-006",
       "statement": "Если способность говорит \"might\", Ведущий решает, произойдёт ли событие.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Might"
       },
       "status": "non-mechanical-exception",
@@ -512,9 +512,9 @@
       "id": "STATUS-001",
       "statement": "Игрок всегда является либо drunk, либо sober; либо poisoned, либо healthy; либо alive, либо dead; либо mad, либо sane.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "State"
       },
       "status": "covered-but-unmapped",
@@ -590,9 +590,9 @@
       "id": "STATUS-016",
       "statement": "Alive neighbours — два живых игрока, ближайшие по часовой и против часовой стрелки, не считая мёртвых между ними; Neighbors — два игрока независимо от жизни.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Alive neighbours"
       },
       "status": "covered-but-unmapped",
@@ -600,16 +600,16 @@
       "evidence": [
         "test: src/core/engine/engine.test.ts::allNeighbors includes dead seats while aliveNeighbors skips them (STATUS-016).",
         "test: src/core/engine/bmr.test.ts::the Tea Lady skips dead seats to find her nearest living neighbours.",
-        "wiki: docs/official/wiki/Glossary.r3168.wikitext § Neighbors and § Alive neighbours."
+        "wiki: docs/official/wiki/Glossary.r3403.wikitext § Neighbors and § Alive neighbours."
       ]
     },
     {
       "id": "VOTE-002",
       "statement": "Голоса подсчитываются по часовой стрелке и заканчиваются на номинированном игроке.",
       "source": {
-        "file": "docs/official/wiki/Glossary.r3168.wikitext",
+        "file": "docs/official/wiki/Glossary.r3403.wikitext",
         "page": "Glossary",
-        "revision": 3168,
+        "revision": 3403,
         "section": "Vote"
       },
       "status": "non-mechanical-exception",

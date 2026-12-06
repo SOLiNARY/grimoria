@@ -6,7 +6,7 @@
       "roleId": "juggler",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2401",
+      "revision": "r3347",
       "requirement": "On your 1st day, publicly guess up to 5 players' characters. That night, you learn how many you got correct.",
       "assertingTests": [
         {
@@ -28,7 +28,7 @@
       "roleId": "juggler",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2401",
+      "revision": "r3347",
       "requirement": "On your 1st day, publicly guess up to 5 players' characters. That night, you learn how many you got correct.",
       "assertingTests": [
         {

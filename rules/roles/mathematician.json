@@ -6,7 +6,7 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
         {
@@ -44,7 +44,7 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
         {
@@ -58,7 +58,7 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
         {
@@ -72,7 +72,7 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
         {

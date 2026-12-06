@@ -6,7 +6,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
@@ -24,7 +24,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
@@ -38,7 +38,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
@@ -52,7 +52,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {

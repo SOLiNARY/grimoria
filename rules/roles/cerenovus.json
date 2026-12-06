@@ -6,7 +6,7 @@
       "roleId": "cerenovus",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3048",
+      "revision": "r3329",
       "requirement": "Each night, choose a player & a good character: they are “mad” they are this character tomorrow, or might be executed.",
       "assertingTests": [
         {

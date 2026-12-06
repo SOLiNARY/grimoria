@@ -6,7 +6,7 @@
       "roleId": "undertaker",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3115",
+      "revision": "r3202",
       "requirement": "Each night*, you learn which character died by execution today.",
       "assertingTests": [
         {
