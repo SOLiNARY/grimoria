@@ -4,38 +4,36 @@ import { execFile } from "node:child_process";
 import { rmSync } from "node:fs";
 import { mkdtemp, readFile, mkdir } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import assert from "node:assert/strict";
-import type { Page, PageDialog, PageResponse, Playwright } from "./playwright.ts";
+import type {
+  Browser,
+  BrowserContext,
+  Page,
+  PageDialog,
+  PageResponse,
+  Playwright,
+} from "./playwright.ts";
 import type { AddressInfo } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
 
-const { chromium } = (await import(
-  process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
-)) as Playwright;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
-// Build and serve a private artifact. A shared dist/ is rewritten by every
-// build, so a concurrent build can swap assets under a running check.
-const artifacts = process.env.PG_SKIP_BUILD
-  ? null
-  : await mkdtemp(join(tmpdir(), "pg-browsercheck-"));
-if (artifacts) {
-  process.on("exit", () => {
-    try {
-      rmSync(artifacts, { recursive: true, force: true });
-    } catch {
-      /* the OS temp directory is cleaned eventually */
-    }
-  });
-}
-const dist = artifacts ? join(artifacts, "dist") : join(root, "dist");
-const distRoot = artifacts ? join(artifacts, "dist-root") : join(root, "dist-root");
 const run = promisify(execFile);
+const screenshots = join(tmpdir(), "pocket-grimoire-check");
+const errors: string[] = [];
+const failed: string[] = [];
+let page: Page;
+let browser: Browser;
+let context: BrowserContext;
+let url = "";
+let dist = "";
+let distRoot = "";
+let releaseOverride: string | null = null;
 
 // #591: the demon bluffs have a private card of their own in the table menu.
 // It reads the same list as the first-night demon info card of the same save,
@@ -347,181 +345,272 @@ async function svDemonOutcomePrefill() {
   await page.screenshot({ path: join(screenshots, "sv-demon-prefill-390.png") });
 }
 
-const focusedName = process.env.PG_BROWSER_CHECK;
-const focusedChecks: Record<string, () => Promise<void>> = {
-  "reference-reading": referenceReading,
-  "language-retry": languageRetry,
-  "first-bag-race": firstBagRace,
-  "bag-edit-races": bagEditRaces,
-  "saved-custom-bag": savedCustomBagRestoresPool,
-  "mixed-script": mixedScriptDiagnostics,
-  "verified-jinx": verifiedJinxDiagnostics,
-  "mobile-bag-order": mobileBagOrder,
-  "random-swap": randomTabSwap,
-  "no-beta-labels": officialScriptsAreNotBeta,
-  "role-corrections": currentScriptRoleCorrections,
-  "madness-execution": madnessExecutionFromTable,
-  "abnormal-ledger": abnormalLedgerNeedsAWake,
-  "player-voting": playerBubbleVoting,
-  "player-card": playerCardHasNoCountdown,
-  "seat-lock": seatOrderIsFixedAfterStart,
-  "minion-intro": minionIntroHighlight,
-  "drunk-slayer": drunkSlayerFromTable,
-  "queue-panel": queuePanelReachable,
-  "notes-debounce": notesDebounce,
-  "secrets-checks": secretsChecks,
-  corrections: correctionSurface,
-  "pacifist-survival": pacifistSurvivalControl,
-  "day-reset": dayChangeClearsExecutionDrafts,
-  "lunatic-setup": lunaticSetupControls,
-  "verification-contracts": verificationContracts,
-  "setup-zero": setupZeroIsTheLibrariansAlone,
-  washerwoman: washerwomanFalseInformationCard,
-  "demon-wake": newDemonWakesOnce,
-  "pukka-goon": pukkaChoosesGoonWhileSelfPoisoned,
-  "goon-alignment": goonAlignmentReveal,
-  "mayor-redirect": mayorRedirectIsAsked,
-  "heir-question": heirQuestionLeadsTheNight,
-  "heir-sheet": heirQuestionLeadsAnOpenSheet,
-  "chef-label": chefRegistrationIsLabelled,
-  "pithag-deaths": pithagArbitraryDeathReachable,
-  "tinker-first-night": tinkerFirstNightDeathReachable,
-  "journal-pairs": journalInformationPairsInspectable,
-  "dreamer-pair": dreamerInformationPairThroughTable,
-  "evil-twin-introduction": evilTwinIntroductionThroughTable,
-  "tinker-night": tinkerNightDeathNeedsTheAbility,
-  "night-resurrection": nightResurrectionNeedsTheAbility,
-  "notes-4000": notesInputStaysCompact,
-  "klutz-day": klutzDayChoice,
-  "step-action": stepActionOpensReadyStep,
-  "mandatory-skip": mandatoryStepHasNoSkip,
-  "step-role-ability": stepRoleAbility,
-  "execute-stale": executionConfirmRejectsStaleSelection,
-  "table-handoff-replacement": tableHandoffReplacement,
-  "reveal-placards": privateRevealPlacards,
-  "step-reveal": stepRevealThroughTable,
-  "storefront-welcome": storefrontWelcomeAt390,
-  "heir-reload": heirChoiceSurvivesReload,
-  "vortox-label": vortoxFalseInformationLabel,
-  "sv-demon-prefill": svDemonOutcomePrefill,
-  "cerenovus-privacy": cerenovusMadnessStaysPrivate,
-  "adjudication-persistence": adjudicationPersistence,
-  "game-end-chronicle": gameEndChronicle,
-  "bluffs-card": bluffsCard,
-};
-if (focusedName && !focusedChecks[focusedName]) {
-  throw new Error("Unknown browser check: " + focusedName);
+export interface BrowserCase {
+  name: string;
+  run: () => Promise<void>;
+  /** A legacy sequence shares page state with its predecessors, so only a full run may start it. */
+  focused: boolean;
 }
 
-// The harness drives the built artifact, not the source tree. Build once with
-// the subpath base (and again at the root base for the fallback matrix), then
-// generate the fallback document and the worker from each build.
-if (!process.env.PG_SKIP_BUILD) {
-  const build = (base: string, outDir?: string) =>
-    run(
-      process.execPath,
-      [
-        join(root, "node_modules/vite/bin/vite.js"),
-        "build",
-        "--mode",
-        "test",
-        ...(outDir ? ["--outDir", outDir] : []),
-      ],
-      { cwd: root, env: { ...process.env, BASE_PATH: base } },
-    );
-  const post = (base: string, target: string) =>
-    Promise.all([
-      run(process.execPath, [join(root, "scripts/build-fallback.ts"), "--root", target], {
-        cwd: root,
-        env: { ...process.env, BASE_PATH: base },
-      }),
+/** One canonical registry. Focused execution, the full run and the manifest all read it. */
+export const browserCases: BrowserCase[] = [
+  { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
+  { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
+  { name: "demo isolation", run: legacyDemoIsolation, focused: false },
+  { name: "table surface", run: legacyTableSurface, focused: false },
+  { name: "script switching", run: legacyScriptSwitching, focused: false },
+  { name: "bag", run: legacyBag, focused: false },
+  { name: "manual play", run: legacyManualPlay, focused: false },
+  { name: "role steps", run: legacyRoleSteps, focused: false },
+  { name: "console dialogs", run: legacyConsoleDialogs, focused: false },
+  { name: "privacy and seat", run: legacyPrivacyAndSeat, focused: false },
+  { name: "routes and sheet", run: legacyRoutesAndSheet, focused: false },
+  { name: "offline and update", run: legacyOfflineAndUpdate, focused: false },
+  { name: "phone acceptance", run: legacyPhoneAcceptance, focused: false },
+  { name: "reference-reading", run: referenceReading, focused: true },
+  { name: "language-retry", run: languageRetry, focused: true },
+  { name: "first-bag-race", run: firstBagRace, focused: true },
+  { name: "bag-edit-races", run: bagEditRaces, focused: true },
+  { name: "saved-custom-bag", run: savedCustomBagRestoresPool, focused: true },
+  { name: "mixed-script", run: mixedScriptDiagnostics, focused: true },
+  { name: "verified-jinx", run: verifiedJinxDiagnostics, focused: true },
+  { name: "mobile-bag-order", run: mobileBagOrder, focused: true },
+  { name: "random-swap", run: randomTabSwap, focused: true },
+  { name: "no-beta-labels", run: officialScriptsAreNotBeta, focused: true },
+  { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
+  { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
+  { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
+  { name: "player-voting", run: playerBubbleVoting, focused: true },
+  { name: "player-card", run: playerCardHasNoCountdown, focused: true },
+  { name: "seat-lock", run: seatOrderIsFixedAfterStart, focused: true },
+  { name: "minion-intro", run: minionIntroHighlight, focused: true },
+  { name: "drunk-slayer", run: drunkSlayerFromTable, focused: true },
+  { name: "queue-panel", run: queuePanelReachable, focused: true },
+  { name: "notes-debounce", run: notesDebounce, focused: true },
+  { name: "secrets-checks", run: secretsChecks, focused: true },
+  { name: "corrections", run: correctionSurface, focused: true },
+  { name: "pacifist-survival", run: pacifistSurvivalControl, focused: true },
+  { name: "day-reset", run: dayChangeClearsExecutionDrafts, focused: true },
+  { name: "lunatic-setup", run: lunaticSetupControls, focused: true },
+  { name: "verification-contracts", run: verificationContracts, focused: true },
+  { name: "setup-zero", run: setupZeroIsTheLibrariansAlone, focused: true },
+  { name: "washerwoman", run: washerwomanFalseInformationCard, focused: true },
+  { name: "demon-wake", run: newDemonWakesOnce, focused: true },
+  { name: "pukka-goon", run: pukkaChoosesGoonWhileSelfPoisoned, focused: true },
+  { name: "goon-alignment", run: goonAlignmentReveal, focused: true },
+  { name: "mayor-redirect", run: mayorRedirectIsAsked, focused: true },
+  { name: "heir-question", run: heirQuestionLeadsTheNight, focused: true },
+  { name: "heir-sheet", run: heirQuestionLeadsAnOpenSheet, focused: true },
+  { name: "chef-label", run: chefRegistrationIsLabelled, focused: true },
+  { name: "pithag-deaths", run: pithagArbitraryDeathReachable, focused: true },
+  { name: "tinker-first-night", run: tinkerFirstNightDeathReachable, focused: true },
+  { name: "journal-pairs", run: journalInformationPairsInspectable, focused: true },
+  { name: "dreamer-pair", run: dreamerInformationPairThroughTable, focused: true },
+  { name: "evil-twin-introduction", run: evilTwinIntroductionThroughTable, focused: true },
+  { name: "tinker-night", run: tinkerNightDeathNeedsTheAbility, focused: true },
+  { name: "night-resurrection", run: nightResurrectionNeedsTheAbility, focused: true },
+  { name: "notes-4000", run: notesInputStaysCompact, focused: true },
+  { name: "klutz-day", run: klutzDayChoice, focused: true },
+  { name: "step-action", run: stepActionOpensReadyStep, focused: true },
+  { name: "mandatory-skip", run: mandatoryStepHasNoSkip, focused: true },
+  { name: "step-role-ability", run: stepRoleAbility, focused: true },
+  { name: "execute-stale", run: executionConfirmRejectsStaleSelection, focused: true },
+  { name: "table-handoff-replacement", run: tableHandoffReplacement, focused: true },
+  { name: "reveal-placards", run: privateRevealPlacards, focused: true },
+  { name: "step-reveal", run: stepRevealThroughTable, focused: true },
+  { name: "storefront-welcome", run: storefrontWelcomeAt390, focused: true },
+  { name: "heir-reload", run: heirChoiceSurvivesReload, focused: true },
+  { name: "vortox-label", run: vortoxFalseInformationLabel, focused: true },
+  { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
+  { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
+  { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
+  { name: "game-end-chronicle", run: gameEndChronicle, focused: true },
+  { name: "bluffs-card", run: bluffsCard, focused: true },
+];
+
+const browserCaseByName = new Map<string, BrowserCase>();
+for (const entry of browserCases) {
+  if (browserCaseByName.has(entry.name)) throw new Error("Duplicate browser check: " + entry.name);
+  browserCaseByName.set(entry.name, entry);
+}
+
+const executed = new Set<string>();
+
+async function runCase(name: string): Promise<void> {
+  const entry = browserCaseByName.get(name);
+  if (!entry) throw new Error("Unknown browser check: " + name);
+  if (executed.has(name)) throw new Error("Browser check ran twice: " + name);
+  await timed(name, entry.run);
+  executed.add(name);
+}
+
+async function runFull(): Promise<void> {
+  for (const entry of browserCases) if (!executed.has(entry.name)) await runCase(entry.name);
+  assert.equal(
+    executed.size,
+    browserCases.length,
+    `the full run executed ${executed.size} of ${browserCases.length} browser checks`,
+  );
+}
+
+async function main(): Promise<void> {
+  const { chromium } = (await import(
+    process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
+  )) as Playwright;
+  const focusedName = process.env.PG_BROWSER_CHECK;
+  const focused = focusedName ? browserCaseByName.get(focusedName) : undefined;
+  if (focusedName && !focused) throw new Error("Unknown browser check: " + focusedName);
+  if (focused && !focused.focused) {
+    throw new Error("Browser check is full-run only: " + focusedName);
+  }
+
+  // Build and serve a private artifact. A shared dist/ is rewritten by every
+  // build, so a concurrent build can swap assets under a running check.
+  const artifacts = process.env.PG_SKIP_BUILD
+    ? null
+    : await mkdtemp(join(tmpdir(), "pg-browsercheck-"));
+  if (artifacts) {
+    process.on("exit", () => {
+      try {
+        rmSync(artifacts, { recursive: true, force: true });
+      } catch {
+        /* the OS temp directory is cleaned eventually */
+      }
+    });
+  }
+  dist = artifacts ? join(artifacts, "dist") : join(root, "dist");
+  distRoot = artifacts ? join(artifacts, "dist-root") : join(root, "dist-root");
+
+  // The harness drives the built artifact, not the source tree. Build once with
+  // the subpath base (and again at the root base for the fallback matrix), then
+  // generate the fallback document and the worker from each build.
+  if (!process.env.PG_SKIP_BUILD) {
+    const build = (base: string, outDir?: string) =>
       run(
         process.execPath,
-        [join(root, "scripts/build-offline.ts"), "--root", target, "--out", join(target, "sw.js")],
+        [
+          join(root, "node_modules/vite/bin/vite.js"),
+          "build",
+          "--mode",
+          "test",
+          ...(outDir ? ["--outDir", outDir] : []),
+        ],
         { cwd: root, env: { ...process.env, BASE_PATH: base } },
-      ),
-    ]);
-  await build(BASE, dist);
-  await post(BASE, dist);
-  if (!focusedName) {
-    await build("/", distRoot);
-    await post("/", distRoot);
+      );
+    const post = (base: string, target: string) =>
+      Promise.all([
+        run(process.execPath, [join(root, "scripts/build-fallback.ts"), "--root", target], {
+          cwd: root,
+          env: { ...process.env, BASE_PATH: base },
+        }),
+        run(
+          process.execPath,
+          [
+            join(root, "scripts/build-offline.ts"),
+            "--root",
+            target,
+            "--out",
+            join(target, "sw.js"),
+          ],
+          { cwd: root, env: { ...process.env, BASE_PATH: base } },
+        ),
+      ]);
+    await build(BASE, dist);
+    await post(BASE, dist);
+    if (!focusedName) {
+      await build("/", distRoot);
+      await post("/", distRoot);
+    }
   }
-}
-if (focusedName) {
-  console.log(`Focused check: ${focusedName}; project-base artifact only.`);
-}
-
-// A mutable release lets the update-flow check deploy a second worker version.
-let releaseOverride: string | null = null;
-
-async function before(request: IncomingMessage, response: ServerResponse, pathname: string) {
-  if (!pathname.startsWith(BASE)) return false;
-  const relative = pathname.slice(BASE.length);
-  if (relative === "sw.js" && releaseOverride !== null) {
-    response.writeHead(200, {
-      "content-type": "text/javascript",
-      "cache-control": "no-store",
-    });
-    response.end(releaseOverride);
-    return true;
+  if (focusedName) {
+    console.log(`Focused check: ${focusedName}; project-base artifact only.`);
   }
-  return false;
-}
 
-const server = createDistServer({ root: dist, prefix: BASE, before });
-await new Promise<void>((done) =>
-  server.listen(0, "127.0.0.1", () => {
-    done();
-  }),
-);
-const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
-const browser = await chromium.launch({ headless: true });
-const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-await context.addInitScript(() => {
+  // A mutable release lets the update-flow check deploy a second worker version.
+  async function before(request: IncomingMessage, response: ServerResponse, pathname: string) {
+    if (!pathname.startsWith(BASE)) return false;
+    const relative = pathname.slice(BASE.length);
+    if (relative === "sw.js" && releaseOverride !== null) {
+      response.writeHead(200, {
+        "content-type": "text/javascript",
+        "cache-control": "no-store",
+      });
+      response.end(releaseOverride);
+      return true;
+    }
+    return false;
+  }
+
+  const server = createDistServer({ root: dist, prefix: BASE, before });
+  await new Promise<void>((done) =>
+    server.listen(0, "127.0.0.1", () => {
+      done();
+    }),
+  );
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}${BASE}`;
+  browser = await chromium.launch({ headless: true });
+  context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await context.addInitScript(() => {
+    try {
+      sessionStorage.setItem(
+        "pg-test-loads",
+        String(Number(sessionStorage.getItem("pg-test-loads") || "0") + 1),
+      );
+    } catch {
+      /* storage can be unavailable during teardown */
+    }
+    // Test-mode entry: the page resolves this specifier at runtime, so the
+    // harness never bundles it.
+    window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
+    // Fixtures advance the night without playing an ability. A permitted skip is
+    // the engine's; a mandatory living step is marked directly, because the host
+    // rule is not what the fixture exercises.
+    window.fixtureSkip = (engine, game, key, reason = "browser check") => {
+      const step = game.night.queue.find((entry) => entry.key === key);
+      if (!step || step.done || step.skipped) return false;
+      if (engine.skipStep(game, key, reason).ok) return true;
+      step.done = true;
+      step.skipped = true;
+      return true;
+    };
+  });
+  page = await context.newPage();
+  context.on("page", (tab) => tab.on("pageerror", (error) => errors.push(error.message)));
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  page.on("response", (response) => {
+    if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
+  });
+  await mkdir(screenshots, { recursive: true });
+
   try {
-    sessionStorage.setItem(
-      "pg-test-loads",
-      String(Number(sessionStorage.getItem("pg-test-loads") || "0") + 1),
-    );
-  } catch {
-    /* storage can be unavailable during teardown */
+    if (focused) {
+      await page.goto(url);
+      await route("/table");
+      await runCase(focused.name);
+      assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
+      console.log("Browser check passed: " + focused.name);
+    } else {
+      await runFull();
+      assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
+      console.log(`Browser checks passed: ${browserCases.length} cases.`);
+      console.log("Screenshots: " + screenshots);
+    }
+  } finally {
+    await browser.close();
+    await new Promise((done) => server.close(done));
   }
-  // Test-mode entry: the page resolves this specifier at runtime, so the
-  // harness never bundles it.
-  window.PG_MODULES = () => import(String("/pocket/test-entry.js"));
-  // Fixtures advance the night without playing an ability. A permitted skip is
-  // the engine's; a mandatory living step is marked directly, because the host
-  // rule is not what the fixture exercises.
-  window.fixtureSkip = (engine, game, key, reason = "browser check") => {
-    const step = game.night.queue.find((entry) => entry.key === key);
-    if (!step || step.done || step.skipped) return false;
-    if (engine.skipStep(game, key, reason).ok) return true;
-    step.done = true;
-    step.skipped = true;
-    return true;
-  };
-});
-const page = await context.newPage();
-const errors: string[] = [];
-const failed: string[] = [];
-context.on("page", (tab) => tab.on("pageerror", (error) => errors.push(error.message)));
-page.on("pageerror", (error) => errors.push(error.message));
-page.on("console", (message) => {
-  if (message.type() === "error") errors.push(message.text());
-});
-page.on("response", (response) => {
-  if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
-});
-const screenshots = join(tmpdir(), "pocket-grimoire-check");
-await mkdir(screenshots, { recursive: true });
-
-let phaseStarted = Date.now();
-function phase(name: string) {
-  const now = Date.now();
-  console.log(`PHASE ${name} (${now - phaseStarted} ms)`);
-  phaseStarted = now;
 }
+
+const stepRole = () =>
+  page.evaluate(async () => {
+    const { currentStep } = (await window.PG_MODULES()).engine;
+    const { state } = (await window.PG_MODULES()).store;
+    const step = currentStep(state);
+    return step && (step.roleId || step.system);
+  });
 
 async function settled(target: Page = page) {
   await target.evaluate(
@@ -7331,8 +7420,7 @@ async function firstBagRace() {
   }
 }
 
-async function fullChecks() {
-  phaseStarted = Date.now();
+async function legacyLoadAndIdentity() {
   await page.goto(url);
   await route("/table");
   assert.equal(
@@ -7414,10 +7502,11 @@ async function fullChecks() {
     }
     await identity.close();
   }
+}
 
-  phase("load and identity");
-  await firstBagRace();
-  await bagEditRaces();
+async function legacyFallbackMatrix() {
+  await runCase("first-bag-race");
+  await runCase("bag-edit-races");
 
   // Pages-like fallback matrix: a real 404 for a nested route, exactly one
   // redirect, the route restored; the same cases at the root base.
@@ -7485,8 +7574,9 @@ async function fullChecks() {
   } finally {
     await new Promise((done) => rootServer.close(done));
   }
-  phase("fallback matrix");
+}
 
+async function legacyDemoIsolation() {
   await chooseLanguage("en");
   await seed(7);
 
@@ -7501,9 +7591,9 @@ async function fullChecks() {
     "the demo must not touch the saved game",
   );
   await route("/table");
+}
 
-  phase("demo isolation");
-
+async function legacyTableSurface() {
   await overflow();
   assert.equal(await page.locator("[data-table-stage]").isVisible(), true);
   assert.equal(await page.locator(".host-seats").count(), 0, "the ring replaces the seat rail");
@@ -8178,8 +8268,10 @@ async function fullChecks() {
 
   await seed(7);
   await route("/table");
-  phase("table surface");
-  await stepRoleAbility();
+}
+
+async function legacyScriptSwitching() {
+  await runCase("step-role-ability");
 
   // The dock action must never open a sheet that cannot confirm. A targeting
   // step with no target names the missing input and stays disabled until the
@@ -8267,7 +8359,7 @@ async function fullChecks() {
   }
 
   // The Minion introduction marks the Minion seats only while it is current.
-  await minionIntroHighlight();
+  await runCase("minion-intro");
 
   await seed(7);
   await route("/table");
@@ -8505,9 +8597,9 @@ async function fullChecks() {
   await page.locator('input[name="script-pick"][value="tb"]').check();
   await page.locator('[data-act="apply-script"]').click();
   await page.waitForSelector(".script-modal", { state: "detached" });
+}
 
-  phase("script switching");
-
+async function legacyBag() {
   // Issue #17: three suggested bags, preview/apply, manual editing, undo and
   // the mixed-edition block.
   await route("/bag");
@@ -8678,9 +8770,9 @@ async function fullChecks() {
     "the saved mixed bag starts the deal",
   );
   await settled();
+}
 
-  phase("bag");
-
+async function legacyManualPlay() {
   // Mixed-edition manual gameplay: deal, empty automatic night, day and a
   // host-declared winner.
   const mixedSeeded = await page.evaluate(async () => {
@@ -8746,7 +8838,7 @@ async function fullChecks() {
     const { store } = await window.PG_MODULES();
     return store.state.notes === "Browser verification";
   });
-  await notesInputStaysCompact();
+  await runCase("notes-4000");
   await page.locator('[data-act="close"]:visible').first().click();
   await openDayHelp();
   assert.equal(
@@ -8832,21 +8924,14 @@ async function fullChecks() {
 
   await seed(7);
   await route("/table");
+}
 
-  phase("manual play");
-
+async function legacyRoleSteps() {
   // Regression (issue #1): the Poisoner's step must never ask for a Mayor
   // redirection. Selecting the Mayor as a poison target shows no redirect
   // control and leaves "Complete step" enabled.
   await seedMayorNight2();
   await route("/table");
-  const stepRole = () =>
-    page.evaluate(async () => {
-      const { currentStep } = (await window.PG_MODULES()).engine;
-      const { state } = (await window.PG_MODULES()).store;
-      const step = currentStep(state);
-      return step && (step.roleId || step.system);
-    });
   assert.equal(await stepRole(), "poisoner", "Mayor scenario should start on the Poisoner");
   // Issue #45: an unanswered mandatory target blocks the step and explains why.
   // Issue #311: the action cannot open a sheet that cannot confirm, so the
@@ -9407,9 +9492,9 @@ async function fullChecks() {
   // Restore the seven-player game the rest of the script expects.
   await seed(7);
   await route("/table");
+}
 
-  phase("role steps");
-
+async function legacyConsoleDialogs() {
   // Issue #45: a rejected import renders its reason in the console banner.
   await openTableMenu();
   await page.locator('[data-act="import"]:visible').click();
@@ -9579,9 +9664,9 @@ async function fullChecks() {
   assert.equal(await page.locator(".host-review").count(), 0);
   await page.locator('[data-act="review"]').click();
   assert.equal(await page.locator(".host-review").count(), 1);
+}
 
-  phase("console dialogs");
-
+async function legacyPrivacyAndSeat() {
   // Privacy projection and interrupted role timer cannot overwrite another route.
   await seed(7, "deal");
   await route("/player");
@@ -9909,9 +9994,9 @@ async function fullChecks() {
   );
   await overflow();
   await page.setViewportSize({ width: 1440, height: 900 });
+}
 
-  phase("privacy and seat");
-
+async function legacyRoutesAndSheet() {
   // Full night/day transition at tablet size using a 12-player game.
   await page.setViewportSize({ width: 1024, height: 900 });
   await route("/table");
@@ -10483,9 +10568,9 @@ async function fullChecks() {
     "demo must not change the saved game",
   );
   await route("/table");
+}
 
-  phase("routes and sheet");
-
+async function legacyOfflineAndUpdate() {
   // Project-subpath offline bootstrap, including dynamically imported engine modules.
   await page.waitForFunction(
     async () => !!(await navigator.serviceWorker.getRegistration())?.active,
@@ -10913,9 +10998,9 @@ async function fullChecks() {
   // src/infrastructure/offline/offline-worker.test.ts, and the game survival of
   // an update is asserted above.
   releaseOverride = null;
+}
 
-  phase("offline and update");
-
+async function legacyPhoneAcceptance() {
   // Issue #46 — phone acceptance. A blank profile, no config file and no saved
   // bag registry: every screen from setup to the finale is reached by tapping
   // visible controls at 360x640 and 640x360, and each screen keeps its document
@@ -11573,77 +11658,11 @@ async function fullChecks() {
     await overflow();
     await page.screenshot({ path: join(screenshots, `retained-twin-${width}.png`) });
   }
-
-  phase("phone acceptance");
-
-  await timed("reference-reading", referenceReading);
-  await timed("language-retry", languageRetry);
-  await timed("saved-custom-bag", savedCustomBagRestoresPool);
-  await timed("mixed-script", mixedScriptDiagnostics);
-  await timed("no-beta-labels", officialScriptsAreNotBeta);
-  await timed("random-swap", randomTabSwap);
-  await timed("role-corrections", currentScriptRoleCorrections);
-  await timed("madness-execution", madnessExecutionFromTable);
-  await timed("player-voting", playerBubbleVoting);
-  await timed("player-card", playerCardHasNoCountdown);
-  await timed("table-handoff-replacement", tableHandoffReplacement);
-  await timed("seat-lock", seatOrderIsFixedAfterStart);
-  await timed("drunk-slayer", drunkSlayerFromTable);
-  await timed("queue-panel", queuePanelReachable);
-  await timed("notes-debounce", notesDebounce);
-  await timed("secrets-checks", secretsChecks);
-  await timed("corrections", correctionSurface);
-  await timed("klutz-day", klutzDayChoice);
-  await timed("pacifist-survival", pacifistSurvivalControl);
-  await timed("day-reset", dayChangeClearsExecutionDrafts);
-  await timed("lunatic-setup", lunaticSetupControls);
-  await timed("verification-contracts", verificationContracts);
-  await timed("setup-zero", setupZeroIsTheLibrariansAlone);
-  await timed("washerwoman", washerwomanFalseInformationCard);
-  await timed("demon-wake", newDemonWakesOnce);
-  await timed("pukka-goon", pukkaChoosesGoonWhileSelfPoisoned);
-  await timed("goon-alignment", goonAlignmentReveal);
-  await timed("mayor-redirect", mayorRedirectIsAsked);
-  await timed("heir-question", heirQuestionLeadsTheNight);
-  await timed("heir-sheet", heirQuestionLeadsAnOpenSheet);
-  await timed("chef-label", chefRegistrationIsLabelled);
-  await timed("pithag-deaths", pithagArbitraryDeathReachable);
-  await timed("tinker-first-night", tinkerFirstNightDeathReachable);
-  await timed("journal-pairs", journalInformationPairsInspectable);
-  await timed("dreamer-pair", dreamerInformationPairThroughTable);
-  await timed("evil-twin-introduction", evilTwinIntroductionThroughTable);
-  await timed("tinker-night", tinkerNightDeathNeedsTheAbility);
-  await timed("night-resurrection", nightResurrectionNeedsTheAbility);
-  await timed("storefront-welcome", storefrontWelcomeAt390);
-  await timed("heir-reload", heirChoiceSurvivesReload);
-  await timed("vortox-label", vortoxFalseInformationLabel);
-  await timed("sv-demon-prefill", svDemonOutcomePrefill);
-  await timed("cerenovus-privacy", cerenovusMadnessStaysPrivate);
-  await timed("adjudication-persistence", adjudicationPersistence);
-  await timed("game-end-chronicle", gameEndChronicle);
-  await timed("reveal-placards", privateRevealPlacards);
-  await timed("step-reveal", stepRevealThroughTable);
-  await timed("bluffs-card", bluffsCard);
-  if (errors.length) console.log("FAILED RESPONSES: " + failed.join(" | "));
-  assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
-  console.log(
-    "Browser checks passed: phone/tablet, night/day, Virgin, route cleanup, privacy, reload, cross-tab, languages, native role sheet, dialog contract, offline project-subpath reload, fast PWA update.",
-  );
-  console.log("Screenshots: " + screenshots);
 }
 
-try {
-  if (focusedName) {
-    const check = focusedChecks[focusedName];
-    await page.goto(url);
-    await route("/table");
-    await timed(focusedName, check);
-    assert.deepEqual(errors, [], `console: ${errors.join(" | ")}; failed: ${failed.join(" | ")}`);
-    console.log("Browser check passed: " + focusedName);
-  } else {
-    await fullChecks();
-  }
-} finally {
-  await browser.close();
-  await new Promise((done) => server.close(done));
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error: unknown) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }

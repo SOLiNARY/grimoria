@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { browserCases } from "../browser-check.ts";
 import { testDeclarations } from "./source-text.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -38,20 +39,14 @@ function walk(dir: string): string[] {
   return out;
 }
 
-function browserNames(): string[] {
-  const path = join(ROOT, "scripts", "browser-check.ts");
-  if (!existsSync(path)) return [];
-  const text = readFileSync(path, "utf8");
-  const names = new Set<string>();
-  // `fullChecks` runs its scenarios under `phase("name")`; a contract names one
-  // of those as evidence, so the index must contain them.
-  for (const match of text.matchAll(/\bphase\(\s*"([^"]+)"\s*\)/g)) names.add(match[1]);
-  const block =
-    /const focusedChecks: Record<string, \(\) => Promise<void>> = \{([\s\S]*?)\n\};/.exec(text);
-  if (block) {
-    for (const match of block[1].matchAll(/^\s*"?([A-Za-z0-9_-]+)"?:/gm)) names.add(match[1]);
-  }
-  return [...names].sort();
+function manifestBrowserCases(): TestEntry[] {
+  return browserCases
+    .map((entry) => ({
+      key: "scripts/browser-check.ts::" + entry.name,
+      file: "scripts/browser-check.ts",
+      name: entry.name,
+    }))
+    .sort((a, b) => a.key.localeCompare(b.key));
 }
 
 export function build(): Manifest {
@@ -71,11 +66,7 @@ export function build(): Manifest {
     }
   }
   tests.sort((a, b) => a.key.localeCompare(b.key));
-  const browser = browserNames().map((name) => ({
-    key: "scripts/browser-check.ts::" + name,
-    file: "scripts/browser-check.ts",
-    name,
-  }));
+  const browser = manifestBrowserCases();
   return { version: 1, tests, browser };
 }
 

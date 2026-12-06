@@ -947,6 +947,21 @@
       "name": "an existing 404.html is served for an unknown path"
     },
     {
+      "key": "scripts/verification/browser-registry.test.ts::a legacy sequence is marked full-run only, so a focused run cannot start mid-state",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "a legacy sequence is marked full-run only, so a focused run cannot start mid-state"
+    },
+    {
+      "key": "scripts/verification/browser-registry.test.ts::every browser case has a unique name and an executable body",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "every browser case has a unique name and an executable body"
+    },
+    {
+      "key": "scripts/verification/browser-registry.test.ts::the manifest indexes exactly the executable browser cases",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "the manifest indexes exactly the executable browser cases"
+    },
+    {
       "key": "scripts/verification/findings.test.ts::F-001 the UI does not offer survives from a broad role list",
       "file": "scripts/verification/findings.test.ts",
       "name": "F-001 the UI does not offer survives from a broad role list"
