@@ -932,6 +932,11 @@
       "name": "an unknown role exits non-zero with one message and no other output"
     },
     {
+      "key": "scripts/run-scenarios.test.ts::the scenario runner refuses a filter that matches no scenario",
+      "file": "scripts/run-scenarios.test.ts",
+      "name": "the scenario runner refuses a filter that matches no scenario"
+    },
+    {
       "key": "scripts/serve-dist.test.ts::a missing 404.html answers a plain 404 instead of a half-sent response",
       "file": "scripts/serve-dist.test.ts",
       "name": "a missing 404.html answers a plain 404 instead of a half-sent response"

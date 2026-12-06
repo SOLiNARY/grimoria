@@ -8,6 +8,7 @@ import { join } from "node:path";
 import type { AddressInfo } from "node:net";
 import type { Page, Playwright } from "./playwright.ts";
 import { createDistServer } from "./serve-dist.ts";
+import { SCENARIO_BASE_PATH } from "./base-path.ts";
 import { shotPath } from "./harness.ts";
 
 const { chromium } = (await import(
@@ -15,7 +16,10 @@ const { chromium } = (await import(
 )) as Playwright;
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const BASE = "/pocket/";
+const BASE = SCENARIO_BASE_PATH;
+// PG_SCENARIO_DIST points at the artifact the runner built; a direct scenario
+// run falls back to the repository's own dist.
+const dist = process.env.PG_SCENARIO_DIST || join(root, "dist");
 
 export { assert };
 
@@ -24,7 +28,7 @@ export async function bootScenario({
 }: {
   viewport?: { height: number; width: number };
 } = {}): Promise<Kit> {
-  const server = createDistServer({ root: join(root, "dist"), prefix: BASE });
+  const server = createDistServer({ root: dist, prefix: BASE });
   await new Promise<void>((done) =>
     server.listen(0, "127.0.0.1", () => {
       done();
@@ -60,7 +64,7 @@ export async function bootScenario({
     },
     async screenshot(name: string) {
       await page.screenshot({
-        path: shotPath(process.env.PG_SCENARIO_SHOTS, join(root, "dist"), name),
+        path: shotPath(process.env.PG_SCENARIO_SHOTS, dist, name),
         fullPage: true,
       });
     },
