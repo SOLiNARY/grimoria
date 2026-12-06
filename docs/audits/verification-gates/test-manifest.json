@@ -1132,6 +1132,21 @@
       "name": "testDeclarations treats every test in a skipped suite as skipped"
     },
     {
+      "key": "scripts/verification/verify-grimoria.test.ts::a release plan clears inherited selectors and keeps the full suite",
+      "file": "scripts/verification/verify-grimoria.test.ts",
+      "name": "a release plan clears inherited selectors and keeps the full suite"
+    },
+    {
+      "key": "scripts/verification/verify-grimoria.test.ts::each focused step sets only its own check and never a stale build",
+      "file": "scripts/verification/verify-grimoria.test.ts",
+      "name": "each focused step sets only its own check and never a stale build"
+    },
+    {
+      "key": "scripts/verification/verify-grimoria.test.ts::the proof label separates an exact head, a dirty tree and a moved head",
+      "file": "scripts/verification/verify-grimoria.test.ts",
+      "name": "the proof label separates an exact head, a dirty tree and a moved head"
+    },
+    {
       "key": "src/application/dispatch/adapt.test.ts::a missing payload becomes an empty object",
       "file": "src/application/dispatch/adapt.test.ts",
       "name": "a missing payload becomes an empty object"

@@ -38,7 +38,8 @@ jobs:
         run: |
           node --test \
             scripts/verification/source-text.test.ts \
-            scripts/verification/gate-rules.test.ts
+            scripts/verification/gate-rules.test.ts \
+            scripts/verification/verify-grimoria.test.ts
       - name: Contract, selector, property and model tests
         run: |
           node --test \
