@@ -5697,6 +5697,11 @@
       "name": "a Pit-Hag-created Evil Twin needs the host's explicit partner (SNV-EVILTWIN-03)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Mathematician consumes the abnormal ledger and counts a later mark (SNV-MATHEMATICIAN-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag-created Mathematician consumes the abnormal ledger and counts a later mark (SNV-MATHEMATICIAN-01, SNV-PITHAG-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)"

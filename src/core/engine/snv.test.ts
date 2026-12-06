@@ -72,6 +72,7 @@ import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
+import { abnormalLedgerConsumer } from "../../application/read-models/table.ts";
 
 // A fixture skips a step as the recorded ruleset did, so its journal, notes and
 // log ids stay the ones the expectations name.
@@ -1279,6 +1280,67 @@ test("a character created mid-game gains its start-knowing information that nigh
   );
   const info = infoForStep(state, step);
   assert.equal(info.kind, "number", "the created Clockmaker learns its distance");
+});
+
+test("a Pit-Hag-created Mathematician consumes the abnormal ledger and counts a later mark (SNV-MATHEMATICIAN-01, SNV-PITHAG-01)", () => {
+  const state = make(
+    {
+      1: "dreamer",
+      2: "oracle",
+      3: "artist",
+      4: "savant",
+      5: "mutant",
+      6: "pithag",
+      7: "fanggu",
+      8: "sweetheart",
+    },
+    { count: 8 },
+  );
+  assert.equal(
+    rolesInPlay(state).includes("mathematician"),
+    false,
+    "the fixture keeps the Mathematician out of play",
+  );
+  laterNight(state);
+  assert.equal(
+    abnormalLedgerConsumer(state),
+    false,
+    "without a Mathematician wake the abnormal panel has no consumer",
+  );
+  const pithag = stepFor(state, "pithag");
+  const created = runStep(state, "pithag-mathematician", {
+    key: pithag.key,
+    targetIds: ["3"],
+    roleId: "mathematician",
+  });
+  assert.equal(created.status, "allowed", JSON.stringify(created));
+  assert.equal(state.players["3"].roleId, "mathematician", "the Pit-Hag creates the Mathematician");
+  const step = state.night.queue.find(
+    (candidate) => candidate.roleId === "mathematician" && candidate.actorId === "3",
+  );
+  assert.ok(step, "the created Mathematician wakes at the point of creation");
+  assert.equal(step.done, false);
+  assert.ok(
+    (step.order ?? 0) > (pithag.order ?? 0),
+    "the new step follows the step that created the character",
+  );
+  assert.equal(
+    abnormalLedgerConsumer(state),
+    true,
+    "the queued wake is the consumer even before it resolves",
+  );
+
+  const mark = applyCommand(state, {
+    id: "abnormal-after-pithag",
+    type: "recordAbnormal",
+    payload: { playerId: "2", reason: "The Oracle woke twice after the Pit-Hag spoke." },
+  });
+  assert.equal(mark.status, "allowed", JSON.stringify(mark));
+  assert.equal(
+    infoForStep(state, step, {}).value,
+    1,
+    "the mark recorded after the creation reaches the created Mathematician's wake",
+  );
 });
 
 test("a character created mid-game by a dead Pit-Hag target gets no information (INFO-006, SNV-PITHAG-01)", () => {
