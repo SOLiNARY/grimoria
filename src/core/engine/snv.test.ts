@@ -65,9 +65,12 @@ import { minionRetainsAbility } from "./retention.ts";
 import { parseScript, sectsAndVioletsScript } from "../model/scripts.ts";
 import type { Command, GameState, NightStep, RoleId, Role } from "../model/types.ts";
 import { stepReveal } from "../model/reveal.ts";
+import { createGameStore } from "../../application/store/create-game-store.ts";
+import type { GameStorage, StorePorts } from "../../application/ports/index.ts";
 import type { InfoResult } from "./index.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
+import type { PrivateReveal } from "../model/reveal.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
@@ -8103,4 +8106,176 @@ test("a game recorded with an older ruleset version adds no reveal steps (SNV-SN
     false,
     "the older ruleset queues no reveal",
   );
+});
+
+// ---------------------------------------------------------------------------
+// Reveal privacy and persistence (#616)
+
+const REVEAL_PART_KEYS: Record<string, readonly string[]> = {
+  placard: ["kind", "placard"],
+  role: ["kind", "roleId"],
+  alignment: ["kind", "alignment"],
+};
+
+const IMPAIRMENT_KEYS = ["poison", "poisoned", "drunk", "impaired", "impairment"];
+
+// `stepReveal` builds every part from the shown values alone, so a part that
+// gained an impairment field would fail here rather than leak to the player.
+function assertRevealPartsArePrivate(reveal: PrivateReveal): void {
+  for (const part of reveal.parts) {
+    const keys = REVEAL_PART_KEYS[part.kind];
+    assert.ok(keys, "stepReveal emitted an unexpected part kind: " + part.kind);
+    assert.deepEqual(
+      Object.keys(part).sort(),
+      [...keys].sort(),
+      "a " + part.kind + " part carries only the values the placard shows",
+    );
+    for (const flag of IMPAIRMENT_KEYS) {
+      assert.equal(Object.hasOwn(part, flag), false, "a reveal part cannot carry " + flag);
+    }
+  }
+}
+
+test("a good-to-evil change reveals evil and an evil-to-good change reveals good (SNV-SNAKECHARMER-01)", () => {
+  const state = svCharmerGame();
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "snakecharmer");
+  assert.equal(
+    runStep(state, "reveal-direction-charmer", { key: step.key, targetIds: ["8"] }).status,
+    "allowed",
+  );
+  const toEvil = state.night.queue.find(
+    (candidate) => candidate.system === "youare" && candidate.actorId === "3",
+  );
+  const toGood = state.night.queue.find(
+    (candidate) => candidate.system === "youare" && candidate.actorId === "8",
+  );
+  assert.ok(toEvil, "the good Snake Charmer's seat has a reveal");
+  assert.ok(toGood, "the evil Demon's seat has a reveal");
+  assert.equal(realTeamOf(state.players["3"]), "evil", "the seat turns from good to evil");
+  assert.equal(realTeamOf(state.players["8"]), "good", "the seat turns from evil to good");
+  assert.deepEqual(stepReveal(state, toEvil)!.parts, [
+    { kind: "placard", placard: "you-are" },
+    { kind: "alignment", alignment: "evil" },
+    { kind: "placard", placard: "you-are" },
+    { kind: "role", roleId: "nodashii" },
+  ]);
+  assert.deepEqual(stepReveal(state, toGood)!.parts, [
+    { kind: "placard", placard: "you-are" },
+    { kind: "alignment", alignment: "good" },
+    { kind: "placard", placard: "you-are" },
+    { kind: "role", roleId: "snakecharmer" },
+  ]);
+});
+
+test("an impaired player's reveal carries no poison or impairment flag (SNV-SNAKECHARMER-01)", () => {
+  const state = svCharmerGame();
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "snakecharmer");
+  assert.equal(
+    runStep(state, "reveal-privacy-charmer", { key: step.key, targetIds: ["8"] }).status,
+    "allowed",
+  );
+  const poisonAt = { phase: "night" as const, number: 2 };
+  for (const actorId of ["3", "8"]) {
+    state.effects.push({
+      id: "reveal-privacy-poison-" + actorId,
+      kind: "poison",
+      sourceId: "7",
+      targetId: actorId,
+      start: poisonAt,
+      expires: null,
+      active: true,
+    });
+  }
+  const reveals = state.night.queue.filter((candidate) => candidate.system === "youare");
+  assert.equal(reveals.length, 2);
+  for (const reveal of reveals) {
+    assert.equal(isImpaired(state, reveal.actorId!), true, "the reveal's actor is impaired");
+    const view = stepReveal(state, reveal);
+    assert.ok(view, "the impaired actor still has a reveal");
+    assertRevealPartsArePrivate(view);
+  }
+});
+
+const REVEAL_STORE_KEY = "pg.game.v4";
+
+interface RevealStorage extends GameStorage {
+  values: Map<string, string>;
+  writes: number;
+}
+
+function revealStorage(initial: string | null = null): RevealStorage {
+  const values = new Map<string, string>();
+  if (initial !== null) values.set(REVEAL_STORE_KEY, initial);
+  const storage: RevealStorage = {
+    values,
+    writes: 0,
+    read: () => (values.has(REVEAL_STORE_KEY) ? JSON.parse(values.get(REVEAL_STORE_KEY)!) : null),
+    readRaw: () => values.get(REVEAL_STORE_KEY) ?? null,
+    write(value: string) {
+      storage.writes += 1;
+      values.set(REVEAL_STORE_KEY, value);
+    },
+    remove: () => void values.delete(REVEAL_STORE_KEY),
+    backup: () => null,
+    watch: () => () => {},
+  };
+  return storage;
+}
+
+let revealCommand = 0;
+function revealStorePorts(storage: GameStorage): StorePorts {
+  return {
+    storage,
+    clock: { now: () => new Date("2026-12-06T12:00:00.000Z") },
+    ids: { next: (prefix = "cmd") => `${prefix}-${++revealCommand}` },
+    random: { seed: () => 12345 },
+  };
+}
+
+function revealKeys(state: GameState): string[] {
+  return state.night.queue
+    .filter((candidate) => candidate.system === "youare")
+    .map((candidate) => candidate.key)
+    .sort();
+}
+
+test("a queued reveal step survives journal replay, undo, redo and a reloaded save (SNV-SNAKECHARMER-01)", () => {
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  const state = svCharmerGame();
+  startNight(state);
+  svSkipRemaining(state);
+  svToNextNight(state);
+  const step = svSkipTo(state, "snakecharmer");
+  assert.equal(game.replaceState(state).ok, true);
+
+  const prepared = game.prepare({
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["8"] },
+  });
+  assert.equal(prepared.ok, true, prepared.ok ? "" : prepared.reason);
+  if (!prepared.ok) return;
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const live = revealKeys(game.state);
+  assert.equal(live.length, 2, "the swap queues two reveals");
+
+  const replayed = replay(game.state.journal);
+  assert.equal(replayed.ok, true, replayed.ok ? "" : replayed.error);
+  if (!replayed.ok) return;
+  assert.deepEqual(revealKeys(replayed.state), live, "the journal rebuilds the queued reveals");
+
+  assert.equal(game.undo().ok, true);
+  assert.deepEqual(revealKeys(game.state), [], "undo removes the queued reveals");
+  assert.equal(game.redo().ok, true);
+  assert.deepEqual(revealKeys(game.state), live, "redo replays the queued reveals");
+
+  const reloaded = createGameStore(revealStorePorts(storage));
+  assert.deepEqual(revealKeys(reloaded.state), live, "a reloaded save shows the reveals again");
 });
