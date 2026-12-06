@@ -1878,6 +1878,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     player.name = "P" + id;
   }
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.effects.push({
     id: "legacy-moonchild-choice-poison",
     kind: "poison",

@@ -6,7 +6,7 @@
       "roleId": "vigormortis",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3015",
+      "revision": "r3318",
       "requirement": "Each night*, choose a player: they die. Minions you kill keep their ability & poison 1 Townsfolk neighbor. [-1 Outsider]",
       "assertingTests": [
         {
@@ -32,7 +32,7 @@
       "roleId": "vigormortis",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3015",
+      "revision": "r3318",
       "requirement": "Each night*, choose a player: they die. Minions you kill keep their ability & poison 1 Townsfolk neighbor. [-1 Outsider]",
       "assertingTests": [
         {
@@ -42,6 +42,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "executing the Vigormortis ends its poison while another Demon lives (SNV-VIGORMORTIS-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -66,7 +70,7 @@
       "roleId": "vigormortis",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3015",
+      "revision": "r3318",
       "requirement": "Each night*, choose a player: they die. Minions you kill keep their ability & poison 1 Townsfolk neighbor. [-1 Outsider]",
       "assertingTests": [
         {
@@ -84,12 +88,62 @@
       "roleId": "vigormortis",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3015",
+      "revision": "r3318",
       "requirement": "Each night*, choose a player: they die. Minions you kill keep their ability & poison 1 Townsfolk neighbor. [-1 Outsider]",
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Vigormortis retains every killed Minion and poisons for each (SNV-VIGORMORTIS-04)"
+        }
+      ]
+    },
+    {
+      "id": "SNV-VIGORMORTIS-05",
+      "roleId": "vigormortis",
+      "edition": "snv",
+      "level": "verified",
+      "revision": "r3318",
+      "requirement": "Each night*, choose a player: they die. Minions you kill keep their ability & poison 1 Townsfolk neighbor. [-1 Outsider]",
+      "assertingTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
         }
       ]
     }

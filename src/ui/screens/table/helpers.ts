@@ -1,6 +1,6 @@
 // Pure view helpers for the storyteller console. No DOM, no store access:
 // they take the state and the two catalog lookups the screen already has.
-import type { PreviewEffect, PreviewOutcome, PreviewResult } from "../../ports.ts";
+import type { HistoryOutcome, PreviewEffect, PreviewOutcome, PreviewResult } from "../../ports.ts";
 import {
   hasAbility,
   hasTrueAbility,
@@ -15,7 +15,14 @@ import {
   roleTeam,
 } from "../../../core/model/rules.ts";
 import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
-import { artistProjection, savantProjection } from "../../../application/read-models/table.ts";
+import {
+  abnormalLedgerConsumer,
+  artistProjection,
+  daySweetheartProjection,
+  madnessReviewProjection,
+  moonchildProjection,
+  savantProjection,
+} from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
 
 /** The loose engine result the normalizer accepts; no engine values imported. */
@@ -190,6 +197,24 @@ export function rejectionOf(result: PreviewOutcome | null | undefined): Rejectio
   return null;
 }
 
+const HISTORY_REASON_KEYS: Record<string, string> = {
+  "nothing-to-undo": "ui.nothingToUndo",
+  "nothing-to-redo": "ui.nothingToRedo",
+  "persist-failed": "ui.undoSaveFailed",
+  "journal-dependency": "journal-dependency",
+};
+
+/** The catalog key for every history outcome, shared by the banner and dock. */
+export function historyReasonKey(code: string): string {
+  return HISTORY_REASON_KEYS[code] ?? code;
+}
+
+/** A failed undo or redo kept the state; its reason is the rejection banner. */
+export function rejectionOfHistory(result: HistoryOutcome): Rejection | null {
+  if (result.ok) return null;
+  return { text: result.error, code: historyReasonKey(result.errorCode) };
+}
+
 /**
  * The rejection in the UI language: a localized `error.N` key wins, then the
  * engine message as the fallback for a code the catalogs do not translate.
@@ -334,6 +359,7 @@ type DayHelpForm =
   | "juggler"
   | "moonchild"
   | "klutz"
+  | "sweetheart"
   | "mastermind";
 
 /**
@@ -374,19 +400,51 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     if (juggler && !state.winner && !juggler.used.juggler && guessingDay === state.day.number) {
       forms.push("juggler");
     }
-    const moonchild = players.find(
-      (player) => hasTrueAbility(player, "moonchild") && !player.alive,
-    );
-    if (moonchild && !moonchild.used.moonchildTarget) forms.push("moonchild");
   }
+  // A public death-triggered choice remains open even after an execution.
+  if (moonchildProjection(state)) forms.push("moonchild");
   // The Klutz's choice follows the death, and an execution ends the day, so
   // this form must not depend on the day still being open.
   const klutz = players.find(
     (player) => hasAbility(player, "klutz") && !player.alive && !player.used.klutz,
   );
   if (klutz) forms.push("klutz");
+  if (daySweetheartProjection(state)) forms.push("sweetheart");
   if (state.mastermind?.active) forms.push("mastermind");
   return forms;
+}
+
+type DayHostAction = "madness" | "abnormal" | "tinker" | "winner";
+
+/**
+ * The host actions the day-help sheet offers beside the role forms: the
+ * madness review, the abnormal ability mark, the Tinker's daytime death and
+ * the manual winner (manual scripts only). This is the one placement rule:
+ * the day-help sheet is the single entry point for a host action, and the
+ * table menu keeps a plain link to the sheet instead of its own copy.
+ */
+export function dayHostActions(state: GameState): DayHostAction[] {
+  const actions: DayHostAction[] = [];
+  if (madnessReviewProjection(state).length) actions.push("madness");
+  if (
+    !state.winner &&
+    (state.phase === "day" || state.phase === "night") &&
+    abnormalLedgerConsumer(state)
+  )
+    actions.push("abnormal");
+  if (dayTinker(state)) actions.push("tinker");
+  if (isManualScript(state.script)) actions.push("winner");
+  return actions;
+}
+
+/** The living Tinker whose true ability may end them on a day in progress. */
+export function dayTinker(state: GameState): Player | null {
+  if (state.phase !== "day" || state.day.execution || state.day.ended || state.winner) return null;
+  if (!state.script || !Array.isArray(state.script.roles) || !state.script.roles.includes("tinker"))
+    return null;
+  return (
+    orderedPlayers(state).find((player) => hasTrueAbility(player, "tinker") && player.alive) ?? null
+  );
 }
 
 /**
@@ -398,9 +456,13 @@ export function executionDraftKey(state: GameState): string {
   return state.phase + ":" + state.day.number + ":" + state.night.number;
 }
 
-/** How many role forms the day-help sheet holds; the dock shows it. */
+/**
+ * How many entries the day-help sheet holds: the role forms plus the host
+ * actions. The dock shows it, so a sheet with no role forms still counts the
+ * host actions and the two surfaces agree.
+ */
 export function dayHelpFormCount(state: GameState): number {
-  return dayHelpForms(state).length;
+  return (state.phase === "day" ? dayHelpForms(state).length : 0) + dayHostActions(state).length;
 }
 
 /** The six states the issue keeps apart in the step card and the log. */
@@ -494,6 +556,7 @@ const ROLE_VARS: Record<string, true> = {
   roleId: true,
   twinRole: true,
   shown: true,
+  demon: true,
   bluffs: true,
   outsiders: true,
 };

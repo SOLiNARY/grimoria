@@ -6,12 +6,16 @@
       "roleId": "gossip",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1773",
+      "revision": "r3302",
       "requirement": "Each day, you may make a public statement. Tonight, if it was true, a player dies.",
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Gossip statement schedules a night death only when it was true (BMR-GOSSIP-01)"
+        },
+        {
+          "file": "src/core/engine/mandatory-outcome.test.ts",
+          "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
         }
       ]
     }

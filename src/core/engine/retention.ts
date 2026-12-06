@@ -4,4 +4,5 @@ export {
   mastermindRetainsAbility,
   minionRetainsAbility,
   vigormortisActive,
+  vigormortisRetainsFor,
 } from "../roles/retention.ts";

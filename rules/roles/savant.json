@@ -6,7 +6,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
@@ -24,7 +24,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
@@ -38,7 +38,7 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
@@ -52,12 +52,16 @@
       "roleId": "savant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2910",
+      "revision": "r3356",
       "requirement": "Each day, you may visit the Storyteller to learn 2 things in private: 1 is true & 1 is false.",
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
         }
       ]
     }

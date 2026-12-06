@@ -52,10 +52,58 @@ test("a correction draft follows its original game and deal even when seat IDs r
   assert.notEqual(correctionContext(game), original);
 });
 
+test("a manual reveal survives notes and only closes on a phase change, a winner or another game", () => {
+  const game = fixture();
+  const reveal = () => privateContext(game, "reveal", null);
+  const original = reveal();
+  assert.ok(original);
+  game.notes = "private notes";
+  assert.equal(reveal(), original);
+  game.phase = "day";
+  assert.notEqual(reveal(), original);
+  const won = fixture();
+  won.winner = { team: "good", reason: "test" };
+  assert.notEqual(privateContext(won, "reveal", null), original);
+  const other = fixture();
+  other.createdAt = "another game";
+  assert.notEqual(privateContext(other, "reveal", null), original);
+});
+
 test("a winner invalidates an open handoff before the host victory panel can appear", () => {
   const game = fixture();
   const original = privateContext(game, "player", "1");
   game.winner = { team: "good", reason: "test" };
   assert.notEqual(privateContext(game, "player", "1"), original);
   assert.equal(privateContext(game, "info", "wake"), null);
+});
+
+test("the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it", () => {
+  const game = fixture();
+  game.bluffs = ["washerwoman", "librarian", "monk"];
+  const bluffs = () => privateContext(game, "bluffs", null);
+  const original = bluffs();
+  assert.ok(original);
+  game.notes = "private notes";
+  assert.equal(bluffs(), original);
+  game.setup.bluffs = ["soldier"];
+  assert.equal(bluffs(), original, "the dealt list wins over the setup fallback");
+  game.bluffs = ["washerwoman", "librarian", "soldier"];
+  assert.notEqual(bluffs(), original, "a redrawn list replaces the card");
+  const day = structuredClone(game);
+  day.phase = "day";
+  assert.notEqual(privateContext(day, "bluffs", null), bluffs());
+  const other = structuredClone(game);
+  other.createdAt = "another game";
+  assert.notEqual(privateContext(other, "bluffs", null), bluffs());
+  game.winner = { team: "evil", reason: "test" };
+  assert.notEqual(bluffs(), original);
+});
+
+test("an older save with no dealt bluffs uses the setup list and still invalidates on a change", () => {
+  const game = fixture();
+  game.setup.bluffs = ["soldier", "monk", "virgin"];
+  const original = privateContext(game, "bluffs", null);
+  assert.ok(original);
+  game.setup.bluffs = ["soldier", "monk", "butler"];
+  assert.notEqual(privateContext(game, "bluffs", null), original);
 });

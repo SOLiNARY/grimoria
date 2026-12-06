@@ -1,0 +1,940 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2026-12-06T18:11:29.942Z",
+  "warning": "Файл содержит секретные роли, эффекты и заметки Рассказчика.",
+  "game": {
+    "v": 4,
+    "scriptId": "bmr",
+    "script": {
+      "id": "bmr",
+      "name": "Bad Moon Rising",
+      "edition": "bmr",
+      "source": "official",
+      "author": "",
+      "roles": [
+        "chambermaid",
+        "courtier",
+        "exorcist",
+        "fool",
+        "gambler",
+        "gossip",
+        "grandmother",
+        "innkeeper",
+        "minstrel",
+        "pacifist",
+        "professor",
+        "sailor",
+        "tealady",
+        "goon",
+        "lunatic",
+        "moonchild",
+        "tinker",
+        "assassin",
+        "devilsadvocate",
+        "godfather",
+        "mastermind",
+        "po",
+        "pukka",
+        "shabaloth",
+        "zombuul"
+      ],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-06T18:11:29.931Z",
+    "updatedAt": "2026-12-06T18:11:29.933Z",
+    "phase": "night",
+    "setup": {
+      "count": 5,
+      "roles": ["chambermaid", "gossip", "tealady", "mastermind", "zombuul"],
+      "bluffs": [],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": ["1", "2", "3", "4", "5"],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "gossip",
+        "shownRoleId": "gossip",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "tealady",
+        "shownRoleId": "tealady",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "zombuul",
+        "shownRoleId": "zombuul",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {
+          "zombuul": true
+        },
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": "",
+        "registeredDead": true
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "mastermind",
+        "shownRoleId": "mastermind",
+        "team": "evil",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "day",
+          "number": 1,
+          "cause": "manual"
+        },
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "chambermaid",
+        "shownRoleId": "chambermaid",
+        "team": "good",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "day",
+          "number": 1,
+          "cause": "manual"
+        },
+        "notes": ""
+      }
+    },
+    "bluffs": [],
+    "herringId": null,
+    "gossip": {
+      "day": 1,
+      "truth": true,
+      "playerId": "1"
+    },
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": {
+      "number": 1,
+      "nominations": [],
+      "execution": {
+        "playerId": "3",
+        "cause": "vote",
+        "at": "2030-01-01T00:00:00.000Z",
+        "nominationId": null,
+        "deathId": null
+      }
+    },
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 2,
+      "queue": [
+        {
+          "key": "n2-13-gossip-1",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "gossip",
+          "actorId": "1",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 13,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": false,
+          "canKill": true,
+          "canResurrect": false,
+          "note": "Шаг выполнен.",
+          "noteKey": "note.finished",
+          "targetIds": ["1"],
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "impaired": false,
+          "noteVars": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 2,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": null,
+      "ended": false,
+      "open": false
+    },
+    "deaths": [
+      {
+        "id": "death-1-irqi",
+        "playerId": "3",
+        "roleId": "zombuul",
+        "cause": "execution",
+        "phase": "day",
+        "number": 1,
+        "at": "2030-01-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 5,
+        "zombuul": true
+      }
+    ],
+    "executions": [
+      {
+        "playerId": "3",
+        "cause": "vote",
+        "at": "2030-01-01T00:00:00.000Z",
+        "deathId": null
+      }
+    ],
+    "effects": [],
+    "corrections": [
+      {
+        "at": "2030-01-01T00:00:00.000Z",
+        "reason": "the Minion is out",
+        "kind": "alive",
+        "playerId": "4",
+        "value": false
+      },
+      {
+        "at": "2030-01-01T00:00:00.000Z",
+        "reason": "the Chambermaid is out",
+        "kind": "alive",
+        "playerId": "5",
+        "value": false
+      }
+    ],
+    "log": [
+      {
+        "id": "log-1-tq6jr",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-v05ju",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-6nlqd",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Горничная",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "chambermaid",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-4-vkp2o",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-5-t05a2",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "ability",
+        "title": "Сплетница делает заявление",
+        "detail": "Заявление истинно. Ночью ведущий разрешает последствие.",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-6-bng5g",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "death",
+        "title": ": первая смерть Зомбула",
+        "detail": "Зомбул остаётся жив, но регистрируется как мёртвый.",
+        "playerId": "3",
+        "secret": true,
+        "consequence": "prevented"
+      },
+      {
+        "id": "log-7-1lc9t",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "execution",
+        "title": "Казнь: Игрок 3",
+        "detail": "Казнён, но смерть не наступила.",
+        "playerId": "3",
+        "secret": false,
+        "consequence": "prevented"
+      },
+      {
+        "id": "log-8-26hdv",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "correction",
+        "title": "Ручная правка: отмечен мёртвым",
+        "detail": ". Причина: the Minion is out",
+        "playerId": "4",
+        "secret": true
+      },
+      {
+        "id": "log-9-dleka",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "correction",
+        "title": "Ручная правка: отмечен мёртвым",
+        "detail": ". Причина: the Chambermaid is out",
+        "playerId": "5",
+        "secret": true
+      },
+      {
+        "id": "log-10-bmj9c",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "phase",
+        "title": "Ночь 2",
+        "detail": "Город засыпает. Разбудите роли по порядку.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-11-qep94",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Сплетница",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "gossip",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-12-ot34d",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "death",
+        "title": ": смерть предотвращена",
+        "detail": "Причина: ability. Защита: tea-lady.",
+        "playerId": "1",
+        "secret": true,
+        "consequence": "prevented"
+      },
+      {
+        "id": "log-13-fewdb",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Итог: Сплетница",
+        "detail": "Смертей нет.",
+        "playerId": null,
+        "secret": true
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "legacy-tealady-1": {
+        "type": "bagUpdate",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "53c731a87dbc1c6ff42d85b293479901",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-2": {
+        "type": "dealGame",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "2208d47914a62a1e783720275d8c95ac",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-3": {
+        "type": "startNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "35a8115b0f534cd42253b5613610c582",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-4": {
+        "type": "completeStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "57d9f24844e166655a5b7dcaa6ad4ce7",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-5": {
+        "type": "endNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "75ad93c84fcb0d9fd63aadfaeb5181e9",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-6": {
+        "type": "gossipStatement",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "1f505938fe872f55a458ef260925c55b",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-7": {
+        "type": "executeByDecision",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "327acbc7ab5b71982521b44d8a692bf6",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-8": {
+        "type": "manualCorrection",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "2ba46dbd064dd1603820da8b33335616",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-9": {
+        "type": "manualCorrection",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "d3215147601f3330e79f99996521cb5a",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-10": {
+        "type": "endDay",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "b3f58f5c9111352b8f8ba2365078351d",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-11": {
+        "type": "startNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "35a8115b0f534cd42253b5613610c582",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-12": {
+        "type": "completeStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "72520b506a0830bf0a4b85da2f41b251",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "legacy-tealady-13": {
+        "type": "recordBmrOutcome",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "65c00b087d394069bcfe7612d44a1713",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "tb",
+        "script": {
+          "id": "tb",
+          "name": "Trouble Brewing",
+          "edition": "tb",
+          "source": "official",
+          "roles": [
+            "washerwoman",
+            "librarian",
+            "investigator",
+            "chef",
+            "empath",
+            "fortuneteller",
+            "undertaker",
+            "monk",
+            "ravenkeeper",
+            "virgin",
+            "slayer",
+            "soldier",
+            "mayor",
+            "butler",
+            "drunk",
+            "recluse",
+            "saint",
+            "poisoner",
+            "spy",
+            "scarletwoman",
+            "baron",
+            "imp"
+          ]
+        },
+        "createdAt": "2026-12-06T18:11:29.931Z",
+        "updatedAt": "2026-12-06T18:11:29.933Z",
+        "phase": "setup",
+        "setup": {
+          "count": 5,
+          "roles": [],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": ["1", "2", "3", "4", "5"],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "legacy-tealady-1",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "script": {
+                "id": "bmr",
+                "name": "Bad Moon Rising",
+                "edition": "bmr",
+                "source": "official",
+                "roles": [
+                  "chambermaid",
+                  "courtier",
+                  "exorcist",
+                  "fool",
+                  "gambler",
+                  "gossip",
+                  "grandmother",
+                  "innkeeper",
+                  "minstrel",
+                  "pacifist",
+                  "professor",
+                  "sailor",
+                  "tealady",
+                  "goon",
+                  "lunatic",
+                  "moonchild",
+                  "tinker",
+                  "assassin",
+                  "devilsadvocate",
+                  "godfather",
+                  "mastermind",
+                  "po",
+                  "pukka",
+                  "shabaloth",
+                  "zombuul"
+                ]
+              },
+              "roles": ["chambermaid", "gossip", "tealady", "mastermind", "zombuul"],
+              "bluffs": ["goon", "moonchild", "lunatic"]
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[\"goon\",\"moonchild\",\"lunatic\"],\"roles\":[\"chambermaid\",\"gossip\",\"tealady\",\"mastermind\",\"zombuul\"],\"script\":{\"edition\":\"bmr\",\"id\":\"bmr\",\"name\":\"Bad Moon Rising\",\"roles\":[\"chambermaid\",\"courtier\",\"exorcist\",\"fool\",\"gambler\",\"gossip\",\"grandmother\",\"innkeeper\",\"minstrel\",\"pacifist\",\"professor\",\"sailor\",\"tealady\",\"goon\",\"lunatic\",\"moonchild\",\"tinker\",\"assassin\",\"devilsadvocate\",\"godfather\",\"mastermind\",\"po\",\"pukka\",\"shabaloth\",\"zombuul\"],\"source\":\"official\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-2",
+          "type": "dealGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "gossip",
+                "2": "tealady",
+                "3": "zombuul",
+                "4": "mastermind",
+                "5": "chambermaid"
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"gossip\",\"2\":\"tealady\",\"3\":\"zombuul\",\"4\":\"mastermind\",\"5\":\"chambermaid\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"dealGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-3",
+          "type": "startNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"startNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-4",
+          "type": "completeStep",
+          "payload": {
+            "key": "n1-8-chambermaid-5",
+            "options": {
+              "targetIds": ["1", "2"],
+              "given": {
+                "kind": "note",
+                "text": "fixture"
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-8-chambermaid-5\",\"options\":{\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"targetIds\":[\"1\",\"2\"]}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-5",
+          "type": "endNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"endNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-6",
+          "type": "gossipStatement",
+          "payload": {
+            "truth": true
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"truth\":true},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"gossipStatement\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-7",
+          "type": "executeByDecision",
+          "payload": {
+            "playerId": "3",
+            "options": {
+              "cause": "vote"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"options\":{\"cause\":\"vote\"},\"playerId\":\"3\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"executeByDecision\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-8",
+          "type": "manualCorrection",
+          "payload": {
+            "change": {
+              "kind": "alive",
+              "playerId": "4",
+              "value": false,
+              "reason": "the Minion is out"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"change\":{\"kind\":\"alive\",\"playerId\":\"4\",\"reason\":\"the Minion is out\",\"value\":false}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"manualCorrection\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-9",
+          "type": "manualCorrection",
+          "payload": {
+            "change": {
+              "kind": "alive",
+              "playerId": "5",
+              "value": false,
+              "reason": "the Chambermaid is out"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"change\":{\"kind\":\"alive\",\"playerId\":\"5\",\"reason\":\"the Chambermaid is out\",\"value\":false}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"manualCorrection\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-10",
+          "type": "endDay",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"endDay\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-11",
+          "type": "startNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"startNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-12",
+          "type": "completeStep",
+          "payload": {
+            "key": "n2-13-gossip-1",
+            "options": {
+              "targetIds": ["1"]
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-13-gossip-1\",\"options\":{\"targetIds\":[\"1\"]}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "legacy-tealady-13",
+          "type": "recordBmrOutcome",
+          "payload": {
+            "stepKey": "n2-13-gossip-1",
+            "options": {
+              "deathIds": ["1"]
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"options\":{\"deathIds\":[\"1\"]},\"stepKey\":\"n2-13-gossip-1\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"recordBmrOutcome\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

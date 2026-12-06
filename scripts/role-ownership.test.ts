@@ -106,8 +106,9 @@ test("the Devil's Advocate and the Exorcist resolve on the night-step capability
   const exorcist = facts.find((candidate) => candidate.id === "exorcist");
   assert.ok(exorcist);
   assert.deepEqual(exorcist.declares, ["capability:night-step"]);
-  // The step builder's "different to last night" and the note of the step.
-  assert.deepEqual(engineLocations("exorcist"), ["bmr.ts×2"]);
+  // The step builder's "different to last night", the note of the step and
+  // the reveal card that names the Exorcist seat to the blocked Demon.
+  assert.deepEqual(engineLocations("exorcist"), ["bmr.ts×3"]);
   assert.equal(ownerOf(exorcist, engineLocations("exorcist")), "capability + engine reference");
 });
 
@@ -138,13 +139,13 @@ test("the Tinker, the Po and the Shabaloth resolve on the night-step capability,
 test("the four Sects & Violets Demons resolve on the night-step capability, not in the step completion", () => {
   const facts = roleModules();
   // The Demon set, the outcome of the step where the host marks the death,
-  // and the shared mechanics each Demon keeps: the Fang Gu's once-per-game
-  // jump, the No Dashii's and the Vigormortis's poison, and the Vortox's
-  // false information and win at dusk.
+  // the killer-binding flag on that death, and the shared mechanics each Demon
+  // keeps: the Fang Gu's once-per-game jump, the No Dashii's and the
+  // Vigormortis's poison, and the Vortox's false information and win at dusk.
   const expected = {
     fanggu: ["sv.ts×5"],
     nodashii: ["sv.ts×3"],
-    vigormortis: ["sv.ts×2"],
+    vigormortis: ["sv.ts×3"],
     vortox: ["death.ts×2", "sv.ts×2"],
   };
   for (const [id, locations] of Object.entries(expected)) {
@@ -160,10 +161,15 @@ test("the Cerenovus resolves on the night-step capability, not in the step compl
   const cerenovus = roleModules().find((candidate) => candidate.id === "cerenovus");
   assert.ok(cerenovus);
   assert.deepEqual(cerenovus.declares, ["capability:night-step"]);
-  // The madness review in effects.ts and day.ts, and in sv.ts the list of
-  // good characters on the step, the console note and the command check of
-  // the character named.
-  assert.deepEqual(engineLocations("cerenovus"), ["day.ts×1", "sv.ts×3"]);
+  // The madness review in effects.ts and day.ts, the source-character check in
+  // effects.ts, the madness reveal in ability.ts, and in sv.ts the list of good
+  // characters on the step, the console note and the command check.
+  assert.deepEqual(engineLocations("cerenovus"), [
+    "effects.ts×2",
+    "day.ts×1",
+    "sv.ts×3",
+    "ability.ts×2",
+  ]);
   assert.equal(ownerOf(cerenovus, engineLocations("cerenovus")), "capability + engine reference");
 });
 
@@ -183,7 +189,7 @@ test("the Sects & Violets information roles declare their step on the night-step
     },
     eviltwin: {
       declares: ["capability:night-step", "capability:information"],
-      locations: ["model/state.ts×1", "death.ts×2", "setup.ts×3", "sv.ts×4", "corrections.ts×1"],
+      locations: ["model/state.ts×1", "death.ts×2", "setup.ts×3", "sv.ts×7", "corrections.ts×1"],
     },
     flowergirl: {
       declares: ["capability:night-step", "capability:information"],
@@ -195,7 +201,7 @@ test("the Sects & Violets information roles declare their step on the night-step
       // Demon's chosen target only when the Lunatic jinx can run. The sixth
       // sv.ts reference is the completed-step guard that keeps a later Lunatic
       // completion from adding a mark after the Mathematician's clear.
-      locations: ["night.ts×3", "sv.ts×6"],
+      locations: ["night.ts×3", "information-facts.ts×1", "sv.ts×7"],
     },
     oracle: {
       declares: ["capability:night-step", "capability:information"],

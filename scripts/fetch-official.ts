@@ -16,7 +16,6 @@ import { parsePinnedRevisions, snapshotPath } from "./official-pins.ts";
 
 /** One entry of docs/official/manifest.json. */
 export interface ManifestEntry {
-  localOnly?: boolean;
   path: string;
   retrieved: string;
   revisionTimestamp: string;
@@ -122,7 +121,12 @@ function readManifest(root: string): { manifest: Manifest; text: string | null }
   const path = join(root, "docs", "official", "manifest.json");
   if (!existsSync(path)) return { manifest: { version: 1, files: [] }, text: null };
   const text = readFileSync(path, "utf8");
-  return { manifest: JSON.parse(text), text };
+  const manifest = JSON.parse(text) as Manifest;
+  for (const entry of manifest.files) {
+    const legacy = entry as ManifestEntry & { localOnly?: boolean };
+    if (Object.hasOwn(legacy, "localOnly")) delete legacy.localOnly;
+  }
+  return { manifest, text };
 }
 
 function writeManifest(root: string, manifest: Manifest, before: string | null): boolean {
@@ -146,11 +150,9 @@ export async function sync({
   request = defaultRequest,
   now = new Date(),
   delay = 1000,
-  localOnly = true,
   log = console.log,
 }: {
   delay?: number;
-  localOnly?: boolean;
   log?: (message: string) => void;
   now?: Date;
   request?: Request;
@@ -180,14 +182,12 @@ export async function sync({
       retrieved: current?.sha256 === hash ? current.retrieved : today(now),
       sha256: hash,
     };
-    if (localOnly) entry.localOnly = true;
     const same =
       current?.sha256 === hash &&
       existsSync(file) &&
       readFileSync(file, "utf8") === revision.content &&
       current.source === entry.source &&
-      current.revisionTimestamp === entry.revisionTimestamp &&
-      current.localOnly === entry.localOnly;
+      current.revisionTimestamp === entry.revisionTimestamp;
     if (same) {
       unchanged.push(path);
       continue;
@@ -263,7 +263,6 @@ async function main() {
       root,
       request,
       delay: Number(argument("--delay") ?? 1000),
-      localOnly: !process.argv.includes("--commit-snapshots"),
     });
     console.log(
       `Official snapshots: ${result.written.length} written, ${result.unchanged.length} unchanged.`,

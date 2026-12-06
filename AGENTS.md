@@ -35,7 +35,8 @@ Pinned wiki revisions are the only normative source. `docs/rules-matrix.md` is
 the only place that pins a revision. `docs/rules-sources.md` holds the recovery
 sequence, pin-drift rules and digest rules; read its recovery section, then open
 the actual local wiki text. A filename, a checker or a digest is not the rule.
-Never commit `docs/official/wiki/` or `docs/reference/` (licensing gate).
+`docs/official/wiki/` and `docs/reference/` hold the committed pinned text and
+its generated digest.
 `rules/roles/<id>.json` and `rules/shared.json` hold the rule registry and its
 asserting tests; `docs/rules-shared.md` holds shared rule identifiers.
 
@@ -111,7 +112,6 @@ through ports. Durable decisions are ADRs in [docs/adr/](docs/adr/); start with
 - Put secret roles or notes into public or player projections.
 - Add ESLint, Prettier or their configs, or CSS rules where a Tailwind utility
   works.
-- Commit `docs/official/wiki/` or `docs/reference/`.
 
 ### Ask the owner first
 

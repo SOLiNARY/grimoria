@@ -6,7 +6,7 @@
       "roleId": "investigator",
       "edition": "tb",
       "level": "verified",
-      "revision": "r2983",
+      "revision": "r3194",
       "requirement": "You start knowing that 1 of 2 players is a particular Minion.",
       "assertingTests": [
         {

@@ -6,7 +6,7 @@
       "roleId": "drunk",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3165",
+      "revision": "r3271",
       "requirement": "You do not know you are the Drunk. You think you are a Townsfolk character, but you are not.",
       "assertingTests": [
         {

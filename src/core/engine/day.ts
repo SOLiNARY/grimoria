@@ -39,12 +39,19 @@ import type { Juggler } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
 import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
 import { appendConditionalSteps, buildNightQueue } from "./night.ts";
-import { repeatsDemonWake } from "./command-versions.ts";
+import {
+  enforcesSvCommandContracts,
+  rejectsRegisteredDeadChoice,
+  repeatsDemonWake,
+  requiresMoonchildAnnouncementDay,
+  resolvesDaySweetheart,
+} from "./command-versions.ts";
 import {
   MADNESS_PENALTIES,
   activeMadness,
   madnessEffects,
   madnessReviewsDue,
+  pendingDaySweetheart,
   reconcileNoDashiiPoison,
   reconcileVigormortisPoison,
   vortoxFalsifies,
@@ -118,7 +125,7 @@ export function nominate(
 
   // The Witch's curse kills the nominator when they nominate, but does not
   // cancel the nomination: it still proceeds to a vote.
-  const curse = activeWitchCurse(state, nominator);
+  const curse = activeWitchCurse(state, nominator, ports.rulesetVersion);
   const witchDeath = (deathCause: string) => {
     if (!curse) return null;
     curse.active = false;
@@ -261,8 +268,8 @@ export function nominate(
 }
 
 // States r1039: a Witch curse is suspended while the Witch is impaired and
-// resumes on recovery. Vigormortis r3015 may preserve a dead Witch's ability.
-function activeWitchCurse(state: GameState, nominator: Player) {
+// resumes on recovery. Vigormortis r3318 may preserve a dead Witch's ability.
+function activeWitchCurse(state: GameState, nominator: Player, version?: string) {
   if (livingPlayers(state).length <= 3) return null;
   return (
     state.effects.find(
@@ -270,7 +277,7 @@ function activeWitchCurse(state: GameState, nominator: Player) {
         candidate.kind === "witch" &&
         candidate.targetId === nominator.id &&
         candidate.day === state.day.number &&
-        effectActive(state, candidate, dayAt(state)),
+        effectActive(state, candidate, dayAt(state), null, version),
     ) || null
   );
 }
@@ -293,7 +300,7 @@ export function recordVirginNomination(
   const nominator = playerById(state, nominatorId);
   if (!nominator || !nominator.alive)
     return { ok: false, errorCode: "error.11", error: "Номинировать может только живой." };
-  // Virgin r1729: the first nomination spends the ability even when it does not
+  // Virgin r3211: the first nomination spends the ability even when it does not
   // trigger or the Virgin is impaired. When the day already recorded an
   // execution the vote ledger cannot open, so the table records the first
   // nomination and the spent ability directly.
@@ -513,7 +520,7 @@ export function recordVotes(
     return player && !registersAlive(player);
   });
   // "If the Demon changes players after the original Demon voted … the
-  // Flowergirl detects the original Demon" (Flowergirl r2907). Keep the role
+  // Flowergirl detects the original Demon" (Flowergirl r3362). Keep the role
   // fact at vote time; a later character change must not rewrite it.
   nomination.demonVoters = ordered.filter((id) => {
     const player = playerById(state, id);
@@ -691,6 +698,23 @@ export function executePlayer(
   return death;
 }
 
+/**
+ * Moonchild r3281: execution is announced that day; night N is announced on
+ * day N at dawn. This game has phases, not a real-world discussion timer.
+ */
+export function pendingMoonchild(state: GameState, version?: string): Player | null {
+  if (state.phase !== "day" || state.winner) return null;
+  return (
+    orderedPlayers(state).find(
+      (player) =>
+        hasTrueAbility(player, "moonchild") &&
+        !player.alive &&
+        !player.used?.moonchildTarget &&
+        (!requiresMoonchildAnnouncementDay(version) || player.deadAt?.number === state.day.number),
+    ) ?? null
+  );
+}
+
 export function moonchildChoice(
   state: GameState,
   targetId: string,
@@ -698,22 +722,27 @@ export function moonchildChoice(
 ) {
   const guard = lifecycleGuard(state, "moonchildChoice");
   if (guard) return guard;
-  const moonchild = orderedPlayers(state).find(
-    (player) =>
-      hasTrueAbility(player, "moonchild") &&
-      !player.alive &&
-      !(player.used && player.used.moonchildTarget),
-  );
-  if (!moonchild) return { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
+  const moonchild = pendingMoonchild(state, ports.rulesetVersion);
+  if (!moonchild)
+    return requiresMoonchildAnnouncementDay(ports.rulesetVersion)
+      ? {
+          ok: false,
+          errorCode: "error.moonchild-announcement-day",
+          error: "Запишите выбор Дитя Луны в день объявления смерти.",
+        }
+      : { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
   const target = playerById(state, targetId);
-  if (!target || !target.alive)
+  const targetAlive = rejectsRegisteredDeadChoice(ports.rulesetVersion)
+    ? registersAlive(target)
+    : Boolean(target && target.alive);
+  if (!target || !targetAlive)
     return { ok: false, errorCode: "error.31", error: "Цель должна быть живой." };
   moonchild.used = moonchild.used || {};
   moonchild.used.moonchildTarget = target.id;
-  // Moonchild r1783: only the choice-time alignment is stored. Impairment is
+  // Moonchild r3281: only the choice-time alignment is stored. Impairment is
   // judged at the night resolution, so a choice made while impaired still
   // kills when the Moonchild is sober and healthy then.
-  // Moonchild r1783: the choice-time alignment decides, even if the Goon turns
+  // Moonchild r3281: the choice-time alignment decides, even if the Goon turns
   // evil before the curse resolves.
   moonchild.used.moonchildTargetEvil = realTeamOf(target) === "evil";
   addLog(
@@ -749,7 +778,17 @@ function jugglerRecordFor(state: GameState, holderId: string): Juggler | null {
   return Object.keys(state.jugglers || {}).length ? null : legacy;
 }
 
-function jugglerDayGuard(state: GameState, actorId?: string | null) {
+// Juggler r3347: "On your 1st day, publicly guess". The printed Juggler has
+// been in play since setup, so their first day is day one. A holder who gained
+// or borrowed the character later is not bounded here: the per-holder ledger
+// recorded at the end of their first day already refuses every later guess.
+function jugglerFirstDay(holder: Player): number | null {
+  const borrowed = holder.used ? holder.used.philosopherAbility : null;
+  if (holder.changedFrom != null || borrowed === "juggler") return null;
+  return 1;
+}
+
+function jugglerDayGuard(state: GameState, actorId?: string | null, version?: string) {
   const guard = lifecycleGuard(state, "jugglerGuess");
   if (guard) return guard;
   const holder = jugglerHolder(state, actorId);
@@ -758,10 +797,14 @@ function jugglerDayGuard(state: GameState, actorId?: string | null) {
   if (current && typeof current.day === "number" && current.day !== state.day.number) {
     return { ok: false, errorCode: "error.7", error: "Жонглёр угадывает в свой первый день." };
   }
+  const first = jugglerFirstDay(holder);
+  if (enforcesSvCommandContracts(version) && first !== null && state.day.number > first) {
+    return { ok: false, errorCode: "error.7", error: "Жонглёр угадывает в свой первый день." };
+  }
   return { ok: true as const, holderId: holder.id };
 }
 
-// Juggler r2401: up to five public guesses on their first day; characters and
+// Juggler r3347: up to five public guesses on their first day; characters and
 // players may repeat, and zero guesses is a legal record.
 export function reportJugglerGuesses(
   state: GameState,
@@ -769,7 +812,7 @@ export function reportJugglerGuesses(
   ports: CommandExecutionContext = systemPorts,
   actorId?: string | null,
 ) {
-  const guard = jugglerDayGuard(state, actorId);
+  const guard = jugglerDayGuard(state, actorId, ports.rulesetVersion);
   if (guard.ok === false) return guard;
   if (!Array.isArray(guesses)) {
     return { ok: false, errorCode: "error.39", error: "Передайте список догадок Жонглёра." };
@@ -787,7 +830,7 @@ export function reportJugglerGuesses(
     }
     clean.push({ playerId: target.id, roleId });
   }
-  // Juggler r2401: the CORRECT reminders are placed on the guessing day, so
+  // Juggler r3347: the CORRECT reminders are placed on the guessing day, so
   // the count is fixed then. A later character change must not move it.
   const correct = clean.filter(
     (guess) => (playerById(state, guess.playerId)?.roleId ?? null) === guess.roleId,
@@ -820,7 +863,7 @@ export function jugglerGuess(
   ports: CommandExecutionContext = systemPorts,
   actorId?: string | null,
 ) {
-  const guard = jugglerDayGuard(state, actorId);
+  const guard = jugglerDayGuard(state, actorId, ports.rulesetVersion);
   if (guard.ok === false) return guard;
   const target = playerById(state, playerId);
   if (!target) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
@@ -899,7 +942,7 @@ function dayAbilityHolder(
 
 const ARTIST_ANSWERS: readonly ArtistAnswer[] = ["yes", "no", "unknown"];
 
-// Artist r3156: once per game, during the day, privately ask any yes/no
+// Artist r3348: once per game, during the day, privately ask any yes/no
 // question. The Storyteller answers yes, no or "I don't know"; the engine
 // records the private exchange and never interprets the free-form question.
 export function artistQuestion(
@@ -949,7 +992,7 @@ export function artistQuestion(
 
 const SAVANT_TRUTHS: readonly SavantTruth[] = ["first", "second", "both", "neither"];
 
-// Savant r2910: one printed statement is true and one is false. A drunk or
+// Savant r3356: one printed statement is true and one is false. A drunk or
 // poisoned Savant might get two true or two false statements. A living,
 // unimpaired Vortox makes the information false, so both statements are false.
 export function savantTruthChoices(state: GameState, playerId: string): SavantTruth[] {
@@ -969,7 +1012,15 @@ export function savantVisit(
   const lookup = dayAbilityHolder(state, playerId, "savant", "savantVisit");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
-  if (state.savant && state.savant.day === state.day.number && state.savant.playerId === player.id)
+  const latest = state.savant;
+  const latestToday =
+    latest != null && latest.day === state.day.number && latest.playerId === player.id;
+  const earlierToday =
+    enforcesSvCommandContracts(ports.rulesetVersion) &&
+    (state.savantVisits || []).some(
+      (visit) => visit.day === state.day.number && visit.playerId === player.id,
+    );
+  if (latestToday || earlierToday)
     return {
       ok: false,
       errorCode: "error.69",
@@ -1015,7 +1066,7 @@ export function savantVisit(
   return { ok: true, savant: state.savant };
 }
 
-// Tinker r1782: "You might die at any time." The Storyteller records a real
+// Tinker r3282: "You might die at any time." The Storyteller records a real
 // ability death for a sober Tinker during the day or the night.
 export function tinkerDeath(
   state: GameState,
@@ -1042,7 +1093,7 @@ export function tinkerDeath(
   return { ok: true, death };
 }
 
-// Pacifist r2601: only a living, unimpaired Pacifist can spare an executed good
+// Pacifist r3290: only a living, unimpaired Pacifist can spare an executed good
 // player, and only for an execution the day decides.
 export function survivesExecutionAllowed(state: GameState, playerId: string): boolean {
   return survivalAllowed(state, playerId, dayAt(state));
@@ -1237,10 +1288,10 @@ export function applyMadnessPenalty(
   if (guard) return guard;
   const at = currentAt(state);
   const effect = effectId
-    ? madnessEffects(state, at).find(
+    ? madnessEffects(state, at, ports.rulesetVersion).find(
         (candidate) => candidate.id === effectId && candidate.targetId === playerId,
       )
-    : activeMadness(state, playerId, at);
+    : activeMadness(state, playerId, at, ports.rulesetVersion);
   if (!effect)
     return { ok: false, errorCode: "error.62", error: "У игрока нет активного безумия." };
   // A token told on this night covers the next day and night, not this one.
@@ -1308,8 +1359,15 @@ export function applyMadnessPenalty(
 export function endDay(state: GameState, ports: CommandExecutionContext = systemPorts) {
   const guard = lifecycleGuard(state, "endDay");
   if (guard) return guard;
+  if (resolvesDaySweetheart(ports.rulesetVersion) && pendingDaySweetheart(state)) {
+    return {
+      ok: false,
+      errorCode: "error.sweetheart-before-night",
+      error: "Выберите, кто станет пьяным от Душечки, прежде чем начать ночь.",
+    };
+  }
 
-  const madnessDue = madnessReviewsDue(state);
+  const madnessDue = madnessReviewsDue(state, ports.rulesetVersion);
   if (madnessDue.length) {
     return {
       ok: false,
@@ -1332,7 +1390,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
       const good = player ? realTeamOf(player) !== "evil" : false;
       setWinner(state, good ? "evil" : "good", "mastermind", ports);
     } else {
-      // Mastermind r2993: no execution on the extra day means good wins, and
+      // Mastermind r3253: no execution on the extra day means good wins, and
       // the reason must say so instead of claiming a Demon inheritance.
       setWinner(state, "good", "mastermind-no-execution", ports);
     }
@@ -1344,7 +1402,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
     state.day.open = false;
     state.day.activeNominationId = null;
   }
-  // Mayor r2995 and Vortox r3017 check execution, not execution death.
+  // Mayor r3261 and Vortox r3316 check execution, not execution death.
   if (!state.day.execution && !isManualScript(state.script)) {
     checkWin(state, { endOfDay: true }, ports);
   }
@@ -1367,9 +1425,9 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
     execution: state.day.execution ? { ...state.day.execution } : null,
   };
   // A Demon change during the day must still wake the new Demon tonight
-  // (Scarlet Woman r3117). The flag survives the night reset; the queue build
+  // (Scarlet Woman r3267). The flag survives the night reset; the queue build
   // below appends the YOU ARE step before the flag is cleared. A change made
-  // last night was woken last night (Imp r3116), so it is not carried again.
+  // last night was woken last night (Imp r3242), so it is not carried again.
   // A death today places the reveal before the Imp step, so the new Demon acts
   // that night; a carried night change stays after it and acts no more.
   const demonDiedToday = state.deaths.some(

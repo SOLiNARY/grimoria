@@ -6,7 +6,7 @@
       "roleId": "scarletwoman",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3117",
+      "revision": "r3267",
       "requirement": "If there are 5 or more players alive & the Demon dies, you become the Demon. (Travellers don't count.)",
       "assertingTests": [
         {
@@ -24,7 +24,7 @@
       "roleId": "scarletwoman",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3117",
+      "revision": "r3267",
       "requirement": "If there are 5 or more players alive & the Demon dies, you become the Demon. (Travellers don't count.)",
       "assertingTests": [
         {

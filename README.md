@@ -154,15 +154,15 @@ Each case prints its name and duration. To run one case, set
 the focused run builds only the project-base artifact. `PG_SKIP_BUILD=1` reuses
 the existing build instead of rebuilding.
 
-The full-game suite needs a `/pocket/` build, then runs from the repository
-root:
+The full-game suite builds its own `/pocket/` artifact per run, then runs from
+the repository root:
 
 ```sh
-BASE_PATH=/pocket/ npx vite build --mode test
-node scripts/build-fallback.ts --root dist
-node scripts/build-offline.ts --root dist --out dist/sw.js
 node scripts/run-scenarios.ts
 ```
+
+Set `PG_SCENARIO_DIST` to a prepared `/pocket/` build directory to skip the
+build and reuse it.
 
 Scenarios run three at a time by default; set `PG_SCENARIO_WORKERS` to 1–8 to
 change that. A filename argument runs only the matching scenarios

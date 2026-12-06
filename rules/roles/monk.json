@@ -6,7 +6,7 @@
       "roleId": "monk",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3124",
+      "revision": "r3257",
       "requirement": "Each night*, choose a player (not yourself): they are safe from the Demon tonight.",
       "assertingTests": [
         {

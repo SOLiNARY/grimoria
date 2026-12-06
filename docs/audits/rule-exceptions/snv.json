@@ -16,9 +16,9 @@
       "id": "ROLE-ARTIST-001",
       "statement": "Artist один раз за игру днём может наедине задать Ведущему любой вопрос.",
       "source": {
-        "file": "docs/official/wiki/Artist.r3156.wikitext",
+        "file": "docs/official/wiki/Artist.r3348.wikitext",
         "page": "Artist",
-        "revision": 3156,
+        "revision": 3348,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -29,9 +29,9 @@
       "id": "ROLE-ARTIST-002",
       "statement": "Ведущий честно отвечает \"Yes\", \"No\" или \"I don't know\".",
       "source": {
-        "file": "docs/official/wiki/Artist.r3156.wikitext",
+        "file": "docs/official/wiki/Artist.r3348.wikitext",
         "page": "Artist",
-        "revision": 3156,
+        "revision": 3348,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -42,25 +42,25 @@
       "id": "ROLE-ARTIST-003",
       "statement": "Разговор приватный; группа не может его слышать.",
       "source": {
-        "file": "docs/official/wiki/Artist.r3156.wikitext",
+        "file": "docs/official/wiki/Artist.r3348.wikitext",
         "page": "Artist",
-        "revision": 3156,
+        "revision": 3348,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
       "reason": "The group cannot listen to a private conversation; the test asserts the exchange is absent from public data, which is the app limit. Table privacy remains player conduct.",
       "evidence": [
         "test: src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01).",
-        "wiki: docs/official/wiki/Artist.r3156.wikitext § Summary."
+        "wiki: docs/official/wiki/Artist.r3348.wikitext § Summary."
       ]
     },
     {
       "id": "ROLE-ARTIST-004",
       "statement": "Инициатива разговора принадлежит Artist, а не Ведущему.",
       "source": {
-        "file": "docs/official/wiki/Artist.r3156.wikitext",
+        "file": "docs/official/wiki/Artist.r3348.wikitext",
         "page": "Artist",
-        "revision": 3156,
+        "revision": 3348,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -71,9 +71,9 @@
       "id": "ROLE-ARTIST-005",
       "statement": "Если на вопрос нельзя ответить \"да\", \"нет\" или \"не знаю\", Ведущий просит переформулировать.",
       "source": {
-        "file": "docs/official/wiki/Artist.r3156.wikitext",
+        "file": "docs/official/wiki/Artist.r3348.wikitext",
         "page": "Artist",
-        "revision": 3156,
+        "revision": 3348,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -84,9 +84,9 @@
       "id": "ROLE-ARTIST-006",
       "statement": "После вопроса Artist теряет способность.",
       "source": {
-        "file": "docs/official/wiki/Artist.r3156.wikitext",
+        "file": "docs/official/wiki/Artist.r3348.wikitext",
         "page": "Artist",
-        "revision": 3156,
+        "revision": 3348,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -97,9 +97,9 @@
       "id": "ROLE-CERENOVUS-001",
       "statement": "Каждую ночь Cerenovus выбирает игрока и good-персонажа (Townsfolk или Outsider).",
       "source": {
-        "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+        "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
         "page": "Cerenovus",
-        "revision": 3048,
+        "revision": 3329,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -110,9 +110,9 @@
       "id": "ROLE-CERENOVUS-002",
       "statement": "Выбранный игрок узнаёт, что должен быть mad, что он этот персонаж, на следующий день.",
       "source": {
-        "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+        "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
         "page": "Cerenovus",
-        "revision": 3048,
+        "revision": 3329,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -123,9 +123,9 @@
       "id": "ROLE-CERENOVUS-003",
       "statement": "Если Ведущий считает, что игрок недостаточно старался убедить группу, он может казнить его днём или ночью.",
       "source": {
-        "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+        "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
         "page": "Cerenovus",
-        "revision": 3048,
+        "revision": 3329,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -136,9 +136,9 @@
       "id": "ROLE-CERENOVUS-004",
       "statement": "Простого намёка недостаточно; игрок должен приложить заметное усилие.",
       "source": {
-        "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+        "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
         "page": "Cerenovus",
-        "revision": 3048,
+        "revision": 3329,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -149,9 +149,9 @@
       "id": "ROLE-CERENOVUS-005",
       "statement": "Mad evil-игрок тоже может быть казнён, но Ведущий может этого не делать, чтобы evil не выигрывал этим способом.",
       "source": {
-        "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+        "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
         "page": "Cerenovus",
-        "revision": 3048,
+        "revision": 3329,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -162,9 +162,9 @@
       "id": "ROLE-CERENOVUS-006",
       "statement": "Казнь за нарушение madness считается единственной казнью дня.",
       "source": {
-        "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+        "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
         "page": "Cerenovus",
-        "revision": 3048,
+        "revision": 3329,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -188,22 +188,22 @@
       "id": "ROLE-CLOCKMAKER-004",
       "statement": "Evil Travellers не считаются Minions для этой способности.",
       "source": {
-        "file": "docs/official/wiki/Clockmaker.r2967.wikitext",
+        "file": "docs/official/wiki/Clockmaker.r3369.wikitext",
         "page": "Clockmaker",
-        "revision": 2967,
+        "revision": 3369,
         "section": "Examples"
       },
       "status": "non-mechanical-exception",
       "reason": "Out of edition scope: Grimoria models neither Travellers nor exile, so an evil Traveller never reaches the Minion distance search. The register keeps the sentence with its pinned source; it is not an engine gap.",
-      "evidence": "wiki: docs/official/wiki/Clockmaker.r2967.wikitext § Examples; no Traveller or exile model (untested by design)."
+      "evidence": "wiki: docs/official/wiki/Clockmaker.r3369.wikitext § Examples; no Traveller or exile model (untested by design)."
     },
     {
       "id": "ROLE-DREAMER-001",
       "statement": "Каждую ночь Dreamer выбирает игрока, кроме себя и Travellers.",
       "source": {
-        "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+        "file": "docs/official/wiki/Dreamer.r3368.wikitext",
         "page": "Dreamer",
-        "revision": 2904,
+        "revision": 3368,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -214,9 +214,9 @@
       "id": "ROLE-DREAMER-002",
       "statement": "Dreamer не может выбрать себя или Traveller.",
       "source": {
-        "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+        "file": "docs/official/wiki/Dreamer.r3368.wikitext",
         "page": "Dreamer",
-        "revision": 2904,
+        "revision": 3368,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -227,9 +227,9 @@
       "id": "ROLE-DREAMER-003",
       "statement": "Dreamer узнаёт два персонажа: один правильный и один неправильный; один из них good, другой evil.",
       "source": {
-        "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+        "file": "docs/official/wiki/Dreamer.r3368.wikitext",
         "page": "Dreamer",
-        "revision": 2904,
+        "revision": 3368,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -240,9 +240,9 @@
       "id": "ROLE-DREAMER-004",
       "statement": "Если выбран Townsfolk или Outsider, ложный персонаж — Minion или Demon; если выбран Minion или Demon, ложный персонаж — Townsfolk или Outsider.",
       "source": {
-        "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+        "file": "docs/official/wiki/Dreamer.r3368.wikitext",
         "page": "Dreamer",
-        "revision": 2904,
+        "revision": 3368,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -253,25 +253,25 @@
       "id": "ROLE-DREAMER-005",
       "statement": "Dreamer не узнаёт, какой из двух персонажей верен.",
       "source": {
-        "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+        "file": "docs/official/wiki/Dreamer.r3368.wikitext",
         "page": "Dreamer",
-        "revision": 2904,
+        "revision": 3368,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
       "reason": "The host-answer test asserts the Dreamer pair is a secret host choice, absent from publicGameView, and the stored pair has no truth field.",
       "evidence": [
         "test: src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01).",
-        "wiki: docs/official/wiki/Dreamer.r2904.wikitext § Summary."
+        "wiki: docs/official/wiki/Dreamer.r3368.wikitext § Summary."
       ]
     },
     {
       "id": "ROLE-DREAMER-006",
       "statement": "При Vortox оба показанных персонажа должны быть ложными.",
       "source": {
-        "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+        "file": "docs/official/wiki/Dreamer.r3368.wikitext",
         "page": "Dreamer",
-        "revision": 2904,
+        "revision": 3368,
         "section": "Examples"
       },
       "status": "covered-but-unmapped",
@@ -282,9 +282,9 @@
       "id": "ROLE-EVIL-TWIN-006",
       "statement": "Если good-игрок становится Evil Twin, он остаётся good, а его близнец — evil.",
       "source": {
-        "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+        "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
         "page": "Evil Twin",
-        "revision": 3101,
+        "revision": 3323,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -295,9 +295,9 @@
       "id": "ROLE-EVIL-TWIN-007",
       "statement": "Если оба близнеца одного alignment, Ведущий выбирает нового Twin.",
       "source": {
-        "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+        "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
         "page": "Evil Twin",
-        "revision": 3101,
+        "revision": 3323,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -308,9 +308,9 @@
       "id": "ROLE-EVIL-TWIN-008",
       "statement": "Выбирать Traveller в качестве Twin обычно не рекомендуется.",
       "source": {
-        "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+        "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
         "page": "Evil Twin",
-        "revision": 3101,
+        "revision": 3323,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -321,22 +321,22 @@
       "id": "ROLE-FLOWERGIRL-003",
       "statement": "Поднятие руки не за казнь (например, за изгнание Traveller) не учитывается.",
       "source": {
-        "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+        "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
         "page": "Flowergirl",
-        "revision": 2907,
+        "revision": 3362,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
       "reason": "Out of edition scope: Grimoria models neither Travellers nor exile, so a non-execution hand raise has no engine path. The register keeps the sentence with its pinned source; it is not an engine gap.",
-      "evidence": "wiki: docs/official/wiki/Flowergirl.r2907.wikitext § Summary; no exile model (untested by design)."
+      "evidence": "wiki: docs/official/wiki/Flowergirl.r3362.wikitext § Summary; no exile model (untested by design)."
     },
     {
       "id": "ROLE-FLOWERGIRL-006",
       "statement": "Если Ведущий забыл, голосовал ли Demon, рекомендуется спросить Demon ночью, показав DID YOU VOTE TODAY.",
       "source": {
-        "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+        "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
         "page": "Flowergirl",
-        "revision": 2907,
+        "revision": 3362,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -347,9 +347,9 @@
       "id": "ROLE-JUGGLER-002",
       "statement": "Догадки должны быть публичными, чтобы все их слышали.",
       "source": {
-        "file": "docs/official/wiki/Juggler.r2401.wikitext",
+        "file": "docs/official/wiki/Juggler.r3347.wikitext",
         "page": "Juggler",
-        "revision": 2401,
+        "revision": 3347,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -363,9 +363,9 @@
       "id": "ROLE-KLUTZ-001",
       "statement": "Узнав о своей смерти, Klutz должен публично объявить себя Klutz и выбрать живого игрока вскоре после смерти.",
       "source": {
-        "file": "docs/official/wiki/Klutz.r1758.wikitext",
+        "file": "docs/official/wiki/Klutz.r3335.wikitext",
         "page": "Klutz",
-        "revision": 1758,
+        "revision": 3335,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -376,9 +376,9 @@
       "id": "ROLE-KLUTZ-002",
       "statement": "Klutz может взять несколько минут и получить совет, но решение принимает сам.",
       "source": {
-        "file": "docs/official/wiki/Klutz.r1758.wikitext",
+        "file": "docs/official/wiki/Klutz.r3335.wikitext",
         "page": "Klutz",
-        "revision": 1758,
+        "revision": 3335,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -389,9 +389,9 @@
       "id": "ROLE-KLUTZ-006",
       "statement": "Намеренное уклонение от выбора считается читерством.",
       "source": {
-        "file": "docs/official/wiki/Klutz.r1758.wikitext",
+        "file": "docs/official/wiki/Klutz.r3335.wikitext",
         "page": "Klutz",
-        "revision": 1758,
+        "revision": 3335,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -402,9 +402,9 @@
       "id": "ROLE-MATHEMATICIAN-006",
       "statement": "Регистрация Recluse как evil для Chef или смерть poisoned Soldier от Imp считаются аномалиями; получение poisoned Empath истинной информации — нет.",
       "source": {
-        "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+        "file": "docs/official/wiki/Mathematician.r3365.wikitext",
         "page": "Mathematician",
-        "revision": 3153,
+        "revision": 3365,
         "section": "Summary"
       },
       "status": "non-mechanical-exception",
@@ -415,9 +415,9 @@
       "id": "ROLE-MUTANT-001",
       "statement": "Если Ведущий считает, что Mutant mad about being an Outsider, он может казнить Mutant.",
       "source": {
-        "file": "docs/official/wiki/Mutant.r1755.wikitext",
+        "file": "docs/official/wiki/Mutant.r3344.wikitext",
         "page": "Mutant",
-        "revision": 1755,
+        "revision": 3344,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -428,9 +428,9 @@
       "id": "ROLE-MUTANT-002",
       "statement": "Казнь Mutant может произойти в любое время, даже вне фазы номинаций или ночью.",
       "source": {
-        "file": "docs/official/wiki/Mutant.r1755.wikitext",
+        "file": "docs/official/wiki/Mutant.r3344.wikitext",
         "page": "Mutant",
-        "revision": 1755,
+        "revision": 3344,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -441,9 +441,9 @@
       "id": "ROLE-MUTANT-003",
       "statement": "Если Mutant казнён днём до обычной казни, день переходит в ночь; в этот день больше нет казни.",
       "source": {
-        "file": "docs/official/wiki/Mutant.r1755.wikitext",
+        "file": "docs/official/wiki/Mutant.r3344.wikitext",
         "page": "Mutant",
-        "revision": 1755,
+        "revision": 3344,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -454,9 +454,9 @@
       "id": "ROLE-MUTANT-004",
       "statement": "Если Mutant намекает на своё безумие ночью, Ведущий может казнить его этой ночью, даже если казнь уже была сегодня; на следующий день казнь всё ещё возможна.",
       "source": {
-        "file": "docs/official/wiki/Mutant.r1755.wikitext",
+        "file": "docs/official/wiki/Mutant.r3344.wikitext",
         "page": "Mutant",
-        "revision": 1755,
+        "revision": 3344,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -493,9 +493,9 @@
       "id": "ROLE-PIT-HAG-004",
       "statement": "Если создан Demon, смерти этой ночью арбитрарны: Ведущий может выбрать, кого убить или защитить.",
       "source": {
-        "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+        "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
         "page": "Pit-Hag",
-        "revision": 2998,
+        "revision": 3326,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -506,9 +506,9 @@
       "id": "ROLE-PIT-HAG-007",
       "statement": "Если Pit-Hag меняет Demon на нового Demon, рекомендуется не допускать смертей этой ночью; при создании evil Demon рекомендуется убить старого Demon и ещё одного игрока.",
       "source": {
-        "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+        "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
         "page": "Pit-Hag",
-        "revision": 2998,
+        "revision": 3326,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -519,9 +519,9 @@
       "id": "ROLE-SAGE-004",
       "statement": "Если Sage умирает в ранней игре, Ведущий обычно показывает двух живых игроков; в финальную ночь можно показать одного живого и одного мёртвого.",
       "source": {
-        "file": "docs/official/wiki/Sage.r3009.wikitext",
+        "file": "docs/official/wiki/Sage.r3346.wikitext",
         "page": "Sage",
-        "revision": 3009,
+        "revision": 3346,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -532,9 +532,9 @@
       "id": "ROLE-SAVANT-001",
       "statement": "Каждый день Savant может прийти к Ведущему наедине; он не обязан этого делать.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -545,9 +545,9 @@
       "id": "ROLE-SAVANT-002",
       "statement": "Ведущий сообщает две вещи, одна из которых истинна, другая ложна.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "How to Run"
       },
       "status": "covered-but-unmapped",
@@ -558,9 +558,9 @@
       "id": "ROLE-SAVANT-003",
       "statement": "Savant не узнаёт, какая из двух вещей истинна.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -568,16 +568,16 @@
       "evidence": [
         "test: src/core/engine/snv.test.ts::the Savant records two statements and one true statement, once per day (SNV-SAVANT-01).",
         "test: src/core/engine/snv.test.ts::a living Vortox makes both Savant statements false (SNV-SAVANT-03).",
-        "wiki: docs/official/wiki/Savant.r2910.wikitext § Summary."
+        "wiki: docs/official/wiki/Savant.r3356.wikitext § Summary."
       ]
     },
     {
       "id": "ROLE-SAVANT-004",
       "statement": "Разговор приватный; группа не может его слышать.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -588,9 +588,9 @@
       "id": "ROLE-SAVANT-005",
       "statement": "Если Savant drunk или poisoned, он может получить две истины или две лжи.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -601,9 +601,9 @@
       "id": "ROLE-SAVANT-006",
       "statement": "При Vortox обе информации должны быть ложными.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "Examples"
       },
       "status": "covered-but-unmapped",
@@ -614,9 +614,9 @@
       "id": "ROLE-SAVANT-007",
       "statement": "Информация должна быть полезной и связанной с игрой; не следует прямо называть Demon.",
       "source": {
-        "file": "docs/official/wiki/Savant.r2910.wikitext",
+        "file": "docs/official/wiki/Savant.r3356.wikitext",
         "page": "Savant",
-        "revision": 2910,
+        "revision": 3356,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -627,9 +627,9 @@
       "id": "ROLE-SWEETHEART-004",
       "statement": "Ведущий выбирает цель; обычно это Townsfolk, но может быть Outsider, Minion или Demon.",
       "source": {
-        "file": "docs/official/wiki/Sweetheart.r2704.wikitext",
+        "file": "docs/official/wiki/Sweetheart.r3338.wikitext",
         "page": "Sweetheart",
-        "revision": 2704,
+        "revision": 3338,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -640,22 +640,22 @@
       "id": "ROLE-TOWN-CRIER-003",
       "statement": "Изгнание Traveller не считается номинацией для этой способности.",
       "source": {
-        "file": "docs/official/wiki/Town_Crier.r3145.wikitext",
+        "file": "docs/official/wiki/Town_Crier.r3360.wikitext",
         "page": "Town Crier",
-        "revision": 3145,
+        "revision": 3360,
         "section": "Examples"
       },
       "status": "non-mechanical-exception",
       "reason": "Out of edition scope: Grimoria models neither Travellers nor exile, so a Traveller exile never becomes a nomination. The register keeps the sentence with its pinned source; it is not an engine gap.",
-      "evidence": "wiki: docs/official/wiki/Town_Crier.r3145.wikitext § Examples; no exile model (untested by design)."
+      "evidence": "wiki: docs/official/wiki/Town_Crier.r3360.wikitext § Examples; no exile model (untested by design)."
     },
     {
       "id": "ROLE-TOWN-CRIER-004",
       "statement": "Если Ведущий забыл, рекомендуется спросить каждого Minion ночью, показав DID YOU NOMINATE TODAY.",
       "source": {
-        "file": "docs/official/wiki/Town_Crier.r3145.wikitext",
+        "file": "docs/official/wiki/Town_Crier.r3360.wikitext",
         "page": "Town Crier",
-        "revision": 3145,
+        "revision": 3360,
         "section": "How to Run"
       },
       "status": "non-mechanical-exception",
@@ -666,9 +666,9 @@
       "id": "ROLE-VORTOX-002",
       "statement": "Любая информация, которую Townsfolk получает от своей способности, должна быть ложной — даже если игрок drunk или poisoned.",
       "source": {
-        "file": "docs/official/wiki/Vortox.r3017.wikitext",
+        "file": "docs/official/wiki/Vortox.r3316.wikitext",
         "page": "Vortox",
-        "revision": 3017,
+        "revision": 3316,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -679,9 +679,9 @@
       "id": "ROLE-VORTOX-003",
       "statement": "Vortox не влияет на информацию, полученную иным путём: объяснение правил, смена персонажа или alignment.",
       "source": {
-        "file": "docs/official/wiki/Vortox.r3017.wikitext",
+        "file": "docs/official/wiki/Vortox.r3316.wikitext",
         "page": "Vortox",
-        "revision": 3017,
+        "revision": 3316,
         "section": "Summary"
       },
       "status": "covered-but-unmapped",
@@ -692,14 +692,14 @@
       "id": "ROLE-VORTOX-005",
       "statement": "Изгнание Traveller не считается казнью для условия победы Vortox.",
       "source": {
-        "file": "docs/official/wiki/Vortox.r3017.wikitext",
+        "file": "docs/official/wiki/Vortox.r3316.wikitext",
         "page": "Vortox",
-        "revision": 3017,
+        "revision": 3316,
         "section": "Examples"
       },
       "status": "non-mechanical-exception",
       "reason": "Out of edition scope: Grimoria models neither Travellers nor exile, so an exile never reaches the Vortox execution condition. The register keeps the sentence with its pinned source; it is not an engine gap.",
-      "evidence": "wiki: docs/official/wiki/Vortox.r3017.wikitext § Examples; no exile model (untested by design)."
+      "evidence": "wiki: docs/official/wiki/Vortox.r3316.wikitext § Examples; no exile model (untested by design)."
     }
   ]
 }

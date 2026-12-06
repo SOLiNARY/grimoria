@@ -156,9 +156,10 @@ async function boot(): Promise<void> {
     },
     history: {
       canUndo: store.canUndo,
-      undo: store.undo,
+      undoBlockedReason: store.undoBlockedReason,
+      undo: store.undoOutcome,
       canRedo: store.canRedo,
-      redo: store.redo,
+      redo: store.redoOutcome,
     },
     guidance: { for: guideFor },
     presets: {

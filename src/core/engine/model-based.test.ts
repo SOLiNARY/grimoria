@@ -24,6 +24,7 @@ import {
   endDay,
   endNight,
   infoForStep,
+  madnessReviewsDue,
   replay,
   startNight,
   targetBounds,
@@ -233,10 +234,24 @@ function playCommandNight(state: GameState, host: Host): void {
       host.run("completeNightStep", { key: step.key });
       continue;
     }
+    if (step.roleId === "cerenovus") {
+      const good = step.roleChoices ?? [];
+      const invalid = (state.script?.roles ?? []).find((role) => !good.includes(role));
+      assert.ok(invalid, "the script offers a character outside the good list");
+      const refusal = host.attempt("completeNightStep", {
+        key: step.key,
+        targetIds: commandTargets(state, step)[0],
+        roleId: invalid,
+      });
+      assert.equal(refusal.status, "rejected", "a non-good Cerenovus character is refused");
+      assert.equal(refusal.errorCode, "error.2");
+    }
     let completed = false;
     let lastReason = "no candidates";
     for (const targetIds of commandTargets(state, step)) {
       const payload: Record<string, unknown> = { key: step.key, targetIds };
+      if (step.roleId === "cerenovus" && step.roleChoices && step.roleChoices.length)
+        payload.roleId = step.roleChoices[0];
       if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targetIds.length)
         payload.drunkId = targetIds[0];
       if (step.canKill && targetIds.length) payload.deathIds = targetIds.slice();
@@ -315,8 +330,7 @@ function playCommandDay(state: GameState, host: Host): void {
       host.run("execute", { nominationId: nomination.id });
   }
   if (state.phase === "over") return;
-  for (const effect of state.effects) {
-    if (effect.kind !== "madness" || effect.active === false) continue;
+  for (const effect of madnessReviewsDue(state)) {
     host.run("madnessPenalty", {
       playerId: effect.targetId,
       effectId: effect.id,

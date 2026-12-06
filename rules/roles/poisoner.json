@@ -6,7 +6,7 @@
       "roleId": "poisoner",
       "edition": "tb",
       "level": "verified",
-      "revision": "r1737",
+      "revision": "r3234",
       "requirement": "Each night, choose a player: they are poisoned tonight and tomorrow day.",
       "assertingTests": [
         {

@@ -201,31 +201,31 @@ const BOUNDARIES: Array<{
   {
     id: "protection-before-redirect",
     role: "monk",
-    revision: "r3124",
+    revision: "r3257",
     run: protectionBeforeRedirect,
   },
   {
     id: "earlier-protection-spares-the-fool",
     role: "fool",
-    revision: "r2636",
+    revision: "r3288",
     run: earlierProtectionSparesTheFool,
   },
   {
     id: "bypass-versus-impairment",
     role: "assassin",
-    revision: "r1786",
+    revision: "r3273",
     run: bypassVersusImpairment,
   },
   {
     id: "death-before-transformation",
     role: "fang-gu",
-    revision: "r2974",
+    revision: "r3320",
     run: deathBeforeTransformation,
   },
   {
     id: "transformation-before-win",
     role: "mastermind",
-    revision: "r2993",
+    revision: "r3253",
     run: transformationBeforeWin,
   },
 ];
@@ -251,7 +251,7 @@ test("the coordinator manifest covers every stage boundary with a pin", () => {
 });
 
 function protectionBeforeRedirect(): void {
-  // Monk r3124 Examples: the Monk protects the Mayor, the Imp attacks, no
+  // Monk r3257 Examples: the Monk protects the Mayor, the Imp attacks, no
   // death occurs and the Mayor's "another player dies" ability never triggers.
   const state = makeTb({
     1: "mayor",
@@ -280,7 +280,7 @@ function protectionBeforeRedirect(): void {
 }
 
 function earlierProtectionSparesTheFool(): void {
-  // Fool r2636 Examples: Tea Lady and Innkeeper protection prevents the death,
+  // Fool r3288 Examples: Tea Lady and Innkeeper protection prevents the death,
   // so the Fool's own ability stays unspent.
   const tea = makeBmr(
     {
@@ -320,7 +320,7 @@ function earlierProtectionSparesTheFool(): void {
 }
 
 function bypassVersusImpairment(): void {
-  // Assassin r1786: a sober Assassin kills through every protection; a drunk
+  // Assassin r3273: a sober Assassin kills through every protection; a drunk
   // or poisoned Assassin has no ability. Impairment is not a protection, so
   // the bypass never skips it.
   const state = nightTwoBmr(
@@ -371,7 +371,7 @@ function bypassVersusImpairment(): void {
 }
 
 function deathBeforeTransformation(): void {
-  // Fang Gu r2974: the first Outsider killed becomes an evil Fang Gu and the
+  // Fang Gu r3320: the first Outsider killed becomes an evil Fang Gu and the
   // old Demon dies. The death and the character change occur before any win.
   const state = makeSnv({ 1: "klutz", 2: "clockmaker", 7: "fanggu" }, 7);
   toDay(state);
@@ -388,7 +388,7 @@ function deathBeforeTransformation(): void {
 }
 
 function transformationBeforeWin(): void {
-  // Mastermind r2993: a Demon execution does not end the game while a living
+  // Mastermind r3253: a Demon execution does not end the game while a living
   // Mastermind can extend play. The win is evaluated only after the extra day.
   const state = makeBmr(
     {
@@ -431,7 +431,7 @@ function transformationBeforeWin(): void {
 }
 
 test("a Mayor redirect choice leaves every stage record unchanged", () => {
-  // Mayor r2995: the redirect is a Storyteller choice, so the command returns
+  // Mayor r3261: the redirect is a Storyteller choice, so the command returns
   // before any death, execution, winner or journal record is committed.
   const state = makeTb({
     1: "mayor",
@@ -465,7 +465,7 @@ test("a Mayor redirect choice leaves every stage record unchanged", () => {
 });
 
 test("a winning Slayer shot commits the death and the winner together", () => {
-  // Slayer r3122: the chosen Demon dies and good wins. The command boundary
+  // Slayer r3259: the chosen Demon dies and good wins. The command boundary
   // must publish the death record and the winner in the same state.
   const state = makeTb({
     1: "slayer",

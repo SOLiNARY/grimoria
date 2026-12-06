@@ -36,6 +36,8 @@ test("the Russian reference mirrors the English structure and keeps its examples
   assert.deepEqual(Object.keys(ru).sort(), Object.keys(en).sort());
   for (const [id, source] of Object.entries(en)) {
     const translated = ru[id]!;
+    assert.equal(translated.oldid, source.oldid, `${id} pinned revision`);
+    assert.equal(translated.url, source.url, `${id} pinned source URL`);
     assert.deepEqual(
       translated.rules.map((rule) => rule.id),
       source.rules.map((rule) => rule.id),
@@ -70,7 +72,7 @@ test("the reference shows only user-facing rule text, not internal rule ids", ()
   const en = load("reference.json");
   const ru = load("reference.ru.json");
   const total = Object.values(en).reduce((count, entry) => count + entry.rules.length, 0);
-  assert.equal(total, 130);
+  assert.equal(total, 134);
   for (const [id, entry] of Object.entries(ru)) {
     for (const rule of entry.rules) {
       const text = [rule.when, rule.behavior, rule.decision, ...rule.examples].join(" ");

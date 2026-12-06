@@ -6,7 +6,7 @@
       "roleId": "flowergirl",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2907",
+      "revision": "r3362",
       "requirement": "Each night*, you learn if a Demon voted today.",
       "assertingTests": [
         {
@@ -32,7 +32,7 @@
       "roleId": "flowergirl",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2907",
+      "revision": "r3362",
       "requirement": "Each night*, you learn if a Demon voted today.",
       "assertingTests": [
         {

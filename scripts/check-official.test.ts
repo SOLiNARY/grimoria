@@ -109,7 +109,7 @@ test("a manifest entry without a file fails", async () => {
   assert.match(result.stderr, /gone\.json/);
 });
 
-test("an absent localOnly snapshot does not fail", async () => {
+test("a localOnly marker on a committed snapshot fails", async () => {
   const root = await fixture({
     files: { "roles.json": ROSTER },
     entries: [
@@ -118,16 +118,19 @@ test("an absent localOnly snapshot does not fail", async () => {
     ],
   });
   const result = run(root);
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /must not be marked localOnly/);
+  assert.match(result.stderr, /missing from the working tree/);
 });
 
-test("a present localOnly snapshot is still verified", async () => {
+test("a present localOnly snapshot fails on the marker and the hash", async () => {
   const root = await fixture({
     files: { "wiki/Washerwoman.r2630.wikitext": "edited" },
     entries: [entry("wiki/Washerwoman.r2630.wikitext", "text", { localOnly: true })],
   });
   const result = run(root);
   assert.equal(result.status, 1);
+  assert.match(result.stderr, /must not be marked localOnly/);
   assert.match(result.stderr, /hash mismatch/);
 });
 
@@ -156,17 +159,88 @@ test("a pinned revision without a manifest entry fails", async () => {
 
 test("a covered pin passes", async () => {
   const root = await fixture({
+    files: { "wiki/Washerwoman.r2630.wikitext": "text" },
     entries: [
       entry("wiki/Washerwoman.r2630.wikitext", "text", {
         title: "Washerwoman",
         revid: 2630,
-        localOnly: true,
       }),
     ],
     matrix: PIN_MATRIX,
   });
   const result = run(root);
   assert.equal(result.status, 0, result.stderr);
+});
+
+test("a missing shared-rule snapshot fails", async () => {
+  const root = await fixture({
+    entries: [
+      entry("wiki/Glossary.r1.wikitext", "text", {
+        title: "Glossary",
+        revid: 1,
+      }),
+    ],
+    matrix:
+      "| [Glossary](https://wiki.bloodontheclocktower.com/index.php?title=Glossary&oldid=1) | r1 |\n",
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Glossary r1 has no committed snapshot/);
+});
+
+const ABILITY = "You start knowing that 1 of 2 players is a particular Townsfolk.";
+const SNAPSHOT = `== Summary ==\n"${ABILITY}"\n`;
+const abilityMatrix = (ability: string): string =>
+  "| `washerwoman` [r2630](https://wiki.bloodontheclocktower.com/index.php?title=Washerwoman&oldid=2630) " +
+  `\`TB-WASHERWOMAN-01\` | ${ability} | First night |\n`;
+
+test("a matrix ability that matches the pinned Summary passes", async () => {
+  const root = await fixture({
+    files: { "wiki/Washerwoman.r2630.wikitext": SNAPSHOT },
+    entries: [
+      entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
+        title: "Washerwoman",
+        revid: 2630,
+      }),
+    ],
+    matrix: abilityMatrix(ABILITY),
+  });
+  const result = run(root);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("a matrix ability that differs from the pinned Summary fails", async () => {
+  const root = await fixture({
+    files: { "wiki/Washerwoman.r2630.wikitext": SNAPSHOT },
+    entries: [
+      entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
+        title: "Washerwoman",
+        revid: 2630,
+      }),
+    ],
+    matrix: abilityMatrix("You start knowing that 1 of 3 players is a particular Townsfolk."),
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stderr,
+    /matrix line 1 ability for washerwoman differs from Washerwoman r2630/,
+  );
+});
+
+test("a pinned ability row without a snapshot fails", async () => {
+  const root = await fixture({
+    entries: [
+      entry("wiki/Washerwoman.r2630.wikitext", SNAPSHOT, {
+        title: "Washerwoman",
+        revid: 2630,
+      }),
+    ],
+    matrix: abilityMatrix(ABILITY),
+  });
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /snapshot is missing/);
 });
 
 test("a roster that drifts from the known ids fails with the regeneration hint", async () => {

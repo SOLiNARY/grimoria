@@ -6,7 +6,7 @@
       "roleId": "chambermaid",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2966",
+      "revision": "r3310",
       "requirement": "Each night, choose 2 alive players (not yourself): you learn how many woke tonight due to their ability.",
       "assertingTests": [
         {
@@ -20,6 +20,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
         }
       ]
     },
@@ -28,7 +32,7 @@
       "roleId": "chambermaid",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2966",
+      "revision": "r3310",
       "requirement": "Each night, choose 2 alive players (not yourself): you learn how many woke tonight due to their ability.",
       "assertingTests": [
         {
@@ -42,7 +46,7 @@
       "roleId": "chambermaid",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2966",
+      "revision": "r3310",
       "requirement": "Each night, choose 2 alive players (not yourself): you learn how many woke tonight due to their ability.",
       "assertingTests": [
         {
@@ -60,7 +64,7 @@
       "roleId": "chambermaid",
       "edition": "bmr",
       "level": "host-choice",
-      "revision": "r2966",
+      "revision": "r3310",
       "requirement": "Each night, choose 2 alive players (not yourself): you learn how many woke tonight due to their ability.",
       "assertingTests": [
         {
@@ -74,7 +78,7 @@
       "roleId": "chambermaid",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2966",
+      "revision": "r3310",
       "requirement": "Each night, choose 2 alive players (not yourself): you learn how many woke tonight due to their ability.",
       "assertingTests": [
         {

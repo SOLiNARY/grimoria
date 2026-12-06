@@ -1,12 +1,16 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { snapshotPath } from "./official-pins.ts";
 import type { ManifestEntry } from "./build-official-roles.ts";
 import { build } from "./build-official-roles.ts";
+
+const SCRIPT = fileURLToPath(new URL("./build-official-roles.ts", import.meta.url));
 
 const roots: string[] = [];
 after(async () => {
@@ -216,4 +220,15 @@ test("check mode reports missing, changed and extra files", async () => {
   assert.ok(stale.stale.includes("docs/reference/roles/washerwoman.md"));
   assert.ok(stale.stale.includes("docs/reference/roles/extra.md"));
   assert.deepEqual(stale.written, []);
+});
+
+test("check mode exits 1 when a generated file is stale", async () => {
+  const root = await fixture();
+  build({ root, log: () => {} });
+  await writeFile(join(root, "docs", "reference", "roles", "washerwoman.md"), "stale\n");
+  const result = spawnSync(process.execPath, [SCRIPT, "--root", root, "--check"], {
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /stale or incomplete/);
 });

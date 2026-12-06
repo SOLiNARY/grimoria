@@ -292,6 +292,21 @@ export function registersAlive(player: Player | null | undefined): boolean {
   return Boolean(player && player.alive && !player.registeredDead);
 }
 
+/**
+ * The character tokens a team holds in play, in seat order and without
+ * repeats. The Godfather's note and its reveal card read this one function, so
+ * the two cannot list different characters (Godfather r2394).
+ */
+export function livingCharactersOf(state: GameState, team: string): RoleId[] {
+  const out: RoleId[] = [];
+  for (const player of livingPlayers(state)) {
+    const roleId = player.roleId;
+    if (!roleId || roleTeam(roleId) !== team || out.includes(roleId)) continue;
+    out.push(roleId);
+  }
+  return out;
+}
+
 /** The last execution death of one day, or null when nobody was executed. */
 export function executionDeathForDay(state: GameState, dayNumber: number): Death | null {
   const deaths = state.deaths.filter(

@@ -144,8 +144,10 @@ await runScenario("sv-15-vortox", async ({ page }) => {
   shot = await snapshot(page);
   assert.equal(shot.phase, "day", "night 1 ends into day 1");
 
-  // The Cerenovus madness needs a host review before the day can end.
+  // The Cerenovus madness needs a host review before the day can end. The
+  // day-help sheet owns it; the table menu links to that sheet.
   await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.waitForSelector("[data-madness-review]");
   await page.locator('[data-madness-reason="2"]').fill("P2 stayed mad.");
   await page.locator('[data-madness-action="none"]').click();

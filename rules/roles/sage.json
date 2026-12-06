@@ -6,7 +6,7 @@
       "roleId": "sage",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3009",
+      "revision": "r3346",
       "requirement": "If the Demon kills you, you learn that it is 1 of 2 players.",
       "assertingTests": [
         {

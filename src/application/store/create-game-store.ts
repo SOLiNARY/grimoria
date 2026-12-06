@@ -86,6 +86,8 @@ export interface GameStore {
   getSnapshot(): GameSnapshot;
   subscribe(listener: () => void): () => void;
   canUndo(): boolean;
+  /** Why undo is off although the save carries commands, for the button hint. */
+  undoBlockedReason(): "journal-dependency" | null;
   canRedo(): boolean;
   hasLocalChanges(): boolean;
   clearSaveError(): void;
@@ -134,8 +136,9 @@ export function createGameStore(ports: StorePorts): GameStore {
   let cleanSnapshot = serialize(state);
   let needsRepairSave = loadedStateNeedsSaving();
   let savedRevision = loaded.revision;
-  // Commands that arrived with the load are history for replay, not for undo.
-  let undoFloor = state.journal?.entries?.length || 0;
+  // Commands that arrived with the load are undoable only when replaying them
+  // rebuilds the saved state; otherwise they stay read-only history.
+  let undoFloor = undoFloorFor(state);
 
   let snapshot = build();
   const stopWatching = storage.watch(() => {
@@ -386,6 +389,13 @@ export function createGameStore(ports: StorePorts): GameStore {
     state.journal = { base, entries: [] };
   }
 
+  // A loaded journal that rebuilds the saved state is real history. A journal
+  // that does not (repaired, migrated or coalesced) stays outside undo.
+  function undoFloorFor(target: GameState): number {
+    const entries = target.journal?.entries?.length || 0;
+    return entries > 0 && journalIntegrity(target) === null ? 0 : entries;
+  }
+
   function undoIndex(): number {
     const entries = state.journal?.entries || [];
     for (let index = entries.length - 1; index >= undoFloor; index -= 1) {
@@ -459,6 +469,8 @@ export function createGameStore(ports: StorePorts): GameStore {
     cleanSnapshot = serialize(state);
     needsRepairSave = loadedStateNeedsSaving();
     savedRevision = next.revision;
+    // A save adopted from another window is that window's history: only the
+    // initial load may undo a replayable journal.
     undoFloor = state.journal?.entries?.length || 0;
     legacyUndo = null;
     redoStack.length = 0;
@@ -710,6 +722,14 @@ export function createGameStore(ports: StorePorts): GameStore {
 
     canUndo() {
       return undoIndex() !== -1 || legacyUndo !== null;
+    },
+
+    undoBlockedReason() {
+      if (undoIndex() !== -1 || legacyUndo !== null) return null;
+      const loaded = (state.journal?.entries || []).slice(0, undoFloor);
+      return undoFloor > 0 && loaded.some((entry) => entry.undoable !== false)
+        ? "journal-dependency"
+        : null;
     },
 
     canRedo() {

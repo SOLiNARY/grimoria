@@ -16,6 +16,11 @@ export interface NightStepSpec {
   readonly infoKind?: string;
   /** Locale key for the console note that explains the step. */
   readonly noteKey?: string;
+  /**
+   * The printed ability names a character as well as a player, so the step
+   * cannot complete without `options.roleId`.
+   */
+  readonly requiresRoleChoice?: boolean;
   /** The player who wakes. Absent means the living player holding the role. */
   readonly actor?: (state: GameState, night: number, candidate?: Player | null) => Player | null;
   /** Extra step fields. Absent means none. */

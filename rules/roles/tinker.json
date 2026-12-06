@@ -6,7 +6,7 @@
       "roleId": "tinker",
       "edition": "bmr",
       "level": "host-choice",
-      "revision": "r1782",
+      "revision": "r3282",
       "requirement": "You might die at any time.",
       "assertingTests": [
         {

@@ -92,6 +92,12 @@ function finishNight(state: GameState): void {
     if ((step.roleId === "sailor" || step.roleId === "innkeeper") && targets.length) {
       payload.drunkId = targets[0];
     }
+    // The Gambler must name a character; the target's real character keeps
+    // this fixture's advance of the night harmless (BMR-GAMBLER-01).
+    if (step.roleId === "gambler") {
+      const guess = state.players[targets[0]!]?.roleId;
+      if (guess) payload.roleId = guess;
+    }
     const result = completeStep(state, step.key, payload);
     assert.equal(result.ok, true, JSON.stringify(result));
   }

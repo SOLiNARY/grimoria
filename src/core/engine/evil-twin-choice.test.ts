@@ -263,6 +263,25 @@ test("a Pit-Hag-created Evil Twin starts unpaired and blocks the end of the nigh
     "the chosen pair stays out of the public view",
   );
 
+  const unshown = state.night.queue.filter(
+    (step) => step.system === "eviltwin" && !step.done && !step.skipped,
+  );
+  assert.equal(unshown.length, 2, "both private introductions are pending");
+  const tooEarly = applyCommand(state, {
+    id: "end-night-with-unshown-twins",
+    type: "endNight",
+    payload: {},
+  });
+  assert.equal(tooEarly.status, "rejected", "keep the introductions in this night");
+  for (const card of unshown) {
+    const shown = applyCommand(state, {
+      id: "show-twin-" + card.actorId,
+      type: "completeNightStep",
+      payload: { key: card.key, targetIds: [] },
+    });
+    assert.equal(shown.status, "allowed", JSON.stringify(shown));
+  }
+
   const ended = applyCommand(state, {
     id: "end-night-allowed",
     type: "endNight",
