@@ -816,6 +816,7 @@ export default {
   "error.gambler-guess": "Qumarbazın təxmin etdiyi personajı seçin.",
   "error.68": "İndi gündüzdür: əvvəlcə günü bitirin.",
   "ui.sweetheartChoice": "Sevgilinin seçimi",
+  "error.moonchild-announcement-day": "Ay Uşağının seçimini ölümü elan edilən gün qeyd edin.",
   "error.sweetheart-before-night": "Gecə başlamazdan əvvəl Sevgilinin kimi sərxoş edəcəyini seçin.",
   "error.mathematician-self": "Riyaziyyatçı öz anormal qabiliyyətini aşkar etmir.",
   "error.bag-count": "Oyunçu sayı 5 ilə 15 arasında olmalıdır.",

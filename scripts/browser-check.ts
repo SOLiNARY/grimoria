@@ -411,6 +411,7 @@ export const browserCases: BrowserCase[] = [
   { name: "tinker-night", run: tinkerNightDeathNeedsTheAbility, focused: true },
   { name: "night-resurrection", run: nightResurrectionNeedsTheAbility, focused: true },
   { name: "notes-4000", run: notesInputStaysCompact, focused: true },
+  { name: "moonchild-day", run: moonchildAnnouncementDay, focused: true },
   { name: "klutz-day", run: klutzDayChoice, focused: true },
   { name: "step-action", run: stepActionOpensReadyStep, focused: true },
   { name: "mandatory-skip", run: mandatoryStepHasNoSkip, focused: true },
@@ -6747,6 +6748,70 @@ async function abnormalLedgerNeedsAWake() {
     "a living Mathematician offers the abnormal mark",
   );
   await page.screenshot({ path: join(screenshots, "abnormal-ledger-holder-390.png") });
+  await page.keyboard.press("Escape");
+}
+
+async function moonchildAnnouncementDay() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const roles = [
+      "moonchild",
+      "courtier",
+      "sailor",
+      "chambermaid",
+      "fool",
+      "professor",
+      "devilsadvocate",
+      "po",
+    ];
+    const game = model.createGame(roles.length);
+    game.scriptId = "bmr";
+    game.script = {
+      ...game.script,
+      id: "bmr",
+      name: "Bad Moon Rising",
+      edition: "bmr",
+      roles: [...rules.BMR_ALL],
+    };
+    game.setup.roles = [...roles];
+    game.setup.bluffs = ["innkeeper", "gossip", "tinker"];
+    const dealt = engine.dealGame(game, {
+      assignment: Object.fromEntries(roles.map((role, index) => [String(index + 1), role])),
+    });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    game.phase = "seat";
+    const started = engine.startNight(game);
+    if (!started.ok) return started;
+    for (const step of game.night.queue) {
+      if (!step.done && !step.skipped)
+        window.fixtureSkip(engine, game, step.key, "Browser fixture");
+    }
+    const dawn = engine.endNight(game);
+    if (!dawn.ok) return dawn;
+    return store.replaceState(game);
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await route("/table");
+  await page.locator('[data-seat-open="1"]').click();
+  await page.waitForSelector("[data-player-sheet]");
+  await page.locator('[data-act="player-execute"]').click();
+  await executeNow();
+  await openDayHelp();
+  const sheet = page.locator('[role="dialog"]');
+  const choice = sheet.locator("[data-moonchild-target]");
+  await choice.selectOption("2");
+  await sheet.locator('[data-act="moonchild-choice"]').click();
+  await page.waitForFunction(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return state.players["1"].used.moonchildTarget === "2";
+  });
+  await choice.waitFor({ state: "hidden" });
   await page.keyboard.press("Escape");
 }
 

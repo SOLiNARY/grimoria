@@ -20,6 +20,7 @@ import {
   artistProjection,
   daySweetheartProjection,
   madnessReviewProjection,
+  moonchildProjection,
   savantProjection,
 } from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
@@ -399,11 +400,9 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     if (juggler && !state.winner && !juggler.used.juggler && guessingDay === state.day.number) {
       forms.push("juggler");
     }
-    const moonchild = players.find(
-      (player) => hasTrueAbility(player, "moonchild") && !player.alive,
-    );
-    if (moonchild && !moonchild.used.moonchildTarget) forms.push("moonchild");
   }
+  // A public death-triggered choice remains open even after an execution.
+  if (moonchildProjection(state)) forms.push("moonchild");
   // The Klutz's choice follows the death, and an execution ends the day, so
   // this form must not depend on the day still being open.
   const klutz = players.find(

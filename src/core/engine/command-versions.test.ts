@@ -21,6 +21,8 @@ import {
   FULL_RULESET_VERSION,
   RULE_FOLLOWUPS_RULESET_VERSION,
   GOON_ALIGNMENT_RULESET_VERSION,
+  MOONCHILD_ANNOUNCEMENT_RULESET_VERSION,
+  requiresMoonchildAnnouncementDay,
   queuesGoonAlignmentReveal,
   MATHEMATICIAN_HOLDERS_RULESET_VERSION,
   DAY_SWEETHEART_RULESET_VERSION,
@@ -85,6 +87,8 @@ const CURRENT_IDENTITIES = [
   MATHEMATICIAN_HOLDERS_RULESET_VERSION,
   DAY_SWEETHEART_RULESET_VERSION,
   MIDGAME_TWIN_REVEALS_RULESET_VERSION,
+  RULE_FOLLOWUPS_RULESET_VERSION,
+  GOON_ALIGNMENT_RULESET_VERSION,
   RULESET_VERSION,
 ];
 
@@ -214,7 +218,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MOONCHILD_ANNOUNCEMENT_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -261,7 +265,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MOONCHILD_ANNOUNCEMENT_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -302,7 +306,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, MOONCHILD_ANNOUNCEMENT_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -366,13 +370,20 @@ test("standalone rule identities never acquire another follow-up, while .16 enab
   }
 });
 
-test("the Goon alignment card is enabled for .17, but not .16 or other saved rule identities", () => {
+test("the Goon alignment card is enabled from .17, but not .16 or earlier rule identities", () => {
   for (const version of CURRENT_IDENTITIES) {
     assert.equal(
       queuesGoonAlignmentReveal(version),
-      version === GOON_ALIGNMENT_RULESET_VERSION,
+      version === GOON_ALIGNMENT_RULESET_VERSION || version === RULESET_VERSION,
       version,
     );
   }
   assert.equal(queuesGoonAlignmentReveal(undefined), true);
+});
+
+test("only the new identity limits the Moonchild to the announcement day", () => {
+  assert.equal(requiresMoonchildAnnouncementDay(undefined), true);
+  for (const version of CURRENT_IDENTITIES) {
+    assert.equal(requiresMoonchildAnnouncementDay(version), version === RULESET_VERSION, version);
+  }
 });

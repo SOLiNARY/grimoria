@@ -823,6 +823,7 @@ export default {
   "error.gambler-guess": "Выберите персонажа, которого называет Игрок.",
   "error.68": "Сейчас день: сначала завершите день.",
   "ui.sweetheartChoice": "Выбор Душечки",
+  "error.moonchild-announcement-day": "Запишите выбор Дитя Луны в день объявления смерти.",
   "error.sweetheart-before-night":
     "Выберите, кто станет пьяным от Душечки, прежде чем начать ночь.",
   "error.mathematician-self": "Математик не замечает собственную аномальную способность.",

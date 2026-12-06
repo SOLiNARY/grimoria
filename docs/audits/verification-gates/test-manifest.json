@@ -2827,6 +2827,11 @@
       "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Moonchild does not kill an evil target (BMR-MOONCHILD-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Moonchild does not kill an evil target (BMR-MOONCHILD-02)"
@@ -2840,6 +2845,11 @@
       "key": "src/core/engine/bmr.test.ts::the Moonchild kills the chosen good player on the next night (BMR-MOONCHILD-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Moonchild kills the chosen good player on the next night (BMR-MOONCHILD-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Moonchild picks a living player after dying",
@@ -3082,6 +3092,11 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the new identity limits the Moonchild to the announcement day",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the new identity limits the Moonchild to the announcement day"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
@@ -3107,9 +3122,9 @@
       "name": "the full identity turns on every merged fix, and the released identities turn them off"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled for .17, but not .16 or other saved rule identities",
+      "key": "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled from .17, but not .16 or earlier rule identities",
       "file": "src/core/engine/command-versions.test.ts",
-      "name": "the Goon alignment card is enabled for .17, but not .16 or other saved rule identities"
+      "name": "the Goon alignment card is enabled from .17, but not .16 or earlier rule identities"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
@@ -3522,9 +3537,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .17 without changing the .12 or .16 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .18 without changing the .12, .16 or .17 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .17 without changing the .12 or .16 identities"
+      "name": "a new game uses .18 without changing the .12, .16 or .17 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -10442,6 +10457,11 @@
       "key": "scripts/browser-check.ts::mobile-bag-order",
       "file": "scripts/browser-check.ts",
       "name": "mobile-bag-order"
+    },
+    {
+      "key": "scripts/browser-check.ts::moonchild-day",
+      "file": "scripts/browser-check.ts",
+      "name": "moonchild-day"
     },
     {
       "key": "scripts/browser-check.ts::night-resurrection",

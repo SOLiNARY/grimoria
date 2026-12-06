@@ -2,6 +2,8 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/draft-saves.test.ts::a new game uses .17 without changing the .12 or .16 identities": "Renamed to cover .18 for new games while preserving .12, .16 and .17 as historical identities (#629).",
+    "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled for .17, but not .16 or other saved rule identities": "Renamed to assert inheritance of the Goon card in .18 while continuing to exclude .16 and earlier versions (#629).",
     "src/core/engine/draft-saves.test.ts::a new game uses .16 without changing the full .12 identity": "Renamed to assert .17 for new games while keeping both historical .12 and .16 assertions (#629).",
     "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity": "Renamed to assert .16 for new games while .12 keeps its original identity (#630).",
     "src/core/roles/registry.test.ts::each module names its own key and the edition the model gives the role": "Renamed to 'each module names its own key': the character registry now owns the edition, so the module carries no edition field (#570).",

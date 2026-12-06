@@ -1752,6 +1752,56 @@ test("the Gossip statement schedules a night death only when it was true (BMR-GO
   }
 });
 
+test("the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)", () => {
+  const state = make({ 1: "moonchild", 2: "courtier", 3: "po", 4: "sailor" }, { count: 9 });
+  assert.equal(startNight(state).ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(executeByDecision(state, "1").ok, true);
+
+  const choose = {
+    id: "public-moonchild-choice",
+    type: "moonchildChoice",
+    payload: { targetId: "8" },
+  } as const;
+  const onTime = structuredClone(state);
+  assert.equal(
+    applyCommand(onTime, choose).status,
+    "allowed",
+    "an execution does not close the choice",
+  );
+  assert.equal(endDay(onTime).ok, true);
+  assert.ok(
+    onTime.night.queue.some((step) => step.roleId === "moonchild" && step.targetIds?.[0] === "8"),
+  );
+
+  assert.equal(endDay(state).ok, true);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  const before = structuredClone(state);
+  const late = applyCommand(state, choose);
+  assert.equal(late.status, "rejected", "a missed choice cannot create a new curse on day two");
+  assert.deepEqual(state, before, "a late rejection leaves state and journal unchanged");
+
+  const legacy = applyCommand(state, { ...choose, rulesetVersion: "tb-bmr-snv-2026-12-06.17" });
+  assert.equal(legacy.status, "allowed", "old journals keep their recorded choice");
+  assert.equal(state.players["1"].used.moonchildTarget, "8");
+  const restored = replay(state.journal!);
+  assert.ok(restored.ok);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+});
+
+test("the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)", () => {
+  const state = make({ 1: "moonchild", 2: "courtier", 3: "po", 4: "sailor" }, { count: 9 });
+  assert.equal(startNight(state).ok, true);
+  finishNight(state);
+  assert.ok(kill(state, "1", "ability", { phase: "night", number: state.night.number }));
+  assert.equal(moonchildChoice(state, "2").ok, false);
+  assert.equal(endNight(state).ok, true);
+  assert.ok(state.day.morning.some((death) => death.playerId === "1"));
+  assert.equal(moonchildChoice(state, "2").ok, true);
+});
+
 test("the Moonchild picks a living player after dying", () => {
   const state = make(
     {
@@ -1766,6 +1816,7 @@ test("the Moonchild picks a living player after dying", () => {
     { count: 9 },
   );
   state.players["4"].alive = false;
+  state.players["4"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -3515,6 +3566,7 @@ test("the Moonchild kills the chosen good player on the next night (BMR-MOONCHIL
     { count: 9 },
   );
   state.players["4"].alive = false;
+  state.players["4"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -3552,6 +3604,7 @@ test("a Moonchild sober at night kills the chosen good player even when poisoned
     { count: 9 },
   );
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.effects.push({
     id: "moonchild-death-poison",
     kind: "poison",
@@ -3602,6 +3655,7 @@ test("a Moonchild poisoned at night does not kill a sober choice (BMR-MOONCHILD-
     { count: 9 },
   );
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -3651,6 +3705,7 @@ test("the Moonchild kills a Goon that was good when chosen (BMR-MOONCHILD-01)", 
     { count: 9 },
   );
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -3707,6 +3762,7 @@ test("a regurgitated Moonchild chooses again on the next death (BMR-MOONCHILD-03
 
   assert.ok(resurrectPlayer(state, "4"));
   assert.ok(kill(state, "4", "ability", { phase: "day", number: 2 }));
+  state.day.number = 2;
   const second = moonchildChoice(state, "3");
   assert.equal(second.ok, true, JSON.stringify(second));
   assert.equal(state.players["4"].used.moonchildTarget, "3");
@@ -3726,6 +3782,7 @@ test("the Moonchild does not kill an evil target (BMR-MOONCHILD-02)", () => {
     { count: 9 },
   );
   state.players["4"].alive = false;
+  state.players["4"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -3760,6 +3817,7 @@ test("the Moonchild rejects a target that differs from the public choice", () =>
     { count: 9 },
   );
   state.players["4"].alive = false;
+  state.players["4"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -4732,6 +4790,7 @@ test("the Moonchild's stored choice still kills the Goon", () => {
     { count: 9 },
   );
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.phase = "day";
   state.day = {
     number: 1,
@@ -4920,6 +4979,7 @@ test("the Moonchild's public choice is not a night Goon choice (BMR9)", () => {
     { count: 9 },
   );
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.players["2"].team = "evil";
   state.phase = "day";
   state.day = {

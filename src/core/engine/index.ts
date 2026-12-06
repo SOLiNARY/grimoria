@@ -88,6 +88,7 @@ export {
   savantVisit,
   savantTruthChoices,
   moonchildChoice,
+  pendingMoonchild,
   tinkerDeath,
   survivesExecutionAllowed,
 } from "./day.ts";

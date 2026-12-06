@@ -821,6 +821,8 @@ export default {
   "error.gambler-guess": "Choose the character the Gambler guesses.",
   "error.68": "It is daytime: finish the day first.",
   "ui.sweetheartChoice": "Sweetheart choice",
+  "error.moonchild-announcement-day":
+    "Record the Moonchild’s choice on the day their death is announced.",
   "error.sweetheart-before-night":
     "Choose who becomes drunk from the Sweetheart before starting the night.",
   "error.mathematician-self": "The Mathematician does not detect their own abnormal ability.",

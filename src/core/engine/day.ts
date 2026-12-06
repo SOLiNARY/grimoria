@@ -43,6 +43,7 @@ import {
   enforcesSvCommandContracts,
   rejectsRegisteredDeadChoice,
   repeatsDemonWake,
+  requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
 } from "./command-versions.ts";
 import {
@@ -697,6 +698,23 @@ export function executePlayer(
   return death;
 }
 
+/**
+ * Moonchild r3281: execution is announced that day; night N is announced on
+ * day N at dawn. This game has phases, not a real-world discussion timer.
+ */
+export function pendingMoonchild(state: GameState, version?: string): Player | null {
+  if (state.phase !== "day" || state.winner) return null;
+  return (
+    orderedPlayers(state).find(
+      (player) =>
+        hasTrueAbility(player, "moonchild") &&
+        !player.alive &&
+        !player.used?.moonchildTarget &&
+        (!requiresMoonchildAnnouncementDay(version) || player.deadAt?.number === state.day.number),
+    ) ?? null
+  );
+}
+
 export function moonchildChoice(
   state: GameState,
   targetId: string,
@@ -704,13 +722,15 @@ export function moonchildChoice(
 ) {
   const guard = lifecycleGuard(state, "moonchildChoice");
   if (guard) return guard;
-  const moonchild = orderedPlayers(state).find(
-    (player) =>
-      hasTrueAbility(player, "moonchild") &&
-      !player.alive &&
-      !(player.used && player.used.moonchildTarget),
-  );
-  if (!moonchild) return { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
+  const moonchild = pendingMoonchild(state, ports.rulesetVersion);
+  if (!moonchild)
+    return requiresMoonchildAnnouncementDay(ports.rulesetVersion)
+      ? {
+          ok: false,
+          errorCode: "error.moonchild-announcement-day",
+          error: "Запишите выбор Дитя Луны в день объявления смерти.",
+        }
+      : { ok: false, errorCode: "error.29", error: "Дитя Луны не может выбрать." };
   const target = playerById(state, targetId);
   const targetAlive = rejectsRegisteredDeadChoice(ports.rulesetVersion)
     ? registersAlive(target)

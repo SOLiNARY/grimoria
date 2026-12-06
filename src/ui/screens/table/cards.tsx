@@ -4,6 +4,7 @@ import {
   artistProjection,
   daySweetheartProjection,
   madnessReviewProjection,
+  moonchildProjection,
   nominatorChoices,
   poisonChoicesProjection,
   resurrectChoices,
@@ -21,6 +22,7 @@ import {
   livingPlayers,
   orderedPlayers,
   playerById,
+  registersAlive,
 } from "../../../core/model/state.ts";
 import { stepReveal } from "../../../core/model/reveal.ts";
 import { ALL_ROLES, isManualScript } from "../../../core/model/rules.ts";
@@ -1815,15 +1817,7 @@ function KlutzPanel({ view }: { view: TableView }) {
 function MoonchildPanel({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
-  const moonchild =
-    state.phase === "day"
-      ? orderedPlayers(state).find(
-          (player) =>
-            hasTrueAbility(player, "moonchild") &&
-            !player.alive &&
-            !(player.used && player.used.moonchildTarget),
-        )
-      : null;
+  const moonchild = moonchildProjection(state);
   if (!moonchild) return null;
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
@@ -1839,11 +1833,13 @@ function MoonchildPanel({ view }: { view: TableView }) {
           onChange={(event) => drafts.setMoonchildTarget(event.target.value)}
         >
           <option value="">{t("chooseTarget")}</option>
-          {livingPlayers(state).map((player) => (
-            <option key={player.id} value={player.id}>
-              {player.seat} · {displayName(player, t)}
-            </option>
-          ))}
+          {orderedPlayers(state)
+            .filter(registersAlive)
+            .map((player) => (
+              <option key={player.id} value={player.id}>
+                {player.seat} · {displayName(player, t)}
+              </option>
+            ))}
         </select>
         <button
           className="btn"

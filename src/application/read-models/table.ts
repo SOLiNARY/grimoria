@@ -29,6 +29,7 @@ import {
   stepProgress,
   survivesExecutionAllowed,
   vigormortisPoisonChoices,
+  pendingMoonchild,
 } from "../../core/engine/index.ts";
 import {
   hasAbility,
@@ -364,4 +365,8 @@ export function daySweetheartProjection(state: GameState) {
   return pending
     ? { key: pending.key, actor: pending.actor, choices: orderedPlayers(state) }
     : null;
+}
+
+export function moonchildProjection(state: GameState): Player | null {
+  return pendingMoonchild(state);
 }

@@ -19,6 +19,14 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills a Goon that was good when chosen (BMR-MOONCHILD-01)"
         },
         {
@@ -27,7 +35,7 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
-          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+          "name": "the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
