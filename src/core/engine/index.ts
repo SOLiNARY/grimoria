@@ -105,6 +105,7 @@ export {
   recordAbnormal,
   recordSvOutcome,
   recordKlutzChoice,
+  pendingDaySweetheart,
   buildSvNightQueue,
   replaceCharacter,
   vigormortisPoisonChoices,

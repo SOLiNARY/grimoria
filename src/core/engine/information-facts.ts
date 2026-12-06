@@ -8,7 +8,7 @@ import { ALL_ROLES, roleTeam } from "../model/rules.ts";
 import { playerById, realTeamOf, executionDeathForDay, registersAlive } from "../model/state.ts";
 
 import { aliveNeighbors } from "./context.ts";
-import { readsRegisteredLife } from "./command-versions.ts";
+import { excludesOnlyOwnMathematicianMark, readsRegisteredLife } from "./command-versions.ts";
 import { isImpaired } from "./effects.ts";
 import type { InformationContext } from "../roles/ability.ts";
 import { CURRENT_WAKE_RULES, wokeTonight } from "../roles/wake-facts.ts";
@@ -116,10 +116,10 @@ export function characterChoices(
 // ABNORMAL reminder since the last Mathematician wake. The Storyteller marks
 // each abnormal working; the engine only counts and never infers the cause.
 // The step clears the ledger, so the interval is exactly the live marks.
-export function abnormalCount(state: GameState): number {
+export function abnormalCount(state: GameState, exceptPlayerId?: string): number {
   const ids = new Set<string>();
   for (const mark of state.abnormal || []) {
-    if (!mark || !mark.playerId) continue;
+    if (!mark || !mark.playerId || mark.playerId === exceptPlayerId) continue;
     ids.add(mark.playerId);
   }
   return ids.size;
@@ -201,7 +201,12 @@ export function informationFacts(
       readsRegisteredLife(query.version)
         ? registersAlive(playerById(state, playerId))
         : Boolean(playerById(state, playerId)?.alive),
-    abnormalCount: abnormalCount(state),
+    abnormalCount: abnormalCount(
+      state,
+      query.infoKind === "mathematician" && excludesOnlyOwnMathematicianMark(query.rulesetVersion)
+        ? query.actorId
+        : undefined,
+    ),
     wokeTonight: (playerId: string) => wokeTonight(state, playerId, wakeRules),
     aliveNeighborIds: (playerId) => aliveNeighbors(state, playerId),
     registeredTeamOf: (playerId) => alignmentOf(state, playerById(state, playerId), registrations),

@@ -25,6 +25,30 @@
       "capturedFrom": "1c3ca1d10e (local #629 merge)",
       "status": "incompatible",
       "reason": "This .11 journal was recorded with the #629 rules on. The same number .11 now means the #630 contracts only, so the recorded death order no longer replays. The import is refused with the explicit .11 message, and the file is not rewritten or migrated."
+    },
+    {
+      "id": "followup-math-13",
+      "path": "src/core/engine/fixtures/draft-followup-math-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-06.13",
+      "capturedFrom": "ab5d1012c9 (#648)",
+      "status": "compatible",
+      "reason": "A marked failure of the original holder is retained for the Philosopher."
+    },
+    {
+      "id": "followup-sweet-14",
+      "path": "src/core/engine/fixtures/draft-followup-sweet-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-06.14",
+      "capturedFrom": "9c33e00bf2 (#650)",
+      "status": "compatible",
+      "reason": "The daytime Sweetheart choice is replayed before the night and prevents the impaired Demon attack."
+    },
+    {
+      "id": "followup-twin-15",
+      "path": "src/core/engine/fixtures/draft-followup-twin-game.json",
+      "rulesetVersion": "tb-bmr-snv-2026-12-06.15",
+      "capturedFrom": "37d0bf210c (#649)",
+      "status": "compatible",
+      "reason": "Private introductions from a newly corrected pair replay, including corrected stale cards."
     }
   ]
 }

@@ -9468,6 +9468,10 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a night madness execution of the good twin wins for evil (SNV-EVILTWIN-01)"
         },
         {
@@ -16851,6 +16855,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Mathematician requires a host number when impaired or under a Vortox (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -26038,6 +26046,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
         },
         {
@@ -26088,6 +26100,10 @@
         "SNV-SWEETHEART-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
@@ -26142,6 +26158,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
         },
         {
@@ -26193,6 +26213,10 @@
         "SNV-SWEETHEART-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
@@ -34917,6 +34941,10 @@
         {
           "file": "src/core/engine/evil-twin-choice.test.ts",
           "name": "a Pit-Hag-created Evil Twin starts unpaired and blocks the end of the night (P0.2)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
         }
       ],
       "source": "registry"
@@ -35317,6 +35345,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Storyteller marks abnormal abilities and the Mathematician counts them (SNV-MATHEMATICIAN-01, SNV-MATHEMATICIAN-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
         }
       ],
       "source": "registry"
@@ -35806,6 +35838,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
         }
       ],
       "source": "registry"

@@ -2,6 +2,7 @@
 // reads the published state and the draft hook; it keeps no state of its own.
 import {
   artistProjection,
+  daySweetheartProjection,
   madnessReviewProjection,
   nominatorChoices,
   poisonChoicesProjection,
@@ -1127,6 +1128,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       {forms.includes("juggler") ? <JugglerPanel view={view} /> : null}
       {forms.includes("moonchild") ? <MoonchildPanel view={view} /> : null}
       {forms.includes("klutz") ? <KlutzPanel view={view} /> : null}
+      {forms.includes("sweetheart") ? <DaySweetheartChoice view={view} /> : null}
       {forms.includes("mastermind") ? mastermindPanel(view) : null}
     </section>
   );
@@ -1708,6 +1710,56 @@ function JugglerPanel({ view }: { view: TableView }) {
         </ul>
       ) : null}
     </div>
+  );
+}
+
+function DaySweetheartChoice({ view }: { view: TableView }) {
+  const { state, actions, ports } = view;
+  const t = ports.strings.t;
+  const [target, setTarget] = useState("");
+  const choice = daySweetheartProjection(state);
+  if (!choice) return null;
+  return (
+    <section
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      data-day-sweetheart
+    >
+      <span className="label">{t("role.sweetheart")}</span>
+      <p className={MUTED}>
+        {displayName(choice.actor, t)}: {t("error.sweetheart-before-night")}
+      </p>
+      <label className="grid gap-1.5">
+        {t("chooseTarget")}
+        <select
+          className="field"
+          data-day-sweetheart-target
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+        >
+          <option value="">{t("chooseTarget")}</option>
+          {choice.choices.map((player) => (
+            <option key={player.id} value={player.id}>
+              {player.seat} · {displayName(player, t)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        className="btn"
+        type="button"
+        data-act="day-sweetheart-choice"
+        disabled={!target}
+        onClick={() => {
+          const result = actions.run({
+            type: "completeStep",
+            payload: { key: choice.key, options: { targetIds: [target] } },
+          });
+          if (result.status === "allowed") setTarget("");
+        }}
+      >
+        {t("recordChoice")}
+      </button>
+    </section>
   );
 }
 

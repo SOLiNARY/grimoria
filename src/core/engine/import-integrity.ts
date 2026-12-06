@@ -1,6 +1,6 @@
 import type { GameState } from "../model/types.ts";
 import { canonicalState } from "./command-state.ts";
-import { SV_COMMAND_CONTRACTS_RULESET_VERSION } from "./command-versions.ts";
+import { RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION } from "./command-versions.ts";
 import { replay } from "./replay.ts";
 
 const NON_REPRODUCING = "The journal does not reproduce the saved state.";
@@ -8,7 +8,8 @@ const AMBIGUOUS_DRAFT =
   "Черновой журнал tb-bmr-snv-2026-12-06.11 имеет два несовместимых значения: " +
   "контракты команд #630 и объединённые правила #629. Этот журнал не воспроизводится " +
   "под выбранным значением .11. Исходный файл не изменён. Новые партии используют " +
-  "tb-bmr-snv-2026-12-06.12.";
+  RULESET_VERSION +
+  ".";
 
 /**
  * Proves that a state's journal rebuilds it. A journal with entries but no base

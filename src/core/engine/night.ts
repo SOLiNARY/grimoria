@@ -107,6 +107,7 @@ import {
   recordsStepChoice,
   rejectsMandatorySkip,
   requiresSweetheartDeathChoice,
+  resolvesDaySweetheart,
   requiresWorkingLedgerClear,
   enforcesSvCommandContracts,
   requiresGamblerGuess,
@@ -136,6 +137,7 @@ import {
   failedAtDeath,
   reconcileVigormortisPoison,
   recordJinxAbnormalities,
+  resolveDaySweetheart,
   sageTruePairKeys,
   vortoxFalsifies,
 } from "./sv.ts";
@@ -266,7 +268,7 @@ export function buildNightQueue(
   // edition's builder. The setup path rejects it before play.
   if (isMixedEdition(state.script.roles)) return [];
   if (isBmrScript(state.script)) return buildBmrNightQueue(state, ports);
-  if (isSnvScript(state.script)) return buildSvNightQueue(state);
+  if (isSnvScript(state.script)) return buildSvNightQueue(state, ports);
   return buildTbNightQueue(state);
 }
 
@@ -334,7 +336,7 @@ export function buildMixedNightQueue(
   const steps = [
     ...buildTbNightQueue(state),
     ...buildBmrNightQueue(state, ports),
-    ...buildSvNightQueue(state),
+    ...buildSvNightQueue(state, ports),
   ].filter(
     // The introduction pair is rebuilt below at its official position. Every
     // other system step is a rule-driven reveal with its own pinned placement,
@@ -467,7 +469,7 @@ export function appendConditionalSteps(
   // does not contain their roles adds nothing.
   if (isMixedEdition(state.script.roles) && scriptRunsAutomatically(state.script)) {
     appendBmrConditionalSteps(state, ports);
-    appendSvConditionalSteps(state);
+    appendSvConditionalSteps(state, ports);
     reconcileVigormortisPoison(state);
     appendTbConditionalSteps(state, ports, demonChangeCause);
     normalizeMixedQueue(state.night.queue, nightAt(state).number);
@@ -479,7 +481,7 @@ export function appendConditionalSteps(
     return;
   }
   if (isSnvScript(state.script)) {
-    appendSvConditionalSteps(state);
+    appendSvConditionalSteps(state, ports);
     reconcileVigormortisPoison(state);
     pruneDeadSteps(state, ports);
     return;
@@ -599,6 +601,13 @@ export function completeStep(
   options: NightOptions = {},
   ports: CommandExecutionContext = systemPorts,
 ) {
+  if (
+    state.phase === "day" &&
+    key.startsWith("day-sweetheart:") &&
+    resolvesDaySweetheart(ports.rulesetVersion)
+  ) {
+    return resolveDaySweetheart(state, key, options.targetIds || [], ports);
+  }
   const guard = lifecycleGuard(state, "completeStep");
   if (guard) return guard;
   const step = state.night.queue.find((candidate) => candidate.key === key);

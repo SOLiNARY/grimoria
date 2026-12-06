@@ -10,12 +10,41 @@ import {
 } from "../model/rules.ts";
 import { nowIso, playerById, realTeamOf } from "../model/state.ts";
 
-import { currentAt, addLog } from "./context.ts";
+import { currentAt, addLog, insertRevealStep } from "./context.ts";
 import { setupErrors, secretsErrors } from "./setup.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 
+import { isRevealStep, type RevealStepKind } from "../model/reveal.ts";
+import { queuesMidgameTwinReveals } from "./command-versions.ts";
+import { evilTwinPair } from "./death.ts";
+
 import { reconcileNoDashiiPoison, reconcilePhilosopherDrunk } from "./sv.ts";
+
+// Evil Twin r3323: a new pair learns both characters. Preserve first-night
+// presentation when its regular wake is still pending; otherwise put the
+// introduction before the next ordinary action, after any already queued
+// private handoffs (such as the Pit-Hag's change-of-character card).
+function queueCorrectedTwinIntroductions(
+  state: GameState,
+  role: RevealStepKind,
+  version: string | undefined,
+): void {
+  const open = (step: GameState["night"]["queue"][number]) => !step.done && !step.skipped;
+  state.night.queue = state.night.queue.filter((step) => step.system !== role || !open(step));
+  const pair = evilTwinPair(state);
+  if (!pair || state.night.queue.some((step) => step.roleId === role && open(step))) return;
+
+  const next = state.night.queue.findIndex((step) => open(step) && !isRevealStep(step));
+  const after = next < 0 ? state.night.queue.length : next;
+  const following = state.night.queue[after]?.order;
+  const previous = state.night.queue[after - 1]?.order ?? (following ?? 0) - 1;
+  const gap = following === undefined ? 0.3 : following - previous;
+  const first = previous + gap / 3;
+  const second = previous + (2 * gap) / 3;
+  insertRevealStep(state, role, pair.good, first, [pair.evil.id], version);
+  insertRevealStep(state, role, pair.evil, second, [pair.good.id], version);
+}
 
 function applyManualCorrection(state: GameState, change: unknown, ports: CommandExecutionContext) {
   const view = (change !== null && typeof change === "object" ? change : {}) as Record<
@@ -114,6 +143,8 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     }
     const good = realTeamOf(player) === "good" ? player : partner;
     const evil = good.id === player.id ? partner : player;
+    const changed =
+      state.setup.evilTwinGoodPlayerId !== good.id || state.setup.evilTwinPlayerId !== evil.id;
     state.setup.evilTwinGoodPlayerId = good.id;
     state.setup.evilTwinPlayerId = evil.id;
     // A mid-game good holder already has the `eviltwin` character, which is not
@@ -121,6 +152,9 @@ function applyManualCorrection(state: GameState, change: unknown, ports: Command
     const goodRole = good.roleId;
     if (goodRole && (roleTeam(goodRole) === "townsfolk" || roleTeam(goodRole) === "outsider")) {
       state.setup.evilTwinGoodId = goodRole;
+    }
+    if (changed && state.phase === "night" && queuesMidgameTwinReveals(ports.rulesetVersion)) {
+      queueCorrectedTwinIntroductions(state, player.roleId, ports.rulesetVersion);
     }
     addLog(
       state,

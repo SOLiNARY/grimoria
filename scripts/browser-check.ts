@@ -380,6 +380,7 @@ export const browserCases: BrowserCase[] = [
   { name: "role-corrections", run: currentScriptRoleCorrections, focused: true },
   { name: "madness-execution", run: madnessExecutionFromTable, focused: true },
   { name: "abnormal-ledger", run: abnormalLedgerNeedsAWake, focused: true },
+  { name: "sweetheart-day", run: sweetheartChoiceAtExecution, focused: true },
   { name: "player-voting", run: playerBubbleVoting, focused: true },
   { name: "player-card", run: playerCardHasNoCountdown, focused: true },
   { name: "seat-lock", run: seatOrderIsFixedAfterStart, focused: true },
@@ -6627,66 +6628,70 @@ async function madnessExecutionFromTable() {
 // wake. A standard Sects & Violets script that names the Pit-Hag, the
 // Philosopher and the Professor still offers no mark while nobody holds the
 // ability; a living holder offers it.
-async function seedAbnormalTable(withMathematician: boolean) {
-  const seeded = await page.evaluate(async (mathematician) => {
-    const { model, engine, store, rules } = await window.PG_MODULES();
-    const game = model.createGame(10);
-    game.script = {
-      id: "snv",
-      name: "Sects & Violets",
-      edition: "snv",
-      source: "official",
-      roles: rules.SNV_ALL.slice(),
-    };
-    game.scriptId = "snv";
-    game.setup.roles = [
-      "clockmaker",
-      "dreamer",
-      "savant",
-      "oracle",
-      "sage",
-      "artist",
-      "mutant",
-      "cerenovus",
-      "pithag",
-      "fanggu",
-    ];
-    if (mathematician) game.setup.roles[5] = "mathematician";
-    game.setup.bluffs = ["sweetheart", "barber", "seamstress"];
-    const dealt = engine.dealGame(game, {
-      assignment: Object.fromEntries(
-        game.setup.roles.map((role, index) => [String(index + 1), role]),
-      ),
-    });
-    if (!dealt.ok) return dealt;
-    game.order.forEach((id) => {
-      game.players[id].name = "Player " + id;
-      game.players[id].claimed = true;
-    });
-    game.phase = "seat";
-    const started = engine.startNight(game);
-    if (!started.ok) return started;
-    while (engine.currentStep(game)) {
-      window.fixtureSkip(
-        engine,
-        game,
-        engine.currentStep(game)!.key,
-        "Unrelated wake in the browser fixture",
-      );
-    }
-    const ended = engine.endNight(game);
-    if (!ended.ok) return ended;
-    const errors = model.validateState(game);
-    if (errors.length) return { ok: false, errors };
-    return store.replaceState(game);
-  }, withMathematician);
+async function seedSnvDayTable(mathematician: boolean, sweetheart = false) {
+  const seeded = await page.evaluate(
+    async ({ mathematician, sweetheart }) => {
+      const { model, engine, store, rules } = await window.PG_MODULES();
+      const game = model.createGame(10);
+      game.script = {
+        id: "snv",
+        name: "Sects & Violets",
+        edition: "snv",
+        source: "official",
+        roles: rules.SNV_ALL.slice(),
+      };
+      game.scriptId = "snv";
+      game.setup.roles = [
+        "clockmaker",
+        "dreamer",
+        "savant",
+        "oracle",
+        "sage",
+        "artist",
+        "mutant",
+        "cerenovus",
+        "pithag",
+        "fanggu",
+      ];
+      if (mathematician) game.setup.roles[5] = "mathematician";
+      if (sweetheart) game.setup.roles[6] = "sweetheart";
+      game.setup.bluffs = [sweetheart ? "mutant" : "sweetheart", "barber", "seamstress"];
+      const dealt = engine.dealGame(game, {
+        assignment: Object.fromEntries(
+          game.setup.roles.map((role, index) => [String(index + 1), role]),
+        ),
+      });
+      if (!dealt.ok) return dealt;
+      game.order.forEach((id) => {
+        game.players[id].name = "Player " + id;
+        game.players[id].claimed = true;
+      });
+      game.phase = "seat";
+      const started = engine.startNight(game);
+      if (!started.ok) return started;
+      while (engine.currentStep(game)) {
+        window.fixtureSkip(
+          engine,
+          game,
+          engine.currentStep(game)!.key,
+          "Unrelated wake in the browser fixture",
+        );
+      }
+      const ended = engine.endNight(game);
+      if (!ended.ok) return ended;
+      const errors = model.validateState(game);
+      if (errors.length) return { ok: false, errors };
+      return store.replaceState(game);
+    },
+    { mathematician, sweetheart },
+  );
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
 }
 
 async function abnormalLedgerNeedsAWake() {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedAbnormalTable(false);
+  await seedSnvDayTable(false);
   await route("/table");
   await openTableMenu();
   const noConsumerSheet = page.locator('[data-menu] [data-act="day-help"]');
@@ -6707,7 +6712,7 @@ async function abnormalLedgerNeedsAWake() {
   await page.keyboard.press("Escape");
   await settled();
 
-  await seedAbnormalTable(true);
+  await seedSnvDayTable(true);
   await route("/table");
   await openTableMenu();
   await page.locator('[data-menu] [data-act="day-help"]').click();
@@ -6719,6 +6724,31 @@ async function abnormalLedgerNeedsAWake() {
   );
   await page.screenshot({ path: join(screenshots, "abnormal-ledger-holder-390.png") });
   await page.keyboard.press("Escape");
+}
+
+async function sweetheartChoiceAtExecution() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedSnvDayTable(false, true);
+  await route("/table");
+  await page.locator('[data-seat-open="7"]').click();
+  await page.waitForSelector("[data-player-sheet]");
+  await page.locator('[data-act="player-execute"]').click();
+  await executeNow();
+  const choice = page.locator("[data-day-sweetheart]");
+  await choice.waitFor();
+  assert.equal(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.phase),
+    "day",
+  );
+  await choice.locator("[data-day-sweetheart-target]").selectOption("10");
+  await choice.locator('[data-act="day-sweetheart-choice"]').click();
+  await choice.waitFor({ state: "hidden" });
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="end-day"]').click();
+  await page.waitForFunction(async () => {
+    const { engine, store } = await window.PG_MODULES();
+    return store.state.phase === "night" && engine.isImpaired(store.state, "10");
+  });
 }
 
 // #216/#222: the four residual Storyteller choices — the Mayor's redirect, the
@@ -12456,6 +12486,31 @@ async function legacyPhoneAcceptance() {
       null,
       { timeout: 3000 },
     );
+    for (const [recipient, partner, role] of [
+      ["5", "6", "eviltwin"],
+      ["6", "5", "artist"],
+    ] as const) {
+      await page.locator('[data-act="complete"]').click();
+      await page.locator('[data-act="show-step-reveal"]').click();
+      const card = page.locator("[data-player-card]");
+      await card.waitFor();
+      assert.match(
+        await card.locator("[data-reveal-recipient]").innerText(),
+        new RegExp("Player " + recipient),
+      );
+      assert.match(
+        await card.locator('[data-reveal-part="player"]').innerText(),
+        new RegExp("Player " + partner),
+      );
+      assert.equal(
+        await card.locator('[data-reveal-part="role"] [data-role-token="' + role + '"]').count(),
+        1,
+      );
+      await page.locator('[data-act="hide-card"]').click();
+      await card.waitFor({ state: "detached" });
+      await page.locator('[data-act="complete"]').click();
+      await page.locator('[data-act="step-confirm"]').click();
+    }
     await page.locator('[data-act="end-night"]').click();
     await page.waitForFunction(
       async () => (await window.PG_MODULES()).store.state.phase === "day",
@@ -12465,7 +12520,7 @@ async function legacyPhoneAcceptance() {
     assert.equal(
       await page.locator('[data-table-dock][data-phase="day"]').count(),
       1,
-      width + "px: the night ends after the Storyteller chooses the partner",
+      width + "px: the night ends after both private introductions",
     );
     await overflow();
     await page.screenshot({ path: join(screenshots, `retained-twin-${width}.png`) });

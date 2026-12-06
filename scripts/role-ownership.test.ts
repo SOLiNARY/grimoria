@@ -201,7 +201,7 @@ test("the Sects & Violets information roles declare their step on the night-step
       // Demon's chosen target only when the Lunatic jinx can run. The sixth
       // sv.ts reference is the completed-step guard that keeps a later Lunatic
       // completion from adding a mark after the Mathematician's clear.
-      locations: ["night.ts×3", "sv.ts×6"],
+      locations: ["night.ts×3", "information-facts.ts×1", "sv.ts×7"],
     },
     oracle: {
       declares: ["capability:night-step", "capability:information"],

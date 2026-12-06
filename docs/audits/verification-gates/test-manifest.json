@@ -3062,9 +3062,19 @@
       "name": "a journal recorded under either current identity replays deterministically"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::a late Twin introduction is enabled only for new commands",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "a late Twin introduction is enabled only for new commands"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "every current ruleset identity enables every shared feature predicate"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
@@ -3497,9 +3507,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .16 without changing the full .12 identity",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses the full .12 identity"
+      "name": "a new game uses .16 without changing the full .12 identity"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -5887,6 +5897,11 @@
       "name": "a custom all-Sects-and-Violets script is accepted and a mixed one is rejected"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a dead Barber's optional swap may be skipped (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a dead Barber's optional swap may be skipped (SNV-BARBER-01)"
@@ -6095,6 +6110,11 @@
       "key": "src/core/engine/snv.test.ts::a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a night madness execution of the good twin wins for evil (SNV-EVILTWIN-01)",
@@ -7110,6 +7130,11 @@
       "key": "src/core/engine/snv.test.ts::the Philosopher can decline and keep the once-per-game ability",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Philosopher can decline and keep the once-per-game ability"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Philosopher gains the chosen ability and drunks its owner (SNV-PHILOSOPHER-01)",
@@ -10532,6 +10557,11 @@
       "key": "scripts/browser-check.ts::sv-demon-prefill",
       "file": "scripts/browser-check.ts",
       "name": "sv-demon-prefill"
+    },
+    {
+      "key": "scripts/browser-check.ts::sweetheart-day",
+      "file": "scripts/browser-check.ts",
+      "name": "sweetheart-day"
     },
     {
       "key": "scripts/browser-check.ts::table surface",

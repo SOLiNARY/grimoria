@@ -5,7 +5,11 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { livingPlayers, orderedPlayers, playerById } from "../../../core/model/state.ts";
 import { isManualScript } from "../../../core/model/rules.ts";
-import { survivalProjection, tableProjection } from "../../../application/read-models/table.ts";
+import {
+  daySweetheartProjection,
+  survivalProjection,
+  tableProjection,
+} from "../../../application/read-models/table.ts";
 import {
   blockerActionText,
   blockerText,
@@ -37,6 +41,7 @@ export function TableDock({ view }: { view: TableView }) {
   const { state, ports, drafts, actions, viewVersion } = view;
   const t = ports.strings.t;
   const projection = tableProjection(state);
+  const sweetheartPending = daySweetheartProjection(state) !== null;
   // A heir the host owes is the night's prompt: Imp r3116 has the Storyteller
   // choose the Minion before the night goes on, so the next step waits.
   const heir = state.phase === "night" ? projection.pendingDemonChange : null;
@@ -530,6 +535,10 @@ export function TableDock({ view }: { view: TableView }) {
                   className={ACTION_PRIMARY}
                   act="end-day"
                   onClick={() => {
+                    if (sweetheartPending) {
+                      drafts.setOverlay("day");
+                      return;
+                    }
                     drafts.setExecuteTarget("");
                     actions.run({
                       type: "endDay",
@@ -538,9 +547,11 @@ export function TableDock({ view }: { view: TableView }) {
                     });
                   }}
                 >
-                  {executed || state.day.ended || state.day.execution
-                    ? t("endDay")
-                    : t("noExecution")}
+                  {sweetheartPending
+                    ? t("ui.sweetheartChoice")
+                    : executed || state.day.ended || state.day.execution
+                      ? t("endDay")
+                      : t("noExecution")}
                 </DockButton>
               </div>
               {survivalProjection(state, drafts.executeTarget) ? (

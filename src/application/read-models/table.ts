@@ -19,6 +19,7 @@ import {
   isImpaired,
   madnessEffects,
   madnessReviewsDue,
+  pendingDaySweetheart,
   protectionFor,
   professorTargetLegal,
   savantTruthChoices,
@@ -355,4 +356,12 @@ export function setupProjection(state: GameState): { errors: SetupProblem[] } {
 
 export function secretsProjection(state: GameState): { errors: SetupProblem[] } {
   return { errors: secretsErrors(state) };
+}
+
+/** Private Storyteller choice triggered by a working daytime death. */
+export function daySweetheartProjection(state: GameState) {
+  const pending = pendingDaySweetheart(state);
+  return pending
+    ? { key: pending.key, actor: pending.actor, choices: orderedPlayers(state) }
+    : null;
 }

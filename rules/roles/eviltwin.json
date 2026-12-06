@@ -100,6 +100,10 @@
         {
           "file": "src/core/engine/evil-twin-choice.test.ts",
           "name": "a Pit-Hag-created Evil Twin starts unpaired and blocks the end of the night (P0.2)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
         }
       ]
     },

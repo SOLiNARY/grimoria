@@ -28,6 +28,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
         }
       ]
     },

@@ -84,6 +84,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Storyteller marks abnormal abilities and the Mathematician counts them (SNV-MATHEMATICIAN-01, SNV-MATHEMATICIAN-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
         }
       ]
     },

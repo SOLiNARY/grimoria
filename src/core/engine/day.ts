@@ -43,12 +43,14 @@ import {
   enforcesSvCommandContracts,
   rejectsRegisteredDeadChoice,
   repeatsDemonWake,
+  resolvesDaySweetheart,
 } from "./command-versions.ts";
 import {
   MADNESS_PENALTIES,
   activeMadness,
   madnessEffects,
   madnessReviewsDue,
+  pendingDaySweetheart,
   reconcileNoDashiiPoison,
   reconcileVigormortisPoison,
   vortoxFalsifies,
@@ -1337,6 +1339,13 @@ export function applyMadnessPenalty(
 export function endDay(state: GameState, ports: CommandExecutionContext = systemPorts) {
   const guard = lifecycleGuard(state, "endDay");
   if (guard) return guard;
+  if (resolvesDaySweetheart(ports.rulesetVersion) && pendingDaySweetheart(state)) {
+    return {
+      ok: false,
+      errorCode: "error.sweetheart-before-night",
+      error: "Выберите, кто станет пьяным от Душечки, прежде чем начать ночь.",
+    };
+  }
 
   const madnessDue = madnessReviewsDue(state, ports.rulesetVersion);
   if (madnessDue.length) {

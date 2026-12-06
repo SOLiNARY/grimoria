@@ -18,6 +18,7 @@ import type { GameState, NightStep, Player, Role } from "../../../core/model/typ
 import {
   abnormalLedgerConsumer,
   artistProjection,
+  daySweetheartProjection,
   madnessReviewProjection,
   savantProjection,
 } from "../../../application/read-models/table.ts";
@@ -357,6 +358,7 @@ type DayHelpForm =
   | "juggler"
   | "moonchild"
   | "klutz"
+  | "sweetheart"
   | "mastermind";
 
 /**
@@ -408,6 +410,7 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     (player) => hasAbility(player, "klutz") && !player.alive && !player.used.klutz,
   );
   if (klutz) forms.push("klutz");
+  if (daySweetheartProjection(state)) forms.push("sweetheart");
   if (state.mastermind?.active) forms.push("mastermind");
   return forms;
 }
