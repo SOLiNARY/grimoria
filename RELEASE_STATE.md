@@ -1,47 +1,22 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-04.
+Canonical handoff for the owner-controlled release. Updated 2026-12-06.
 
 ## Current state
 
-- Released `main`: `de6a17a` (0.14.0, PR #530). Owner-only; do not merge, tag
-  or publish automatically.
-- Release candidate 0.15.0: `dev` at `e7a0313d`, prepared on
-  `chore/223-release-0.15.0` against `main`. It is the intermediate stable
-  release after the TypeScript engine recovery: one engine, one character
-  registry, script-defined composition, guarded registry lookups and the two
-  table affordances for the Minion introduction and the night dock hint.
-- The Rust/WASM migration is discontinued; its tree stays on
-  `archive/rust-wasm-migration` (`350b8ad6`). The 0.15.0 Rust candidate never
-  merged.
-- Workflow: OpenSpec is retired (#551). GitHub issues and pull requests are the
-  source of truth; `scripts/check-risk-tier.ts` enforces the PR evidence and
-  risk tier in the Specifications job. The OpenSpec archive is frozen at tag
-  `openspec-archive-2026-12-04` (`d16657a9`).
-- `VERSION`, `package.json` and the newest released `CHANGELOG.md` heading agree
-  on 0.15.0 at this release candidate.
-- Known, pre-existing defects stay open and are not fixed by this release:
-  #588 (the S&V outcome path accepts a death outside the Demon's chosen
-  targets; confirmed against Fang Gu r2974, present since 0.14.0) and #593
-  (undo after a reload stays disabled; the same `undoFloor` contract exists at
-  `v0.14.0`). Neither is a regression introduced by the 0.15.0 range.
-- #200 and #223 stay OPEN until integrated `main` acceptance, production Pages
-  smoke, privacy/offline/replay evidence and an explicit owner closure decision.
+- Published `main`: `37e5e18f` (0.15.0, PR #602). No merge, tag or publication is part of candidate preparation.
+- Candidate 0.16.0: `release-0.16.0` (PR #639), cut from `dev` at `2f8934d07152ed34ea77a5d17b7b9accd600fb7b` after #656. Candidate and dev trees differ only in release metadata.
+- Scope: private cards and mobile table aids; character tips; refreshed rule reference; audited Bad Moon Rising and Sects & Violets fixes, including the Goon alignment card and the Moonchild announcement-day choice.
+- Saves stay on `pg.game.v4`. New commands use ruleset `tb-bmr-snv-2026-12-06.18`. Published saves and supported older command identities retain their recorded semantics. The incompatible, unpublished experimental .11 journal is rejected without modifying the file.
+- #200 and #223 remain open pending integrated main acceptance, Pages smoke, privacy/offline/replay evidence and the owner's decision.
 
 ## Release checklist (owner-controlled)
 
-- [x] Recovery PR #571 merged; integrated `dev` passes `npm run verify`.
-- [x] OpenSpec retirement merged; the `Specifications` job runs the risk and
-  evidence check.
-- [x] `npm run release:preflight` passes: the frozen archive commit, tag and
-  digests resolve from git objects.
-- [ ] Exact-head release PR CI, verification gates, full-game and Playwright
-  browser checks pass.
-- [ ] Owner reviews and merges the release PR into `main`.
-- [ ] Post-merge Pages deployment and production smoke, locale, offline update,
-  privacy, replay and `pg.game.v4` verified on the final `main` SHA.
-- [ ] Tag and GitHub Release only by owner action; #223 and then #200 close only
-  with explicit acceptance.
+- [x] Prepare the metadata-only delta from the integrated dev tree.
+- [ ] Verify the exact candidate: local preflight, GitHub CI and independent review.
+- [ ] Owner authorizes and merges the release PR into `main`.
+- [ ] Check production Pages, locale, offline update, privacy, replay and `pg.game.v4` on the final main SHA.
+- [ ] Tag and publish only by owner authorization. Close #223 and #200 only after acceptance.
 
 ## Historical baselines (do not treat as current)
 

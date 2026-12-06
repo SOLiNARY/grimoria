@@ -6,12 +6,15 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-06
+
 ### Changed
 
 - Move every host action (the madness review, the abnormal ability mark, the Tinker's daytime death and the manual winner) into the day-help sheet; the table menu links to the sheet and the dock counts its entries (#589).
 
 ### Added
 
+- Queue a private character-change card when a rule changes a player's character or alignment — a Snake Charmer swap, a Barber swap, a Pit-Hag creation, a Fang Gu jump or a Demon change — so the player sees their new role and, for a change of Demon or alignment, the side they now serve (#594, #595).
 - Read every character's tips on the role sheet: a tips control on each row opens the main advice first, then the rest, the wiki's nested bullets and the bluff section, translated into Russian (#654).
 - Open a role's rule from the table without losing the current selection (#640).
 - Open the demon's three bluff tokens as a private card from the table menu, in either phase and after the first night (#591).
@@ -26,7 +29,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - A Mathematician counts another holder's marked failure, including a drunk original when read by a healthy Philosopher; each recipient excludes their own mark (#630).
 - Resolve a working Sweetheart's daytime death before the night starts, so a Demon the Storyteller chooses is already drunk on its turn (#630).
 - Queue both private introductions after a new Evil Twin pairing at night when its normal wake has already passed; keep the pair out of public views (#599).
-- Refuse a draft `tb-bmr-snv-2026-12-06.11` journal that no longer replays, with a message that the number briefly meant two different rulesets, that the file is unchanged and that new games use `tb-bmr-snv-2026-12-06.12`; a `.11` journal that still replays keeps opening, and `.12-06` from #626 keeps its token reveals (#629).
+- Refuse a draft `tb-bmr-snv-2026-12-06.11` journal that no longer replays, with a message that the number briefly meant two different rulesets, that the file is unchanged and that new games use `tb-bmr-snv-2026-12-06.18`; a `.11` journal that still replays keeps opening, and `.12-06` from #626 keeps its token reveals (#629).
 - Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
 - End a Witch's curse and a Cerenovus's madness when their source no longer holds the character, while a drunk source still only suspends it and a Vigormortis-retained Minion keeps it; older journals read the old predicate so they replay as written (#630).
 - Remove the ABNORMAL reminders only after a working Mathematician's wake: a drunk or poisoned holder's completed, skipped or pruned step no longer wipes the ledger the healthy Philosopher copy still reads, and an older journal keeps the unconditional clear (#630).
@@ -54,7 +57,6 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Changed
 
-- Queue a private character-change card when a rule changes a player's character or alignment — a Snake Charmer swap, a Barber swap, a Pit-Hag creation, a Fang Gu jump or a Demon change — so the player sees their new role and, for a change of Demon or alignment, the side they now serve (#594, #595).
 - Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
 - Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
 - Declare the four outsider-count setup modifiers on their character records and derive composition from the declarations instead of named ids (#570).
