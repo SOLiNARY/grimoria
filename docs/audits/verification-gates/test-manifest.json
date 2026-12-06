@@ -1112,6 +1112,11 @@
       "name": "testDeclarations ignores test source carried in a string literal"
     },
     {
+      "key": "scripts/verification/source-text.test.ts::testDeclarations keeps indexing after a regex literal holds an apostrophe",
+      "file": "scripts/verification/source-text.test.ts",
+      "name": "testDeclarations keeps indexing after a regex literal holds an apostrophe"
+    },
+    {
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats an options-skipped suite and a body skip as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats an options-skipped suite and a body skip as skipped"

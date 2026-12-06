@@ -12,16 +12,95 @@ export interface TestDeclaration {
 }
 
 interface Scanned {
-  /** `1` for a character that runs, `0` inside a string, comment or template. */
+  /** `1` for a character that runs; `0` for comment, string, template and regex text. */
   code: Uint8Array;
   /** The same length as the input, with comments replaced by spaces. */
   commentFree: string;
+}
+
+// A `/` after these tokens starts a regex literal, not a division. Without this
+// distinction an apostrophe inside a regex such as `/that day's one/` opens a
+// phantom string and every later declaration reads as text.
+//
+// This is a heuristic, not a parser. It is right where an expression can start
+// and wrong in two known places: a statement-position regex after `)` or a new
+// line (`if (ok) /it's fine/.test(x)`), and JSX closing text such as `</span>`,
+// which the `>` entry reads as a regex start inside a template. Both only mask
+// characters as non-code, never manufacture a declaration, so a missed test is
+// reported by `test-index.ts --check` as removed rather than silently accepted.
+const REGEX_AFTER_CHAR: Record<string, true> = {
+  "(": true,
+  ",": true,
+  "=": true,
+  ":": true,
+  "[": true,
+  "!": true,
+  "&": true,
+  "|": true,
+  "?": true,
+  "{": true,
+  "}": true,
+  ";": true,
+  "+": true,
+  "-": true,
+  "*": true,
+  "%": true,
+  "<": true,
+  ">": true,
+  "~": true,
+  "^": true,
+};
+const REGEX_AFTER_WORD: Record<string, true> = {
+  return: true,
+  typeof: true,
+  instanceof: true,
+  in: true,
+  of: true,
+  case: true,
+  delete: true,
+  void: true,
+  new: true,
+  do: true,
+  else: true,
+  yield: true,
+  await: true,
+  throw: true,
+};
+
+function startsRegex(previous: string): boolean {
+  const tail = previous.replace(/\s+$/, "");
+  if (!tail) return true;
+  const last = tail[tail.length - 1];
+  if (REGEX_AFTER_CHAR[last]) return true;
+  const word = /([A-Za-z_$][\w$]*)$/.exec(tail);
+  return word ? REGEX_AFTER_WORD[word[1]] === true : false;
+}
+
+/**
+ * The closing `/` of a regex literal that starts at `start`, or -1 when the
+ * literal does not close on this line (then the slash is a division).
+ */
+function regexEnd(text: string, start: number): number {
+  let inClass = false;
+  for (let index = start + 1; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === "\n") return -1;
+    if (char === "\\") {
+      index += 1;
+      continue;
+    }
+    if (char === "[") inClass = true;
+    else if (char === "]") inClass = false;
+    else if (char === "/" && !inClass) return index;
+  }
+  return -1;
 }
 
 function scan(text: string): Scanned {
   const code = new Uint8Array(text.length);
   const commentFree: string[] = [];
   let index = 0;
+  let tail = "";
   while (index < text.length) {
     const char = text[index];
     const next = text[index + 1];
@@ -40,6 +119,24 @@ function scan(text: string): Scanned {
       commentFree.push("  ");
       index += 2;
       continue;
+    }
+    if (char === "/" && startsRegex(tail)) {
+      const end = regexEnd(text, index);
+      if (end !== -1) {
+        while (index <= end) {
+          commentFree.push(text[index]);
+          code[index] = 0;
+          index += 1;
+        }
+        while (index < text.length && /[a-z]/.test(text[index])) {
+          commentFree.push(text[index]);
+          code[index] = 0;
+          index += 1;
+        }
+        // A regex ends an expression, so a following slash divides.
+        tail = "/";
+        continue;
+      }
     }
     if (char === '"' || char === "'" || char === "`") {
       const quote = char;
@@ -61,10 +158,12 @@ function scan(text: string): Scanned {
         }
         if (inner === quote) break;
       }
+      tail = quote;
       continue;
     }
     code[index] = 1;
     commentFree.push(char);
+    tail = (tail + char).slice(-32);
     index += 1;
   }
   return { code, commentFree: commentFree.join("") };

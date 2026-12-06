@@ -368,8 +368,7 @@ test("the madness copy names the decision window for both sources (Cerenovus r30
 // execution does use that day's one execution.
 const MUST_CONVINCE = /must convince|должен убедить|inandırmalıdır/i;
 const NOT_REQUIRED = /not required|не обязан|borclu deyil/i;
-// No apostrophe: the manifest scanner treats a quote as a string boundary.
-const ONE_EXECUTION = /that day.s one execution|единственн\S* казн\S* этого дня|yeganə edam/i;
+const ONE_EXECUTION = /that day's one execution|единственн\S* казн\S* этого дня|yeganə edam/i;
 
 test("the Mutant copy makes madness a prohibition and frees the next day's execution", () => {
   for (const lang of ["en", "ru", "az"]) {
