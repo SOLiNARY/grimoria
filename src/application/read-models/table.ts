@@ -45,6 +45,7 @@ import type {
   SavantTruth,
 } from "../../core/model/types.ts";
 import type { InfoResult } from "../../core/engine/index.ts";
+import { vortoxFalsifies } from "../../core/engine/sv.ts";
 
 export interface SetupProblem {
   code: string;
@@ -113,6 +114,8 @@ export function tableProjection(state: GameState): TableProjection {
 export interface ArtistProjection {
   playerId: string;
   used: boolean;
+  /** A living, unimpaired Vortox in play forces a false answer (Vortox r3316). */
+  falseAnswer: boolean;
 }
 
 /** The living Artist, a Drunk shown the Artist, or a Philosopher who borrowed it. */
@@ -129,7 +132,12 @@ export function artistProjection(state: GameState): ArtistProjection | null {
   const player = orderedPlayers(state).find(
     (candidate) => candidate.alive && hasAbility(candidate, "artist"),
   );
-  return player ? { playerId: player.id, used: Boolean(player.used.artist) } : null;
+  if (!player) return null;
+  return {
+    playerId: player.id,
+    used: Boolean(player.used.artist),
+    falseAnswer: vortoxFalsifies(state, "artist"),
+  };
 }
 
 export interface SavantProjection {

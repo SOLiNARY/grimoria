@@ -699,11 +699,68 @@ function dayAbilityState(): GameState {
   return state;
 }
 
+test("the Artist projection flags the false answer a living Vortox forces (SNV-VORTOX-02)", () => {
+  const state = dayAbilityState();
+  assert.deepEqual(artistProjection(state), {
+    playerId: "1",
+    used: false,
+    falseAnswer: false,
+  });
+
+  state.players["7"].roleId = "vortox";
+  state.players["7"].shownRoleId = "vortox";
+  assert.equal(
+    artistProjection(state)?.falseAnswer,
+    true,
+    "a living, unimpaired Vortox makes the honest answer illegal",
+  );
+
+  state.effects.push({
+    id: "artist-vortox-drunk",
+    kind: "drunk",
+    sourceId: "3",
+    targetId: "7",
+    start: { phase: "day", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(artistProjection(state)?.falseAnswer, false, "an impaired Vortox forces nothing");
+
+  state.effects = [];
+  state.effects.push({
+    id: "artist-drunk",
+    kind: "drunk",
+    sourceId: "3",
+    targetId: "1",
+    start: { phase: "day", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(
+    artistProjection(state)?.falseAnswer,
+    true,
+    "Vortox r3316 forces false information even from a drunk or poisoned Townsfolk",
+  );
+
+  state.effects = [];
+  state.players["7"].alive = false;
+  assert.equal(artistProjection(state)?.falseAnswer, false, "a dead Vortox forces nothing");
+
+  state.players["7"].alive = true;
+  state.players["7"].roleId = "artist";
+  state.players["7"].shownRoleId = "artist";
+  assert.equal(
+    artistProjection(state)?.falseAnswer,
+    false,
+    "an impaired Artist with no Vortox in play may answer either way",
+  );
+});
+
 test("the Artist projection follows the effective character and the spent flag", () => {
   const state = dayAbilityState();
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: false });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: false, falseAnswer: false });
   state.players["1"].used.artist = true;
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: true });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: true, falseAnswer: false });
   state.players["1"].alive = false;
   assert.equal(artistProjection(state), null);
 });
@@ -712,7 +769,7 @@ test("the Artist projection sees a Drunk who is shown the Artist", () => {
   const state = dayAbilityState();
   state.players["1"].roleId = "drunk";
   state.players["1"].shownRoleId = "artist";
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: false });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: false, falseAnswer: false });
 });
 
 test("the Artist and Savant projections see a borrowed Philosopher ability", () => {
@@ -722,7 +779,7 @@ test("the Artist and Savant projections see a borrowed Philosopher ability", () 
   state.players["1"].roleId = "philosopher";
   state.players["1"].shownRoleId = "philosopher";
   state.players["1"].used.philosopherAbility = "artist";
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: false });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: false, falseAnswer: false });
 
   state.players["1"].used.philosopherAbility = "savant";
   assert.equal(artistProjection(state), null);

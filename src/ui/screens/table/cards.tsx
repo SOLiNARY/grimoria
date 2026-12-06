@@ -1120,7 +1120,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
 
       {forms.includes("slayer") && slayer ? <SlayerPanel view={view} slayerId={slayer.id} /> : null}
       {forms.includes("artist") && artist ? (
-        <ArtistPanel view={view} artistId={artist.playerId} />
+        <ArtistPanel view={view} artistId={artist.playerId} falseAnswer={artist.falseAnswer} />
       ) : null}
       {forms.includes("savant") && savant ? <SavantPanel view={view} savant={savant} /> : null}
       {forms.includes("gossip") ? <GossipPanel view={view} /> : null}
@@ -1430,7 +1430,15 @@ const TRUTH_LABEL: Record<SavantTruth, string> = {
   neither: "savantTruthNeither",
 };
 
-export function ArtistPanel({ view, artistId }: { view: TableView; artistId: string }) {
+export function ArtistPanel({
+  view,
+  artistId,
+  falseAnswer,
+}: {
+  view: TableView;
+  artistId: string;
+  falseAnswer: boolean;
+}) {
   const { ports, actions } = view;
   const t = ports.strings.t;
   const [question, setQuestion] = useState("");
@@ -1439,6 +1447,13 @@ export function ArtistPanel({ view, artistId }: { view: TableView; artistId: str
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-artist-panel>
       <span className="label">{t("artist")}</span>
       <p className={MUTED}>{t("artistHint")}</p>
+      {/* Vortox r3316: while a living, unimpaired Vortox is in play the honest
+          answer is illegal, so the Storyteller is told before answering. */}
+      {falseAnswer ? (
+        <p className={ALERT} data-artist-vortox>
+          {t("artistVortox")}
+        </p>
+      ) : null}
       <label className="grid gap-1 text-[13px]">
         {t("artistQuestion")}
         <input

@@ -516,6 +516,51 @@ test("the audit win reasons and host copy are translated in ru, en and az", () =
   setUiLang("ru");
 });
 
+// Barber r3341: "The Demon may choose 2 players (not another Demon) to swap
+// characters." and "The Demon may choose themself to swap." The old copy
+// excluded the Demon itself, which the source and the swap test both allow.
+const BARBER_COPY: Record<string, { self: RegExp; anotherDemon: RegExp; wrong: RegExp }> = {
+  ru: { self: /себя/, anotherDemon: /другого Демона/, wrong: /не Демона/ },
+  en: { self: /itself|themself/, anotherDemon: /another Demon/, wrong: /not the Demon/ },
+  az: { self: /özü/, anotherDemon: /başqa Demon/, wrong: /özü istisna/ },
+};
+
+test("the Barber hint lets the Demon swap itself and forbids another Demon (SNV-BARBER-01)", () => {
+  for (const [lang, copy] of Object.entries(BARBER_COPY)) {
+    setUiLang(lang);
+    const text = t("note.sv.barber");
+    assert.ok(text && text !== "note.sv.barber", `${lang}: the hint is translated`);
+    assert.match(text, copy.self, `${lang}: the Demon may choose itself`);
+    assert.match(text, copy.anotherDemon, `${lang}: another Demon is excluded`);
+    assert.doesNotMatch(text, copy.wrong, `${lang}: the hint does not exclude the Demon`);
+  }
+  setUiLang("ru");
+});
+
+// Vortox r3316: "Anytime a Townsfolk player gets information from their
+// ability, they get false information." The Artist panel must say so before the
+// Storyteller answers, in every catalog.
+test("the Artist Vortox warning is translated in ru, en and az", () => {
+  for (const lang of ["en", "ru", "az"]) {
+    setUiLang(lang);
+    const text = t("artistVortox");
+    assert.ok(text && text !== "artistVortox", `${lang}: the warning is translated`);
+    assert.match(text, /false|ложн|yalan/i, `${lang}: the answer is named false`);
+    assert.match(text, /sober|трезв|ayıq/i, `${lang}: the Vortox must be sober`);
+    assert.match(
+      text,
+      /unpoisoned|неотравлен|zəhərlənməmiş/i,
+      `${lang}: the Vortox cannot be poisoned`,
+    );
+    assert.doesNotMatch(
+      t("artistHint"),
+      /honest|честн|dürüst/i,
+      `${lang}: the general hint is neutral`,
+    );
+  }
+  setUiLang("ru");
+});
+
 test("the Russian guide and error copy do not drift from the pinned rules", () => {
   setUiLang("ru");
   assert.match(t("error.15"), /[А-Яа-яЁё]/, "error.15 is Russian");

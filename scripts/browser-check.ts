@@ -425,6 +425,7 @@ export const browserCases: BrowserCase[] = [
   { name: "storefront-welcome", run: storefrontWelcomeAt390, focused: true },
   { name: "heir-reload", run: heirChoiceSurvivesReload, focused: true },
   { name: "vortox-label", run: vortoxFalseInformationLabel, focused: true },
+  { name: "artist-vortox", run: artistVortoxWarning, focused: true },
   { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
   { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
@@ -7771,6 +7772,156 @@ async function vortoxFalseInformationLabel() {
   }
   await overflow();
   await page.screenshot({ path: join(screenshots, "vortox-false-label-390.png") });
+}
+
+// Vortox r3316: "Anytime a Townsfolk player gets information from their
+// ability, they get false information. Even if they are drunk or poisoned, it
+// must be false." The Artist panel says so before the Storyteller answers,
+// while a living, unimpaired Vortox is in play, and stays silent otherwise.
+async function artistVortoxWarning() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const seed = async (
+    variant: "healthy" | "dead-vortox" | "impaired-vortox" | "impaired-artist" | "artist-alone",
+  ) => {
+    const result = await page.evaluate(async (variant) => {
+      const { model, engine, store, rules } = await window.PG_MODULES();
+      const assignment: Record<string, string> = {
+        1: "artist",
+        2: "clockmaker",
+        3: "cerenovus",
+        4: "vortox",
+        5: "mutant",
+        6: "savant",
+        7: "dreamer",
+        8: "oracle",
+      };
+      const game = model.createGame(Object.keys(assignment).length);
+      game.script = {
+        id: "snv",
+        name: "Sects & Violets",
+        edition: "snv",
+        source: "official",
+        roles: rules.SNV_ALL.slice(),
+      };
+      game.scriptId = "snv";
+      game.setup.roles = Object.values(assignment);
+      game.setup.bluffs = ["sage", "mathematician", "seamstress"];
+      const dealt = engine.dealGame(game, { assignment });
+      if (!dealt.ok) return dealt;
+      game.order.forEach((id) => {
+        game.players[id].name = "Player " + id;
+        game.players[id].claimed = true;
+      });
+      game.phase = "seat";
+      const started = engine.startNight(game);
+      if (!started.ok) return started;
+      while (engine.currentStep(game)) {
+        window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+      }
+      const night = engine.endNight(game);
+      if (!night.ok) return night;
+      if (variant === "dead-vortox") game.players["4"].alive = false;
+      if (variant === "impaired-vortox")
+        game.effects.push({
+          id: "warning-check-vortox-drunk",
+          kind: "drunk",
+          sourceId: "5",
+          targetId: "4",
+          start: { phase: "day", number: 1 },
+          expires: null,
+          active: true,
+        });
+      if (variant === "impaired-artist" || variant === "artist-alone")
+        game.effects.push({
+          id: "warning-check-artist-drunk",
+          kind: "drunk",
+          sourceId: "5",
+          targetId: "1",
+          start: { phase: "day", number: 1 },
+          expires: null,
+          active: true,
+        });
+      if (variant === "artist-alone") game.players["4"].roleId = "mutant";
+      return store.replaceState(game);
+    }, variant);
+    assert.equal(result.ok, true, variant + ": " + JSON.stringify(result));
+    await settled();
+    await route("/table");
+    await page.keyboard.press("Escape");
+    await settled();
+    await page.locator('[data-act="day-help"]').click();
+    await page.locator("[data-artist-panel]").waitFor();
+  };
+
+  await seed("healthy");
+  const warn = page.locator("[data-artist-vortox]");
+  assert.equal(await warn.count(), 1, "a living, unimpaired Vortox warns the Storyteller");
+  assert.match(
+    (await warn.textContent()) ?? "",
+    /ложн|false|yalan/i,
+    "the warning names the answer as false information",
+  );
+  const order = await page.evaluate(() => {
+    const panel = document.querySelector("[data-artist-panel]");
+    if (!panel) return null;
+    const warning = panel.querySelector("[data-artist-vortox]");
+    const answer = panel.querySelector("[data-artist-answer]");
+    return Boolean(
+      warning &&
+      answer &&
+      warning.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+  assert.equal(order, true, "the warning comes before the answer choice");
+  const answers = await page
+    .locator("[data-artist-answer] option")
+    .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value));
+  assert.deepEqual(
+    answers,
+    ["yes", "no", "unknown"],
+    "no automatic truth check narrows the answer options",
+  );
+  const height = await page.locator("[data-artist-panel]").boundingBox();
+  assert.ok(height && height.width <= 390, "the panel fits at 390px");
+  await overflow();
+  await page.screenshot({ path: join(screenshots, "artist-vortox-warning-390.png") });
+
+  await seed("dead-vortox");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    0,
+    "a dead Vortox forces nothing",
+  );
+
+  await seed("impaired-vortox");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    0,
+    "an impaired Vortox forces nothing",
+  );
+
+  await seed("impaired-artist");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    1,
+    "a drunk or poisoned Townsfolk still gets false information under a Vortox",
+  );
+
+  await seed("artist-alone");
+  assert.equal(
+    await page.locator("[data-artist-vortox]").count(),
+    0,
+    "an impaired Artist with no Vortox in play is not told to lie",
+  );
+  // The harness runs every case in one page, so this case must hand the table
+  // back with no sheet open or the next case clicks through an overlay.
+  await page.keyboard.press("Escape");
+  await settled();
+  assert.equal(
+    await page.locator("[data-shell-overlay]").count(),
+    0,
+    "the case leaves no sheet open for the next case",
+  );
 }
 
 // Cerenovus: the madness role, the source and every note/effect stay out of

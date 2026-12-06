@@ -40,6 +40,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - A Bad Moon Rising night step whose ability kills (Shabaloth, Po, Zombuul, Gossip, Godfather) is refused while a chosen, living, unprotected target has no recorded death, so a lawful night death can no longer be lost (#629).
 - The console prefills a killing step's lawful deaths, so choosing a target and pressing Open step completes the step while a protected target's empty outcome stays clearable (#629).
 - Let the Professor choose a registered-dead Zombuul: the dead-only check now reads registration like every other ability, so the choice is legal, the once-per-game is spent and nobody is raised or revealed (#629).
+- Correct the Barber hint in RU, EN and AZ: the Demon may choose two players, itself included, and may not choose another Demon; warn the Storyteller on the Artist panel that a living, unimpaired Vortox makes the honest answer illegal (#630).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

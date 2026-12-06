@@ -229,9 +229,11 @@ export default {
   useSlayer: "Qabiliyyətdən istifadə et",
   artist: "Rəssam",
   artistHint:
-    "Oyun ərzində bir dəfə Rəssamı kənara aparın. Onun bəli/xeyr sualını və Aparıcının dürüst cavabını qeyd edin.",
+    "Oyun ərzində bir dəfə Rəssamı kənara aparın. Onun bəli/xeyr sualını və verdiyiniz cavabı qeyd edin.",
   artistQuestion: "Rəssamın sualı",
   artistAnswer: "Aparıcının cavabı",
+  artistVortox:
+    "Oyunda canlı, ayıq və zəhərlənməmiş Vortoks var: Rəssama verilən cavab yalan olmalıdır. Doğru cavab vermək olmaz.",
   answerYes: "Bəli",
   answerNo: "Xeyr",
   answerUnknown: "Bilmirəm",
@@ -1183,7 +1185,8 @@ export default {
   "note.sv.seamstressDifferent": "{a} və {b}: fərqli tərəflərdədir.",
   "note.sv.sage": "Demon Müdriki öldürdü. Biri Demon olan 2 oyunçu göstərin.",
   "note.sv.sweetheart": "Oyunçu seçin: oyunun sonuna qədər sərxoş olur.",
-  "note.sv.barber": "Demon iki oyunçu seçib (özü istisna) personajlarını dəyişə bilər.",
+  "note.sv.barber":
+    "Demon iki oyunçu seçib — özü də daxil olmaqla — personajlarını dəyişə bilər, ancaq başqa Demonu seçə bilməz.",
   "note.sv.philosopher":
     "Yaxşı personaj seçin; Filosof onun qabiliyyətini alır, sahibi isə sərxoş olur.",
   "note.sv.cerenovus":

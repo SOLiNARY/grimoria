@@ -1327,6 +1327,11 @@
       "name": "the Artist and Savant projections see a borrowed Philosopher ability"
     },
     {
+      "key": "src/application/read-models/table.test.ts::the Artist projection flags the false answer a living Vortox forces (SNV-VORTOX-02)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Artist projection flags the false answer a living Vortox forces (SNV-VORTOX-02)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::the Artist projection follows the effective character and the spent flag",
       "file": "src/application/read-models/table.test.ts",
       "name": "the Artist projection follows the effective character and the spent flag"
@@ -9537,9 +9542,19 @@
       "name": "table action labels are translated in ru, en and az"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the Artist Vortox warning is translated in ru, en and az",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Artist Vortox warning is translated in ru, en and az"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::the audit win reasons and host copy are translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the audit win reasons and host copy are translated in ru, en and az"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the Barber hint lets the Demon swap itself and forbids another Demon (SNV-BARBER-01)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Barber hint lets the Demon swap itself and forbids another Demon (SNV-BARBER-01)"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)",
@@ -10187,6 +10202,11 @@
       "key": "scripts/browser-check.ts::adjudication-persistence",
       "file": "scripts/browser-check.ts",
       "name": "adjudication-persistence"
+    },
+    {
+      "key": "scripts/browser-check.ts::artist-vortox",
+      "file": "scripts/browser-check.ts",
+      "name": "artist-vortox"
     },
     {
       "key": "scripts/browser-check.ts::bag",
