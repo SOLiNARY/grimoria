@@ -74,14 +74,16 @@ node .omp/skills/verify-grimoria/verify.ts focused reveal-placards
 node .omp/skills/verify-grimoria/verify.ts focused reference-reading adjudication-persistence
 ```
 
-Each name must be a key of `focusedChecks` in `scripts/browser-check.ts`. List
-them with:
+Each name must be an entry of the `browserCases` registry in
+`scripts/browser-check.ts`. List the ones a focused run may start with:
 
 ```sh
-node -e 'const t=require("fs").readFileSync("scripts/browser-check.ts","utf8");
-const b=t.slice(t.indexOf("const focusedChecks"), t.indexOf("if (focusedName && !focusedChecks"));
-console.log([...b.matchAll(/^\s*"?([A-Za-z0-9_-]+)"?:\s*[A-Za-z]/gm)].map(m=>m[1]).join("\n"))'
+node -e 'import("./scripts/browser-check.ts").then(({browserCases})=>
+console.log(browserCases.filter(c=>c.focused).map(c=>c.name).join("\n")))'
 ```
+
+A case marked `focused: false` is a legacy sequence that shares page state with
+its predecessors. The harness refuses to start it alone.
 
 ### PR: the checks a reviewer reruns
 

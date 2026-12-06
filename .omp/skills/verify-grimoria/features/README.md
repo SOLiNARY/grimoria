@@ -17,7 +17,7 @@ own harness; nothing here re-implements a check.
 ## Driving conventions
 
 - Prefer the repository's own cases: `PG_BROWSER_CHECK=<name>` runs one entry of
-  `focusedChecks` in `scripts/browser-check.ts`.
+  the `browserCases` registry in `scripts/browser-check.ts`.
 - Selectors in the map are the stable handles the app publishes: `data-act`,
   `data-route` (on `document.body`), `data-seat-open`, `data-target`,
   `data-bmr-death`, `data-reveal-*`.
