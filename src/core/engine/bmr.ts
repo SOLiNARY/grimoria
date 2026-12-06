@@ -69,6 +69,7 @@ import {
 } from "../roles/night-step.ts";
 import { roleModule } from "../roles/registry.ts";
 import {
+  queuesGoonAlignmentReveal,
   buildsFirstNightTinker,
   LEGACY_RULESET_VERSION,
   lunaticFirstNightPretend,
@@ -1007,8 +1008,21 @@ function applyGoonTrigger(
     // impaired again or dies later.
     permanent: true,
   });
+  const before = realTeamOf(goon);
   const staysEvil = goon.used?.goonFromEvil === true && alignment === "good";
   if (alignment && !staysEvil) goon.team = alignment;
+  // Goon r3286: finish the selector's turn, then show only the new alignment.
+  // A blocked change (e.g. the Pit-Hag jinx) or the same alignment gives no card.
+  if (before !== realTeamOf(goon) && queuesGoonAlignmentReveal(ports.rulesetVersion)) {
+    insertRevealStep(
+      state,
+      "goonalignment",
+      goon,
+      (Number(step.order) || 0) + 0.05,
+      [],
+      ports.rulesetVersion,
+    );
+  }
   step.goonImpaired = true;
   step.goonId = goon.id;
   // True when the Goon's drunk is the only impairment: the Assassin still

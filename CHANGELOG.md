@@ -20,6 +20,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Show the Goon a private alignment-only card after the chooser finishes, only when the Goon changes sides (#629).
 - A Mathematician counts another holder's marked failure, including a drunk original when read by a healthy Philosopher; each recipient excludes their own mark (#630).
 - Resolve a working Sweetheart's daytime death before the night starts, so a Demon the Storyteller chooses is already drunk on its turn (#630).
 - Queue both private introductions after a new Evil Twin pairing at night when its normal wake has already passed; keep the pair out of public views (#599).

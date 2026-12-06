@@ -680,6 +680,7 @@ export default {
   "system.cerenovus": "Madness: the chosen character",
   "system.godfather": "Outsiders in play",
   "system.eviltwin": "The Twins meet",
+  "system.goonalignment": "The Goon’s new alignment",
   "system.lunatic": "The Lunatic's pick",
   infoPairResult: "One of these players is {role}: {pair}.",
   numberResult: "Number: {value}.",

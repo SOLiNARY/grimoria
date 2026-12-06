@@ -24,6 +24,10 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect holds while its source is already poisoned, in either visiting order (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         }
       ]
     }

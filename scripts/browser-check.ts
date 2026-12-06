@@ -5172,7 +5172,7 @@ async function pukkaChoosesGoonWhileSelfPoisoned() {
       const step = state.night.queue.find((entry) => entry.roleId === "pukka");
       return {
         night: state.night.number,
-        current: engine.currentStep(state)?.roleId ?? null,
+        current: engine.currentStep(state)?.roleId ?? engine.currentStep(state)?.system ?? null,
         pukkaImpaired: engine.isImpaired(state, "1"),
         done: step?.done ?? false,
         goonTeam: state.players["2"].team,
@@ -5210,16 +5210,40 @@ async function pukkaChoosesGoonWhileSelfPoisoned() {
     await read(),
     {
       night: 3,
-      current: "professor",
+      current: "goonalignment",
       pukkaImpaired: true,
       done: true,
       goonTeam: "evil",
       goonDrunk: 1,
     },
-    "the Pukka is drunk, the Goon turns evil and the night moves on",
+    "the Pukka is drunk and the Goon receives a dedicated handoff before the next wake",
   );
   await overflow();
   await page.screenshot({ path: join(screenshots, "pukka-goon-done-390.png") });
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-step-reveal"]').click();
+  const card = page.locator("[data-player-card]");
+  await card.waitFor();
+  assert.match(await card.locator("[data-reveal-recipient]").innerText(), /Player 2/);
+  assert.equal(
+    await card.locator('[data-reveal-part="alignment"][data-reveal-alignment="evil"]').count(),
+    1,
+  );
+  assert.equal(
+    await card.locator('[data-reveal-part="role"], [data-reveal-part="player"]').count(),
+    0,
+  );
+  assert.doesNotMatch(
+    await card.innerText(),
+    /Player 1|Pukka|Пукка/i,
+    "the chooser is not on the card",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await card.waitFor({ state: "detached" });
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal((await read()).current, "professor", "the next wake follows the private handoff");
 }
 
 // Issue #200, Goon r2977 §How to Run: when the Goon's alignment changes, wake

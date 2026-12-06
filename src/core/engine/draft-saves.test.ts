@@ -14,6 +14,7 @@ import { replay } from "./replay.ts";
 import {
   FULL_RULESET_VERSION,
   RULE_FOLLOWUPS_RULESET_VERSION,
+  GOON_ALIGNMENT_RULESET_VERSION,
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
@@ -41,9 +42,10 @@ function load(entry: { path: string }) {
   return { text, state: imported.state };
 }
 
-test("a new game uses .16 without changing the full .12 identity", () => {
-  assert.equal(RULESET_VERSION, RULE_FOLLOWUPS_RULESET_VERSION);
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-06.16");
+test("a new game uses .17 without changing the .12 or .16 identities", () => {
+  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-06.17");
+  assert.equal(RULE_FOLLOWUPS_RULESET_VERSION, "tb-bmr-snv-2026-12-06.16");
   assert.equal(FULL_RULESET_VERSION, "tb-bmr-snv-2026-12-06.12");
 });
 

@@ -51,7 +51,8 @@ export type RevealStepKind =
   | "cerenovus"
   | "godfather"
   | "eviltwin"
-  | "lunatic";
+  | "lunatic"
+  | "goonalignment";
 
 /** The change reveals a dead actor still sees: the rules wake the changed player. */
 const CHANGE_REVEALS: readonly string[] = ["youare", "rolechange"];
@@ -63,6 +64,7 @@ const REVEAL_STEPS: readonly string[] = [
   "godfather",
   "eviltwin",
   "lunatic",
+  "goonalignment",
 ];
 
 /** Whether a step is the reveal of a character or alignment change. */
@@ -87,6 +89,7 @@ export function isRevealStep(step: NightStep): boolean {
  *   character the player must be mad about.
  * - Godfather r2394: the character tokens of all Outsiders in play.
  * - Evil Twin r3101: the other twin's seat, then that player's character token.
+ * - Goon r3286: just the new alignment.
  * - Lunatic r3112: the Lunatic's seat, the Lunatic token, the picked players.
  */
 export function stepReveal(state: GameState, step: NightStep): PrivateReveal | null {
@@ -152,6 +155,12 @@ function derivedReveal(
       source,
       parts: [youAre, { kind: "alignment", alignment }, youAre, role],
     };
+  }
+  if (step.system === "goonalignment") {
+    const alignment = realTeamOf(player);
+    return alignment
+      ? { recipientId: player.id, source, parts: [{ kind: "alignment", alignment }] }
+      : null;
   }
   if (step.system === "exorcist") {
     const exorcistId = step.targetIds?.[0] ? String(step.targetIds[0]) : null;

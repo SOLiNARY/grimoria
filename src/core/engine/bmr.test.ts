@@ -19,7 +19,13 @@ import { bmrTargetError, buildBmrNightQueue } from "./bmr.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { roleSupportEntries } from "../model/support.ts";
-import { createGame, exportGame, importGame, validateState } from "../model/state.ts";
+import {
+  createGame,
+  exportGame,
+  importGame,
+  publicGameView,
+  validateState,
+} from "../model/state.ts";
 import {
   checkWin,
   completeStep,
@@ -57,6 +63,7 @@ import { systemPorts } from "../model/ports.ts";
 import {
   ANY_STEP_RESURRECTS_RULESET_VERSION,
   MOONCHILD_REGISTERED_DEAD_RULESET_VERSION,
+  RULE_FOLLOWUPS_RULESET_VERSION,
   RULESET_VERSION,
   SV_DEMON_DEATH_RULESET_VERSION,
 } from "./command-versions.ts";
@@ -4129,6 +4136,51 @@ test("the Goon drinks its first chooser until dusk and takes their alignment (BM
   assert.equal(isImpaired(state, "1"), false);
 });
 
+test("a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)", () => {
+  for (const kind of ["change", "same", "legacy"] as const) {
+    const state = make(
+      {
+        1: "po",
+        2: "goon",
+        3: "chambermaid",
+        4: "pacifist",
+        5: "professor",
+        6: "gossip",
+        7: "sailor",
+        8: "mastermind",
+      },
+      { count: 8 },
+    );
+    nightTwo(state);
+    if (kind === "same") state.players["2"].team = "evil";
+    const po = state.night.queue.find((step) => step.roleId === "po")!;
+    const result = applyCommand(state, {
+      id: "goon-alignment-" + kind,
+      type: "completeNightStep",
+      ...(kind === "legacy" ? { rulesetVersion: RULE_FOLLOWUPS_RULESET_VERSION } : {}),
+      payload: { key: po.key, targetIds: ["2"], deathIds: [] },
+    });
+    assert.equal(result.status, "allowed", JSON.stringify(result));
+    assert.equal(state.players["2"].team, "evil");
+    const cards = state.night.queue.filter((step) => step.system === "goonalignment");
+    assert.equal(cards.length, kind === "change" ? 1 : 0, kind);
+    if (kind !== "change") continue;
+    const card = cards[0]!;
+    const reveal = stepReveal(state, card);
+    assert.equal(reveal?.recipientId, "2");
+    assert.deepEqual(reveal?.parts, [{ kind: "alignment", alignment: "evil" }]);
+    assert.deepEqual(card.targetIds, [], "the card does not store the chooser");
+    assert.ok(
+      state.night.queue.indexOf(card) > state.night.queue.findIndex((step) => step.key === po.key),
+    );
+    assert.ok(!JSON.stringify(publicGameView(state)).includes(card.key), "the card is not public");
+    assert.ok(state.journal);
+    const replayed = replay(state.journal);
+    assert.ok(replayed.ok, JSON.stringify(replayed));
+    if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+});
+
 test("a drunk or poisoned Goon grants nothing", () => {
   for (const kind of ["drunk", "poison"]) {
     const state = make(
@@ -4596,6 +4648,11 @@ test("the Assassin kills the Goon and the Goon still turns evil (BMR-ASSASSIN-01
   assert.equal(state.players["2"].team, "evil");
   assert.equal(state.players["2"].alive, false);
   assert.ok(state.deaths.some((death) => death.playerId === "2"));
+  const card = state.night.queue.find((step) => step.system === "goonalignment")!;
+  assert.ok(card, "the real change still creates a private handoff");
+  pruneDeadSteps(state, systemPorts);
+  assert.equal(card.skipped, false);
+  assert.deepEqual(stepReveal(state, card)?.parts, [{ kind: "alignment", alignment: "evil" }]);
   assert.equal(assassin.goonImpaired, true);
   assert.equal(assassin.goonImpairedOnly, true);
   // The host may still record the outcome for the Assassin step.

@@ -683,6 +683,7 @@ export default {
   "system.cerenovus": "Помешательство: выбранная роль",
   "system.godfather": "Изгои в игре",
   "system.eviltwin": "Знакомство Близнецов",
+  "system.goonalignment": "Наёмник: новое мировоззрение",
   "system.lunatic": "Выбор Безумца",
   infoPairResult: "Один из этих игроков — {role}: {pair}.",
   numberResult: "Число: {value}.",

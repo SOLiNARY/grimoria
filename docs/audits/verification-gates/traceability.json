@@ -12080,6 +12080,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
         },
         {
@@ -12121,6 +12125,10 @@
         "BMR-GOON-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
@@ -12166,6 +12174,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
         },
         {
@@ -12207,6 +12219,10 @@
         "BMR-GOON-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
@@ -12252,6 +12268,10 @@
       "engineTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
         },
         {
@@ -12293,6 +12313,10 @@
         "BMR-GOON-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
@@ -12337,6 +12361,10 @@
         "BMR-GOON-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Pukka poisoned by its own poison can choose a sober Goon: it is drunk until dusk and the Goon turns evil (BMR-GOON-01, BMR-PUKKA-07)"
@@ -33735,6 +33763,10 @@
         {
           "file": "src/core/engine/commands.test.ts",
           "name": "a permanent effect holds while its source is already poisoned, in either visiting order (SYS-EFFECTS-04, BMR-GOON-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
         }
       ],
       "source": "registry"

@@ -1882,6 +1882,11 @@
       "name": "a Chambermaid choosing the Goon gets false information (BMR-CHAMBERMAID-04)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a chooser who was already drunk still triggers the Goon",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a chooser who was already drunk still triggers the Goon"
@@ -3097,6 +3102,11 @@
       "name": "the full identity turns on every merged fix, and the released identities turn them off"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled for .17, but not .16 or other saved rule identities",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the Goon alignment card is enabled for .17, but not .16 or other saved rule identities"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the outcome rule is the only new behavior the reveal identity does not have"
@@ -3507,9 +3517,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .16 without changing the full .12 identity",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .17 without changing the .12 or .16 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .16 without changing the full .12 identity"
+      "name": "a new game uses .17 without changing the .12 or .16 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",

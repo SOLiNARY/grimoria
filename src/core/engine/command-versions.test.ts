@@ -20,6 +20,8 @@ import {
   SV_DEMON_DEATH_RULESET_VERSION,
   FULL_RULESET_VERSION,
   RULE_FOLLOWUPS_RULESET_VERSION,
+  GOON_ALIGNMENT_RULESET_VERSION,
+  queuesGoonAlignmentReveal,
   MATHEMATICIAN_HOLDERS_RULESET_VERSION,
   DAY_SWEETHEART_RULESET_VERSION,
   excludesOnlyOwnMathematicianMark,
@@ -212,7 +214,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, RULE_FOLLOWUPS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -259,7 +261,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, RULE_FOLLOWUPS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -300,7 +302,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, RULE_FOLLOWUPS_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, GOON_ALIGNMENT_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -352,6 +354,7 @@ test("standalone rule identities never acquire another follow-up, while .16 enab
     [MATHEMATICIAN_HOLDERS_RULESET_VERSION, [true, false, false]],
     [DAY_SWEETHEART_RULESET_VERSION, [false, true, false]],
     [MIDGAME_TWIN_REVEALS_RULESET_VERSION, [false, false, true]],
+    [RULE_FOLLOWUPS_RULESET_VERSION, [true, true, true]],
     [RULESET_VERSION, [true, true, true]],
   ] as const;
   for (const [version, expected] of cases) {
@@ -361,4 +364,15 @@ test("standalone rule identities never acquire another follow-up, while .16 enab
       version,
     );
   }
+});
+
+test("the Goon alignment card is enabled for .17, but not .16 or other saved rule identities", () => {
+  for (const version of CURRENT_IDENTITIES) {
+    assert.equal(
+      queuesGoonAlignmentReveal(version),
+      version === GOON_ALIGNMENT_RULESET_VERSION,
+      version,
+    );
+  }
+  assert.equal(queuesGoonAlignmentReveal(undefined), true);
 });

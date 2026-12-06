@@ -2,6 +2,7 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/draft-saves.test.ts::a new game uses .16 without changing the full .12 identity": "Renamed to assert .17 for new games while keeping both historical .12 and .16 assertions (#629).",
     "src/core/engine/draft-saves.test.ts::a new game uses the full .12 identity": "Renamed to assert .16 for new games while .12 keeps its original identity (#630).",
     "src/core/roles/registry.test.ts::each module names its own key and the edition the model gives the role": "Renamed to 'each module names its own key': the character registry now owns the edition, so the module carries no edition field (#570).",
     "src/core/roles/registry.test.ts::the module edition matches the official snapshot edition": "Removed: the registry edition is asserted against docs/official/roles.json in src/core/model/role-ids.test.ts, and modules no longer declare an edition (#570).",

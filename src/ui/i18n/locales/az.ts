@@ -676,6 +676,7 @@ export default {
   "system.cerenovus": "Dəlilik: seçilmiş personaj",
   "system.godfather": "Oyunda olan Kənardakılar",
   "system.eviltwin": "Əkizlər tanışır",
+  "system.goonalignment": "Qunun yeni tərəfi",
   "system.lunatic": "Dəlinin seçimi",
   infoPairResult: "Bu oyunçulardan biri {role} rolundadır: {pair}.",
   numberResult: "Say: {value}.",
