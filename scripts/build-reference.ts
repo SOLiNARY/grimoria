@@ -48,6 +48,7 @@ const MATRIX = join(ROOT, "docs/rules-matrix.md");
 const ROLES = join(ROOT, "docs/official/roles.json");
 const JINXES = join(ROOT, "docs/official/jinxes.json");
 const OUT = join(ROOT, "public/assets/data/reference.json");
+const RU_OUT = join(ROOT, "public/assets/data/reference.ru.json");
 
 const SUPPORTED_EDITIONS: Record<string, true> = { tb: true, bmr: true, snv: true };
 const RULE_ID = /\b(?:TB|BMR|SNV|ROLE)-[A-Z0-9]+-\d+\b/;
@@ -202,10 +203,21 @@ export function buildReference(sources: ReferenceSources = {}): Record<string, R
 
 function main(): void {
   const roles = buildReference();
-  writeFileSync(
-    OUT,
-    JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }, null, 0) + "\n",
-  );
+  const russian = JSON.parse(readFileSync(RU_OUT, "utf8")) as {
+    generatedFrom: string;
+    roles: Record<string, RoleReference>;
+  };
+  // Source identity is shared; never replace translated prose with the English build.
+  for (const [id, translated] of Object.entries(russian.roles)) {
+    if (!Object.hasOwn(roles, id)) throw new Error(`Unknown Russian reference role: ${id}`);
+    translated.oldid = roles[id].oldid;
+    translated.url = roles[id].url;
+  }
+  for (const id of Object.keys(roles)) {
+    if (!Object.hasOwn(russian.roles, id)) throw new Error(`Missing Russian reference role: ${id}`);
+  }
+  writeFileSync(OUT, JSON.stringify({ generatedFrom: "docs/rules-matrix.md", roles }) + "\n");
+  writeFileSync(RU_OUT, JSON.stringify(russian) + "\n");
   const total = Object.values(roles).reduce((sum, role) => sum + role.rules.length, 0);
   console.log(`Reference roles: ${Object.keys(roles).length}, rules: ${total}`);
 }

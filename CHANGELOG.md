@@ -16,6 +16,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
 - Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
 - Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
 

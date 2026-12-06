@@ -36,6 +36,8 @@ test("the Russian reference mirrors the English structure and keeps its examples
   assert.deepEqual(Object.keys(ru).sort(), Object.keys(en).sort());
   for (const [id, source] of Object.entries(en)) {
     const translated = ru[id]!;
+    assert.equal(translated.oldid, source.oldid, `${id} pinned revision`);
+    assert.equal(translated.url, source.url, `${id} pinned source URL`);
     assert.deepEqual(
       translated.rules.map((rule) => rule.id),
       source.rules.map((rule) => rule.id),
