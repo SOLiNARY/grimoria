@@ -9,6 +9,7 @@ import {
 } from "../../../application/read-models/table.ts";
 import type { Nomination } from "../../../core/model/types.ts";
 import { displayName, roleNameOf, stepTitle } from "./helpers.ts";
+import { TableRuleButton } from "./rule-sheet.tsx";
 import {
   dawnReport,
   seatBadges,
@@ -304,6 +305,9 @@ function Hub({
               : t("ui.activeSeat")
             : `${projection.progress.done} / ${projection.progress.total}`}
         </span>
+        {role && step && !view.drafts.overlay ? (
+          <TableRuleButton key={step.key} role={role} step={step} />
+        ) : null}
         <span className="flex flex-wrap justify-center gap-1" aria-hidden="true">
           {state.night.queue.slice(0, 16).map((entry) => (
             <i

@@ -12,6 +12,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
+- Open a role's rule from the table without losing the current selection (#640).
 - Open the demon's three bluff tokens as a private card from the table menu, in either phase and after the first night (#591).
 - Show the Exorcist's block to the blocked Demon, the Cerenovus madness to its target, the in-play Outsider tokens to the Godfather, the Twin pair to each twin and the Lunatic's pick to the real Demon, each as the existing private reveal card opened from the step that caused it (#596, #597, #598, #599).
 - Freeze a reveal's parts when its source resolves, so a later correction cannot rewrite a card the Storyteller already opened; a card survives journal replay, undo, redo, export and a reloaded save (#596).

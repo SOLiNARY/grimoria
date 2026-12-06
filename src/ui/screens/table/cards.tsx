@@ -47,6 +47,7 @@ import {
 } from "./helpers.ts";
 import type { StepInfo } from "./helpers.ts";
 import { GameLog } from "./log.tsx";
+import { TableRuleButton } from "./rule-sheet.tsx";
 import { Warn } from "./parts.tsx";
 import { stepContext } from "./step-context.ts";
 import { writeStepDraft } from "./step-draft.ts";
@@ -241,6 +242,7 @@ function StepCard({
             {step.targetMode !== "none" ? ` · ${t("chooseTarget")}` : ""}
           </small>
         </div>
+        {role ? <TableRuleButton key={step.key} role={role} step={step} /> : null}
         {actor ? (
           <span className="shrink-0 rounded-sm border border-success/40 bg-success/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[.06em] text-success">
             {t("ui.activeSeat")}
