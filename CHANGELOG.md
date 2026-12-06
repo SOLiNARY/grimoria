@@ -6,6 +6,12 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-06
+
+### Fixed
+
+- Show the Drunk’s believed character on the storyteller table, with the actual role marked by a separate host-only badge (#659).
+
 ## [0.16.0] - 2026-12-06
 
 ### Changed

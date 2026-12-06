@@ -4448,7 +4448,33 @@ async function drunkSlayerFromTable() {
   assert.equal(result.ok, true, JSON.stringify(result));
   await settled();
   await route("/table");
-  await page.locator('[data-seat-open="1"]').click();
+  const seat = page.locator('[data-seat-open="1"]');
+  const badge = seat.locator('[data-seat-badge="drunk-role"]');
+  assert.equal(await badge.count(), 1, "the actual Drunk gets one host-only badge");
+  assert.equal(
+    await seat.locator('[data-seat-role="slayer"]').count(),
+    1,
+    "the shown role owns the large seat token",
+  );
+  assert.equal(await seat.locator('[data-seat-role="drunk"]').count(), 0);
+  assert.equal(
+    await page.locator('[data-seat-open="2"] [data-seat-badge="drunk-role"]').count(),
+    0,
+  );
+  await page.locator('[data-act="roster"]').click();
+  await page.locator('[data-roster-player="1"] [data-act="role-card"]').click();
+  await page.locator('[data-act="player-card"]').click();
+  const handoff = page.locator("[data-player-card-role]");
+  await handoff.waitFor();
+  assert.match(await handoff.innerText(), /Slayer|Истребитель|Qatil/i);
+  assert.equal(
+    await page.locator('[data-seat-badge="drunk-role"]').isVisible(),
+    false,
+    "the host badge is not visible in the handoff",
+  );
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-console]").waitFor();
+  await seat.click();
   const sheet = page.locator("[data-player-sheet]");
   await sheet.locator("[data-slayer-target]").selectOption("6");
   await sheet.locator('[data-act="slayer"]').click();
