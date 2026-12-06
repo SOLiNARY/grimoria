@@ -79,7 +79,12 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
       />
       {players.map((player, index) => {
         const seat = seatProjection(state, player.id);
-        const role = player.roleId ? ports.roles.byId(player.roleId) : null;
+        const isDrunkRole = player.roleId === "drunk";
+        // The host's Grimoire shows the token the Drunk was given, with a
+        // separate reminder identifying their real character (Drunk r3271).
+        const roleId = isDrunkRole ? player.shownRoleId : player.roleId;
+        const role =
+          roleId && (!isDrunkRole || roleId !== "drunk") ? ports.roles.byId(roleId) : null;
         const placement = placements[index];
         if (!placement) return null;
         const name = displayName(player, t);
@@ -116,9 +121,10 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
           voteToken: player.voteToken,
           acting: step?.actorId === player.id,
           nominated: Boolean(nominated),
-          impaired: seat.impaired && player.roleId !== "drunk",
-          drunk: seat.drunk && player.roleId !== "drunk",
-          poisoned: seat.poisoned && player.roleId !== "drunk",
+          drunkRole: isDrunkRole,
+          impaired: seat.impaired && !isDrunkRole,
+          drunk: seat.drunk && !isDrunkRole,
+          poisoned: seat.poisoned && !isDrunkRole,
           protected: seat.protected,
           scheduledDeath: seat.scheduledDeath,
           registeredDead: seat.registeredDead,
@@ -175,6 +181,7 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                   className={`absolute inset-0 m-auto size-[74%] rounded-full object-contain ${
                     player.alive ? "" : "opacity-50 grayscale"
                   }`}
+                  data-seat-role={role.id}
                   src={ports.roles.image(role)}
                   alt=""
                 />
@@ -183,7 +190,7 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                   {player.seat}
                 </span>
               )}
-              {seat.poisoned && player.roleId !== "drunk" ? (
+              {seat.poisoned && !isDrunkRole ? (
                 <span
                   className="pointer-events-none absolute inset-0 rounded-full bg-[repeating-linear-gradient(45deg,rgba(111,191,139,.35)_0_3px,transparent_3px_6px)]"
                   aria-hidden="true"

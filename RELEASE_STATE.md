@@ -4,19 +4,17 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-06.
 
 ## Current state
 
-- Published `main`: `37e5e18f` (0.15.0, PR #602). No merge, tag or publication is part of candidate preparation.
-- Candidate 0.16.0: `release-0.16.0` (PR #639), cut from `dev` at `2f8934d07152ed34ea77a5d17b7b9accd600fb7b` after #656. Candidate and dev trees differ only in release metadata.
-- Scope: private cards and mobile table aids; character tips; refreshed rule reference; audited Bad Moon Rising and Sects & Violets fixes, including the Goon alignment card and the Moonchild announcement-day choice.
-- Saves stay on `pg.game.v4`. New commands use ruleset `tb-bmr-snv-2026-12-06.18`. Published saves and supported older command identities retain their recorded semantics. The incompatible, unpublished experimental .11 journal is rejected without modifying the file.
-- #200 and #223 remain open pending integrated main acceptance, Pages smoke, privacy/offline/replay evidence and the owner's decision.
+- Live Pages baseline: 0.16.0 from `main@945d651` (PR #639). The `dev` back-merge is #658. GitHub tagging and release publication are separate owner-controlled steps.
+- Candidate 0.16.1: host-table hotfix from `main@945d651` for #659. The Drunk's seat shows their believed character and a Storyteller-only badge.
+- No changes to engine rules, public/player projections, command identities, saved games or journal format. New commands still use `tb-bmr-snv-2026-12-06.18`.
 
 ## Release checklist (owner-controlled)
 
-- [x] Prepare the metadata-only delta from the integrated dev tree.
-- [ ] Verify the exact candidate: local preflight, GitHub CI and independent review.
-- [ ] Owner authorizes and merges the release PR into `main`.
-- [ ] Check production Pages, locale, offline update, privacy, replay and `pg.game.v4` on the final main SHA.
-- [ ] Tag and publish only by owner authorization. Close #223 and #200 only after acceptance.
+- [x] Prepare the hotfix and patch-version metadata.
+- [ ] Verify exact-head GitHub CI and independent review.
+- [ ] Owner authorizes and merges the hotfix into `main`.
+- [ ] Verify Pages and the new host-table rendering on the deployed version.
+- [ ] Tag, publish and back-merge only as authorized.
 
 ## Historical baselines (do not treat as current)
 

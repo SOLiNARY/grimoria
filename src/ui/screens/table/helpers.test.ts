@@ -806,6 +806,8 @@ test("seatBadges lists every true table state in reading order", () => {
     "protection",
   ]);
   assert.deepEqual(seatBadges({ alive: true }), []);
+  assert.deepEqual(seatBadges({ alive: true, drunkRole: true }), ["drunk-role"]);
+  assert.deepEqual(seatBadges({ alive: true, drunk: true }), ["drunk"]);
   assert.deepEqual(seatBadges({ alive: true, scheduledDeath: true }), ["scheduled"]);
   assert.deepEqual(seatBadges({ alive: true, registeredDead: true }), [
     "ghost-vote",
