@@ -1267,6 +1267,11 @@
       "name": "A known Poisoner's earlier death excludes poisoning on subsequent rounds"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::A missed Virgin nomination of an owner with another token preserves the public bluff and gives neither player poison or Drunk evidence",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A missed Virgin nomination of an owner with another token preserves the public bluff and gives neither player poison or Drunk evidence"
+    },
+    {
       "key": "src/application/intel/analysis.test.ts::A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night"
@@ -1290,6 +1295,11 @@
       "key": "src/application/intel/analysis.test.ts::A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner's own target choice can explain a Virgin claimant's missed nomination only when the claimant could have the ability",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner's own target choice can explain a Virgin claimant's missed nomination only when the claimant could have the ability"
     },
     {
       "key": "src/application/intel/analysis.test.ts::A Poisoner's public Chef bluff cannot implicate the Virgin they nominate or a Ravenkeeper who reads their token in later rounds",

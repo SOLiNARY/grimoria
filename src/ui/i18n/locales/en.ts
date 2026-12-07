@@ -50,6 +50,8 @@ export default {
     "A different player demonstrated the Virgin ability, which explains why this nomination caused no execution.",
   intelClue_virginNomineeOtherRole:
     "The nominee demonstrated a different Townsfolk ability, which explains why this nomination caused no execution.",
+  intelClue_virginNomineePrivateRole:
+    "Your role had no Virgin ability, so this nomination could proceed to a vote.",
   intelClue_slayerMiss:
     "The shot caused no death. A bluff, an impaired or spent ability, or the target can explain that.",
   intelClue_nominatorMismatch:

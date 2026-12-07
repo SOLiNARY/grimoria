@@ -230,6 +230,11 @@ export function analyzeNotebook(book: Notebook): Evidence {
   const day = book.entries.filter((e) => e.kind === "day");
   const night = book.entries.filter((e) => e.kind === "night");
   const ownerRole = ownerRoleTimeline(book, publicDeath);
+  function ownerLacksAbility(e: IntelEntry): boolean {
+    if (e.actor !== book.self || !book.token) return false;
+    const own = ownerRole(e);
+    return e.role !== own.role && !(own.couldBeImp && e.role === "imp");
+  }
   function claimAt(seat: number, e: IntelEntry): Claim {
     return seat === book.self && book.token
       ? ownerRole(e, e.kind === "night" && e.role === "undertaker" && e.targets[0] === seat)
@@ -259,7 +264,12 @@ export function analyzeNotebook(book: Notebook): Evidence {
   }
   function poisonIfPossible(e: IntelEntry, ids: string[]) {
     const choice = ownPoisonChoice(book, e.round);
-    if (soleOtherMinion || ineffectiveRead.has(e.id) || (choice && choice.targets[0] !== e.actor))
+    if (
+      soleOtherMinion ||
+      ineffectiveRead.has(e.id) ||
+      ownerLacksAbility(e) ||
+      (choice && choice.targets[0] !== e.actor)
+    )
       return;
     if (
       book.token === "poisoner" &&
@@ -521,13 +531,10 @@ export function analyzeNotebook(book: Notebook): Evidence {
   }
   // Check which night reports can be used as ability evidence before comparing readers.
   for (const e of night) {
-    if (e.actor === book.self && e.source === "reported" && book.token) {
-      const own = ownerRole(e);
-      if (e.role !== own.role && !(own.couldBeImp && e.role === "imp")) {
-        ineffectiveRead.add(e.id);
-        clue("privateAbilityBluff", [e.actor, ...e.targets], [e.id]);
-        continue;
-      }
+    if (e.source === "reported" && ownerLacksAbility(e)) {
+      ineffectiveRead.add(e.id);
+      clue("privateAbilityBluff", [e.actor, ...e.targets], [e.id]);
+      continue;
     }
     if (e.role === "undertaker") {
       const other = day.find(
@@ -784,6 +791,10 @@ export function analyzeNotebook(book: Notebook): Evidence {
     const knownNominee = witnessedRoles.get(e.actor);
     if (knownNominee && knownNominee.role !== "virgin") {
       clue("virginNomineeOtherRole", people, [e.id, knownNominee.id, ...nomineeIds]);
+      continue;
+    }
+    if (ownerLacksAbility(e)) {
+      clue("virginNomineePrivateRole", people, [e.id, ...nominee.ids]);
       continue;
     }
     const proof = witnessedRoles.get(target);

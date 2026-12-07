@@ -859,3 +859,51 @@ test("A fabricated Undertaker report from the owner cannot implicate its target 
     assert.equal(a.seats[0]!.claimedRole, "undertaker");
   }
 });
+
+test("A missed Virgin nomination of an owner with another token preserves the public bluff and gives neither player poison or Drunk evidence", () => {
+  const bluff = entry("bluff", "claim", 0, "virgin");
+  const chef = entry("chef", "claim", 1, "chef");
+  const miss = entry("miss", "day", 0, "virgin", "nothing", [1], 3, "observed");
+  const shot = entry("shot", "day", 1, "slayer", "died", [5], 1, "observed");
+  for (const token of ["imp", "poisoner", "monk", "spy"]) {
+    for (const nominator of [chef, shot]) {
+      const a = analyzeNotebook(book([bluff, nominator, miss], token, 10));
+      assert.equal(a.poison[miss.id], undefined, token);
+      assert.equal(a.poisonNights[3], undefined);
+      assert.equal(a.seats[0]!.claimedRole, "virgin");
+      for (const seat of a.seats.slice(0, 2)) {
+        assert.deepEqual(seat.clues.find((c) => c.key === "virginNomineePrivateRole")?.ids, [
+          miss.id,
+        ]);
+        assert.ok(
+          seat.clues.every(
+            (c) => c.key !== "virginNominatorDrunk" && c.key !== "virginTownsfolkNominator",
+          ),
+        );
+      }
+    }
+  }
+  for (const token of ["virgin", ""]) {
+    const a = analyzeNotebook(book([bluff, chef, miss], token, 10));
+    assert.deepEqual(a.poisonNights[3]?.leaders, [0]);
+    assert.ok(a.seats[0]!.clues.some((c) => c.key === "virginNominatorDrunk"));
+  }
+  assert.equal(analyzeNotebook(book([chef, miss], "monk")).seats[0]!.claimedRole, undefined);
+});
+
+test("A Poisoner's own target choice can explain a Virgin claimant's missed nomination only when the claimant could have the ability", () => {
+  const chef = entry("chef", "claim", 1, "chef");
+  for (const source of ["observed", "reported"] as const) {
+    for (const nominee of [0, 2]) {
+      const pick = entry("pick", "night", 0, "poisoner", "", [nominee], 3, "observed");
+      const claim = entry("claim", "claim", nominee, "virgin");
+      const miss = entry("miss", "day", nominee, "virgin", "nothing", [1], 3, source);
+      const a = analyzeNotebook(book([pick, claim, chef, miss], "poisoner", 10));
+      assert.deepEqual(a.poisonNights[3]?.leaders, nominee === 0 ? undefined : [nominee]);
+      assert.equal(
+        a.seats[nominee]!.clues.some((c) => c.key === "myPoisonChoice" && c.ids.includes(pick.id)),
+        nominee !== 0,
+      );
+    }
+  }
+});

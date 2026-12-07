@@ -50,6 +50,8 @@ export default {
     "Başqa bir oyunçunun Bakirə bacarığından istifadə etdiyi müşahidə olunub. Bu, namizədliyin niyə edamla nəticələnmədiyini izah edir.",
   intelClue_virginNomineeOtherRole:
     "Namizədin başqa bir şəhər sakininin bacarığından istifadə etdiyi müşahidə olunub. Bu, namizədliyin niyə edamla nəticələnmədiyini izah edir.",
+  intelClue_virginNomineePrivateRole:
+    "Rolunuzda Bakirənin bacarığı yoxdur, buna görə də namizədliyiniz irəli sürüləndə səsvermə davam edə bilərdi.",
   intelClue_slayerMiss:
     "Atəşdən heç kim ölmədi. Səbəb blef, işləməyən və ya artıq istifadə edilmiş bacarıq, yaxud seçilmiş hədəf ola bilər.",
   intelClue_nominatorMismatch:

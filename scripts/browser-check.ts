@@ -543,6 +543,34 @@ async function checkIntelNotebook() {
   await showSquare();
   assert.equal(await page.locator('[data-intel-seat="5"]').getAttribute("data-verdict"), "open");
 
+  // Ada publicly claims Virgin. Gia's Chef claim cannot turn Ada's missed nomination into a poison clue.
+  await page.locator('[data-intel-seat="0"]').click();
+  await expectPlayer("Ada");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("claim");
+  await page.locator('[name="round"]').fill("7");
+  await page.locator('[name="role"]').selectOption("virgin");
+  const virgin = await page.locator('[name="role"] option:checked').innerText();
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Ada");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="role"]').selectOption("virgin");
+  await page.locator('[name="targetA"]').selectOption("6");
+  await page.locator('[name="result"]').selectOption("nothing");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Ada");
+  const claims = await dossier.locator('li[id^="intel-e-"] p:visible').allTextContents();
+  assert.ok(claims.includes(t("intelClaimsRole", { who: "Ada", role: virgin })));
+  assert.equal(await dossier.locator('[data-intel-poison="7"]').count(), 0);
+  await showSquare();
+  await page.locator('[data-intel-seat="6"]').click();
+  await expectPlayer("Gia");
+  const nominatorClues = await dossier.locator("li > p:visible").allTextContents();
+  assert.ok(nominatorClues.includes(t("intelClue_virginNomineePrivateRole")));
+  assert.ok(!nominatorClues.includes(t("intelClue_virginNominatorDrunk")));
+
   await page.setViewportSize({ width: 320, height: 568 });
   await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
   await page.reload();
