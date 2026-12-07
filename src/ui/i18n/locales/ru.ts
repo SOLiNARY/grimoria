@@ -897,6 +897,10 @@ export default {
   moonchildPanel: "Дитя Луны",
   moonchildHint: "Игрок погиб и указывает на живого игрока. Отметьте выбор.",
   klutzPanel: "Растяпа",
+  klutzHistoryLogTitle: "Растяпа: ранее сделанный выбор",
+  klutzHistoryLogDetail: "{{actor}} → {{target}}. Запись не меняет исход игры.",
+  klutzHistoryHint: "Запишите уже сделанный публичный выбор. Эта запись не меняет исход игры.",
+  klutzHistorySave: "Записать без пересчёта",
   klutzHint:
     "Растяпа погиб и указывает на живого игрока. Если он злой, команда Растяпы проигрывает.",
   recordChoice: "Записать выбор",

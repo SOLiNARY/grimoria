@@ -64,6 +64,7 @@ export const COMMAND_PHASES: Record<CommandType, PhasePolicy> = {
   madnessPenalty: { phases: ["day", "night"], reject: NOT_DAY },
   recordAbnormal: { phases: ["day", "night"], reject: NOT_DAY },
   recordKlutzChoice: { phases: ["day", "night"], reject: NOT_DAY },
+  recordKlutzHistory: { phases: ["day"], reject: NOT_DAY },
   tinkerDeath: { phases: ["day", "night"], reject: NOT_DAY },
 
   // Claim recovery is a table correction, not a day or night action.

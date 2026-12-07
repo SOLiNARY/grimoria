@@ -896,6 +896,10 @@ export default {
   moonchildPanel: "Moonchild",
   moonchildHint: "The player died and points at a living player. Record the choice.",
   klutzPanel: "Klutz",
+  klutzHistoryLogTitle: "Klutz: previously declared choice",
+  klutzHistoryLogDetail: "{{actor}} → {{target}}. This note does not change the outcome.",
+  klutzHistoryHint: "Record the public choice already made. This note does not change the outcome.",
+  klutzHistorySave: "Save note only",
   klutzHint:
     "The Klutz died and points at one living player. If they are evil, the Klutz's team loses.",
   recordChoice: "Record choice",

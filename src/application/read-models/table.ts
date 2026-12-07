@@ -77,6 +77,8 @@ export function professorSeatDisabled(player: Player): boolean {
 
 export type RegistrationChoice = { player: Player; value: "good" | "evil" | "demon" };
 
+export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
+
 /** Options the table supports and the engine will accept at this moment. */
 export function registrationChoicesProjection(
   state: GameState,

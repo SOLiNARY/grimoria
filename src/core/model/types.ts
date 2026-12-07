@@ -27,6 +27,7 @@ export type CommandType =
   | "recordAbnormal"
   | "moonchildChoice"
   | "recordKlutzChoice"
+  | "recordKlutzHistory"
   | "tinkerDeath"
   | "recoverClaim"
   | "dealGame"

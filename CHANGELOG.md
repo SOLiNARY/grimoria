@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Let the Storyteller note a previously declared Klutz choice on a later day without changing the game outcome (#663).
 - Let the Storyteller apply the Recluse or Spy’s registered alignment to the Seamstress’s comparison in a supported mixed script (#663).
 - If the Pit-Hag turns the last Demon into the Evil Twin, wait for the Storyteller’s choice of partner before awarding a good win (#663).
 
