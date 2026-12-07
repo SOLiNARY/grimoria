@@ -41,7 +41,7 @@ import type { Role, RoleId, ScriptEdition } from "../model/types.ts";
 
 // Setup table: every supported player count, every scenario modifier, the
 // Drunk and Lunatic masks, and the script limits. The sources are the pinned
-// wiki revisions named in openspec/specs/game/setup/spec.md.
+// wiki revisions named in docs/rules-matrix.md.
 
 const COUNTS = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const POOLS: Record<string, string[]> = { tb: ALL_ROLES, bmr: BMR_ALL, snv: SNV_ALL };

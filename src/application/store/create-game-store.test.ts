@@ -25,6 +25,8 @@ import {
   OPEN_TINKER_STEP_RULESET_VERSION,
   REPEATED_DEMON_WAKE_RULESET_VERSION,
   RULESET_VERSION,
+  SV_COMMAND_CONTRACTS_RULESET_VERSION,
+  TOKEN_REVEALS_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
@@ -59,11 +61,13 @@ function memoryStorage(initial: string | null = null, legacy: Record<string, str
       return "pg.game.broken.1";
     },
     readFallback() {
-      for (const key of ["pg.game.v3", "pg.game.v2"]) {
-        const value = values.get(key);
-        if (value) return { key, value };
-      }
-      return null;
+      return this.readFallbacks()[0] ?? null;
+    },
+    readFallbacks(this: { values: Map<string, string> }) {
+      return ["pg.game.v3", "pg.game.v2"].flatMap((key) => {
+        const value = this.values.get(key);
+        return value ? [{ key, value }] : [];
+      });
     },
     watch: function (this: { listeners: (() => void)[] }, listener: () => void) {
       this.listeners.push(listener);
@@ -216,6 +220,66 @@ test("a rejected, Storyteller-choice or preview command cannot mutate or persist
   assert.equal(game.getSnapshot(), before, "no outcome may publish a snapshot");
   assert.equal(published, 0);
   assert.equal(storage.writes, writes, "no outcome may write the save");
+});
+
+test("a compatible draft save imports and an ambiguous .11 save is refused without a write", () => {
+  const tokenText = readFileSync(
+    new URL(
+      "../../../src/core/engine/fixtures/draft-token-reveals-12-06-game.json",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const svText = readFileSync(
+    new URL("../../../src/core/engine/fixtures/draft-sv-contracts-11-game.json", import.meta.url),
+    "utf8",
+  );
+  const incompatibleText = readFileSync(
+    new URL("../../../src/core/engine/fixtures/draft-merged-629-11-game.json", import.meta.url),
+    "utf8",
+  );
+  const { game, storage } = store();
+  const before = game.getSnapshot();
+  const raw = storage.readRaw();
+  const writes = storage.writes;
+
+  const incompatible = game.importGame(incompatibleText);
+  assert.equal(incompatible.ok, false, "the ambiguous .11 journal is refused");
+  assert.match(incompatible.error ?? "", /tb-bmr-snv-2026-12-06\.11/);
+  assert.equal(game.getSnapshot(), before, "the live game is not replaced");
+  assert.equal(storage.readRaw(), raw, "the saved game is not rewritten");
+  assert.equal(storage.writes, writes, "a refusal performs no write");
+  assert.equal(
+    readFileSync(
+      new URL("../../../src/core/engine/fixtures/draft-merged-629-11-game.json", import.meta.url),
+      "utf8",
+    ),
+    incompatibleText,
+    "the source file is unchanged",
+  );
+
+  const token = game.importGame(tokenText);
+  assert.equal(token.ok, true, token.ok ? "" : token.error);
+  const tokenState = importSavedGame(tokenText);
+  assert.equal(tokenState.ok, true, "the #626 save is a valid state");
+  if (tokenState.ok) {
+    assert.equal(
+      tokenState.state.journal?.entries.at(-1)?.rulesetVersion,
+      TOKEN_REVEALS_RULESET_VERSION,
+      "the #626 draft keeps its own identity",
+    );
+  }
+  const sv = game.importGame(svText);
+  assert.equal(sv.ok, true, sv.ok ? "" : sv.error);
+  const svState = importSavedGame(svText);
+  assert.equal(svState.ok, true, "the #647 save is a valid state");
+  if (svState.ok) {
+    assert.equal(
+      svState.state.journal?.entries.at(-1)?.rulesetVersion,
+      SV_COMMAND_CONTRACTS_RULESET_VERSION,
+      "the #647 draft keeps its own identity",
+    );
+  }
 });
 
 test("a repeated id with another payload or a foreign ruleset version is rejected unsaved", () => {
@@ -583,6 +647,52 @@ test("undo and redo persist the replayed game instead of skipping the save", () 
   assert.equal(redone.journal.entries.length, 1);
 });
 
+test("a reload undoes the last command when the loaded journal reproduces the state", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  const changed = [...first.getSnapshot().state.order];
+  const revision = first.getSnapshot().gameRevision;
+  const writes = storage.writes;
+
+  const second = createGameStore(ports(storage));
+  assert.deepEqual(second.getSnapshot().state.order, changed);
+  assert.equal(second.canUndo(), true, "a replayable loaded journal stays undoable");
+  assert.equal(second.undoBlockedReason(), null);
+
+  const undone = second.undo();
+  assert.equal(undone.ok, true, undone.ok ? "" : `${undone.errorCode}: ${undone.error}`);
+  assert.deepEqual(second.getSnapshot().state.order, original);
+  assert.equal(storage.writes, writes + 1, "the undo writes the replayed game");
+  assert.equal(JSON.parse(storage.readRaw() as string).revision, revision + 1);
+  assert.equal(second.canRedo(), true);
+
+  assert.equal(second.redo().ok, true);
+  assert.deepEqual(second.getSnapshot().state.order, changed);
+});
+
+test("a loaded journal that no longer reproduces its state keeps undo off and names the reason", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  const changed = [...first.getSnapshot().state.order];
+  const saved = JSON.parse(storage.readRaw() as string) as Record<string, unknown>;
+  saved.notes = "edited outside the journal";
+  storage.values.set(KEY, JSON.stringify(saved));
+
+  const second = createGameStore(ports(storage));
+  assert.equal(second.getSnapshot().state.notes, "edited outside the journal");
+  assert.equal(second.canUndo(), false, "a divergent loaded journal cannot be undone");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
+  const denied = second.undo();
+  assert.equal(denied.ok, false);
+  assert.equal(denied.ok ? null : denied.errorCode, "nothing-to-undo");
+  assert.deepEqual(second.getSnapshot().state.order, changed);
+  assert.equal(second.hasLocalChanges(), false);
+});
+
 test("legacy run undo restores the loaded undo floor", () => {
   const storage = memoryStorage();
   const first = createGameStore(ports(storage));
@@ -592,7 +702,7 @@ test("legacy run undo restores the loaded undo floor", () => {
   const loaded = [...first.getSnapshot().state.order];
 
   const second = createGameStore(ports(storage));
-  assert.equal(second.canUndo(), false, "loaded entries are history, not undo");
+  assert.equal(second.canUndo(), true, "a replayable loaded journal is undoable");
   const result = second.run((state) => {
     state.notes = "legacy change";
     return { ok: true };
@@ -602,7 +712,7 @@ test("legacy run undo restores the loaded undo floor", () => {
   assert.equal(second.undo().ok, true);
   assert.deepEqual(second.getSnapshot().state.order, loaded);
   assert.equal(second.getSnapshot().state.notes, "");
-  assert.equal(second.canUndo(), false, "the loaded entries stay outside undo");
+  assert.equal(second.canUndo(), true, "the restored loaded journal stays undoable");
 });
 
 test("a reset command clears the legacy undo snapshot", () => {
@@ -994,6 +1104,93 @@ test("a malformed import is rejected without a write", () => {
   assert.equal(game.getSnapshot().state, before.state);
 });
 
+test("an imported own __proto__ key stays data and never changes the prototype", () => {
+  const { game } = store();
+  const text = JSON.stringify(JSON.parse(game.exportGame()) as Record<string, unknown>).replace(
+    '"game":{',
+    '"game":{"__proto__":{"notes":"POLLUTED"},',
+  );
+  const result = game.importGame(text);
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.equal(Object.hasOwn(game.state, "__proto__"), true);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  assert.equal(Object.hasOwn(exported.game, "__proto__"), true);
+  assert.deepEqual(exported.game["__proto__"], { notes: "POLLUTED" });
+});
+
+test("replaceState keeps an own __proto__ key as data", () => {
+  const { game } = store();
+  const text = JSON.stringify(game.state).replace(/^\{/, '{"__proto__":{"notes":"POLLUTED"},');
+  const result = game.replaceState(JSON.parse(text));
+  assert.equal(result.ok, true, result.ok ? "" : result.error);
+  assert.equal(Object.getPrototypeOf(game.state), Object.prototype);
+  assert.deepEqual(Object.getOwnPropertyDescriptor(game.state, "__proto__")?.value, {
+    notes: "POLLUTED",
+  });
+});
+
+test("an import whose journal does not reproduce its state is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  exported.game.notes = "edited without a command";
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
+test("the import command rejects a non-reproducing journal", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as { game: Record<string, unknown> };
+  exported.game.notes = "edited without a command";
+  const before = game.getSnapshot().state;
+  const writes = storage.writes;
+  const outcome = game.dispatch(
+    command(game, { type: "importGame", payload: { text: JSON.stringify(exported) } }),
+  );
+  assert.equal(outcome.status, "rejected");
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.writes, writes, "a rejected import writes nothing");
+});
+
+test("an import whose journal has entries but no base is rejected", () => {
+  const { game, storage } = store();
+  assert.equal(
+    game.dispatch(command(game, { type: "setNotes", payload: { notes: "recorded" } })).status,
+    "allowed",
+  );
+  const exported = JSON.parse(game.exportGame()) as {
+    game: { journal: { base: unknown; entries: unknown[] } };
+  };
+  exported.game.journal.base = null;
+  const before = game.getSnapshot().state;
+  const disk = storage.readRaw();
+  const writes = storage.writes;
+  const result = game.importGame(JSON.stringify(exported));
+  assert.equal(result.ok, false);
+  assert.match(result.ok ? "" : result.error, /journal/);
+  assert.equal(game.getSnapshot().state, before);
+  assert.equal(storage.readRaw(), disk);
+  assert.equal(storage.writes, writes);
+});
+
 test("export and import round-trip the canonical state and the journal", () => {
   const { game } = store();
   assert.equal(
@@ -1042,6 +1239,19 @@ test("the store works without browser globals", () => {
   const { game } = store();
   assert.equal(game.getSnapshot().save.status, "saved");
   assert.equal(game.getSnapshot().state.v, 4);
+});
+
+test("a replayable save adopted from another window keeps its history read-only", () => {
+  const storage = memoryStorage();
+  const first = createGameStore(ports(storage));
+  const second = createGameStore(ports(storage));
+  const original = [...first.getSnapshot().state.order];
+  assert.equal(first.dispatch(orderCommand(first, [...original].reverse())).status, "allowed");
+  storage.emit();
+
+  assert.deepEqual(second.getSnapshot().state.order, first.getSnapshot().state.order);
+  assert.equal(second.canUndo(), false, "adopted commands are another window's history");
+  assert.equal(second.undoBlockedReason(), "journal-dependency");
 });
 
 test("a newer save from another window is adopted and clears history", () => {
@@ -1157,6 +1367,18 @@ test("a failed legacy migration write reports the error and can be retried", () 
   assert.equal(store(storage).game.state.notes, "legacy notes");
 });
 
+test("a corrupt v3 save falls through to v2 and both originals remain", () => {
+  const v2 = JSON.stringify({ ...createGame(7), v: 2, notes: "v2 table" });
+  const storage = memoryStorage(null, { "pg.game.v3": "{", "pg.game.v2": v2 });
+  const { game } = store(storage);
+  assert.equal(game.state.notes, "v2 table");
+  assert.equal(game.loadStatus.ok, true);
+  assert.equal(game.loadStatus.failedFallbackKey, "pg.game.v3");
+  assert.equal(storage.values.get("pg.game.v3"), "{");
+  assert.equal(storage.values.get("pg.game.v2"), v2);
+  assert.ok(storage.readRaw());
+});
+
 test("an unknown schema version is rejected instead of migrated", () => {
   for (const version of [1, 5]) {
     const decoded = importSavedGame({ ...createGame(7), v: version });
@@ -1247,7 +1469,7 @@ test("a game saved before the zero became the Librarian's alone continues, and u
     ),
     true,
   );
-  assert.equal(game.canUndo(), false, "the commands that arrived with the load are history");
+  assert.equal(game.canUndo(), true, "a replayable loaded journal is undoable");
 
   const open = currentStep(game.state);
   assert.equal(open?.roleId, "chef");
@@ -1281,7 +1503,7 @@ test("a game saved after a mid-game seat reorder keeps that order through replay
   const loaded = canonicalState(game.getSnapshot().state);
   const recorded = game.state.journal.entries.length;
   assert.equal(game.state.phase, "day");
-  assert.equal(game.canUndo(), false, "the commands that arrived with the load are history");
+  assert.equal(game.canUndo(), true, "a replayable loaded journal is undoable");
   assert.equal(
     game.state.journal.entries.some(
       (entry) =>

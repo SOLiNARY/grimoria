@@ -85,7 +85,7 @@
       "id": "SYS-SETUP-05",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3168",
+      "revision": "r3403",
       "requirement": "Starting alignment",
       "assertingTests": [
         {
@@ -265,7 +265,7 @@
       "id": "SYS-EFFECTS-05",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3168",
+      "revision": "r3403",
       "requirement": "Dead source ends its effects",
       "assertingTests": [
         {
@@ -278,7 +278,7 @@
       "id": "SYS-EFFECTS-06",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3168",
+      "revision": "r3403",
       "requirement": "Once-per-game spent while impaired",
       "assertingTests": [
         {

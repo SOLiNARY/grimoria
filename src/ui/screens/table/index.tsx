@@ -22,6 +22,7 @@ import {
   nextSelection,
   overlayOutlivesWin,
   rejectionOf,
+  rejectionOfHistory,
   rejectionText,
 } from "./helpers.ts";
 import type { Rejection } from "./helpers.ts";
@@ -68,7 +69,12 @@ export function TableScreen() {
     resetOverlay();
   }, [resetOverlay]);
   const overlay = drafts.overlay;
-  const isHandoff = overlay === "player" || overlay === "info" || overlay === "grimoire";
+  const isHandoff =
+    overlay === "player" ||
+    overlay === "info" ||
+    overlay === "grimoire" ||
+    overlay === "reveal" ||
+    overlay === "bluffs";
   // Replace the private view before React commits replacement content. Once
   // covered, even restoring the original game cannot reopen it on the device.
   if (
@@ -177,10 +183,20 @@ export function TableScreen() {
     rejection,
     dismissRejection: () => setRejection(null),
     undo: () => {
-      if (ports.history.undo()) closeOverlay();
+      const result = ports.history.undo();
+      if (!result.ok) {
+        setRejection(rejectionOfHistory(result));
+        return;
+      }
+      closeOverlay();
     },
     redo: () => {
-      if (ports.history.redo()) closeOverlay();
+      const result = ports.history.redo();
+      if (!result.ok) {
+        setRejection(rejectionOfHistory(result));
+        return;
+      }
+      closeOverlay();
     },
     closeOverlay,
     closeRole: () => {
@@ -239,6 +255,17 @@ export function TableScreen() {
     },
     openGrimoire: () => {
       openHandoff("grimoire", tableProjection(state).step?.key ?? null);
+    },
+    openBluffs: () => {
+      openHandoff("bluffs", null);
+    },
+    openReveal: () => {
+      captureFocus();
+      drafts.setOverlay("revealPick");
+    },
+    showReveal: (reveal) => {
+      drafts.setReveal(reveal);
+      openHandoff("reveal", null);
     },
     openExport: () => {
       captureFocus();

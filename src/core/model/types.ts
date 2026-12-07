@@ -250,6 +250,12 @@ export interface PendingStep {
   [key: string]: unknown;
 }
 
+export type RevealPartType =
+  | { readonly kind: "placard"; readonly placard: string }
+  | { readonly kind: "role"; readonly roleId: RoleId }
+  | { readonly kind: "player"; readonly playerId: string }
+  | { readonly kind: "alignment"; readonly alignment: string };
+
 export interface NightStep {
   key: string;
   kind: string;
@@ -265,6 +271,8 @@ export interface NightStep {
   optional?: boolean;
   canKill?: boolean;
   canResurrect?: boolean;
+  /** A Demon the Pit-Hag created: "deaths tonight are arbitrary" (r3326). */
+  arbitraryDeaths?: boolean;
   note?: string | null;
   /** Locale-neutral console key; `note` stays the persisted fallback. */
   noteKey?: string | null;
@@ -279,6 +287,8 @@ export interface NightStep {
   instruction?: string;
   system?: string;
   demonId?: string | null;
+  /** The Demon step a Lunatic card belongs to; a blocked or pruned wake removes the card. */
+  demonKey?: string;
   bluffs?: string[];
   registrations?: Record<string, string>;
   /** Characters the host may name for this step (Courtier, Gambler, Cerenovus, Pit-Hag). */
@@ -286,6 +296,12 @@ export interface NightStep {
   previousTarget?: string;
   given?: Record<string, unknown> | null;
   result?: Record<string, unknown> | null;
+  /**
+   * The frozen parts a rule-driven reveal shows. Written once when the
+   * originating step resolves, so a later correction cannot rewrite a card the
+   * Storyteller already opened.
+   */
+  revealParts?: RevealPartType[];
   [key: string]: unknown;
 }
 

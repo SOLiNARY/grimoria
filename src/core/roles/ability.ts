@@ -32,6 +32,12 @@ export interface AbilityContext {
   readonly impaired: boolean;
   /** The night the step resolves in. */
   readonly at: { readonly phase: "night"; readonly number: number };
+  /**
+   * Whether the step's note must tell what actually happened. The engine sets
+   * it from the recorded ruleset version, so a step recorded before the note
+   * fix keeps the note it recorded. Absent means current behavior.
+   */
+  readonly truthfulNote?: boolean;
   /** Delayed deaths owned by this actor, earliest resolution first. */
   readonly pendings: readonly PendingDeathFact[];
   /** The character on a seat; never a registration, a bluff or a shown mask. */

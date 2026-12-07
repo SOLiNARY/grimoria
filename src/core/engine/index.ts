@@ -21,6 +21,7 @@ export {
   mayorRedirects,
   butlerMaster,
   bmrDrunkEffect,
+  bmrCannotDie,
 } from "./effects.ts";
 export type { InfoResult } from "./information.ts";
 export {
@@ -87,17 +88,25 @@ export {
   savantVisit,
   savantTruthChoices,
   moonchildChoice,
+  pendingMoonchild,
   tinkerDeath,
   survivesExecutionAllowed,
 } from "./day.ts";
 export { setupErrors, secretsErrors, autoSecrets, dealGame, claimSeat } from "./setup.ts";
 export { manualCorrection, bagSummary } from "./corrections.ts";
-export { bmrInfoForStep, recordBmrOutcome, resurrectPlayer } from "./bmr.ts";
+export {
+  bmrInfoForStep,
+  bmrKillableTargets,
+  professorTargetLegal,
+  recordBmrOutcome,
+  resurrectPlayer,
+} from "./bmr.ts";
 export {
   abnormalCount,
   recordAbnormal,
   recordSvOutcome,
   recordKlutzChoice,
+  pendingDaySweetheart,
   buildSvNightQueue,
   replaceCharacter,
   vigormortisPoisonChoices,
@@ -108,6 +117,7 @@ export {
   activeMadness,
   madnessReviewsDue,
   MADNESS_PENALTIES,
+  DEMON_ROLES,
 } from "./sv.ts";
 export {
   HOST_CHOICE_CASES,

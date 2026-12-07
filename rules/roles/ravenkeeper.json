@@ -6,7 +6,7 @@
       "roleId": "ravenkeeper",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3125",
+      "revision": "r3258",
       "requirement": "If you die at night, you are woken to choose a player: you learn their character.",
       "assertingTests": [
         {

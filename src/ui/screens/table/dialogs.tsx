@@ -1,19 +1,22 @@
-// Console overlays. The information and role cards are full-screen privacy
-// surfaces; the roster, the table menu, the role reference card, the day help,
-// the correction and the two backup dialogs use the shared Radix dialog for the
-// focus trap and Escape handling.
-import { useEffect, useRef, useState } from "react";
-import type { ReactNode } from "react";
+// Console overlays. The information, role and reveal cards are full-screen
+// privacy surfaces; the roster, the table menu, the role reference card, the
+// day help, the correction and the two backup dialogs use the shared dialog
+// shell for the focus trap and Escape handling.
+import { useRef, useState } from "react";
 import {
+  daySweetheartProjection,
   seatProjection,
   stepProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
 import { hasAbility, orderedPlayers, playerById, realTeamOf } from "../../../core/model/state.ts";
 import { roleTeam } from "../../../core/model/rules.ts";
-import { Dialog, DialogClose } from "../../components/dialog.tsx";
+import { DialogClose } from "../../components/dialog.tsx";
+import { ShellDialog } from "./dialog-shell.tsx";
+import { TableRuleButton } from "./rule-sheet.tsx";
 import {
   blockerText,
+  dayHelpFormCount,
   defaultCorrectionValue,
   displayName,
   guideForStep,
@@ -25,9 +28,10 @@ import {
   stepTitle,
 } from "./helpers.ts";
 import type { StepInfo } from "./helpers.ts";
-import { EffectBadges, ConsequenceList, PanelHead, RoleToken } from "./parts.tsx";
+import { EffectBadges, ConsequenceList, PanelHead, PlayerCardShell, RoleToken } from "./parts.tsx";
 import { DayActionsPanel, DayCard, NightCard, SlayerPanel } from "./cards.tsx";
 import { DayPanel, QueuePanel, SidePanel } from "./frame.tsx";
+import { RevealCard, RevealPicker } from "./reveal.tsx";
 import { stepContext } from "./step-context.ts";
 import { writeStepDraft } from "./step-draft.ts";
 import { correctionContext } from "./handoff.ts";
@@ -35,8 +39,6 @@ import { copyBackup } from "./copy-backup.ts";
 import { seatBadges, SEAT_BADGE_KEY } from "./ring.ts";
 import type { TableView } from "./view.ts";
 import { CHIPS, FIELD_BOX, GRIMOIRE, INLINE, MUTED, WARNING } from "./styles.ts";
-
-const HIDDEN_TRIGGER = <button className="hidden" type="button" tabIndex={-1} aria-hidden="true" />;
 
 export function Overlays({ view }: { view: TableView }) {
   switch (view.drafts.overlay) {
@@ -68,6 +70,8 @@ export function Overlays({ view }: { view: TableView }) {
       return <MenuDialog view={view} />;
     case "execute":
       return <ExecutionConfirm view={view} />;
+    case "bluffs":
+      return <BluffsCard view={view} />;
     case "day":
       return (
         <ShellDialog
@@ -76,11 +80,20 @@ export function Overlays({ view }: { view: TableView }) {
           title={view.ports.strings.t("ui.dayHelp")}
           closeLabel={view.ports.strings.t("close")}
         >
-          <DayCard view={view} roleFormsOnly />
+          {/* The one placement rule: the day-help sheet is the single entry
+              point for a host action, and the table menu keeps a plain link
+              to this sheet. Day forms render only in the day phase; the host
+              actions render in both. */}
+          {view.state.phase === "day" ? <DayCard view={view} sheet /> : null}
+          <DayActionsPanel view={view} />
         </ShellDialog>
       );
     case "correction":
       return <CorrectionDialog view={view} />;
+    case "revealPick":
+      return <RevealPicker view={view} />;
+    case "reveal":
+      return <RevealCard view={view} />;
     case "export":
       return <ExportDialog view={view} />;
     case "import":
@@ -88,45 +101,6 @@ export function Overlays({ view }: { view: TableView }) {
     default:
       return null;
   }
-}
-
-function PlayerCardShell({
-  label,
-  children,
-  closeLabel,
-  onClose,
-}: {
-  label: string;
-  children: ReactNode;
-  closeLabel: string;
-  onClose(): void;
-}) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    closeRef.current?.focus();
-  }, []);
-  return (
-    <div
-      className="fixed inset-0 z-[200] grid min-h-dvh place-items-center overflow-y-auto bg-crypt p-5"
-      role="dialog"
-      aria-modal="true"
-      aria-label={label}
-      data-player-card
-    >
-      <div className="grid w-[min(400px,100%)] justify-items-center gap-3 rounded-lg bg-card-parchment p-6 text-center text-card-ink shadow-deep">
-        {children}
-      </div>
-      <button
-        ref={closeRef}
-        className="btn min-h-11 min-w-[180px] !justify-center border-edge-2 bg-crypt-2 text-parchment"
-        type="button"
-        data-act="hide-card"
-        onClick={onClose}
-      >
-        {closeLabel}
-      </button>
-    </div>
-  );
 }
 
 function PlayerInfoCard({ view }: { view: TableView }) {
@@ -515,6 +489,7 @@ function PlayerSheet({ view }: { view: TableView }) {
         {role?.ability ? (
           <p className="m-0 text-[12px] leading-[1.5] text-muted">{role.ability}</p>
         ) : null}
+        {role ? <TableRuleButton key={player.id + ":" + role.id} role={role} /> : null}
         {state.phase === "day" && !state.day.ended && !state.winner ? (
           <PlayerVoteControls
             key={`${player.id}:${state.day.number}`}
@@ -843,12 +818,60 @@ function RosterDialog({ view }: { view: TableView }) {
   );
 }
 
-function MenuDialog({ view }: { view: TableView }) {
+/**
+ * The demon's three bluff tokens, and nothing else. It renders the list the
+ * handoff froze when the card opened (`Overlays` receives the handed-out
+ * state), falling back to the setup selection of an older save. A game that
+ * dealt no bluffs says so instead of rendering an empty card.
+ */
+function BluffsCard({ view }: { view: TableView }) {
   const { state, ports, actions } = view;
   const t = ports.strings.t;
+  const bluffs = state.bluffs && state.bluffs.length ? state.bluffs : state.setup.bluffs || [];
+  return (
+    <PlayerCardShell label={t("ui.bluffs")} closeLabel={t("close")} onClose={actions.closeOverlay}>
+      <h2 data-bluffs-title className="m-0 font-role text-[30px] leading-tight text-card-ink">
+        {t("ui.bluffs")}
+      </h2>
+      <div
+        data-bluffs-card={bluffs.length ? "dealt" : "none"}
+        className="flex flex-wrap justify-center gap-2"
+      >
+        {bluffs.length ? (
+          bluffs.map((id) => <RoleToken key={id} id={id} ports={ports} />)
+        ) : (
+          <p data-bluffs-empty className="m-0 text-[15px] text-ink-2">
+            {t("ui.noBluffs")}
+          </p>
+        )}
+      </div>
+    </PlayerCardShell>
+  );
+}
+
+function MenuDialog({ view }: { view: TableView }) {
+  const { state, ports, drafts, actions } = view;
+  const t = ports.strings.t;
+  const helpCount = dayHelpFormCount(state);
   return (
     <ShellDialog open onClose={actions.closeOverlay} title={t("tableMenu")} closeLabel={t("close")}>
       <div className="grid max-h-[68dvh] gap-2 overflow-y-auto" data-menu>
+        <button
+          className="btn min-h-11 !justify-center"
+          type="button"
+          data-act="reveal-open"
+          onClick={actions.openReveal}
+        >
+          {t("reveal.title")}
+        </button>
+        <button
+          className="btn min-h-11 !justify-center"
+          type="button"
+          data-act="bluffs-card"
+          onClick={actions.openBluffs}
+        >
+          {t("ui.bluffs")}
+        </button>
         {state.phase === "day" ? (
           <p className="m-0 text-[13px] leading-[1.45] text-muted" data-day-instruction>
             {t("ui.tableVotes")}
@@ -857,7 +880,16 @@ function MenuDialog({ view }: { view: TableView }) {
         <SidePanel view={view} />
         {state.phase === "night" || state.phase === "day" ? <QueuePanel view={view} /> : null}
         <DayPanel view={view} />
-        <DayActionsPanel view={view} />
+        {helpCount && (state.phase === "day" || state.phase === "night") ? (
+          <button
+            className="btn min-h-11 !justify-center"
+            type="button"
+            data-act="day-help"
+            onClick={() => drafts.setOverlay("day")}
+          >
+            {t("ui.dayHelp")} · {helpCount}
+          </button>
+        ) : null}
       </div>
     </ShellDialog>
   );
@@ -908,7 +940,11 @@ function ExecutionConfirm({ view }: { view: TableView }) {
               });
               if (result.status === "allowed") {
                 drafts.setExecuteTarget("");
-                actions.closeOverlay();
+                if (daySweetheartProjection(ports.game.getSnapshot().state)) {
+                  drafts.setOverlay("day");
+                } else {
+                  actions.closeOverlay();
+                }
               }
             }}
           >
@@ -1275,42 +1311,5 @@ function ImportDialog({ view }: { view: TableView }) {
         onChange={(event) => drafts.setImportText(event.target.value)}
       />
     </ShellDialog>
-  );
-}
-
-function ShellDialog({
-  open,
-  onClose,
-  title,
-  description,
-  closeLabel,
-  footer,
-  bare,
-  children,
-}: {
-  open: boolean;
-  onClose(): void;
-  title: string;
-  description?: string;
-  closeLabel: string;
-  footer?: ReactNode;
-  bare?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) onClose();
-      }}
-      trigger={HIDDEN_TRIGGER}
-      title={title}
-      {...(description === undefined ? {} : { description })}
-      closeLabel={closeLabel}
-      footer={footer}
-      bare={Boolean(bare)}
-    >
-      {children}
-    </Dialog>
   );
 }

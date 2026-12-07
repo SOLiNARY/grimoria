@@ -6,7 +6,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -56,6 +56,14 @@
         {
           "file": "src/core/roles/eviltwin/role.test.ts",
           "name": "the introduction names the Evil Twin first and the Good Twin second (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
         }
       ]
     },
@@ -64,7 +72,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -82,7 +90,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -92,6 +100,10 @@
         {
           "file": "src/core/engine/evil-twin-choice.test.ts",
           "name": "a Pit-Hag-created Evil Twin starts unpaired and blocks the end of the night (P0.2)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
         }
       ]
     },
@@ -100,7 +112,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {
@@ -114,7 +126,7 @@
       "roleId": "eviltwin",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3101",
+      "revision": "r3323",
       "requirement": "You & an opposing player know each other. If the good player is executed, evil wins. Good can't win if you both live.",
       "assertingTests": [
         {

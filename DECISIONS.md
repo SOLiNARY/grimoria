@@ -65,3 +65,40 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 - Decision: remove `TEAM.md` and `docs/workflow.md`; the unique delivery rules return to `AGENTS.md`, and durable architecture decisions live in `docs/adr/` (`0005-runtime-boundaries.md` replaces `docs/architecture.md`).
 - Reason: role tables and a second workflow document duplicated binding rules and drifted; one instruction file with scoped nested guides stays checkable.
 - Consequence: no general-purpose process document carries rules; `package.json` is the command source, and the guidance map points every section at its canonical file.
+
+## 2026-12-04 - OpenSpec retired for GitHub and executable evidence
+
+- Date: 2026-12-04
+- Decision: retire OpenSpec and its proposal/design/tasks gate. GitHub issues
+  and pull requests carry the plan, evidence and review; `check-risk-tier.ts`
+  continues to enforce the diff-derived risk, the issue line, the evidence and
+  the R2 source/rule/test/RED-GREEN obligations. The OpenSpec archive is frozen
+  at tag `openspec-archive-2026-12-04` and removed from the working tree.
+- Reason: the mandatory package duplicated issue and test evidence, added a
+  second source of truth and delayed delivery. Executable tests, the rule
+  registry and the verification gates already protect behavior.
+- Consequence: one instruction file without nested duplicates, fewer workflow
+  documents, a `Specifications` job that runs the evidence check, and no
+  replacement specification framework. Historical documents remain in git
+  history and must not be recreated under another directory. R3 no longer binds
+  a runtime path to a documentation package: the PR evidence, the verification
+  gates and the independent review carry that obligation.
+
+## 2026-12-05 - A loaded journal is undoable when it reproduces the save
+
+- Date: 2026-12-05
+- Decision: On load and reload, undo the journal that arrived with the save when replaying it rebuilds the saved state; keep the read-only floor when it does not, and surface a rejected undo or redo in the console banner.
+- Reason: The journal and its base are persisted and replayable, so disabling undo after every reload contradicted the recorded history, and a silent rejection left the host without a reason.
+- Consequence: A divergent, repaired or migrated journal still keeps undo off with a named reason; the existing canonical reproduction check gates load-time undo, and undo/redo return their outcome to the UI.
+
+## 2026-12-06 - A first-dead Zombuul still counts for the execution threshold
+
+- Decision (owner, #573): keep using the physically living count for the
+  number of votes needed to execute. With four visibly alive players and a
+  first-dead Zombuul, two votes do not qualify and three do.
+- The Zombuul still registers dead for nomination and votes with its one dead
+  vote token. This decision does not change win conditions or other roles.
+- Scope: preserve existing behavior. [Zombuul r3263](https://wiki.bloodontheclocktower.com/index.php?title=Zombuul&oldid=3263)
+  establishes the dead registration but does not separately specify this
+  voting threshold; the chosen policy is recorded here and pinned by
+  `BMR-ZOMBUUL-02`.

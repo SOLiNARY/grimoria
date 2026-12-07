@@ -1,6 +1,6 @@
 // The public seat view: a name and a seat number, nothing else. The seat route
 // is readable by anyone at the table, so it renders this projection instead of
-// the saved players. `SPEC.md` `/seat` says "names only".
+// the saved players. The seat route is public and shows names only.
 
 export interface PublicSeat {
   id: string;

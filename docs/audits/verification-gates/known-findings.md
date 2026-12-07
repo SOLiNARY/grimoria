@@ -49,7 +49,7 @@ uncovered UI contracts. The fixes, by issue, are:
 | #324 | `/secrets` ticks and options agree with `secretsErrors` | `secrets-contract.test.ts`, browser `secrets-checks` |
 | #325 | The correction dialog changes the shown role and deactivates an effect | browser `corrections` |
 | #326 | The role catalogs keep their mechanical terms | `role-catalog.test.ts` |
-| #327 | The dead-execution requirement matches States r1039 | `day-and-win/spec.md`, F-013 |
+| #327 | The dead-execution requirement matches States r1039 | `engine.test.ts` executes a dead player without a second death |
 | #328 | A mid-game seat reorder is refused and the seat screen locks | `lifecycle.test.ts`, browser `seat-lock` |
 | #330 | The notes field commits after a pause, not per keystroke | browser `notes-debounce` |
 | #331 | A drunk and poisoned seat shows both states; duplicate projections are deleted | `table.test.ts`, `read-models.test.ts` |
@@ -71,3 +71,50 @@ node scripts/verification/render-matrix.ts
 The verified scope is an integrity gate: it checks the trace and the cited
 tests, not the absence of defects. The findings scope adds the register and the
 regression suite, and it is the release gate.
+
+## Carried open items
+
+The OpenSpec retirement moved the remaining open work here; the linked GitHub
+issues are the source of truth.
+- **#573** — the picker and its browser case are done: `nominatorChoices`
+  excludes a registered-dead player, `table.test.ts` "a registered-dead Zombuul
+  is not offered as a nominator" and browser `zombuul-vote` cover it. What is
+  open is the owner decision on the death threshold in the Zombuul row
+  `BMR-ZOMBUUL-02` ("The interpretation stays open in #313"): the official text
+  is clear that the Zombuul's first death is replaced and registers as dead, but
+  it does not say whether a registered-dead Zombuul still counts toward the
+  execution threshold. Zombuul r3022 changes no rule cost today; the engine
+  keeps the game's own alive count and the decision stays with the owner.
+- **#574** — script-agnostic composition: a mixed supported pool has no
+  automatic queue, abilities or win checks; Al vs Al characters, Travellers,
+  Fabled and Loric stay unsupported until decided; a jinx reports `verified`
+  only with a joint behavior and an asserting test.
+- **#574** — the queued `day-action` input/rejection shape is the prerequisite
+  for moving Artist and Savant onto capabilities, and the madness review moves
+  with the Cerenovus.
+- **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
+  attack; the host corrects it manually until the redirect decision exists.
+
+### Observed flake
+
+- The `saved-custom-bag` browser case timed out once in a full run: the run
+  stopped at the bag restore step and the case passed on every focused rerun.
+  Treat it as a flake of the check, not of the product. No environmental root
+  cause is claimed: the failure was not reproduced, and neither the log nor the
+  reruns show the origin. Do not change product code for it until a run shows a
+  reproducible failure.
+
+The Russian reference file lags the English dataset in free example and
+behavior text; the page keys on rule ids, status, timing, pinned source and
+interactions, and `scripts/build-reference.test.ts` pins that contract. Filling
+the remaining translated examples is ordinary localization work, not a
+retirement gap.
+
+### Capability exceptions carried from #211
+
+- Ten roles keep shared mechanics rather than a role-owned capability: Drunk,
+  Fool, Goon, Mastermind, Mayor, Minstrel, Scarlet Woman, Soldier, Tea Lady and
+  Virgin.
+- Artist and Savant are queued on the `day-action` input and rejection shape.
+- The Mutant madness review moves with the Cerenovus, not alone.
+- Tracked by #574.

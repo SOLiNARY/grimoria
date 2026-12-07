@@ -6,7 +6,7 @@
       "roleId": "assassin",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1786",
+      "revision": "r3273",
       "requirement": "Once per game, at night*, choose a player: they die, even if for some reason they could not.",
       "assertingTests": [
         {
@@ -32,7 +32,7 @@
       "roleId": "assassin",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1786",
+      "revision": "r3273",
       "requirement": "Once per game, at night*, choose a player: they die, even if for some reason they could not.",
       "assertingTests": [
         {

@@ -14,7 +14,6 @@ function sweetheartAfterDeath(
 
 export const role = {
   id: "sweetheart",
-  edition: "snv",
   capabilities: [
     {
       kind: "night-step",

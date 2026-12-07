@@ -494,6 +494,20 @@ test("apply is idempotent by command id and rejects id conflicts (SYS-STATE-02)"
   assert.equal(conflict.errorCode, "command-id-conflict");
 });
 
+test("prototype-named command ids are own ledger data (F-05)", () => {
+  const state = createGame(5);
+  for (const id of ["__proto__", "constructor", "toString", "valueOf"]) {
+    const command = { id, type: "setNotes", payload: { notes: id } };
+    const first = applyCommand(state, command);
+    assert.equal(first.status, "allowed", id + ": " + JSON.stringify(first));
+    const second = applyCommand(state, command);
+    assert.equal(second.status, "allowed", id);
+    assert.equal(second.idempotent, true, id);
+    assert.equal(Object.hasOwn(state.applied, id), true, id);
+    assert.equal(Object.getPrototypeOf(state.applied), Object.prototype, id);
+  }
+});
+
 test("invariants reject broken references and premature winners", () => {
   const state = make({
     1: "chef",
@@ -1864,6 +1878,7 @@ test("a legacy Moonchild save ignores used.moonchildImpaired when the night stat
     player.name = "P" + id;
   }
   state.players["1"].alive = false;
+  state.players["1"].deadAt = { phase: "day", number: 1 };
   state.effects.push({
     id: "legacy-moonchild-choice-poison",
     kind: "poison",

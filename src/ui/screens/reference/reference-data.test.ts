@@ -1,6 +1,8 @@
 // The reference page reads two generated datasets. A rule added to the matrix
-// changes the English file; this test keeps the Russian file in step and keeps
-// internal rule ids out of the text the Storyteller reads.
+// changes the English file; this test keeps the Russian file in step at the
+// level the page keys on: roles, rule ids and order, status, pinned source and
+// interactions. Example sentences are translated prose: the Russian file must
+// carry some for every rule that has English examples, and never more.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -28,12 +30,14 @@ const load = (file: string): Record<string, Entry> =>
     readFileSync(new URL(`../../../../public/assets/data/${file}`, import.meta.url), "utf8"),
   ).roles;
 
-test("the Russian reference mirrors every rule and example of the English dataset", () => {
+test("the Russian reference mirrors the English structure and keeps its examples", () => {
   const en = load("reference.json");
   const ru = load("reference.ru.json");
   assert.deepEqual(Object.keys(ru).sort(), Object.keys(en).sort());
   for (const [id, source] of Object.entries(en)) {
     const translated = ru[id]!;
+    assert.equal(translated.oldid, source.oldid, `${id} pinned revision`);
+    assert.equal(translated.url, source.url, `${id} pinned source URL`);
     assert.deepEqual(
       translated.rules.map((rule) => rule.id),
       source.rules.map((rule) => rule.id),
@@ -42,7 +46,14 @@ test("the Russian reference mirrors every rule and example of the English datase
     for (const [index, rule] of source.rules.entries()) {
       const copy = translated.rules[index]!;
       assert.equal(copy.status, rule.status, `${id} ${rule.id} status`);
-      assert.equal(copy.examples.length, rule.examples.length, `${id} ${rule.id} examples`);
+      assert.ok(
+        copy.examples.length > 0 || rule.examples.length === 0,
+        `${id} ${rule.id} has no translated example`,
+      );
+      assert.ok(
+        copy.examples.length <= rule.examples.length,
+        `${id} ${rule.id} has more examples than the English dataset`,
+      );
       assert.ok(copy.behavior.length > 10, `${id} ${rule.id} behavior`);
       assert.ok(copy.decision.length > 3, `${id} ${rule.id} decision`);
       assert.ok(copy.when.length > 0, `${id} ${rule.id} when`);
@@ -61,7 +72,7 @@ test("the reference shows only user-facing rule text, not internal rule ids", ()
   const en = load("reference.json");
   const ru = load("reference.ru.json");
   const total = Object.values(en).reduce((count, entry) => count + entry.rules.length, 0);
-  assert.equal(total, 130);
+  assert.equal(total, 134);
   for (const [id, entry] of Object.entries(ru)) {
     for (const rule of entry.rules) {
       const text = [rule.when, rule.behavior, rule.decision, ...rule.examples].join(" ");

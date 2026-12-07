@@ -259,7 +259,7 @@ export const PRESETS = Object.fromEntries(
 
 export function presetPool(script: Script | null | undefined): RoleId[] {
   if (!script) return [];
-  const pool = PRESET_POOLS[script.id];
+  const pool = Object.hasOwn(PRESET_POOLS, script.id) ? PRESET_POOLS[script.id] : undefined;
   if (pool) return pool.slice();
   return Array.isArray(script.roles) ? script.roles.slice() : [];
 }
@@ -297,10 +297,10 @@ export function deriveBagExtras(count: number, roles: RoleId[], pool: RoleId[] =
 }
 
 export function presetBag(scriptId: string, count: number, variant = 0): PresetBag | null {
-  const table = PRESETS[scriptId];
+  const table = Object.hasOwn(PRESETS, scriptId) ? PRESETS[scriptId] : undefined;
   const roster = table && table[count] && table[count][variant];
   if (!roster) return null;
-  const pool = PRESET_POOLS[scriptId] ?? [];
+  const pool = Object.hasOwn(PRESET_POOLS, scriptId) ? PRESET_POOLS[scriptId]! : [];
   const roles = /** @type {RoleId[]} */ (roster.slice());
   const bag = { roles, ...deriveBagExtras(count, roles, pool) };
   const errors = bagErrors({

@@ -7,3 +7,6 @@ export function normalizeBasePath(value: unknown): string {
   const segments = trimmed.split("/").filter(Boolean);
   return segments.length ? `/${segments.join("/")}/` : "/";
 }
+
+/** The project-subpath build the browser checks and the scenarios drive. */
+export const SCENARIO_BASE_PATH = "/pocket/";

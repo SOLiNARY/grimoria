@@ -25,19 +25,42 @@ export function vigormortisActive(state: GameState): boolean {
   );
 }
 
+/**
+ * Whether this seat still keeps a Minion's ability: the printed Vigormortis is
+ * the one that killed the Minion (death.killerBinding), is alive and unimpaired.
+ * A death recorded before the binding keeps the old any-Vigormortis reading, so
+ * older journals replay as written.
+ */
+export function vigormortisRetainsFor(state: GameState, minionId: string): boolean {
+  const death = [...state.deaths]
+    .reverse()
+    .find(
+      (entry) =>
+        !entry.fake &&
+        entry.playerId === minionId &&
+        entry.demon === true &&
+        entry.ability === "vigormortis",
+    );
+  if (!death) return false;
+  if (death.killerBinding === true) {
+    const killerId = typeof death.attackerId === "string" ? death.attackerId : null;
+    const killer = killerId ? playerById(state, killerId) : null;
+    return Boolean(
+      killer &&
+      killer.roleId === "vigormortis" &&
+      killer.alive &&
+      !impaired(state, killer.id, currentAt(state)),
+    );
+  }
+  return vigormortisActive(state);
+}
+
 export function minionRetainsAbility(state: GameState, playerId: string): boolean {
   const player = playerById(state, playerId);
   if (!player || player.alive) return false;
   if (roleTeam(player.roleId || "") !== "minion") return false;
   if (impaired(state, playerId, currentAt(state))) return false;
-  const killedByVigormortis = state.deaths.some(
-    (death) =>
-      !death.fake &&
-      death.playerId === playerId &&
-      death.demon === true &&
-      death.ability === "vigormortis",
-  );
-  return killedByVigormortis && vigormortisActive(state);
+  return vigormortisRetainsFor(state, playerId);
 }
 
 /**

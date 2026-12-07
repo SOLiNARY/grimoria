@@ -6,9 +6,13 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an information step stores its answer and the shared note, and the Mathematician's step clears the abnormal ledger (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)"
@@ -32,6 +36,10 @@
         {
           "file": "src/core/roles/mathematician/role.test.ts",
           "name": "the Mathematician module declares its step every night and owns its count (SNV-MATHEMATICIAN-01)"
+        },
+        {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
         }
       ]
     },
@@ -40,9 +48,25 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Mathematician requires a host number when impaired or under a Vortox (SNV-MATHEMATICIAN-02)"
@@ -54,12 +78,16 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Storyteller marks abnormal abilities and the Mathematician counts them (SNV-MATHEMATICIAN-01, SNV-MATHEMATICIAN-03)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
         }
       ]
     },
@@ -68,7 +96,7 @@
       "roleId": "mathematician",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3153",
+      "revision": "r3365",
       "requirement": "Each night, you learn how many players’ abilities worked abnormally (since dawn) due to another character's ability.",
       "assertingTests": [
         {

@@ -146,6 +146,7 @@ export type SeatBadge =
   | "no-ghost-vote"
   | "poison"
   | "drunk"
+  | "drunk-role"
   | "protection";
 
 export interface SeatState {
@@ -155,6 +156,7 @@ export interface SeatState {
   nominated?: boolean;
   impaired?: boolean;
   drunk?: boolean;
+  drunkRole?: boolean;
   poisoned?: boolean;
   protected?: boolean;
   scheduledDeath?: boolean;
@@ -172,6 +174,7 @@ export const SEAT_BADGE_KEY: Record<SeatBadge, string> = {
   "no-ghost-vote": "ui.noGhostVote",
   poison: "ui.poisoned",
   drunk: "ui.drunk",
+  "drunk-role": "ui.drunk",
   protection: "ui.protected",
 };
 
@@ -185,12 +188,13 @@ export const SEAT_BADGE_TONE: Record<SeatBadge, string> = {
   "no-ghost-vote": "border-edge-2 text-muted",
   poison: "border-outsider/60 text-outsider",
   drunk: "border-amber-2/60 text-accent-text",
+  "drunk-role": "border-outsider/60 text-outsider",
   protection: "border-amber-2/60 text-accent-text",
 };
 
 /**
- * Every true state of one seat, in the order the badge row reads. Role-specific
- * host tokens never reach this list; the table carries only table states.
+ * Every true state the host badge row shows, in reading order. The Drunk
+ * reminder is distinct from temporary drunkenness.
  */
 export function seatBadges(state: SeatState): SeatBadge[] {
   const badges: SeatBadge[] = [];
@@ -202,6 +206,7 @@ export function seatBadges(state: SeatState): SeatBadge[] {
     badges.push(state.voteToken === false ? "no-ghost-vote" : "ghost-vote");
   }
   if (state.registeredDead) badges.push("registered-dead");
+  if (state.drunkRole) badges.push("drunk-role");
   if (state.drunk) badges.push("drunk");
   if (state.poisoned || (!state.drunk && state.impaired)) badges.push("poison");
   if (state.protected) badges.push("protection");

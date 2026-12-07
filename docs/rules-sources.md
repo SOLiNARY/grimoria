@@ -469,8 +469,9 @@ pins a revision; each link names the exact `oldid` behind a rule claim.
 2. `rules/roles/<role-id>.json` — the per-role registry: rule identifiers,
    the matrix revision each audits, and the asserting tests. Look one role up with
    `node scripts/rules-for.ts <roleId>`.
-3. `openspec/specs/` — the verified behavior contract, proven by tests.
-4. `SPEC.md`, `docs/rules-sources.md`, the current source and tests.
+3. `docs/rules-matrix.md` and the registry rows — each verified rule names its
+   asserting test.
+4. `docs/rules-sources.md`, the current source and tests.
 
 `docs/reference/` is a generated, auxiliary digest for quick lookup. It can be
 wrong or incomplete; never edit it by hand and never cite it as authority.
@@ -487,8 +488,8 @@ root when the required files are missing, invalid or stale:
 
 1. If the required `docs/official/wiki/` snapshots are absent or invalid, run
    `node scripts/fetch-official.ts`, then `node scripts/check-official.ts`.
-   Use the default local-only mode, never `--commit-snapshots`. `--check` on the
-   fetcher only reports pin drift; it does not download missing snapshots.
+   Snapshot text is committed. `--check` on the fetcher only reports pin drift;
+   it does not download missing snapshots.
 2. If `docs/reference/` is absent or its check fails, run
    `node scripts/build-official-roles.ts`, then
    `node scripts/build-official-roles.ts --check`. Recover snapshots first if
@@ -496,17 +497,17 @@ root when the required files are missing, invalid or stale:
 3. After recovery, open the actual relevant wiki files. If recovery fails,
    attempt the permanent URL from the matrix:
    `https://wiki.bloodontheclocktower.com/index.php?title=<Title>&oldid=<N>`.
-   Never substitute the latest revision or silently bump a pin.
+   Use the latest revision of the page; never keep an older pin when a newer
+   revision exists.
 4. If no pinned source can be read, stop with `Rules check: unverified` and
    report the failed recovery and URL attempts. Preserve existing behavior;
    do not implement a guess or claim the official rule has been verified.
 
-These local recovery commands are authorized preparation, not a licensing-path
-change. They may update provenance metadata; inspect and report those diffs,
-preserve unrelated edits, and never commit the ignored snapshots or digest.
+These recovery commands may update provenance metadata; inspect and report those
+diffs, preserve unrelated edits, and regenerate the committed `docs/reference/`
+digest when its sources change.
 
 `docs/official/` holds the manifest and official JSON (`roles`, `nightsheet`,
 `jinxes`). `node scripts/fetch-official.ts --check` reports pin drift and never
-rewrites a pin; drift needs a rules review, not an automatic bump.
-`docs/improvement-research.md` and `docs/improvement-implementation.md` are dated
-snapshots, advisory only.
+rewrites a pin. Resolve drift by re-pinning the page to its latest revision and
+updating the rule claim and its test when the text changed.

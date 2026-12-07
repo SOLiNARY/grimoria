@@ -69,9 +69,9 @@ test("a healthy Innkeeper makes both players safe tonight and one drunk until du
       },
     ],
     note: {
-      key: "note.bmr.innkeeperChoice",
+      key: "note.bmr.innkeeperSelfDrunk",
       vars: { targets: "P2, P6", drunk: "P2" },
-      text: "Защищены: P2, P6. Пьян до заката: P2.",
+      text: "Защиты нет. Выбраны: P2, P6. Пьян до заката: P2.",
     },
   });
 });

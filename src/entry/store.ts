@@ -87,12 +87,24 @@ export function undo(): boolean {
   return game.undo().ok;
 }
 
+export function undoOutcome(): StoreMutationResult {
+  return game.undo();
+}
+
+export function undoBlockedReason(): "journal-dependency" | null {
+  return game.undoBlockedReason();
+}
+
 export function canRedo(): boolean {
   return game.canRedo();
 }
 
 export function redo(): boolean {
   return game.redo().ok;
+}
+
+export function redoOutcome(): StoreMutationResult {
+  return game.redo();
 }
 
 export function run(mutator: (state: GameState) => unknown): RunOutcome {

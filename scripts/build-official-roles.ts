@@ -2,8 +2,7 @@
 // Build a per-role reference from the pinned wiki revisions and official data.
 // No dependencies, no network: reads only docs/official/.
 //
-// Output is generated wiki text, so it follows the same licensing gate as the
-// snapshots: docs/reference/ is ignored until the owner permits committing it.
+// The owner permits committing this digest. `--check` runs in `npm run verify`.
 // Rebuild with `node scripts/build-official-roles.ts`.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";

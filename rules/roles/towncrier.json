@@ -6,7 +6,7 @@
       "roleId": "towncrier",
       "edition": "snv",
       "level": "verified",
-      "revision": "r3145",
+      "revision": "r3360",
       "requirement": "Each night*, you learn if a Minion nominated today.",
       "assertingTests": [
         {

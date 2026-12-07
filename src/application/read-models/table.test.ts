@@ -6,6 +6,7 @@ import {
   applyCommand,
   autoSecrets,
   butlerMaster,
+  canonicalState,
   currentStep,
   dealGame,
   demonChangePending,
@@ -20,14 +21,17 @@ import {
 } from "../../core/engine/index.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../core/engine/command-versions.ts";
 import { createGame, livingPlayers } from "../../core/model/state.ts";
+import { badMoonRisingScript } from "../../core/model/scripts.ts";
 import type { CommandInput } from "../../core/commands/contracts.ts";
 import type { Command, Effect, GameState, NightStep } from "../../core/model/types.ts";
 import { previewOnState } from "../dispatch/preview.ts";
 import {
+  abnormalLedgerConsumer,
   artistProjection,
   mayorRedirectNeeded,
   madnessReviewProjection,
   nominatorChoices,
+  professorSeatDisabled,
   progressProjection,
   resurrectChoices,
   savantProjection,
@@ -270,6 +274,194 @@ test("a step projection asks for the mayor redirect only on an Imp attack", () =
   assert.equal(stepProjection(game, empath, { targetIds: ["1"] }).needsRedirect, false);
 });
 
+function svDemonState(): GameState {
+  const game = createGame(8);
+  for (const player of Object.values(game.players)) {
+    player.claimed = true;
+    player.name = "Player " + player.seat;
+  }
+  const roles = [
+    "clockmaker",
+    "oracle",
+    "towncrier",
+    "klutz",
+    "flowergirl",
+    "savant",
+    "cerenovus",
+    "vortox",
+  ];
+  game.setup.count = 8;
+  game.setup.roles = roles.slice();
+  game.order.forEach((id, index) => {
+    game.players[id].roleId = roles[index]!;
+    game.players[id].shownRoleId = roles[index]!;
+  });
+  game.phase = "night";
+  game.night.number = 2;
+  return game;
+}
+
+function svDemonStep(actorId = "8"): NightStep {
+  return {
+    key: "n2-9-vortox-" + actorId,
+    kind: "role",
+    roleId: "vortox",
+    sv: true,
+    bmr: false,
+    actorId,
+    actorName: "Player " + actorId,
+    actorAlive: true,
+    actorIds: [],
+    order: 9,
+    targetMode: "one-any",
+    minTargets: 1,
+    maxTargets: 1,
+    infoKind: "none",
+    targetIds: [],
+    given: null,
+    result: null,
+    note: null,
+    pending: null,
+    done: false,
+    skipped: false,
+    completedAt: null,
+  } as NightStep;
+}
+
+test("a Sects & Violets Demon outcome offers only its chosen living target", () => {
+  const state = svDemonState();
+  const step = svDemonStep();
+  const living = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(living.defaultDeaths, ["2"]);
+  assert.deepEqual(living.deathChoices, ["2"]);
+  assert.equal(living.minDeaths, 1, "a living unprotected target must die");
+  assert.equal(living.maxDeaths, 1);
+
+  state.players["2"].alive = false;
+  const dead = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(dead.defaultDeaths, [], "a dead target is not pre-marked");
+  assert.deepEqual(dead.deathChoices, []);
+  assert.equal(dead.minDeaths, 0, "a dead-target night may record no death");
+});
+
+test("an impaired Sects & Violets Demon cannot pre-mark a death", () => {
+  const state = svDemonState();
+  const step = svDemonStep();
+  state.effects.push({
+    id: "projection-poison-8",
+    kind: "poison",
+    sourceId: "7",
+    targetId: "8",
+    start: { phase: "night", number: 2 },
+    expires: null,
+    active: true,
+  });
+  const derived = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(derived.defaultDeaths, []);
+  assert.deepEqual(derived.deathChoices, [], "an impaired Demon records no death");
+  assert.equal(derived.minDeaths, 0);
+});
+
+test("a protected Sects & Violets target keeps the death clearable", () => {
+  const state = svDemonState();
+  const step = svDemonStep();
+  state.effects.push({
+    id: "projection-protected-2",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "2",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const derived = stepProjection(state, step, { targetIds: ["2"] });
+  assert.deepEqual(derived.defaultDeaths, ["2"], "the host starts from the chosen death");
+  assert.equal(derived.minDeaths, 0, "protection makes an empty night legal");
+});
+
+test("a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "shabaloth";
+  state.players["1"]!.shownRoleId = "shabaloth";
+  const step: NightStep = {
+    ...svDemonStep("1"),
+    key: "n2-9-shabaloth-1",
+    roleId: "shabaloth",
+    sv: false,
+    bmr: true,
+    canKill: true,
+    targetMode: "two",
+    minTargets: 2,
+    maxTargets: 2,
+  };
+  const prefill = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(prefill.defaultDeaths, ["2", "3"], "both chosen living targets prefill");
+  assert.equal(prefill.minDeaths, 0, "a cleared or protected draft stays legal");
+  assert.equal(prefill.deathChoices, null, "the other outcome controls stay available");
+
+  state.effects.push({
+    id: "projection-protected-3",
+    kind: "protected",
+    sourceId: "1",
+    targetId: "3",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const protectedTarget = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(protectedTarget.defaultDeaths, ["2"], "a protected target prefills nothing");
+
+  state.effects.push({
+    id: "projection-poison-1",
+    kind: "poison",
+    sourceId: "2",
+    targetId: "1",
+    start: { phase: "night", number: 2 },
+    expires: { phase: "night", number: 3 },
+    active: true,
+  });
+  const impaired = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(impaired.defaultDeaths, [], "an impaired actor prefills nothing");
+});
+
+test("a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stops protecting (BMR-SHABALOTH-01, BMR-TEALADY-01)", () => {
+  const state = svDemonState();
+  state.script = badMoonRisingScript();
+  state.players["1"]!.roleId = "shabaloth";
+  state.players["1"]!.shownRoleId = "shabaloth";
+  state.players["2"]!.roleId = "chambermaid";
+  state.players["2"]!.team = "good";
+  state.players["3"]!.roleId = "tealady";
+  state.players["3"]!.team = "good";
+  state.players["4"]!.roleId = "sailor";
+  state.players["4"]!.team = "good";
+  const step: NightStep = {
+    ...svDemonStep("1"),
+    key: "n2-9-shabaloth-1",
+    roleId: "shabaloth",
+    sv: false,
+    bmr: true,
+    canKill: true,
+    targetMode: "two",
+    minTargets: 2,
+    maxTargets: 2,
+  };
+  const before = canonicalState(state);
+  const teaFirst = stepProjection(state, step, { targetIds: ["3", "2"] });
+  assert.deepEqual(
+    teaFirst.defaultDeaths,
+    ["3", "2"],
+    "the Tea Lady dies first, so her neighbour loses the protection",
+  );
+  const neighbourFirst = stepProjection(state, step, { targetIds: ["2", "3"] });
+  assert.deepEqual(
+    neighbourFirst.defaultDeaths,
+    ["3"],
+    "the neighbour chosen first is protected while the Tea Lady still lives",
+  );
+  assert.deepEqual(canonicalState(state), before, "a preview never changes the real state");
+});
+
 test("a seat projection reports its impairment, protection and butler master", () => {
   const game = scene();
   const baseline = seatProjection(game, "1");
@@ -355,6 +547,17 @@ test("a seat projection exposes a scheduled death, a registered death and an eff
   assert.equal(seatProjection(game, "4").registeredDead, true);
 });
 
+test("the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul", () => {
+  const game = scene();
+  game.players["4"]!.registeredDead = true;
+  game.players["6"]!.alive = false;
+  assert.deepEqual(
+    ["1", "4", "6"].map((id) => professorSeatDisabled(game.players[id]!)),
+    [true, false, false],
+    "only a registered-alive player is illegal; a registered-dead or dead one is legal",
+  );
+});
+
 test("the setup and secrets projections report a broken bag", () => {
   const game = scene();
   assert.deepEqual(setupProjection(game).errors, setupErrors(game));
@@ -370,6 +573,8 @@ test("the day projection exposes pending and reviewed madness to the Storyteller
   const game = scene();
   game.phase = "day";
   game.day.number = 1;
+  // The token's source must still hold the character (Glossary r3403).
+  game.players["4"]!.roleId = "cerenovus";
   game.effects.push({
     id: "cerenovus-review",
     kind: "madness",
@@ -399,6 +604,7 @@ test("a madness told on the current night waits for the next day in the projecti
   const game = scene();
   game.phase = "night";
   game.night.number = 1;
+  game.players["4"]!.roleId = "cerenovus";
   game.effects.push({
     id: "cerenovus-fresh",
     kind: "madness",
@@ -493,11 +699,68 @@ function dayAbilityState(): GameState {
   return state;
 }
 
+test("the Artist projection flags the false answer a living Vortox forces (SNV-VORTOX-02)", () => {
+  const state = dayAbilityState();
+  assert.deepEqual(artistProjection(state), {
+    playerId: "1",
+    used: false,
+    falseAnswer: false,
+  });
+
+  state.players["7"].roleId = "vortox";
+  state.players["7"].shownRoleId = "vortox";
+  assert.equal(
+    artistProjection(state)?.falseAnswer,
+    true,
+    "a living, unimpaired Vortox makes the honest answer illegal",
+  );
+
+  state.effects.push({
+    id: "artist-vortox-drunk",
+    kind: "drunk",
+    sourceId: "3",
+    targetId: "7",
+    start: { phase: "day", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(artistProjection(state)?.falseAnswer, false, "an impaired Vortox forces nothing");
+
+  state.effects = [];
+  state.effects.push({
+    id: "artist-drunk",
+    kind: "drunk",
+    sourceId: "3",
+    targetId: "1",
+    start: { phase: "day", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.equal(
+    artistProjection(state)?.falseAnswer,
+    true,
+    "Vortox r3316 forces false information even from a drunk or poisoned Townsfolk",
+  );
+
+  state.effects = [];
+  state.players["7"].alive = false;
+  assert.equal(artistProjection(state)?.falseAnswer, false, "a dead Vortox forces nothing");
+
+  state.players["7"].alive = true;
+  state.players["7"].roleId = "artist";
+  state.players["7"].shownRoleId = "artist";
+  assert.equal(
+    artistProjection(state)?.falseAnswer,
+    false,
+    "an impaired Artist with no Vortox in play may answer either way",
+  );
+});
+
 test("the Artist projection follows the effective character and the spent flag", () => {
   const state = dayAbilityState();
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: false });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: false, falseAnswer: false });
   state.players["1"].used.artist = true;
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: true });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: true, falseAnswer: false });
   state.players["1"].alive = false;
   assert.equal(artistProjection(state), null);
 });
@@ -506,7 +769,7 @@ test("the Artist projection sees a Drunk who is shown the Artist", () => {
   const state = dayAbilityState();
   state.players["1"].roleId = "drunk";
   state.players["1"].shownRoleId = "artist";
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: false });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: false, falseAnswer: false });
 });
 
 test("the Artist and Savant projections see a borrowed Philosopher ability", () => {
@@ -516,7 +779,7 @@ test("the Artist and Savant projections see a borrowed Philosopher ability", () 
   state.players["1"].roleId = "philosopher";
   state.players["1"].shownRoleId = "philosopher";
   state.players["1"].used.philosopherAbility = "artist";
-  assert.deepEqual(artistProjection(state), { playerId: "1", used: false });
+  assert.deepEqual(artistProjection(state), { playerId: "1", used: false, falseAnswer: false });
 
   state.players["1"].used.philosopherAbility = "savant";
   assert.equal(artistProjection(state), null);
@@ -550,6 +813,82 @@ test("the Savant projection offers only the legal truth patterns", () => {
     truth: "neither",
   };
   assert.equal(savantProjection(state)?.visitedToday, true);
+});
+
+test("the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)", () => {
+  const scriptContainsCreators = scene();
+  scriptContainsCreators.script = {
+    id: "snv",
+    name: "Sects & Violets",
+    edition: "snv",
+    roles: [
+      "mathematician",
+      "pithag",
+      "philosopher",
+      "professor",
+      "clockmaker",
+      "cerenovus",
+      "dreamer",
+      "savant",
+      "mutant",
+      "fanggu",
+    ],
+  };
+  assert.equal(
+    abnormalLedgerConsumer(scriptContainsCreators),
+    false,
+    "a script naming the Mathematician, Pit-Hag, Philosopher or Professor has no active consumer",
+  );
+
+  const holder = scene();
+  holder.players["2"].roleId = "mathematician";
+  assert.equal(abnormalLedgerConsumer(holder), true, "a living Mathematician reads the ledger");
+  holder.players["2"].alive = false;
+  assert.equal(
+    abnormalLedgerConsumer(holder),
+    false,
+    "a dead Mathematician cannot read the ledger, even when the script names creators",
+  );
+
+  const borrowed = scene();
+  borrowed.players["2"].used.philosopherAbility = "mathematician";
+  assert.equal(
+    abnormalLedgerConsumer(borrowed),
+    true,
+    "a Philosopher-borrowed Mathematician ability reads the ledger",
+  );
+
+  const queued = scene();
+  queued.night.queue.push({
+    key: "queued-mathematician",
+    kind: "role",
+    roleId: "mathematician",
+    done: false,
+  });
+  assert.equal(
+    abnormalLedgerConsumer(queued),
+    true,
+    "an unfinished Mathematician step covers a holder created mid-night",
+  );
+
+  const finished = scene();
+  finished.night.queue.push({
+    key: "finished-mathematician",
+    kind: "role",
+    roleId: "mathematician",
+    done: true,
+  });
+  assert.equal(
+    abnormalLedgerConsumer(finished),
+    false,
+    "an already resolved Mathematician step is not a consumer",
+  );
+});
+
+test("the abnormal panel is not offered in a manual script without a consumer", () => {
+  const manual = scene();
+  manual.script = { id: "custom", name: "Custom", edition: "custom", roles: [] };
+  assert.equal(abnormalLedgerConsumer(manual), false);
 });
 
 test("a registered-dead Zombuul is not offered as a nominator", () => {

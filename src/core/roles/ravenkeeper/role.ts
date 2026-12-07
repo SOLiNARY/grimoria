@@ -4,7 +4,6 @@ import type { RoleModule } from "../types.ts";
 
 export const role = {
   id: "ravenkeeper",
-  edition: "tb",
   // Ravenkeeper r3125: woken on the night they die, immediately. Who wakes and
   // the fields of the step are still read from the game; the answer and its
   // shape are declared here.
