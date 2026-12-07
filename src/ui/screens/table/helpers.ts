@@ -591,12 +591,14 @@ export function grimoireBadges(
         : t("ui.protected"),
     );
   }
-  if (seat.madness) {
-    badges.push(
-      seat.madness.roleId && !seat.madness.outsider
-        ? t("ui.grimoireMadness", { role: roleNameOf(seat.madness.roleId, roles) })
-        : t("ui.grimoireMadnessOutsider"),
-    );
+  for (const madness of seat.madness) {
+    // The claim flag wins: a Mutant token means "claims an Outsider" even when a
+    // hand-edited save also stores a role id beside it.
+    if (madness.outsider) {
+      badges.push(t("ui.grimoireMadnessOutsider"));
+    } else if (madness.roleId) {
+      badges.push(t("ui.grimoireMadness", { role: roleNameOf(madness.roleId, roles) }));
+    }
   }
   if (seat.scheduledDeath) badges.push(t("ui.consequence.scheduled"));
   if (seat.registeredDead) badges.push(t("ui.registeredDead"));

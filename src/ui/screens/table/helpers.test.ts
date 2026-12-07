@@ -788,6 +788,81 @@ test("the grimoire badges name every token and its source (TB-SPY-01)", () => {
   assert.deepEqual(badge("3"), []);
 });
 
+test("the grimoire shows every live madness token on a seat (TB-SPY-01)", () => {
+  const game = createGame(7);
+  for (const seat of Object.values(game.players)) {
+    seat.claimed = true;
+    seat.name = "Player " + seat.seat;
+    seat.roleId = seat.id === "4" ? "cerenovus" : "chef";
+  }
+  game.phase = "night";
+  game.night.number = 2;
+  for (const [id, roleId, night] of [
+    ["madness-older", "chef", 1],
+    ["madness-newer", "soldier", 2],
+  ] as const) {
+    game.effects.push({
+      id,
+      kind: "madness",
+      madness: "cerenovus",
+      roleId,
+      sourceId: "4",
+      targetId: "1",
+      start: { phase: "night", number: night },
+      expires: { phase: "day", number: night + 1 },
+      active: true,
+    });
+  }
+  const names: Record<string, string> = { chef: "Chef", soldier: "Soldier" };
+  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  assert.deepEqual(grimoireBadges(game, game.players["1"]!, roles, t), [
+    "ui.grimoireMadness:Chef",
+    "ui.grimoireMadness:Soldier",
+  ]);
+});
+
+test("a Mutant token claims an Outsider even beside a character token (TB-SPY-01)", () => {
+  const game = createGame(7);
+  for (const seat of Object.values(game.players)) {
+    seat.claimed = true;
+    seat.name = "Player " + seat.seat;
+    seat.roleId = seat.id === "1" ? "mutant" : seat.id === "2" ? "cerenovus" : "chef";
+  }
+  game.phase = "night";
+  game.night.number = 1;
+  // The 8-player mixed preset can put both tokens on the Mutant: the standing
+  // outsider claim and a Cerenovus character claim. The outsider token also
+  // carries an incidental character id, so the claim flag must outrank it.
+  game.effects.push({
+    id: "madness-mutant",
+    kind: "madness",
+    madness: "mutant",
+    roleId: "clockmaker",
+    sourceId: "1",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  game.effects.push({
+    id: "madness-cerenovus",
+    kind: "madness",
+    madness: "cerenovus",
+    roleId: "soldier",
+    sourceId: "2",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "day", number: 2 },
+    active: true,
+  });
+  const names: Record<string, string> = { soldier: "Soldier" };
+  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  assert.deepEqual(grimoireBadges(game, game.players["1"]!, roles, t), [
+    "ui.grimoireMadnessOutsider",
+    "ui.grimoireMadness:Soldier",
+  ]);
+});
+
 test("a drunk seat names the source role and keeps poison apart (TB-SPY-01)", () => {
   const game = createGame(6);
   for (const seat of Object.values(game.players)) {

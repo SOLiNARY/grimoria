@@ -299,7 +299,7 @@ export function mayorRedirectNeeded(state: GameState, step: NightStep, targetId:
   return attackNeedsRedirect(state, { attackerId: step.actorId || "", targetId });
 }
 
-/** The active madness of one seat: the character claimed, or the Mutant's outsider claim. */
+/** One active madness on a seat: the character claimed, or the Mutant's outsider claim. */
 export interface SeatMadness {
   roleId: RoleId | null;
   outsider: boolean;
@@ -318,7 +318,8 @@ export interface SeatProjection {
   drunkSourceRoleId: RoleId | null;
   poisonSourceRoleId: RoleId | null;
   protectionSourceRoleId: RoleId | null;
-  madness: SeatMadness | null;
+  /** Every active madness on the seat: a Cerenovus retarget can stack tokens. */
+  madness: SeatMadness[];
 }
 
 function sourceRoleOf(state: GameState, sourceId: string | null | undefined): RoleId | null {
@@ -334,7 +335,7 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     (effect) => effect.targetId != null && String(effect.targetId) === playerId,
   );
   const poisonEffect = effects.find((effect) => effect.kind === "poison");
-  const madnessEffect = madnessEffects(state).find(
+  const madnessOfSeat = madnessEffects(state).filter(
     (effect) => effect.targetId != null && String(effect.targetId) === playerId,
   );
   const player = playerById(state, playerId);
@@ -350,13 +351,10 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     drunkSourceRoleId: sourceRoleOf(state, drunkEffect && drunkEffect.sourceId),
     poisonSourceRoleId: sourceRoleOf(state, poisonEffect && poisonEffect.sourceId),
     protectionSourceRoleId: sourceRoleOf(state, protection && protection.sourceId),
-    madness: madnessEffect
-      ? {
-          roleId:
-            typeof madnessEffect.roleId === "string" ? (madnessEffect.roleId as RoleId) : null,
-          outsider: madnessEffect.madness === "mutant",
-        }
-      : null,
+    madness: madnessOfSeat.map((effect) => ({
+      roleId: typeof effect.roleId === "string" ? (effect.roleId as RoleId) : null,
+      outsider: effect.madness === "mutant",
+    })),
   };
 }
 
