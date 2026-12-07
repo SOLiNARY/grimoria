@@ -12,6 +12,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ]
     }

@@ -3532,6 +3532,11 @@
       "name": "a Townsfolk nominator of the Virgin is executed at once and the day closes (TB-VIRGIN-01)"
     },
     {
+      "key": "src/core/engine/crossrole-oracle.test.ts::a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)",
+      "file": "src/core/engine/crossrole-oracle.test.ts",
+      "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+    },
+    {
       "key": "src/core/engine/crossrole-oracle.test.ts::an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)",
       "file": "src/core/engine/crossrole-oracle.test.ts",
       "name": "an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)"
