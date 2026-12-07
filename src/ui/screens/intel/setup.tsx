@@ -52,7 +52,7 @@ export function NotebookSetup({
           data-intel-roster
           required
           rows={5}
-          className="rounded border border-line-2 bg-field p-3"
+          className="rounded border border-line-2 bg-field p-3 text-base"
           value={names}
           onChange={(e) => setNames(e.target.value)}
           aria-describedby="intel-seat-help"
@@ -65,7 +65,7 @@ export function NotebookSetup({
         <label className="grid gap-1.5">
           {t("intelYourSeat")}
           <select
-            className="min-h-11 rounded border border-line-2 bg-field px-2"
+            className="min-h-11 w-full min-w-0 rounded border border-line-2 bg-field px-2 text-base"
             value={self}
             onChange={(e) => setSelf(Number(e.target.value))}
           >
@@ -80,7 +80,7 @@ export function NotebookSetup({
           {t("intelToken")}
           <select
             data-intel-token
-            className="min-h-11 rounded border border-line-2 bg-field px-2"
+            className="min-h-11 w-full min-w-0 rounded border border-line-2 bg-field px-2 text-base"
             value={token}
             onChange={(e) => setToken(e.target.value)}
           >
@@ -119,8 +119,13 @@ export function NotebookSetup({
           </details>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
-        <button data-intel-create className="btn btn--accent" disabled={!valid} type="submit">
+      <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 border-t border-edge bg-crypt-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] min-[720px]:static min-[720px]:flex min-[720px]:border-0 min-[720px]:p-0">
+        <button
+          data-intel-create
+          className={"btn btn--accent " + (onCancel ? "" : "col-span-2")}
+          disabled={!valid}
+          type="submit"
+        >
           {t(revise ? "save" : previous ? "intelReplace" : "intelCreate")}
         </button>
         {onCancel && (

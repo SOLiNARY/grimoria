@@ -152,7 +152,7 @@ export function PlayerDossier({
                 )}
               </div>
               <button
-                className="min-h-11 shrink-0 text-sm text-accent-text underline"
+                className="min-h-11 min-w-11 shrink-0 text-right text-sm text-accent-text underline"
                 type="button"
                 onClick={() => onEdit(e)}
               >

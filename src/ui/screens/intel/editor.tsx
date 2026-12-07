@@ -444,7 +444,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
           {t(error)}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="sticky bottom-0 z-10 grid grid-cols-2 gap-2 border-t border-edge bg-crypt-2 pt-2 pb-[max(.5rem,env(safe-area-inset-bottom))] min-[720px]:static min-[720px]:flex min-[720px]:border-0 min-[720px]:p-0">
         <button type="submit" className="btn btn--accent min-h-11">
           {t("save")}
         </button>

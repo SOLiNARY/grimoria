@@ -354,6 +354,55 @@ export interface BrowserCase {
 
 /** One canonical registry. Focused execution, the full run and the manifest all read it. */
 async function checkIntelNotebook() {
+  const squareButton = page.locator('[data-intel-pane="square"]:visible');
+  const playerButton = page.locator('[data-intel-pane="player"]:visible');
+  const addButton = page.locator("[data-intel-add]:visible");
+  const dossier = page.locator("[data-intel-dossier]:visible");
+  const seats = page.locator("[data-intel-seat]:visible");
+  async function expectSquare(count = 7) {
+    await seats.first().waitFor();
+    assert.equal(await seats.count(), count);
+    assert.equal(await dossier.count(), 0, "the phone square displays only the town");
+  }
+  async function expectPlayer(name: string) {
+    await dossier.waitFor();
+    assert.equal(await dossier.locator("h2").innerText(), name);
+    assert.equal(await seats.count(), 0, "the phone player pane displays only the dossier");
+  }
+  async function showSquare(count = 7) {
+    await squareButton.click();
+    await expectSquare(count);
+  }
+  async function expectBottomActions() {
+    const actions = page.locator("[data-intel-pane]:visible, [data-intel-add]:visible");
+    const controls = await actions.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        );
+        return {
+          control: node.getAttribute("data-intel-pane") ?? "add",
+          usable:
+            rect.width >= 44 &&
+            rect.height >= 44 &&
+            rect.top >= innerHeight / 2 &&
+            rect.bottom <= innerHeight + 1 &&
+            rect.left >= 0 &&
+            rect.right <= innerWidth + 1 &&
+            hit !== null &&
+            node.contains(hit),
+        };
+      }),
+    );
+    assert.deepEqual(controls.map((c) => c.control).sort(), ["add", "player", "square"]);
+    assert.ok(
+      controls.every((c) => c.usable),
+      JSON.stringify(controls),
+    );
+  }
+
   await page.setViewportSize({ width: 390, height: 844 });
   await seed(7);
   await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
@@ -362,9 +411,14 @@ async function checkIntelNotebook() {
   await page.locator("[data-intel-roster]").fill("Ada\nBen\nCaro\nDia\nEli\nFinn\nGia");
   await page.locator("[data-intel-token]").selectOption("fortuneteller");
   await page.locator("[data-intel-create]").click();
-  await page.waitForSelector("[data-intel-dossier]");
-  await page.locator('[data-intel-seat="2"]').click();
-  await page.locator("[data-intel-add]").click();
+  await expectSquare();
+  await expectBottomActions();
+  await playerButton.click();
+  await expectPlayer("Ada");
+  await showSquare();
+  await page.locator('[data-intel-seat="2"]:visible').click();
+  await expectPlayer("Caro");
+  await addButton.click();
   await page.locator('[name="kind"]').selectOption("day");
   await page.locator('[name="round"]').fill("4");
   await page.locator('[name="role"]').selectOption("slayer");
@@ -372,56 +426,115 @@ async function checkIntelNotebook() {
   await page.locator('[name="result"]').selectOption("died");
   await page.locator('[name="source"]').selectOption("observed");
   await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Caro");
+  await showSquare();
   await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
   assert.equal(await page.locator("#intel-round").inputValue(), "4");
   assert.equal(await page.locator('[data-intel-seat="1"]').getAttribute("data-verdict"), "open");
   // The Slayer can be executed after shooting. Both readers learn about that
   // executed seat on Night 5 and disclose their results in Round 6.
-  await page.locator("[data-intel-add]").click();
+  await addButton.click();
   await page.locator('[name="kind"]').selectOption("day");
   await page.locator('[name="role"]').selectOption("execution");
   await page.locator('[name="result"]').selectOption("died");
   await page.locator('[name="source"]').selectOption("observed");
   await page.locator('main form button[type="submit"]').click();
-  await page.waitForSelector("[data-intel-dossier]");
+  await expectPlayer("Caro");
   await page.reload();
+  await expectSquare();
   await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
   await page.locator('[data-intel-seat="2"]').click();
-  assert.ok((await page.locator("[data-intel-dossier]").innerText()).includes("Caro"));
+  await expectPlayer("Caro");
+  await showSquare();
   await page.locator("#intel-round").fill("6");
   await page.locator("#intel-round").evaluate((element) => element.blur());
   await page.locator('[data-intel-seat="4"]').click();
-  await page.locator("[data-intel-add]").click();
+  await expectPlayer("Eli");
+  await addButton.click();
   await page.locator('[name="kind"]').selectOption("night");
   await page.locator('[name="round"]').fill("5");
   await page.locator('[name="role"]').selectOption("ravenkeeper");
   await page.locator('[name="targetA"]').selectOption("2");
   await page.locator('[name="result"]').selectOption("chef");
   await page.locator('main form button[type="submit"]').click();
-  await page.waitForSelector('[data-intel-seat="4"][data-verdict="conflict"]');
+  await expectPlayer("Eli");
   await page.waitForSelector('[data-intel-poison="5"]');
-  assert.ok((await page.locator("[data-intel-dossier]").innerText()).includes("Caro"));
+  assert.ok((await dossier.innerText()).includes("Caro"));
+  await showSquare();
+  await page.waitForSelector('[data-intel-seat="4"][data-verdict="conflict"]');
   await page.locator('[data-intel-seat="3"]').click();
-  await page.locator("[data-intel-add]").click();
+  await expectPlayer("Dia");
+  await addButton.click();
   await page.locator('[name="kind"]').selectOption("night");
   await page.locator('[name="round"]').fill("5");
   await page.locator('[name="role"]').selectOption("undertaker");
   await page.locator('[name="targetA"]').selectOption("2");
   await page.locator('[name="result"]').selectOption("mayor");
   await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Dia");
   const tied = page.locator('[data-intel-poison="5"][data-poison-leaders="3,4"]');
   await tied.first().waitFor();
   assert.match(await tied.first().innerText(), /Dia/);
   assert.match(await tied.first().innerText(), /Eli/);
+  await showSquare();
   await page.locator('[data-intel-night-leaders="5"] button[data-leader-seat="4"]').click();
-  assert.equal(await page.locator("[data-intel-dossier] h2").innerText(), "Eli");
+  await expectPlayer("Eli");
+  await showSquare();
   await page.locator("#intel-round").fill("5");
   await page.locator("#intel-round").evaluate((element) => element.blur());
   await page.waitForSelector('[data-intel-seat="4"][data-verdict="open"]');
-  assert.equal(await page.locator("[data-intel-poison]").count(), 0);
-  assert.equal(await page.locator("[data-intel-night-leaders]").count(), 0);
-  assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+  assert.equal(await page.locator("[data-intel-night-leaders]:visible").count(), 0);
+  await page.locator('[data-intel-seat="4"]').click();
+  await expectPlayer("Eli");
+  assert.equal(await page.locator("[data-intel-poison]:visible").count(), 0);
   await overflow();
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
+  await page.reload();
+  const names = Array.from(
+    { length: 15 },
+    (_, i) => `AlexandrovnaKonstantinopoulouGulnarHasanli${i + 1}`,
+  );
+  await page.locator("[data-intel-roster]").fill(names.join("\n"));
+  await overflow();
+  await page.locator("[data-intel-create]").click();
+  await expectSquare(15);
+  await overflow();
+  const buttons = await seats.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      return {
+        label: node.getAttribute("aria-label"),
+        width: rect.width,
+        height: rect.height,
+        inside: rect.left >= 0 && rect.right <= innerWidth + 1,
+      };
+    }),
+  );
+  for (const [i, button] of buttons.entries()) {
+    assert.ok(button.label?.includes(names[i]!), "each seat retains its full accessible name");
+    assert.ok(button.width >= 44 && button.height >= 44 && button.inside, JSON.stringify(button));
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expectBottomActions();
+  await page.locator('[data-intel-seat="14"]:visible').click();
+  await expectPlayer(names[14]!);
+  await overflow();
+  await expectBottomActions();
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("note");
+  await page.locator('[name="actor"]').selectOption("13");
+  await page.locator('[name="note"]').fill("Recorded for the adjacent seat");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer(names[13]!);
+  assert.ok((await dossier.innerText()).includes("Recorded for the adjacent seat"));
+  await showSquare(15);
+  await page.locator('[data-intel-seat="14"]:visible').click();
+  await expectPlayer(names[14]!);
+  assert.ok(!(await dossier.innerText()).includes("Recorded for the adjacent seat"));
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+  await page.setViewportSize({ width: 390, height: 844 });
 }
 
 export const browserCases: BrowserCase[] = [

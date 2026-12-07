@@ -1,6 +1,9 @@
 // @ts-check
 // Keyed UI catalog. Role names and abilities come from assets/data.
 export default {
+  intelPhoneSquare: "Meydan",
+  intelPhonePlayer: "Oyunçu",
+  intelPhoneAdd: "Qeyd",
   intelClue_observedRoleMatch:
     "Alınan nəticə şahidi olduğunuz bacarığın təsdiqlədiyi rolla üst-üstə düşür.",
   intelCorrectionSources:

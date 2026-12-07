@@ -619,7 +619,7 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
   for (const [index, e] of night.entries()) {
     if (!directReads.has(e.role) || ineffectiveRead.has(e.id)) continue;
     const seat = e.targets[0];
-    if (seat === undefined) continue;
+    if (seat === undefined || witnessedRoles.has(seat)) continue;
     for (const other of night.slice(0, index)) {
       if (
         !directReads.has(other.role) ||
@@ -636,16 +636,11 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
         (role) => role === "recluse" || isEvilRole(role),
       );
       clue(
-        !witnessedRoles.has(seat) && (spy || recluse) ? "registrationDifference" : "readDifference",
+        spy || recluse ? "registrationDifference" : "readDifference",
         [other.actor, e.actor, seat],
         ids,
       );
-      if (
-        !spy &&
-        !recluse &&
-        !witnessedRoles.has(seat) &&
-        !comparisonClaim(book, seat, e.round).role
-      ) {
+      if (!spy && !recluse && !comparisonClaim(book, seat, e.round).role) {
         for (const read of [other, e]) {
           conflict.add(read.actor);
           poisonIfPossible(read, ids);

@@ -112,6 +112,11 @@ test("A witnessed trigger separates two previously tied readings of the player e
   assert.ok(after.candidates[0]!.evidenceIds.includes(two.id));
   assert.equal(result.poison[two.id], undefined);
   assert.ok(
+    result.seats[2]!.clues.every(
+      (c) => c.key !== "readDifference" && c.key !== "registrationDifference",
+    ),
+  );
+  assert.ok(
     result.seats[2]!.clues.some(
       (c) => c.key === "observedRoleMatch" && c.ids.includes(trigger.id) && c.ids.includes(two.id),
     ),

@@ -53,13 +53,13 @@ export function TownSquare({
       className={
         "relative mx-auto w-full max-w-[460px] " +
         (dense
-          ? "grid grid-cols-3 gap-1 min-[450px]:block min-[450px]:aspect-square"
-          : "aspect-square")
+          ? "grid grid-cols-2 gap-2 pb-3 min-[540px]:block min-[540px]:aspect-square"
+          : "aspect-square max-[359px]:aspect-[1/1.08]")
       }
     >
       <div
         aria-hidden="true"
-        className={"pointer-events-none absolute inset-0 " + (dense ? "max-[449px]:hidden" : "")}
+        className={"pointer-events-none absolute inset-0 " + (dense ? "max-[539px]:hidden" : "")}
       >
         <div className="absolute inset-[11%] rounded-full border border-edge-2" />
         <div className="absolute inset-[20%] rounded-full border border-dashed border-edge" />
@@ -89,15 +89,15 @@ export function TownSquare({
             onClick={() => onSelect(i)}
             style={{ left: 50 + 39 * Math.cos(angle) + "%", top: 50 + 39 * Math.sin(angle) + "%" }}
             className={
-              "grid min-h-11 w-14 place-items-center gap-0.5 justify-self-center rounded " +
+              "min-h-11 min-w-0 rounded " +
               (dense
-                ? "min-[450px]:absolute min-[450px]:-translate-1/2"
-                : "absolute -translate-1/2")
+                ? "flex w-full items-center gap-2 border border-edge bg-crypt-2 p-2 text-left min-[540px]:absolute min-[540px]:grid min-[540px]:w-14 min-[540px]:-translate-1/2 min-[540px]:place-items-center min-[540px]:gap-0.5 min-[540px]:border-0 min-[540px]:bg-transparent min-[540px]:p-0 min-[540px]:text-center"
+                : "absolute grid w-14 -translate-1/2 place-items-center gap-0.5")
             }
           >
             <span
               className={
-                "relative grid size-9 place-items-center rounded-full border font-case text-sm shadow-sm " +
+                "relative grid size-9 shrink-0 place-items-center rounded-full border font-case text-sm shadow-sm " +
                 tone.disc +
                 (i === selected ? " outline-2 outline-offset-2 outline-parchment" : "")
               }
@@ -112,7 +112,13 @@ export function TownSquare({
                 </span>
               )}
             </span>
-            <span className="max-w-full truncate rounded bg-crypt px-1 text-xs">
+            <span
+              className={
+                dense
+                  ? "line-clamp-2 min-w-0 max-w-full break-words text-sm min-[540px]:line-clamp-none min-[540px]:truncate min-[540px]:text-xs"
+                  : "max-w-full truncate rounded bg-crypt px-1 text-xs"
+              }
+            >
               {book.seats[i]}
             </span>
           </button>

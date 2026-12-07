@@ -1,6 +1,9 @@
 // @ts-check
 // Keyed UI catalog. Role names and abilities come from assets/data.
 export default {
+  intelPhoneSquare: "Town square",
+  intelPhonePlayer: "Player notes",
+  intelPhoneAdd: "Add intel",
   intelClue_observedRoleMatch: "The reading matches the role established by the witnessed ability.",
   intelCorrectionSources:
     "Saving this correction changes the listed night entries from firsthand observations to player reports.",
