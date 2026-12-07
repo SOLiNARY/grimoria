@@ -61,7 +61,7 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `innkeeper` | bmr | capability:night-step | effects.ts×2, night.ts×1 | BMR-INNKEEPER-01 (verified, r3305) | capability + engine reference |
 | `investigator` | tb | capability:night-step, capability:information | setup.ts×2 | TB-INVESTIGATOR-01 (verified, r3194) | capability + engine reference |
 | `juggler` | snv | capability:night-step | day.ts×4, sv.ts×2 | SNV-JUGGLER-01 (verified, r3347)<br>SNV-JUGGLER-02 (verified, r3347) | capability + engine reference |
-| `klutz` | snv | capability:death-step | sv.ts×6 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
+| `klutz` | snv | capability:death-step | sv.ts×7 | SNV-KLUTZ-01 (verified, r3335)<br>SNV-KLUTZ-02 (verified, r3335) | capability + engine reference |
 | `librarian` | tb | capability:night-step, capability:information | setup.ts×4 | TB-LIBRARIAN-01 (verified, r3256) | capability + engine reference |
 | `lunatic` | bmr | capability:night-step | model/state.ts×1, night.ts×3, setup.ts×1, bmr.ts×11, sv.ts×3 | BMR-LUNATIC-01 (verified, r3112) | capability + engine reference |
 | `mastermind` | bmr | — | death.ts×2, night.ts×1, day.ts×4 | BMR-MASTERMIND-01 (verified, r3253) | engine branch |

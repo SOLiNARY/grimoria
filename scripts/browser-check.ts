@@ -291,7 +291,11 @@ async function spyGrimoireOverlay() {
   assert.match(pairs, /Прачка.*P1.*Истребитель.*P12 или P2/, "the prepared pair is listed");
   const body = await page.locator('[role="dialog"][aria-label="Гримуар"]').innerText();
   assert.equal(body.includes("host secret"), false, "a host note stays out of the grimoire");
-  assert.equal(body.includes("ravenkeeper"), false, "a Demon bluff stays out of the grimoire");
+  // Bluffs render as localized names, so a raw role id can never appear and an
+  // assertion on it would pass whatever the overlay printed.
+  for (const bluff of ["Солдат", "Мэр", "Смотритель Воронов"]) {
+    assert.equal(body.includes(bluff), false, `the Demon bluff ${bluff} stays out of the grimoire`);
+  }
   await page.locator('[data-act="hide-grimoire"]').click();
   await page.locator("[data-grimoire-seat]").waitFor({ state: "detached" });
 }
@@ -7903,7 +7907,7 @@ async function storefrontWelcomeAt390() {
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
   assert.equal(
     ((await page.locator("main h1").textContent()) ?? "").trim(),
-    "One session. The whole town.",
+    "The town sleeps. You run it.",
     "the storefront headline follows the language switch",
   );
   await overflow();

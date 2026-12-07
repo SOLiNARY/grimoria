@@ -1387,6 +1387,11 @@
       "name": "the setup and secrets projections report a broken bag"
     },
     {
+      "key": "src/application/read-models/table.test.ts::two live madness tokens on one seat are both projected in the order they were placed",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "two live madness tokens on one seat are both projected in the order they were placed"
+    },
+    {
       "key": "src/application/read-models/verification.test.ts::a drunk-only seat projects drunk, not poison",
       "file": "src/application/read-models/verification.test.ts",
       "name": "a drunk-only seat projects drunk, not poison"
@@ -10032,6 +10037,11 @@
       "name": "a failed undo or redo carries its store reason into the rejection banner"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::a Mutant token claims an Outsider even beside a character token (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a Mutant token claims an Outsider even beside a character token (TB-SPY-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::a player card names the shown role, not the real role",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "a player card names the shown role, not the real role"
@@ -10200,6 +10210,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire shows every live madness token on a seat (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire shows every live madness token on a seat (TB-SPY-01)"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EFFECTS-01)",

@@ -177,8 +177,10 @@ export function EffectBadges({
   if (!badges.length) return null;
   return (
     <span className={CHIPS}>
-      {badges.map((badge) => (
-        <span key={badge} className={CHIP} data-grimoire-badge>
+      {badges.map((badge, index) => (
+        // Two identical tokens are legitimate (a Cerenovus naming one character
+        // on two nights), so position is the stable identity here.
+        <span key={index} className={CHIP} data-grimoire-badge>
           {badge}
         </span>
       ))}

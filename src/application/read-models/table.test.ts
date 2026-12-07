@@ -564,8 +564,8 @@ test("a seat projection exposes the active madness and the character it names", 
     expires: { phase: "night", number: 2 },
     active: true,
   });
-  assert.deepEqual(seatProjection(game, "1").madness, { roleId: "clockmaker", outsider: false });
-  assert.equal(seatProjection(game, "2").madness, null);
+  assert.deepEqual(seatProjection(game, "1").madness, [{ roleId: "clockmaker", outsider: false }]);
+  assert.deepEqual(seatProjection(game, "2").madness, []);
   // The Mutant's madness names no character and claims an Outsider.
   game.effects.push({
     id: "seat-mutant",
@@ -578,7 +578,34 @@ test("a seat projection exposes the active madness and the character it names", 
     expires: null,
     active: true,
   });
-  assert.deepEqual(seatProjection(game, "2").madness, { roleId: null, outsider: true });
+  assert.deepEqual(seatProjection(game, "2").madness, [{ roleId: null, outsider: true }]);
+});
+
+test("two live madness tokens on one seat are both projected in the order they were placed", () => {
+  const game = scene();
+  game.phase = "night";
+  game.night.number = 2;
+  game.players["4"]!.roleId = "cerenovus";
+  const place = (id: string, roleId: string, night: number) =>
+    game.effects.push({
+      id,
+      kind: "madness",
+      madness: "cerenovus",
+      roleId,
+      sourceId: "4",
+      targetId: "1",
+      start: { phase: "night", number: night },
+      expires: { phase: "day", number: night + 1 },
+      active: true,
+    });
+  // The Cerenovus chose the same player on consecutive nights: the older token
+  // still runs, so the grimoire must not hide the newer claim behind it.
+  place("madness-night-1", "clockmaker", 1);
+  place("madness-night-2", "artist", 2);
+  assert.deepEqual(seatProjection(game, "1").madness, [
+    { roleId: "clockmaker", outsider: false },
+    { roleId: "artist", outsider: false },
+  ]);
 });
 
 test("the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul", () => {
