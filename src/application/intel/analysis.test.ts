@@ -686,3 +686,128 @@ test("A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk n
   assert.deepEqual(new Set(clue?.ids), new Set([shot.id, claim.id, miss.id]));
   assert.equal(a.poison[miss.id], undefined);
 });
+
+test("A Poisoner's public Chef bluff cannot implicate the Virgin they nominate or a Ravenkeeper who reads their token in later rounds", () => {
+  const bluff = entry("bluff", "claim", 0, "chef");
+  const nominee = entry("claim", "claim", 1, "virgin");
+  const miss = entry("miss", "day", 1, "virgin", "nothing", [0], 2, "observed");
+  const read = entry("read", "night", 2, "ravenkeeper", "poisoner", [0], 3);
+  const result = analyzeNotebook(book([bluff, nominee, miss, read], "poisoner"));
+  assert.equal(result.seats[0]!.claimedRole, "chef");
+  assert.equal(result.seats[0]!.status, "evil");
+  assert.deepEqual(
+    result.seats.slice(1, 3).map((s) => s.status),
+    ["open", "open"],
+  );
+  assert.deepEqual(result.seats[1]!.clues.find((c) => c.key === "virginMiss")?.ids, [miss.id]);
+  assert.deepEqual(result.seats[2]!.clues.find((c) => c.key === "privateRoleFits")?.ids, [read.id]);
+  assert.deepEqual(Object.keys(result.poison), []);
+  const empath = entry("count", "night", 6, "empath", "0", [0, 5], 3);
+  const withCount = analyzeNotebook(book([bluff, nominee, miss, read, empath], "poisoner"));
+  assert.deepEqual(withCount.poisonNights[3]?.leaders, [6]);
+  assert.deepEqual(withCount.poison[empath.id]?.[0]?.clueIds, [empath.id]);
+});
+
+test("A private Minion or Demon token rules out a Townsfolk role read even after a matching public bluff while a Spy may register as Townsfolk", () => {
+  const bluff = entry("bluff", "claim", 0, "chef", "", [], 2);
+  const read = entry("read", "night", 2, "ravenkeeper", "chef", [0], 5);
+  for (const role of ["poisoner", "baron", "scarletwoman", "imp", "spy"]) {
+    const a = analyzeNotebook(book([bluff, read], role, 10));
+    const spy = role === "spy";
+    assert.equal(a.seats[2]!.status, spy ? "open" : "conflict");
+    assert.equal(a.seats[0]!.status, "evil");
+    if (spy) assert.equal(a.poison[read.id], undefined);
+    else {
+      assert.deepEqual(a.poison[read.id]?.[0]?.clueIds, [read.id]);
+      assert.equal(a.poisonNights[5]?.candidates[0]?.basis, "constraint");
+    }
+  }
+});
+
+test("Only a firsthand Imp action settles a Minion's later character and the owner's public bluff stays on the table", () => {
+  const bluff = entry("claim", "claim", 0, "chef", "", [], 2);
+  const attack = entry("my-attack", "night", 0, "imp", "", [5], 6, "observed");
+  const read = entry("read", "night", 2, "ravenkeeper", "imp", [0], 7);
+  const teller = entry("teller", "night", 1, "fortuneteller", "no", [0, 4], 7);
+  const empath = entry("empath", "night", 6, "empath", "0", [0, 5], 7);
+  const oldRole = { ...read, result: "spy" };
+  const rumor = { ...attack, source: "reported" as const };
+  for (const reading of [read, oldRole]) {
+    const a = analyzeNotebook(book([bluff, rumor, reading, teller, empath], "spy", 10));
+    assert.deepEqual(Object.keys(a.poison), []);
+    assert.equal(a.seats[reading.actor]!.status, "open");
+  }
+  const confirmed = analyzeNotebook(book([bluff, attack, read, teller, empath], "spy", 10));
+  assert.equal(confirmed.seats[0]!.claimedRole, "chef");
+  assert.equal(confirmed.seats[2]!.status, "open");
+  assert.deepEqual(confirmed.seats[2]!.clues.find((c) => c.key === "privateRoleFits")?.ids, [
+    read.id,
+    attack.id,
+  ]);
+  for (const e of [teller, empath]) {
+    assert.deepEqual(confirmed.poison[e.id]?.[0]?.clueIds, [e.id, attack.id]);
+  }
+  const incompatible = analyzeNotebook(book([bluff, attack, oldRole], "spy", 10));
+  assert.deepEqual(incompatible.poison[read.id]?.[0]?.clueIds, [read.id, attack.id]);
+  const earlier = analyzeNotebook(book([bluff, attack, { ...oldRole, round: 3 }], "spy", 10));
+  assert.equal(earlier.seats[2]!.status, "open");
+});
+
+test("A Poisoner who acted and died the same night cannot be read as the Imp on a later night", () => {
+  const choice = entry("choice", "night", 0, "poisoner", "", [3], 4, "observed");
+  const dawn = entry("dawn", "day", 0, "dawn", "died", [], 4, "observed");
+  const read = entry("read", "night", 1, "ravenkeeper", "imp", [0], 6);
+  for (const records of [
+    [choice, dawn, read],
+    [read, dawn, choice],
+  ]) {
+    const a = analyzeNotebook(book(records, "poisoner"));
+    assert.equal(a.seats[1]!.status, "conflict");
+    assert.deepEqual(a.seats[1]!.clues.find((c) => c.key === "privateRoleMismatch")?.ids, [
+      read.id,
+      choice.id,
+      dawn.id,
+    ]);
+    assert.equal(a.poison[read.id], undefined);
+  }
+  for (const death of [
+    { ...dawn, round: 5 },
+    { ...dawn, role: "execution" },
+  ]) {
+    const a = analyzeNotebook(book([choice, death, read], "poisoner"));
+    assert.equal(a.seats[1]!.status, "open");
+    assert.ok(a.seats[1]!.clues.some((c) => c.key === "privateImpPossible"));
+  }
+});
+
+test("A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads", () => {
+  const choice = entry("choice", "night", 0, "poisoner", "", [2], 2, "observed");
+  const attack = entry("attack", "night", 0, "imp", "", [6], 3, "observed");
+  const read = entry("read", "night", 2, "ravenkeeper", "imp", [0], 2);
+  const a = analyzeNotebook(book([choice, attack, read], "poisoner", 9));
+  assert.equal(a.seats[2]!.status, "open");
+  assert.deepEqual(Object.keys(a.poison), []);
+});
+
+test("Two same-night reports about the owner must fit one registration-capable character", () => {
+  const raven = entry("rav", "night", 1, "ravenkeeper", "chef", [0], 4);
+  const undertaker = entry("ut", "night", 2, "undertaker", "monk", [0], 4);
+  const compatible = analyzeNotebook(book([raven, undertaker], "spy", 10));
+  assert.deepEqual(Object.keys(compatible.poison), []);
+  const disputed = analyzeNotebook(book([raven, { ...undertaker, result: "imp" }], "spy", 10));
+  assert.deepEqual(disputed.poisonNights[4]?.leaders, [1, 2]);
+});
+
+test("A Poisoner recording a fabricated night result keeps the public role claim without using the bluff as a real ability result", () => {
+  const publicRead = entry("my-chef-story", "night", 0, "chef", "7");
+  const otherChef = entry("other-chef", "claim", 1, "chef");
+  const realRead = entry("raven", "night", 2, "ravenkeeper", "poisoner", [0], 3);
+  const ownChoice = entry("private-choice", "night", 0, "poisoner", "", [4], 2, "observed");
+  const a = analyzeNotebook(book([publicRead, otherChef, ownChoice, realRead], "poisoner"));
+  assert.equal(a.seats[0]!.claimedRole, "chef");
+  assert.ok(
+    a.seats[1]!.clues.some((c) => c.key === "doubleClaim" && c.ids.includes(publicRead.id)),
+  );
+  assert.equal(a.seats[2]!.status, "open");
+  assert.deepEqual(Object.keys(a.poison), []);
+});

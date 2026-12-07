@@ -60,6 +60,13 @@ export default {
     "Bu iddialar və işlək bacarıq əsasında başqa gündüz nəticəsi gözlənilirdi.",
   intelClue_executionMismatch:
     "Edamda ölən oyunçu ilə növbəti gecənin nəticəsində göstərilən oyunçu fərqlidir.",
+  intelClue_privateAbilityBluff:
+    "Bu qabiliyyət masada danışdığınız versiyaya aiddir. Həmin vaxtkı rolunuz bu nəticəni verə bilməzdi.",
+  intelClue_privateRoleFits: "Bu nəticə həmin raundda öz rolunuz haqqında bildiklərinizə uyğundur.",
+  intelClue_privateRoleMismatch:
+    "Bildirilən rol həmin raundda öz rolunuz haqqında bildiklərinizə uyğun gəlmir.",
+  intelClue_privateImpPossible:
+    "Bu yoxlamaya qədər İmpə çevrilə bilərdiniz. Bunun vaxtı qeydlərdən bəlli deyil.",
   intelClue_roleMatch:
     "Göstərilən oyunçulardan birinin iddiası bu nəticədəki personaja uyğundur. Onun komandası üçün ayrıca dəlil lazımdır.",
   intelClue_roleMismatch:
@@ -71,7 +78,7 @@ export default {
   intelClue_readDifference:
     "İki mənbə eyni gecə bir oyunçuya uyğun gəlməyən iki fərqli rol bildirib. Hər iki məlumatdan biri səhv ola bilər.",
   intelClue_demonMismatch:
-    "Falçı cütdən biri həmin vaxt özünü İmp kimi təqdim etsə də «xeyr» cavabı aldığını bildirib.",
+    "Falçı «xeyr» cavabı aldığını bildirib. Seçilən oyunçulardan biri həmin vaxt İmp idi və ya İmp olduğunu deyirdi.",
   intelClue_fortunePair:
     "Falçı iki oyunçunu yoxlayıb. Yanıldıcı hədəf və ya Münzəvi «bəli» cavabını izah edə bilər.",
   intelClue_chefMismatch:
@@ -134,7 +141,7 @@ export default {
   intelPoisonBasis_choice: "Həmin gecə bu oyunçunu şəxsən hədəf seçmisiniz.",
   intelPoisonBasis_witness: "Bu müqayisədə masa arxasında gördüyünüz hadisələr nəzərə alınır.",
   intelPoisonBasis_constraint:
-    "Bu müqayisədə məlum oyun tərkibi və ya başlanğıc jetonunuz nəzərə alınır.",
+    "Bu müqayisə məlum oyun tərkibinə, başlanğıc jetonunuza və ya öz qabiliyyətiniz barədə qeydinizə əsaslanır.",
   intelPoisonBasis_read: "Başqa oyunçunun eyni yer haqqında bildirdiyi nəticə fərqlidir.",
   intelPoisonBasis_claim: "Ziddiyyət oyunçunun rol iddiasına əsaslanır.",
   intelPoisonIndependent: "Bu ehtimalı dəstəkləyən müstəqil yoxlamaların sayı · {count}",

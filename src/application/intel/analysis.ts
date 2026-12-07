@@ -1,11 +1,12 @@
 import { compositionFor, isEvilRole, roleTeam } from "../../core/model/rules.ts";
 import {
   rankPoison,
-  type NumericProof,
+  type ComparisonProof,
   type PoisonLead,
   type PoisonNight,
 } from "./poison-ranking.ts";
 import type { IntelEntry, Notebook } from "./model.ts";
+import { ownerRoleTimeline } from "./owner-role.ts";
 
 export type IntelClue = { key: string; ids: string[] };
 type Status = "good" | "evil" | "conflict" | "open";
@@ -15,7 +16,13 @@ type Evidence = {
   poison: Record<string, PoisonLead[]>;
   poisonNights: Record<number, PoisonNight>;
 };
-type Claim = { role: string; ids: string[]; privateToken?: boolean };
+type Claim = {
+  role: string;
+  ids: string[];
+  privateToken?: boolean;
+  couldBeImp?: boolean;
+  alignment?: "good" | "evil";
+};
 
 const pairReads = new Set(["washerwoman", "librarian", "investigator"]);
 const directReads = new Set(["undertaker", "ravenkeeper"]);
@@ -28,13 +35,15 @@ function registersAs(claimed: string, seen: string): boolean {
   return seen === "drunk" && roleTeam(claimed) === "townsfolk";
 }
 
+function fitsReading(claim: Claim, seen: string): boolean {
+  return registersAs(claim.role, seen) || (claim.couldBeImp === true && seen === "imp");
+}
+
 function byAbilityRound(a: IntelEntry, b: IntelEntry): number {
   return a.round - b.round || (a.recordedRound ?? a.round) - (b.recordedRound ?? b.round);
 }
 
-function comparisonClaim(book: Notebook, seat: number, round: number, exclude = ""): Claim {
-  if (seat === book.self && book.token && (!isEvilRole(book.token) || round === 1))
-    return { role: book.token, ids: [], privateToken: true };
+function reportedClaim(book: Notebook, seat: number, round: number, exclude: string): Claim {
   // A later good-character claim can describe an earlier reading. An Imp or Minion
   // claim from another round cannot pin a character across Demon succession.
   const claims = book.entries.filter(
@@ -60,7 +69,8 @@ function comparisonClaim(book: Notebook, seat: number, round: number, exclude = 
 
 function evilRange(claim: Claim): [number, number] {
   if (!claim.role || claim.role === "spy" || claim.role === "recluse") return [0, 1];
-  return isEvilRole(claim.role) ? [1, 1] : [0, 0];
+  const evil = claim.alignment ? claim.alignment === "evil" : isEvilRole(claim.role);
+  return evil ? [1, 1] : [0, 0];
 }
 
 function outsideCount(result: number, registrations: Claim[], chef: boolean): boolean {
@@ -81,8 +91,8 @@ function numericProofsFor(
   audience: number[],
   chef: boolean,
   beyondSetup: boolean,
-): NumericProof[] {
-  const proofs: NumericProof[] = beyondSetup
+): ComparisonProof[] {
+  const proofs: ComparisonProof[] = beyondSetup
     ? [{ sources: ["setup"], basis: "constraint", ids: [] }]
     : [];
   if (!outsideCount(result, fixed, chef)) return proofs;
@@ -219,14 +229,19 @@ export function analyzeNotebook(book: Notebook): Evidence {
   const conflict = new Set<number>();
   const day = book.entries.filter((e) => e.kind === "day");
   const night = book.entries.filter((e) => e.kind === "night");
+  const ownerRole = ownerRoleTimeline(book, publicDeath);
+  function claimAt(seat: number, e: IntelEntry): Claim {
+    return seat === book.self && book.token
+      ? ownerRole(e, e.kind === "night" && e.role === "undertaker" && e.targets[0] === seat)
+      : reportedClaim(book, seat, e.round, e.id);
+  }
   const config = compositionFor(book.seats.length);
   const soleOtherMinion =
     config?.minion === 1 &&
     ((roleTeam(book.token) === "minion" && book.token !== "poisoner") ||
       (config.outsider === 0 && roleTeam(book.token) === "outsider"));
   const leads = new Map<string, Set<string>>();
-  const tokenContradictions = new Set<string>();
-  const numericProofs = new Map<string, NumericProof[]>();
+  const comparisons = new Map<string, ComparisonProof[]>();
   const ineffectiveRead = new Set<string>();
   const competingProofs = new Set<number>();
   const hardConflicts = new Set<string>();
@@ -253,13 +268,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
           publicDeath(d) === book.self &&
           (d.round < e.round || (d.round === e.round && d.role === "dawn")),
       ) ||
-        night.some(
-          (n) =>
-            n.source === "observed" &&
-            n.actor === book.self &&
-            n.role === "imp" &&
-            n.round <= e.round,
-        ))
+        ownerRole(e).role === "imp")
     )
       return;
     const evidence = leads.get(e.id) ?? new Set<string>([e.id]);
@@ -267,12 +276,26 @@ export function analyzeNotebook(book: Notebook): Evidence {
     if (choice) evidence.add(choice.id);
     leads.set(e.id, evidence);
   }
-  function contrast(e: IntelEntry, key: string, people: number[], claims: Claim[]) {
-    const ids = [e.id, ...claims.flatMap((c) => c.ids)];
+  function contrast(
+    e: IntelEntry,
+    key: string,
+    people: number[],
+    claims: Claim[],
+    corroborators: string[] = [],
+  ) {
+    const ids = [e.id, ...claims.flatMap((c) => c.ids), ...corroborators];
     clue(key, [e.actor, ...people], ids, true);
     // An unverified claim about a second seat keeps a pair comparison at
     // claim strength. Only a sufficient private token earns its own check.
-    if (claims.length && claims.every((c) => c.privateToken)) tokenContradictions.add(e.id);
+    const owner = claims.find((c) => c.privateToken);
+    if (owner)
+      comparisons.set(e.id, [
+        {
+          sources: [book.self],
+          basis: claims.every((c) => c.privateToken) ? "constraint" : "claim",
+          ids: owner.ids,
+        },
+      ]);
     poisonIfPossible(e, ids);
   }
   if (book.token && seats[book.self]) {
@@ -281,6 +304,13 @@ export function analyzeNotebook(book: Notebook): Evidence {
   }
   // A discrepancy between two retellings is not two independent ability results.
   for (const [index, e] of night.entries()) {
+    if (e.actor === book.self && e.source === "reported" && isEvilRole(book.token)) {
+      const own = ownerRole(e);
+      if (e.role !== own.role && !(own.couldBeImp && e.role === "imp")) {
+        ineffectiveRead.add(e.id);
+        clue("privateAbilityBluff", [e.actor, ...e.targets], [e.id]);
+      }
+    }
     for (const other of night.slice(0, index)) {
       if (!sameWake(e, other)) continue;
       const targets = (r: IntelEntry) => r.targets.toSorted((a, b) => a - b).join(",");
@@ -299,6 +329,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
   );
   for (const e of byDisclosure) {
     if (e.kind !== "claim" && e.kind !== "night") continue;
+    if (e.kind === "night" && e.actor === book.self && e.source === "observed") continue;
     const wake = [e.actor, e.role, e.round].join("/");
     if (e.kind === "night" && disclosedRoles.has(wake)) continue;
     disclosedRoles.add(wake);
@@ -361,7 +392,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
       continue;
     }
     if (e.role !== "virgin" && e.role !== "slayer") {
-      const actorClaim = comparisonClaim(book, e.actor, e.round);
+      const actorClaim = claimAt(e.actor, e);
       const winCondition = e.role === "saint" || e.role === "mayor";
       const previouslyDead = day.some(
         (other) =>
@@ -422,12 +453,12 @@ export function analyzeNotebook(book: Notebook): Evidence {
                   (other.result !== e.result || other.targets[0] !== e.targets[0]))))),
       );
       const ownTarget = e.targets[0] === book.self && !!book.token;
+      const own = ownTarget ? ownerRole(e) : undefined;
       const impossibleOwnTarget =
-        ownTarget &&
+        own &&
         (e.role === "slayer"
-          ? roleTeam(book.token) === "townsfolk" ||
-            (roleTeam(book.token) === "outsider" && book.token !== "recluse")
-          : roleTeam(book.token) !== "townsfolk" && book.token !== "spy");
+          ? !fitsReading(own, "imp")
+          : roleTeam(own.role) !== "townsfolk" && own.role !== "spy");
       if (
         opposing.length ||
         impossibleOwnTarget ||
@@ -443,7 +474,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
         );
       } else if (seats[e.actor]) {
         seats[e.actor]!.status = "good";
-        const claim = comparisonClaim(book, e.actor, e.round);
+        const claim = claimAt(e.actor, e);
         if (claim.role && claim.role !== e.role && claim.ids.length)
           clue("actorRoleMismatch", [e.actor], [e.id, ...claim.ids], true);
       }
@@ -453,7 +484,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
     }
     const target = e.targets[0];
     if (target === undefined) continue;
-    const claim = comparisonClaim(book, target, e.round);
+    const claim = claimAt(target, e);
     const prior = day.some(
       (o) =>
         o !== e &&
@@ -472,12 +503,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
     ) {
       clue("nominatorMismatch", people, [e.id, ...claim.ids], true);
     }
-    if (
-      e.role === "slayer" &&
-      success(e) &&
-      claim.role &&
-      !["imp", "recluse"].includes(claim.role)
-    ) {
+    if (e.role === "slayer" && success(e) && claim.role && !fitsReading(claim, "imp")) {
       clue("slayerTargetMismatch", people, [e.id, ...claim.ids], true);
     }
     if (e.result === "nothing") {
@@ -530,7 +556,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
     }
     if (ineffectiveRead.has(e.id)) continue;
     const people = e.targets;
-    const referred = people.map((id) => comparisonClaim(book, id, e.round, e.id));
+    const referred = people.map((id) => claimAt(id, e));
     if ((pairReads.has(e.role) || directReads.has(e.role)) && people.length) {
       const required = pairReads.has(e.role) ? 2 : 1;
       // A firsthand public trigger identifies the ability holder. A second
@@ -545,10 +571,8 @@ export function analyzeNotebook(book: Notebook): Evidence {
           clue("observedRoleMatch", [e.actor, target], [e.id, witnessed.id]);
           continue;
         }
-        if (expected && (witnessed || !registersAs(expected, e.result))) {
+        if (expected && (witnessed || !fitsReading(claimed, e.result))) {
           const support = new Map<string, string>();
-          if (claimed.role === expected && claimed.ids.length)
-            support.set("claim", claimed.ids[0]!);
           if (witnessed) support.set("event", witnessed.id);
           for (const r of byFirstReport) {
             if (
@@ -560,32 +584,36 @@ export function analyzeNotebook(book: Notebook): Evidence {
               ineffectiveRead.has(r.id)
             )
               continue;
-            if (r.round !== e.round && isEvilRole(expected)) continue;
+            if (r.round !== e.round && isEvilRole(expected)) {
+              // Successions can alter evil roles between readings. A fixed
+              // private role on both dates still permits this corroboration.
+              if (!claimed.privateToken || claimed.couldBeImp) continue;
+              const earlier = claimAt(target, r);
+              if (earlier.role !== expected || earlier.couldBeImp) continue;
+            }
             const source = "reader-" + r.actor;
             if (!support.has(source)) support.set(source, r.id);
           }
-          const otherIds = [...support.values()];
           contrast(
             e,
-            "roleMismatch",
+            claimed.privateToken && !witnessed ? "privateRoleMismatch" : "roleMismatch",
             [target],
-            [
-              {
-                role: expected,
-                ids: otherIds,
-                privateToken: !!claimed.privateToken && expected === claimed.role,
-              },
-            ],
+            [claimed.role === expected ? claimed : { role: expected, ids: [] }],
+            [...support.values()],
           );
           continue;
         }
       }
       const ids = [e.id, ...referred.flatMap((c) => c.ids)];
-      const match = referred.some((c) => c.role === e.result);
-      if (match) clue("roleMatch", [e.actor, ...people], ids);
+      const owner = referred.find((c) => c.privateToken);
+      if (owner && fitsReading(owner, e.result)) {
+        const inherited = owner.couldBeImp && e.result === "imp" && !registersAs(owner.role, "imp");
+        clue(inherited ? "privateImpPossible" : "privateRoleFits", [e.actor, ...people], ids);
+      } else if (referred.some((c) => c.role === e.result))
+        clue("roleMatch", [e.actor, ...people], ids);
       else if (
         people.length === required &&
-        referred.every((c) => c.role && !registersAs(c.role, e.result))
+        referred.every((c) => c.role && !fitsReading(c, e.result))
       )
         contrast(e, "roleMismatch", people, referred);
       else clue("roleOpen", [e.actor, ...people], ids);
@@ -598,12 +626,11 @@ export function analyzeNotebook(book: Notebook): Evidence {
     } else if (e.role === "chef" || e.role === "empath") {
       const chef = e.role === "chef";
       const audience = chef ? book.seats.map((_, id) => id) : people;
-      const evidence = audience.map((id) => comparisonClaim(book, id, e.round, e.id));
+      const evidence = audience.map((id) => claimAt(id, e));
       const result = Number(e.result);
-      const fixed = audience.map((id): Claim => {
+      const fixed = audience.map((id, i): Claim => {
         if (hardConflicts.size) return { role: "", ids: [] };
-        if (id === book.self && book.token)
-          return { role: book.token, ids: [], privateToken: true };
+        if (id === book.self && book.token) return evidence[i]!;
         const proof = witnessedRoles.get(id);
         if (proof) return { role: proof.role, ids: [proof.id] };
         const dayOne =
@@ -622,7 +649,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
         const known = groups.flatMap((g) => g.sources).filter((seat) => typeof seat === "number");
         clue(chef ? "chefMismatch" : "empathMismatch", [e.actor, ...known], hardIds);
         conflict.add(e.actor);
-        numericProofs.set(e.id, groups);
+        comparisons.set(e.id, groups);
         poisonIfPossible(e, hardIds);
       } else if ((chef || people.length === 2) && outsideCount(result, evidence, chef)) {
         const withClaims = audience.filter((_, i) => evidence[i]!.role !== "");
@@ -634,7 +661,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
       } else
         clue(chef ? "chefCount" : "empathCount", chef ? [e.actor] : [e.actor, ...people], [e.id]);
     } else if (e.role === "librarian" && e.result === "zero") {
-      const others = book.seats.map((_, id) => comparisonClaim(book, id, e.round, e.id));
+      const others = book.seats.map((_, id) => claimAt(id, e));
       const isOutsider = (c: Claim) => roleTeam(c.role) === "outsider" && c.role !== "recluse";
       const outsider =
         isOutsider(others[book.self]!) && others[book.self]!.privateToken
@@ -663,12 +690,24 @@ export function analyzeNotebook(book: Notebook): Evidence {
       const recluse = [other.result, e.result].every(
         (role) => role === "recluse" || isEvilRole(role),
       );
+      const claim = claimAt(seat, e);
+      // Both accounts concern the executed player's character. A dead Minion
+      // cannot inherit between the execution and the Ravenkeeper's reading.
+      const earlier = claimAt(seat, other);
+      const privatePair = claim.privateToken && earlier.privateToken;
+      const sameRegistration = privatePair
+        ? claim.role === earlier.role &&
+          registersAs(claim.role, other.result) &&
+          registersAs(claim.role, e.result)
+        : spy || recluse;
       clue(
-        spy || recluse ? "registrationDifference" : "readDifference",
+        sameRegistration ? "registrationDifference" : "readDifference",
         [other.actor, e.actor, seat],
         ids,
       );
-      if (!spy && !recluse && !comparisonClaim(book, seat, e.round).role) {
+      const bothPlausible =
+        privatePair && fitsReading(claim, e.result) && fitsReading(earlier, other.result);
+      if (!sameRegistration && (!claim.role || bothPlausible)) {
         for (const read of [other, e]) {
           conflict.add(read.actor);
           poisonIfPossible(read, ids);
@@ -729,7 +768,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
       clue("virginMiss", people, [e.id]);
       continue;
     }
-    const nominee = comparisonClaim(book, e.actor, e.round);
+    const nominee = claimAt(e.actor, e);
     const nomineeIds = nominee.role === "virgin" ? nominee.ids : [];
     if (actualVirgin && actualVirgin.actor !== e.actor) {
       const ids = [e.id, actualVirgin.id, ...nomineeIds];
@@ -747,7 +786,7 @@ export function analyzeNotebook(book: Notebook): Evidence {
       continue;
     }
     const proof = witnessedRoles.get(target);
-    const claim = comparisonClaim(book, target, e.round);
+    const claim = claimAt(target, e);
     if (proof || roleTeam(claim.role) === "townsfolk") {
       const ids = [e.id, ...(proof ? [proof.id] : claim.ids), ...nomineeIds];
       clue(proof ? "virginTownsfolkNominator" : "virginNominatorDrunk", people, ids);
@@ -780,6 +819,6 @@ export function analyzeNotebook(book: Notebook): Evidence {
   return {
     seats,
     poison,
-    poisonNights: rankPoison(book, poison, tokenContradictions, numericProofs),
+    poisonNights: rankPoison(book, poison, comparisons),
   };
 }

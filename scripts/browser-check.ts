@@ -526,6 +526,7 @@ async function checkIntelNotebook() {
     (_, i) => `AlexandrovnaKonstantinopoulouGulnarHasanli${i + 1}`,
   );
   await page.locator("[data-intel-roster]").fill(names.join("\n"));
+  await page.locator("[data-intel-token]").selectOption("poisoner");
   await overflow();
   await page.locator("[data-intel-create]").click();
   await expectSquare(15);
@@ -562,6 +563,52 @@ async function checkIntelNotebook() {
   await page.locator('[data-intel-seat="14"]:visible').click();
   await expectPlayer(names[14]!);
   assert.ok(!(await dossier.innerText()).includes("Recorded for the adjacent seat"));
+
+  // The owner's public Chef bluff remains in the notebook after another player reads their role.
+  const editor = page.locator("[data-intel-editor]:visible");
+  const field = (name: string) => editor.locator('[name="' + name + '"]');
+  async function logEntry(
+    actor: number,
+    round: number,
+    kind: "claim" | "day" | "night",
+    role: string,
+    details: Record<string, string> = {},
+  ) {
+    await addButton.click();
+    await field("kind").selectOption(kind);
+    await field("actor").selectOption(String(actor));
+    await field("round").fill(String(round));
+    await field("role").selectOption(role);
+    const roleName = await field("role").locator("option:checked").innerText();
+    for (const [control, value] of Object.entries(details))
+      await field(control).selectOption(value);
+    await editor.locator('button[type="submit"]').click();
+    await expectPlayer(names[actor]!);
+    return roleName;
+  }
+  const chef = await logEntry(0, 1, "claim", "chef");
+  await logEntry(1, 2, "day", "virgin", { targetA: "0", result: "nothing", source: "observed" });
+  assert.ok(
+    (await dossier.locator("li > p:visible").allTextContents()).includes(t("intelClue_virginMiss")),
+  );
+  assert.equal(await dossier.locator("[data-intel-poison]:visible").count(), 0);
+
+  await logEntry(2, 3, "day", "dawn", { result: "died", source: "observed" });
+  await logEntry(2, 3, "night", "ravenkeeper", { targetA: "0", result: "poisoner" });
+  assert.equal(await dossier.locator("[data-intel-poison]:visible").count(), 0);
+
+  await page.reload();
+  await expectSquare(15);
+  for (const seat of [1, 2])
+    assert.equal(
+      await page.locator('[data-intel-seat="' + seat + '"]').getAttribute("data-verdict"),
+      "open",
+    );
+  await page.locator('[data-intel-seat="0"][data-verdict="evil"]').click();
+  await expectPlayer(names[0]!);
+  const history = await dossier.locator('li[id^="intel-e-"] p:visible').allTextContents();
+  assert.ok(history.includes(t("intelClaimsRole", { who: names[0], role: chef })));
+
   assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
   await page.setViewportSize({ width: 390, height: 844 });
 }

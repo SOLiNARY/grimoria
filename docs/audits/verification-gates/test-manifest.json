@@ -1267,6 +1267,31 @@
       "name": "A player's own attributed night ability supplies a claim for another reader and never supports itself"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner recording a fabricated night result keeps the public role claim without using the bluff as a real ability result",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner recording a fabricated night result keeps the public role claim without using the bluff as a real ability result"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner who acted and died the same night cannot be read as the Imp on a later night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner who acted and died the same night cannot be read as the Imp on a later night"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner's public Chef bluff cannot implicate the Virgin they nominate or a Ravenkeeper who reads their token in later rounds",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner's public Chef bluff cannot implicate the Virgin they nominate or a Ravenkeeper who reads their token in later rounds"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A private Minion or Demon token rules out a Townsfolk role read even after a matching public bluff while a Spy may register as Townsfolk",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A private Minion or Demon token rules out a Townsfolk role read even after a matching public bluff while a Spy may register as Townsfolk"
+    },
+    {
       "key": "src/application/intel/analysis.test.ts::A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day"
@@ -1357,6 +1382,11 @@
       "name": "One privately known non-Poisoner Minion excludes poison only when the setup has one Minion"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::Only a firsthand Imp action settles a Minion's later character and the owner's public bluff stays on the table",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only a firsthand Imp action settles a Minion's later character and the owner's public bluff stays on the table"
+    },
+    {
       "key": "src/application/intel/analysis.test.ts::Only a witnessed immediate good win by execution on day one proves an evil player by the first-day rule",
       "file": "src/application/intel/analysis.test.ts",
       "name": "Only a witnessed immediate good win by execution on day one proves an evil player by the first-day rule"
@@ -1397,6 +1427,11 @@
       "name": "Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::Two same-night reports about the owner must fit one registration-capable character",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Two same-night reports about the owner must fit one registration-capable character"
+    },
+    {
       "key": "src/application/intel/model.test.ts::a corrected token preserves the exact record and demotes only incompatible firsthand night entries",
       "file": "src/application/intel/model.test.ts",
       "name": "a corrected token preserves the exact record and demotes only incompatible firsthand night entries"
@@ -1432,6 +1467,26 @@
       "name": "the notebook rejects damaged seats and duplicate entry identities at its local storage boundary"
     },
     {
+      "key": "src/application/intel/owner-role.test.ts::A future private Poisoner action establishes the earlier role and can precede a star-pass later in its own night",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "A future private Poisoner action establishes the earlier role and can precede a star-pass later in its own night"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::Death before any possible handoff fixes the starting role and a later death alone never establishes a transfer",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "Death before any possible handoff fixes the starting role and a later death alone never establishes a transfer"
+    },
+    {
       "key": "src/application/intel/poison-ranking.test.ts::A Chef report that exceeds the setup limit keeps the setup as its explicit source",
       "file": "src/application/intel/poison-ranking.test.ts",
       "name": "A Chef report that exceeds the setup limit keeps the setup as its explicit source"
@@ -1462,6 +1517,11 @@
       "name": "A separate Undertaker reading of the executed Virgin breaks the tie once even when heard again later"
     },
     {
+      "key": "src/application/intel/poison-ranking.test.ts::A Spy's Day 1 execution supplies one private role constraint however that execution is recorded",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A Spy's Day 1 execution supplies one private role constraint however that execution is recorded"
+    },
+    {
       "key": "src/application/intel/poison-ranking.test.ts::A witnessed trigger separates two previously tied readings of the player executed the day before",
       "file": "src/application/intel/poison-ranking.test.ts",
       "name": "A witnessed trigger separates two previously tied readings of the player executed the day before"
@@ -1485,6 +1545,11 @@
       "key": "src/application/intel/poison-ranking.test.ts::Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction",
       "file": "src/application/intel/poison-ranking.test.ts",
       "name": "Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Context for the private half of a pair comparison cannot upgrade its unverified second premise",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Context for the private half of a pair comparison cannot upgrade its unverified second premise"
     },
     {
       "key": "src/application/intel/poison-ranking.test.ts::Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals",

@@ -60,6 +60,13 @@ export default {
     "The daytime result differs from what these claims suggest for a working ability.",
   intelClue_executionMismatch:
     "The recorded execution death and the target named in the next night's result differ.",
+  intelClue_privateAbilityBluff:
+    "This ability is part of your public account. Your private role could not have produced this result.",
+  intelClue_privateRoleFits: "This result fits your private role information for that round.",
+  intelClue_privateRoleMismatch:
+    "The reported character conflicts with your private role information for that round.",
+  intelClue_privateImpPossible:
+    "You could have become the Imp by this reading. Your notebook leaves the timing open.",
   intelClue_roleMatch:
     "A named player's claim fits the character in this result. Their alignment remains a separate question.",
   intelClue_roleMismatch:
@@ -71,7 +78,7 @@ export default {
   intelClue_readDifference:
     "These readers named incompatible characters for one seat on the same night. Either report could be wrong.",
   intelClue_demonMismatch:
-    "A Fortune Teller reported no on a pair that includes a player claiming the Imp at that time.",
+    "The Fortune Teller reported no. One of the selected players was the Imp or claimed to be the Imp at that time.",
   intelClue_fortunePair:
     "The Fortune Teller checked a pair. A red herring or Recluse can explain a yes.",
   intelClue_chefMismatch:
@@ -136,7 +143,8 @@ export default {
   intelPoisonShowEvidence: "See the dated clues",
   intelPoisonBasis_choice: "Your private target choice names this player for this night.",
   intelPoisonBasis_witness: "This comparison uses events you witnessed at the table.",
-  intelPoisonBasis_constraint: "This comparison uses the known setup or your own starting token.",
+  intelPoisonBasis_constraint:
+    "This comparison uses the known setup, your starting token, or a firsthand ability you recorded.",
   intelPoisonBasis_read: "A different player gave a conflicting reading of the same seat.",
   intelPoisonBasis_claim: "The discrepancy depends on someone’s role claim.",
   intelPoisonIndependent: "Independent checks supporting this lead · {count}",

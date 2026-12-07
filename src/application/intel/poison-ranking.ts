@@ -6,8 +6,8 @@ interface Proof {
   sources: Source[];
   basis: PoisonBasis;
 }
-export interface NumericProof extends Proof {
-  basis: "constraint" | "witness";
+export interface ComparisonProof extends Proof {
+  basis: "constraint" | "witness" | "claim";
   ids: string[];
 }
 export interface PoisonCandidate {
@@ -163,8 +163,7 @@ function compare(left: number[], right: number[]): number {
 export function rankPoison(
   book: Notebook,
   leads: Record<string, PoisonLead[]>,
-  tokenContradictions: ReadonlySet<string> = new Set(),
-  numericProofs: ReadonlyMap<string, NumericProof[]> = new Map(),
+  comparisons: ReadonlyMap<string, ComparisonProof[]> = new Map(),
 ): Record<number, PoisonNight> {
   const byId = new Map(book.entries.map((e) => [e.id, e]));
   const nights = new Map<number, Map<number, Support>>();
@@ -182,8 +181,7 @@ export function rankPoison(
       };
       seats.set(lead.actor, s);
       remember(s, affected);
-      if (tokenContradictions.has(id)) addProof(s, { sources: [book.self], basis: "constraint" });
-      const groups = numericProofs.get(id) ?? [];
+      const groups = comparisons.get(id) ?? [];
       for (const group of groups) addProof(s, group);
       const groupedIds = new Set(groups.flatMap((g) => g.ids));
       for (const ref of lead.clueIds) {
@@ -191,8 +189,10 @@ export function rankPoison(
         const other = byId.get(ref);
         if (!other || other.kind === "note" || other.kind === "guess") continue;
         remember(s, other);
-        if (groupedIds.has(ref)) continue;
         const basis = supportBasis(book, affected, other);
+        // Keep every premise linked, but only score the whole comparison.
+        // An actual private Poisoner choice is separately direct evidence.
+        if (groupedIds.has(ref) && basis !== "choice") continue;
         // A person repeating a claim or giving a second reading cannot
         // independently corroborate their own disputed result.
         if (other.actor !== lead.actor || basis === "witness" || basis === "choice")

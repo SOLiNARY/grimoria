@@ -265,3 +265,39 @@ test("Overlapping pairs of known registrations cannot count twice against the sa
   assert.equal(candidate.jointSources[0]!.length, 2);
   assert.deepEqual(new Set(candidate.evidenceIds), new Set([chef.id, shot.id, trigger.id]));
 });
+
+test("A Spy's Day 1 execution supplies one private role constraint however that execution is recorded", () => {
+  const trigger = entry("trigger", "day", 3, "virgin", "executed", [0], 1, "observed");
+  const executed = entry("execution", "day", 0, "execution", "died", [], 1, "observed");
+  const raven = entry("raven", "night", 1, "ravenkeeper", "imp", [0], 3);
+  const undertaker = entry("undertaker", "night", 2, "undertaker", "spy", [0], 2);
+  for (const records of [[trigger], [executed], [trigger, executed], [executed, trigger]]) {
+    const town = { ...book([...records, raven], "spy"), seats: [...book([]).seats, "H", "I"] };
+    const ranked = (entries: IntelEntry[]) =>
+      analyzeNotebook({ ...town, entries }).poisonNights[3]!.candidates[0]!;
+    const alone = ranked(town.entries);
+    assert.deepEqual([alone.basis, alone.independent], ["constraint", 1]);
+    assert.ok(alone.evidenceIds.includes(raven.id));
+    assert.ok(records.some((e) => alone.evidenceIds.includes(e.id)));
+    const supported = ranked([...town.entries, undertaker]);
+    assert.deepEqual([supported.basis, supported.independent], ["constraint", 2]);
+    assert.deepEqual(
+      new Set(supported.evidenceIds),
+      new Set([...alone.evidenceIds, undertaker.id]),
+    );
+  }
+});
+
+test("Context for the private half of a pair comparison cannot upgrade its unverified second premise", () => {
+  const pair = entry("pair", "night", 1, "investigator", "baron", [0, 2], 1);
+  const contextual = entry("event", "day", 3, "virgin", "executed", [0], 1, "observed");
+  const other = entry("claim", "claim", 2, "chef", "", [], 1);
+  const ranks = rankPoison(
+    book([pair, contextual, other], "spy"),
+    { [pair.id]: lead(pair, contextual.id, other.id) },
+    new Map([[pair.id, [{ basis: "claim", sources: [0], ids: [contextual.id] }]]]),
+  );
+  const candidate = ranks[1]!.candidates[0]!;
+  assert.deepEqual([candidate.basis, candidate.independent], ["claim", 0]);
+  assert.deepEqual(new Set(candidate.evidenceIds), new Set([pair.id, contextual.id, other.id]));
+});
