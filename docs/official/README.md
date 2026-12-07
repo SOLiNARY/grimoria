@@ -22,7 +22,8 @@ with the manifest.
 The matrix, not this directory, pins the wiki revisions: every rule claim links
 to a permanent `oldid` revision. `docs/official/manifest.json` records each
 pinned (title, revision) pair, and `docs/official/wiki/` holds the fetched
-wikitext. A changed wiki revision needs a rules review, not an automatic update.
+wikitext. Each pin names the latest revision of its page; when the revision
+changes the rule text, update the rule claim and its test in the same change.
 
 ## Wiki revisions
 
@@ -35,21 +36,20 @@ wikitext. A changed wiki revision needs a rules review, not an automatic update.
   updates a pin.
 - `node scripts/check-official.ts` fails when a pinned revision has no manifest
   entry, and verifies every present snapshot against its hash.
-- `--commit-snapshots` omits the `localOnly` marker; use it only if the wiki
-  licence allows committing the text.
+- Every refresh writes committed entries. A `localOnly` marker or a missing
+  snapshot fails `node scripts/check-official.ts`.
 - `node scripts/build-official-roles.ts` writes `docs/reference/`: one markdown
   file per supported role, one per scenario, and an index. It reads only
   `docs/official/`, never the network. `--check` fails on a missing, stale or
   extra file and on a section that is empty or still contains wiki markup.
-  `docs/reference/` is ignored by git under the same licensing gate.
+  `npm run verify` runs `--check`, and `docs/reference/` is committed.
 
 ## Licensing
 
-The wiki's terms of use have not been confirmed. Until the owner decides, wiki
-text must not be committed to this public repository: pinned revisions are
-fetched locally, `docs/official/wiki/` is ignored by git, and their manifest
-entries are marked `localOnly`. If the owner permits committing wiki text, remove
-the ignore entry and commit the snapshots without the `localOnly` marker.
+The owner approved committing the pinned wiki text on 2026-12-06. The exact
+revisions behind every rule claim are committed under `docs/official/wiki/` and
+carry no `localOnly` marker, so a fresh clone can verify a rule without network
+access. The generated digest is committed under `docs/reference/`.
 
 ## Refresh procedure
 

@@ -6,7 +6,6 @@ import type { RoleModule } from "../types.ts";
 // register as is the adjudication below; the engine applies it.
 export const role = {
   id: "spy",
-  edition: "tb",
   capabilities: [
     { kind: "night-step", timing: "any", step: { infoKind: "grimoire" } },
     {

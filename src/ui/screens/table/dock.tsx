@@ -5,7 +5,11 @@ import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { livingPlayers, orderedPlayers, playerById } from "../../../core/model/state.ts";
 import { isManualScript } from "../../../core/model/rules.ts";
-import { survivalProjection, tableProjection } from "../../../application/read-models/table.ts";
+import {
+  daySweetheartProjection,
+  survivalProjection,
+  tableProjection,
+} from "../../../application/read-models/table.ts";
 import {
   blockerActionText,
   blockerText,
@@ -17,6 +21,7 @@ import {
   rejectionOf,
   roleNameOf,
   stepTitle,
+  historyReasonKey,
 } from "./helpers.ts";
 import { Countdown } from "./countdown.tsx";
 import { HeirChoice } from "./cards.tsx";
@@ -36,6 +41,7 @@ export function TableDock({ view }: { view: TableView }) {
   const { state, ports, drafts, actions, viewVersion } = view;
   const t = ports.strings.t;
   const projection = tableProjection(state);
+  const sweetheartPending = daySweetheartProjection(state) !== null;
   // A heir the host owes is the night's prompt: Imp r3116 has the Storyteller
   // choose the Minion before the night goes on, so the next step waits.
   const heir = state.phase === "night" ? projection.pendingDemonChange : null;
@@ -90,7 +96,10 @@ export function TableDock({ view }: { view: TableView }) {
     (player) => player.alive && player.registeredDead,
   );
   const guide = step ? guideForStep(t, ports.guidance.for, state, step) : null;
-  const helpCount = state.phase === "day" ? dayHelpFormCount(state) : 0;
+  const actor = step?.actorId ? playerById(state, step.actorId) : null;
+  const stepAbility =
+    step?.roleId && actor?.roleId !== "drunk" ? ports.roles.byId(step.roleId)?.ability || "" : "";
+  const helpCount = dayHelpFormCount(state);
   const outcome = state.phase === "night" ? (step ? stepPreview : nightEndPreview) : dayEndPreview;
   const nextWake =
     state.phase === "night" && step
@@ -120,7 +129,9 @@ export function TableDock({ view }: { view: TableView }) {
     state.phase === "night" && heir
       ? t("pendingHeirText")
       : state.phase === "night" && step
-        ? guide?.check || guide?.host || ""
+        ? guide?.roleCheck
+          ? guide.check
+          : stepAbility || guide?.check || guide?.host || ""
         : state.phase === "day" && target
           ? t("ui.executionTargetHint")
           : "";
@@ -152,6 +163,14 @@ export function TableDock({ view }: { view: TableView }) {
   const ringBlocker =
     context?.blockers.find((blocker) => blocker === "targets" || blocker === "secrets") ?? null;
   const blocked = ringBlocker !== null;
+  // A disabled history button says why: an empty history or a loaded journal
+  // that no longer replays.
+  const undoable = ports.history.canUndo();
+  const redoable = ports.history.canRedo();
+  const undoTitle = undoable
+    ? t("undo")
+    : t(historyReasonKey(ports.history.undoBlockedReason() ?? "nothing-to-undo"));
+  const redoTitle = redoable ? t("redo") : t(historyReasonKey("nothing-to-redo"));
 
   return (
     <footer
@@ -190,9 +209,9 @@ export function TableDock({ view }: { view: TableView }) {
             className={`${ICON_BUTTON} disabled:cursor-not-allowed disabled:opacity-40`}
             type="button"
             data-act="undo"
-            aria-label={t("undo")}
-            title={t("undo")}
-            disabled={!ports.history.canUndo()}
+            aria-label={undoTitle}
+            title={undoTitle}
+            disabled={!undoable}
             onClick={actions.undo}
           >
             <svg
@@ -211,9 +230,9 @@ export function TableDock({ view }: { view: TableView }) {
             className={`${ICON_BUTTON} disabled:cursor-not-allowed disabled:opacity-40`}
             type="button"
             data-act="redo"
-            aria-label={t("redo")}
-            title={t("redo")}
-            disabled={!ports.history.canRedo()}
+            aria-label={redoTitle}
+            title={redoTitle}
+            disabled={!redoable}
             onClick={actions.redo}
           >
             <svg
@@ -516,6 +535,10 @@ export function TableDock({ view }: { view: TableView }) {
                   className={ACTION_PRIMARY}
                   act="end-day"
                   onClick={() => {
+                    if (sweetheartPending) {
+                      drafts.setOverlay("day");
+                      return;
+                    }
                     drafts.setExecuteTarget("");
                     actions.run({
                       type: "endDay",
@@ -524,9 +547,11 @@ export function TableDock({ view }: { view: TableView }) {
                     });
                   }}
                 >
-                  {executed || state.day.ended || state.day.execution
-                    ? t("endDay")
-                    : t("noExecution")}
+                  {sweetheartPending
+                    ? t("ui.sweetheartChoice")
+                    : executed || state.day.ended || state.day.execution
+                      ? t("endDay")
+                      : t("noExecution")}
                 </DockButton>
               </div>
               {survivalProjection(state, drafts.executeTarget) ? (
@@ -540,14 +565,16 @@ export function TableDock({ view }: { view: TableView }) {
                   <span>{t("ui.pacifistSurvives")}</span>
                 </label>
               ) : null}
-              <DockButton
-                className={ACTION_OUTLINE}
-                act="day-help"
-                onClick={() => drafts.setOverlay("day")}
-              >
-                {t("ui.dayHelp")} · {helpCount}
-              </DockButton>
             </>
+          ) : null}
+          {helpCount && (state.phase === "day" || state.phase === "night") ? (
+            <DockButton
+              className={ACTION_OUTLINE}
+              act="day-help"
+              onClick={() => drafts.setOverlay("day")}
+            >
+              {t("ui.dayHelp")} · {helpCount}
+            </DockButton>
           ) : null}
         </div>
       </div>

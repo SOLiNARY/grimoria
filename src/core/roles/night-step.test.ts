@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SUPPORTED_ROLE_IDS } from "../model/role-ids.ts";
+import { CHARACTERS, SUPPORTED_ROLE_IDS } from "../model/role-ids.ts";
 import { nightSequence } from "../model/rules.ts";
 import type { AbilityContext, AbilityDecision } from "./ability.ts";
 import {
@@ -33,7 +33,7 @@ const kill = (): AbilityDecision => ({
 const quiet = (): AbilityDecision => ({ kind: "no-effect" });
 
 test("a legacy module keeps its night step on every night", () => {
-  const legacy: RoleModule = { id: "sailor", edition: "bmr", nightStep: { target: "one-any" } };
+  const legacy: RoleModule = { id: "sailor", nightStep: { target: "one-any" } };
   assert.deepEqual(nightStepFor(legacy, 1), { target: "one-any" });
   assert.deepEqual(nightStepFor(legacy, 3), { target: "one-any" });
   assert.deepEqual(firstNightStepOf(legacy), { target: "one-any" });
@@ -43,7 +43,6 @@ test("a legacy module keeps its night step on every night", () => {
 test("a legacy first-night step replaces the night step on the first night only", () => {
   const legacy: RoleModule = {
     id: "devilsadvocate",
-    edition: "bmr",
     nightStep: { target: "one-any", noteKey: "other" },
     firstNightStep: { target: "one-any", noteKey: "first" },
   };
@@ -51,7 +50,6 @@ test("a legacy first-night step replaces the night step on the first night only"
   assert.equal(nightStepFor(legacy, 2)?.noteKey, "other");
   const firstOnly: RoleModule = {
     id: "clockmaker",
-    edition: "snv",
     firstNightStep: { target: "none", infoKind: "number" },
   };
   assert.deepEqual(nightStepFor(firstOnly, 1), { target: "none", infoKind: "number" });
@@ -61,7 +59,6 @@ test("a legacy first-night step replaces the night step on the first night only"
 test("a night-step arm for any night declares the step for every night", () => {
   const module: RoleModule = {
     id: "poisoner",
-    edition: "tb",
     capabilities: [{ kind: "night-step", timing: "any", step: { target: "one-any" } }],
   };
   assert.deepEqual(nightStepFor(module, 1), { target: "one-any" });
@@ -71,7 +68,6 @@ test("a night-step arm for any night declares the step for every night", () => {
 test("first and other arms split a role whose first night differs", () => {
   const module: RoleModule = {
     id: "devilsadvocate",
-    edition: "bmr",
     capabilities: [
       { kind: "night-step", timing: "first", step: { target: "none" }, resolve: quiet },
       { kind: "night-step", timing: "other", step: { target: "one-any" }, resolve: kill },
@@ -86,7 +82,6 @@ test("first and other arms split a role whose first night differs", () => {
 test("an arm for other nights declares nothing on the first night", () => {
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "other", step: { target: "one-other" }, resolve: kill },
     ],
@@ -100,7 +95,6 @@ test("an arm for other nights declares nothing on the first night", () => {
 test("a module without a night-step arm owns no resolver", () => {
   const legacy: RoleModule = {
     id: "sailor",
-    edition: "bmr",
     nightStep: { target: "one-any" },
     firstNightStep: { target: "one-any" },
   };
@@ -123,7 +117,6 @@ test("no module keeps the removed resolver field", () => {
 test("an arm without a resolver leaves the completed step to the engine", () => {
   const module: RoleModule = {
     id: "chef",
-    edition: "tb",
     capabilities: [{ kind: "night-step", timing: "first", step: { target: "none" } }],
   };
   assert.equal(nightResolverFor(module, 1), undefined);
@@ -149,8 +142,8 @@ test("a night-step arm agrees with the printed night order of its edition", () =
   for (const id of SUPPORTED_ROLE_IDS) {
     const module = roleModule(id)!;
     const arms = nightArms(module);
-    const first = nightSequence(1, module.edition).includes(id);
-    const other = nightSequence(2, module.edition).includes(id);
+    const first = nightSequence(1, CHARACTERS[id].edition).includes(id);
+    const other = nightSequence(2, CHARACTERS[id].edition).includes(id);
     const timings = arms.map((capability) => capability.timing).sort();
     assert.equal(new Set(timings).size, timings.length, id + " repeats a night-step timing");
     for (const timing of timings) {
@@ -201,7 +194,6 @@ test("the migrated Bad Moon Rising roles resolve from their modules", () => {
 test("the lookup finds the information a module's step yields", () => {
   const module: RoleModule = {
     id: "chef",
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "first", step: { infoKind: "number" } },
       {
@@ -213,7 +205,7 @@ test("the lookup finds the information a module's step yields", () => {
   };
   assert.equal(informationOf(module)?.infoKind, "chef");
   assert.equal(nightStepFor(module, 1)?.infoKind, "number");
-  const silent: RoleModule = { id: "poisoner", edition: "tb", nightStep: { target: "one-any" } };
+  const silent: RoleModule = { id: "poisoner", nightStep: { target: "one-any" } };
   assert.equal(informationOf(silent), undefined);
   assert.equal(informationOf(null), undefined);
   assert.equal(informationOf(undefined), undefined);

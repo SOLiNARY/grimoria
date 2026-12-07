@@ -152,5 +152,5 @@ export const ROLE_MODULES = {
 /** The module for one role id, or null for a role the game does not support. */
 export function roleModule(id: string): RoleModule | null {
   const modules: Record<string, RoleModule> = ROLE_MODULES;
-  return modules[id] ?? null;
+  return Object.hasOwn(modules, id) ? modules[id]! : null;
 }

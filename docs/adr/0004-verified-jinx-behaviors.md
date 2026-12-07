@@ -3,7 +3,6 @@
 - Status: Accepted for implementation by the owner directive in [#475](https://github.com/hose1021/grimoria/issues/475)
 - Date: 2026-11-23
 - Extends: [ADR 0003](0003-script-agnostic-engine.md)
-- OpenSpec change: `openspec/changes/verified-jinx-behaviors`
 
 ## Context
 
@@ -76,7 +75,7 @@ are either shared mechanics (Drunk, Fool, Mayor, Soldier, Tea Lady, Virgin,
 Goon, Mastermind, Scarlet Woman, Minstrel) or role-specific completion slices
 that need a new decision shape (Artist, Savant, Mutant, and the BMR/S&V outcome
 panels). Each remaining reference is listed with a reason and follow-up in
-`docs/audits/211-remaining-adapters.md`.
+`docs/audits/verification-gates/known-findings.md`.
 
 ## Consequences
 
@@ -111,6 +110,6 @@ panels). Each remaining reference is listed with a reason and follow-up in
   protected target) and `JINX-LUNATIC-06` (a Mayor redirect compares the chosen
   target, not the death), and `JINX-REPLAY-01` (the journal reproduces the
   ledger).
-- Pinned sources: Chambermaid r2966, Mathematician r3153, Drunk r3165,
-  Fang Gu r2974, Scarlet Woman r3117, Goon r2977, Pit-Hag r2998, Lunatic r3112,
-  Mastermind r2993, Vigormortis r3015, Recluse r3007, Sage r3009.
+- Pinned sources: Chambermaid r3310, Mathematician r3365, Drunk r3271,
+  Fang Gu r3320, Scarlet Woman r3267, Goon r3286, Pit-Hag r3326, Lunatic r3112,
+  Mastermind r3253, Vigormortis r3318, Recluse r3229, Sage r3346.

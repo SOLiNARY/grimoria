@@ -96,8 +96,8 @@ The implemented rules and sources are in
 
 The repository is `grimoria` and the live site is
 <https://hose1021.github.io/grimoria/>. `dist/` is the GitHub Pages artifact.
-Set Pages to **GitHub Actions**. The workflow runs the tests, builds, generates
-the fallback and the worker, and uploads `dist/`. Keep `.nojekyll`.
+Set Pages to **GitHub Actions**. The workflow builds, generates the fallback
+and the worker, and uploads `dist/`. Keep `.nojekyll`.
 
 ## Live play and recovery
 
@@ -154,15 +154,15 @@ Each case prints its name and duration. To run one case, set
 the focused run builds only the project-base artifact. `PG_SKIP_BUILD=1` reuses
 the existing build instead of rebuilding.
 
-The full-game suite needs a `/pocket/` build, then runs from the repository
-root:
+The full-game suite builds its own `/pocket/` artifact per run, then runs from
+the repository root:
 
 ```sh
-BASE_PATH=/pocket/ npx vite build --mode test
-node scripts/build-fallback.ts --root dist
-node scripts/build-offline.ts --root dist --out dist/sw.js
 node scripts/run-scenarios.ts
 ```
+
+Set `PG_SCENARIO_DIST` to a prepared `/pocket/` build directory to skip the
+build and reuse it.
 
 Scenarios run three at a time by default; set `PG_SCENARIO_WORKERS` to 1–8 to
 change that. A filename argument runs only the matching scenarios
@@ -170,5 +170,3 @@ change that. A filename argument runs only the matching scenarios
 run directory that the runner prints and keeps when a scenario fails. PR CI
 runs the checks and the suite as two parallel jobs.
 
-See [implementation notes](docs/improvement-implementation.md) for validation
-results and the scope of the research recommendations.

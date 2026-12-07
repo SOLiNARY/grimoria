@@ -6,7 +6,7 @@
       "roleId": "devilsadvocate",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2594",
+      "revision": "r3278",
       "requirement": "Each night, choose a living player (different to last night): if executed tomorrow, they don't die.",
       "assertingTests": [
         {
@@ -40,7 +40,7 @@
       "roleId": "devilsadvocate",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2594",
+      "revision": "r3278",
       "requirement": "Each night, choose a living player (different to last night): if executed tomorrow, they don't die.",
       "assertingTests": [
         {
@@ -54,7 +54,7 @@
       "roleId": "devilsadvocate",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2594",
+      "revision": "r3278",
       "requirement": "Each night, choose a living player (different to last night): if executed tomorrow, they don't die.",
       "assertingTests": [
         {

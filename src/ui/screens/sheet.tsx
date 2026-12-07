@@ -8,6 +8,7 @@ import type { Role } from "../../core/model/types.ts";
 import { RoleCard } from "../components/arcane/role-card.tsx";
 import { ArcaneAppBar } from "../components/arcane/app-bar.tsx";
 import { useShellPorts } from "../ports.ts";
+import { TipsDialog } from "./sheet-tips/tips-dialog.tsx";
 import { sheetPath, type SheetEdition } from "../sheet-route.ts";
 import { useGame } from "../store/use-game.ts";
 import { ALL_TRAVELLER_IDS, SCENARIO_TRAVELLERS, type SheetScenario } from "./sheet-scenarios.ts";
@@ -176,6 +177,7 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
   const [showTravellers, setShowTravellers] = useState(
     () => ports.prefs.read(TRAVELLERS_KEY) === "true",
   );
+  const [tipsFor, setTipsFor] = useState<Role | null>(null);
 
   useEffect(() => {
     const request = new AbortController();
@@ -424,6 +426,17 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
                         orientation="row"
                         mode="compact"
                         className="h-full transition-colors hover:border-brass/50"
+                        action={
+                          <button
+                            type="button"
+                            className="shrink-0 whitespace-nowrap rounded-sm border border-edge-2 px-2 py-1 text-[10px] font-medium uppercase tracking-[.06em] text-muted transition-colors hover:border-amber-dim hover:text-accent-text"
+                            data-role-tips={role.id}
+                            aria-haspopup="dialog"
+                            onClick={() => setTipsFor(role)}
+                          >
+                            {ports.strings.t("sheetTips")}
+                          </button>
+                        }
                       />
                     </div>
                   ))}
@@ -482,6 +495,15 @@ export function SheetScreen({ lang, edition }: SheetScreenProps) {
           <p className="m-0">{ports.strings.t("roleSheetHint")}</p>
         </footer>
       </div>
+      {tipsFor ? (
+        <TipsDialog
+          role={tipsFor}
+          open
+          onOpenChange={(next) => {
+            if (!next) setTipsFor(null);
+          }}
+        />
+      ) : null}
     </>
   );
 }

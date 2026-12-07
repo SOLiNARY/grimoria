@@ -6,7 +6,7 @@
       "roleId": "philosopher",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2421",
+      "revision": "r3351",
       "requirement": "Once per game, at night, choose a good character: gain that ability. If this character is in play, they are drunk.",
       "assertingTests": [
         {
@@ -40,7 +40,7 @@
       "roleId": "philosopher",
       "edition": "snv",
       "level": "verified",
-      "revision": "r2421",
+      "revision": "r3351",
       "requirement": "Once per game, at night, choose a good character: gain that ability. If this character is in play, they are drunk.",
       "assertingTests": [
         {

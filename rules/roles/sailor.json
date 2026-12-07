@@ -6,7 +6,7 @@
       "roleId": "sailor",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1768",
+      "revision": "r3311",
       "requirement": "Each night, choose an alive player: either you or they are drunk until dusk. You can't die.",
       "assertingTests": [
         {
@@ -48,7 +48,7 @@
       "roleId": "sailor",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1768",
+      "revision": "r3311",
       "requirement": "Each night, choose an alive player: either you or they are drunk until dusk. You can't die.",
       "assertingTests": [
         {

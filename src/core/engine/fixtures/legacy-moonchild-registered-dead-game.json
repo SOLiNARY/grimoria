@@ -1,0 +1,722 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "game": {
+    "v": 4,
+    "scriptId": "bmr",
+    "script": {
+      "id": "bmr",
+      "name": "Bad Moon Rising",
+      "edition": "bmr",
+      "source": "official",
+      "author": "",
+      "roles": [
+        "chambermaid",
+        "courtier",
+        "exorcist",
+        "fool",
+        "gambler",
+        "gossip",
+        "grandmother",
+        "innkeeper",
+        "minstrel",
+        "pacifist",
+        "professor",
+        "sailor",
+        "tealady",
+        "goon",
+        "lunatic",
+        "moonchild",
+        "tinker",
+        "assassin",
+        "devilsadvocate",
+        "godfather",
+        "mastermind",
+        "po",
+        "pukka",
+        "shabaloth",
+        "zombuul"
+      ],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-06T17:54:07.145Z",
+    "updatedAt": "2026-12-06T17:54:07.146Z",
+    "phase": "day",
+    "setup": {
+      "count": 6,
+      "roles": ["fool", "pacifist", "tealady", "moonchild", "mastermind", "zombuul"],
+      "bluffs": [],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": ["1", "2", "3", "4", "5", "6"],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "fool",
+        "shownRoleId": "fool",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "pacifist",
+        "shownRoleId": "pacifist",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "tealady",
+        "shownRoleId": "tealady",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "moonchild",
+        "shownRoleId": "moonchild",
+        "team": "good",
+        "alive": false,
+        "claimed": false,
+        "reminders": [],
+        "used": {
+          "moonchildTarget": "6",
+          "moonchildTargetEvil": true
+        },
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": {
+          "phase": "day",
+          "number": 1,
+          "cause": "manual"
+        },
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "mastermind",
+        "shownRoleId": "mastermind",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "6": {
+        "id": "6",
+        "seat": 6,
+        "name": "",
+        "roleId": "zombuul",
+        "shownRoleId": "zombuul",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {
+          "zombuul": true
+        },
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": "",
+        "registeredDead": true
+      }
+    },
+    "bluffs": [],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": null,
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 1,
+      "queue": [],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 1,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": {
+        "playerId": "6",
+        "cause": "vote",
+        "at": "2026-12-01T00:00:00.000Z",
+        "nominationId": null,
+        "deathId": null
+      },
+      "ended": true,
+      "open": false
+    },
+    "deaths": [
+      {
+        "id": "death-1-xjsv",
+        "playerId": "6",
+        "roleId": "zombuul",
+        "cause": "execution",
+        "phase": "day",
+        "number": 1,
+        "at": "2026-12-01T00:00:00.000Z",
+        "impaired": false,
+        "livingBefore": 6,
+        "zombuul": true
+      }
+    ],
+    "executions": [
+      {
+        "playerId": "6",
+        "cause": "vote",
+        "at": "2026-12-01T00:00:00.000Z",
+        "deathId": null
+      }
+    ],
+    "effects": [],
+    "corrections": [
+      {
+        "at": "2026-12-01T00:00:00.000Z",
+        "reason": "moonchild dies",
+        "kind": "alive",
+        "playerId": "4",
+        "value": false
+      }
+    ],
+    "log": [
+      {
+        "id": "log-1-zwp71",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-jgv2k",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-psfx4",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-4-j19m2",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "death",
+        "title": ": первая смерть Зомбула",
+        "detail": "Зомбул остаётся жив, но регистрируется как мёртвый.",
+        "playerId": "6",
+        "secret": true,
+        "consequence": "prevented"
+      },
+      {
+        "id": "log-5-ma32g",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "execution",
+        "title": "Казнь: Игрок 6",
+        "detail": "Казнён, но смерть не наступила.",
+        "playerId": "6",
+        "secret": false,
+        "consequence": "prevented"
+      },
+      {
+        "id": "log-6-entmr",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "correction",
+        "title": "Ручная правка: отмечен мёртвым",
+        "detail": ". Причина: moonchild dies",
+        "playerId": "4",
+        "secret": true
+      },
+      {
+        "id": "log-7-qumxy",
+        "at": "2026-12-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "ability",
+        "title": "Дитя Луны выбирает ",
+        "detail": "Если цель добрая, она умрёт следующей ночью.",
+        "playerId": null,
+        "secret": true
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "moon-01": {
+        "type": "bagUpdate",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "466005c281be37e3d61136fcd21cfed5",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "moon-02": {
+        "type": "dealGame",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "d3f38b2bcea7551658e8796914b64964",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "moon-03": {
+        "type": "startNight",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "35a8115b0f534cd42253b5613610c582",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "moon-04": {
+        "type": "endNight",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "75ad93c84fcb0d9fd63aadfaeb5181e9",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "moon-05": {
+        "type": "executeByDecision",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "c05477b591fb7a9c48f7a7435548881a",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "moon-06": {
+        "type": "manualCorrection",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "8acff53c10fe812f231852766243b079",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "moon-07": {
+        "type": "moonchildChoice",
+        "at": "2026-12-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "7068e707febc3a62b3326e8d90e81450",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "bmr",
+        "script": {
+          "id": "bmr",
+          "name": "Bad Moon Rising",
+          "edition": "bmr",
+          "source": "official",
+          "roles": [
+            "chambermaid",
+            "courtier",
+            "exorcist",
+            "fool",
+            "gambler",
+            "gossip",
+            "grandmother",
+            "innkeeper",
+            "minstrel",
+            "pacifist",
+            "professor",
+            "sailor",
+            "tealady",
+            "goon",
+            "lunatic",
+            "moonchild",
+            "tinker",
+            "assassin",
+            "devilsadvocate",
+            "godfather",
+            "mastermind",
+            "po",
+            "pukka",
+            "shabaloth",
+            "zombuul"
+          ]
+        },
+        "createdAt": "2026-12-06T17:54:07.145Z",
+        "updatedAt": "2026-12-06T17:54:07.146Z",
+        "phase": "setup",
+        "setup": {
+          "count": 6,
+          "roles": [],
+          "bluffs": [],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": ["1", "2", "3", "4", "5", "6"],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "6": {
+            "id": "6",
+            "seat": 6,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "moon-01",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "script": {
+                "id": "bmr",
+                "name": "Bad Moon Rising",
+                "edition": "bmr",
+                "source": "official",
+                "roles": [
+                  "chambermaid",
+                  "courtier",
+                  "exorcist",
+                  "fool",
+                  "gambler",
+                  "gossip",
+                  "grandmother",
+                  "innkeeper",
+                  "minstrel",
+                  "pacifist",
+                  "professor",
+                  "sailor",
+                  "tealady",
+                  "goon",
+                  "lunatic",
+                  "moonchild",
+                  "tinker",
+                  "assassin",
+                  "devilsadvocate",
+                  "godfather",
+                  "mastermind",
+                  "po",
+                  "pukka",
+                  "shabaloth",
+                  "zombuul"
+                ]
+              },
+              "roles": ["fool", "pacifist", "tealady", "moonchild", "mastermind", "zombuul"],
+              "bluffs": []
+            }
+          },
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[],\"roles\":[\"fool\",\"pacifist\",\"tealady\",\"moonchild\",\"mastermind\",\"zombuul\"],\"script\":{\"edition\":\"bmr\",\"id\":\"bmr\",\"name\":\"Bad Moon Rising\",\"roles\":[\"chambermaid\",\"courtier\",\"exorcist\",\"fool\",\"gambler\",\"gossip\",\"grandmother\",\"innkeeper\",\"minstrel\",\"pacifist\",\"professor\",\"sailor\",\"tealady\",\"goon\",\"lunatic\",\"moonchild\",\"tinker\",\"assassin\",\"devilsadvocate\",\"godfather\",\"mastermind\",\"po\",\"pukka\",\"shabaloth\",\"zombuul\"],\"source\":\"official\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "moon-02",
+          "type": "dealGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "fool",
+                "2": "pacifist",
+                "3": "tealady",
+                "4": "moonchild",
+                "5": "mastermind",
+                "6": "zombuul"
+              }
+            }
+          },
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"fool\",\"2\":\"pacifist\",\"3\":\"tealady\",\"4\":\"moonchild\",\"5\":\"mastermind\",\"6\":\"zombuul\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"dealGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "moon-03",
+          "type": "startNight",
+          "payload": {},
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"startNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "moon-04",
+          "type": "endNight",
+          "payload": {},
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"endNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "moon-05",
+          "type": "executeByDecision",
+          "payload": {
+            "playerId": "6"
+          },
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"playerId\":\"6\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"executeByDecision\"}",
+          "undoable": true
+        },
+        {
+          "id": "moon-06",
+          "type": "manualCorrection",
+          "payload": {
+            "change": {
+              "kind": "alive",
+              "playerId": "4",
+              "value": false,
+              "reason": "moonchild dies"
+            }
+          },
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"change\":{\"kind\":\"alive\",\"playerId\":\"4\",\"reason\":\"moonchild dies\",\"value\":false}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"manualCorrection\"}",
+          "undoable": true
+        },
+        {
+          "id": "moon-07",
+          "type": "moonchildChoice",
+          "payload": {
+            "targetId": "6"
+          },
+          "at": "2026-12-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"targetId\":\"6\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"moonchildChoice\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

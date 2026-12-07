@@ -20,7 +20,6 @@ function barberAfterSoberDeath(
 
 export const role = {
   id: "barber",
-  edition: "snv",
   // Barber r1757: the swap is offered only after the Barber's own death.
   capabilities: [
     {

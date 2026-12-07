@@ -6,12 +6,16 @@
       "roleId": "professor",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1775",
+      "revision": "r3298",
       "requirement": "Once per game, at night*, choose a dead player: if they are a Townsfolk, they are resurrected.",
       "assertingTests": [
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
         },
         {
           "file": "src/core/engine/engine.test.ts",
@@ -32,6 +36,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a regurgitated start-knowing player wakes to use the ability again (BMR10)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
         }
       ]
     },
@@ -40,7 +48,7 @@
       "roleId": "professor",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1775",
+      "revision": "r3298",
       "requirement": "Once per game, at night*, choose a dead player: if they are a Townsfolk, they are resurrected.",
       "assertingTests": [
         {
@@ -54,7 +62,7 @@
       "roleId": "professor",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1775",
+      "revision": "r3298",
       "requirement": "Once per game, at night*, choose a dead player: if they are a Townsfolk, they are resurrected.",
       "assertingTests": [
         {

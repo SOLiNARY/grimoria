@@ -31,7 +31,12 @@ function resolve(overrides: Partial<AbilityContext> = {}): AbilityDecision {
 }
 
 test("the Gambler module declares its step and its resolver from the second night (BMR-GAMBLER-01)", () => {
-  const step = { target: "one-any", canKill: false, noteKey: "note.bmr.gambler" };
+  const step = {
+    target: "one-any",
+    canKill: false,
+    noteKey: "note.bmr.gambler",
+    requiresRoleChoice: true,
+  };
   assert.equal(nightStepFor(role, 1), undefined, "Each night*: not on the first night");
   assert.equal(nightResolverFor(role, 1), undefined);
   assert.deepEqual(nightStepFor(role, 2), step);

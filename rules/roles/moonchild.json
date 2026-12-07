@@ -6,7 +6,7 @@
       "roleId": "moonchild",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1783",
+      "revision": "r3281",
       "requirement": "When you learn that you died, publicly choose 1 alive player. Tonight, if it was a good player, they die.",
       "assertingTests": [
         {
@@ -19,11 +19,23 @@
         },
         {
           "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills a Goon that was good when chosen (BMR-MOONCHILD-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Moonchild kills the chosen good player on the next night (BMR-MOONCHILD-01)"
+        },
+        {
+          "file": "src/core/engine/bmr.test.ts",
+          "name": "the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)"
         },
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -48,7 +60,7 @@
       "roleId": "moonchild",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1783",
+      "revision": "r3281",
       "requirement": "When you learn that you died, publicly choose 1 alive player. Tonight, if it was a good player, they die.",
       "assertingTests": [
         {
@@ -62,7 +74,7 @@
       "roleId": "moonchild",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r1783",
+      "revision": "r3281",
       "requirement": "When you learn that you died, publicly choose 1 alive player. Tonight, if it was a good player, they die.",
       "assertingTests": [
         {

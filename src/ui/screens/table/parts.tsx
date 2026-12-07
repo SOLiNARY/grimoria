@@ -1,4 +1,5 @@
 // Presentational pieces shared by the console cards.
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { GameState, Player } from "../../../core/model/types.ts";
 import { seatProjection } from "../../../application/read-models/table.ts";
@@ -22,6 +23,49 @@ import {
 } from "./styles.ts";
 
 export type ViewPorts = ShellPorts;
+
+/**
+ * The privacy surface: a full-screen card that covers the console, names the
+ * audience and puts the close control under focus when it mounts.
+ */
+export function PlayerCardShell({
+  label,
+  children,
+  closeLabel,
+  onClose,
+}: {
+  label: string;
+  children: ReactNode;
+  closeLabel: string;
+  onClose(): void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+  return (
+    <div
+      className="fixed inset-0 z-[200] grid min-h-dvh place-items-center overflow-y-auto bg-crypt p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+      data-player-card
+    >
+      <div className="grid w-[min(400px,100%)] justify-items-center gap-3 rounded-lg bg-card-parchment p-6 text-center text-card-ink shadow-deep">
+        {children}
+      </div>
+      <button
+        ref={closeRef}
+        className="btn min-h-11 min-w-[180px] !justify-center border-edge-2 bg-crypt-2 text-parchment"
+        type="button"
+        data-act="hide-card"
+        onClick={onClose}
+      >
+        {closeLabel}
+      </button>
+    </div>
+  );
+}
 
 /** Shows the engine preview as the six separated consequence states. */
 export function ConsequenceList({

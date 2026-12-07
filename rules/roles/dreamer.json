@@ -6,7 +6,7 @@
       "roleId": "dreamer",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r2904",
+      "revision": "r3368",
       "requirement": "Each night, choose a player (not yourself or Travellers): you learn 1 good & 1 evil character, 1 of which is correct.",
       "assertingTests": [
         {

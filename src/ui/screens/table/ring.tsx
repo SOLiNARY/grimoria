@@ -2,9 +2,14 @@
 // every action; a seat only reports the target choice, and the hub reads the
 // published state. The rail, the felt and the seats share one contour.
 import { orderedPlayers, playerById } from "../../../core/model/state.ts";
-import { seatProjection, tableProjection } from "../../../application/read-models/table.ts";
+import {
+  professorSeatDisabled,
+  seatProjection,
+  tableProjection,
+} from "../../../application/read-models/table.ts";
 import type { Nomination } from "../../../core/model/types.ts";
 import { displayName, roleNameOf, stepTitle } from "./helpers.ts";
+import { TableRuleButton } from "./rule-sheet.tsx";
 import {
   dawnReport,
   seatBadges,
@@ -59,7 +64,7 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
   return (
     <div
       ref={tableRef}
-      className="relative mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:aspect-[1.42] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-auto min-[620px]:max-w-none"
+      className="relative isolate mx-auto h-full min-h-[400px] w-full max-w-[560px] min-[620px]:aspect-[1.42] min-[620px]:h-full min-[620px]:min-h-[320px] min-[620px]:w-auto min-[620px]:max-w-none"
       data-game-table
       aria-label={t("table")}
       role="group"
@@ -74,7 +79,12 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
       />
       {players.map((player, index) => {
         const seat = seatProjection(state, player.id);
-        const role = player.roleId ? ports.roles.byId(player.roleId) : null;
+        const isDrunkRole = player.roleId === "drunk";
+        // The host's Grimoire shows the token the Drunk was given, with a
+        // separate reminder identifying their real character (Drunk r3271).
+        const roleId = isDrunkRole ? player.shownRoleId : player.roleId;
+        const role =
+          roleId && (!isDrunkRole || roleId !== "drunk") ? ports.roles.byId(roleId) : null;
         const placement = placements[index];
         if (!placement) return null;
         const name = displayName(player, t);
@@ -91,7 +101,9 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                 player.id === targetStep.actorId) ||
               (targetStep.sv && targetStep.roleId === "snakecharmer" && !player.alive) ||
               targetStep.previousTarget === player.id ||
-              (targetStep.bmr && targetStep.roleId === "professor" && player.alive) ||
+              (targetStep.bmr &&
+                targetStep.roleId === "professor" &&
+                professorSeatDisabled(player)) ||
               (targetStep.bmr &&
                 targetStep.targetMode === "one-any" &&
                 targetStep.canResurrect &&
@@ -100,14 +112,19 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                 String(targetStep.roleId) !== "professor"),
             )
           : false;
+        const minionIntro =
+          step?.system === "minioninfo" &&
+          Array.isArray(step.actorIds) &&
+          step.actorIds.includes(player.id);
         const badges = seatBadges({
           alive: player.alive,
           voteToken: player.voteToken,
           acting: step?.actorId === player.id,
           nominated: Boolean(nominated),
-          impaired: seat.impaired && player.roleId !== "drunk",
-          drunk: seat.drunk && player.roleId !== "drunk",
-          poisoned: seat.poisoned && player.roleId !== "drunk",
+          drunkRole: isDrunkRole,
+          impaired: seat.impaired && !isDrunkRole,
+          drunk: seat.drunk && !isDrunkRole,
+          poisoned: seat.poisoned && !isDrunkRole,
           protected: seat.protected,
           scheduledDeath: seat.scheduledDeath,
           registeredDead: seat.registeredDead,
@@ -130,25 +147,33 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
           <button
             key={player.id}
             type="button"
-            className="group absolute min-h-11 min-w-11 -translate-x-1/2 -translate-y-1/2 overflow-visible border-0 bg-transparent p-0 text-center text-text disabled:cursor-not-allowed disabled:opacity-45"
-            style={{ left: `${placement.x}%`, top: `${placement.y}%`, zIndex: placement.z }}
+            // Negative margins centre the seat without a transform: a
+            // transformed button would trap its label below every medallion.
+            className="group absolute -ml-[22px] -mt-[22px] size-11 overflow-visible border-0 bg-transparent p-0 text-center text-text disabled:cursor-not-allowed disabled:opacity-45 min-[620px]:-ml-8 min-[620px]:-mt-8 min-[620px]:size-16"
+            style={{ left: `${placement.x}%`, top: `${placement.y}%` }}
             data-seat-open={player.id}
+            data-seat-minion-intro={minionIntro ? "true" : undefined}
             data-target={targetKey ?? undefined}
             data-id={targetKey ? player.id : undefined}
             aria-pressed={selected}
-            aria-label={`${player.seat}, ${name}, ${roleName}${badgeText ? `, ${badgeText}` : ""}${voteText ? `, ${voteText}` : ""}`}
+            aria-label={`${player.seat}, ${name}, ${roleName}${badgeText ? `, ${badgeText}` : ""}${voteText ? `, ${voteText}` : ""}${minionIntro ? `, ${t("minionInfo")}` : ""}`}
             disabled={disabled}
             onClick={() => actions.selectSeat(player.id)}
           >
             <span
+              // Every medallion paints above every name label, so a long
+              // neighbouring label never hides a seat the host must click.
+              style={{ zIndex: 100 + placement.z }}
               className={`relative mx-auto block size-11 rounded-[2px] bg-table-chip shadow-[0_6px_14px_rgba(0,0,0,.45)] transition-[border-color,box-shadow] group-hover:border-table-primary/70 group-hover:brightness-110 min-[620px]:size-[64px] ${
                 step?.actorId === player.id
                   ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
-                  : nominated
-                    ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(255,107,94,.35)]"
-                    : selected
-                      ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary)]"
-                      : "border border-table-rim"
+                  : minionIntro
+                    ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary),0_0_22px_rgba(255,201,60,.35)]"
+                    : nominated
+                      ? "border-2 border-table-danger shadow-[0_0_0_2px_var(--color-table-danger),0_0_22px_rgba(255,107,94,.35)]"
+                      : selected
+                        ? "border-2 border-table-primary shadow-[0_0_0_2px_var(--color-table-primary)]"
+                        : "border border-table-rim"
               }`}
             >
               {role ? (
@@ -156,6 +181,7 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                   className={`absolute inset-0 m-auto size-[74%] rounded-full object-contain ${
                     player.alive ? "" : "opacity-50 grayscale"
                   }`}
+                  data-seat-role={role.id}
                   src={ports.roles.image(role)}
                   alt=""
                 />
@@ -164,7 +190,7 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
                   {player.seat}
                 </span>
               )}
-              {seat.poisoned && player.roleId !== "drunk" ? (
+              {seat.poisoned && !isDrunkRole ? (
                 <span
                   className="pointer-events-none absolute inset-0 rounded-full bg-[repeating-linear-gradient(45deg,rgba(111,191,139,.35)_0_3px,transparent_3px_6px)]"
                   aria-hidden="true"
@@ -190,7 +216,8 @@ export function TableRing({ view, dismissedDawn, onDismissDawn }: TableRingProps
               )}
             </span>
             <span
-              className={`absolute z-30 flex w-max max-w-[96px] flex-col gap-0.5 rounded-[1px] bg-[#0a0a0c]/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
+              style={{ zIndex: placement.z }}
+              className={`absolute flex w-max max-w-[96px] flex-col gap-0.5 rounded-[1px] bg-[#0a0a0c]/92 px-1.5 py-0.5 min-[620px]:max-w-[170px] ${SEAT_LABEL_SIDE[labelSide]}`}
             >
               <b
                 data-seat-name=""
@@ -285,6 +312,9 @@ function Hub({
               : t("ui.activeSeat")
             : `${projection.progress.done} / ${projection.progress.total}`}
         </span>
+        {role && step && !view.drafts.overlay ? (
+          <TableRuleButton key={step.key} role={role} step={step} />
+        ) : null}
         <span className="flex flex-wrap justify-center gap-1" aria-hidden="true">
           {state.night.queue.slice(0, 16).map((entry) => (
             <i

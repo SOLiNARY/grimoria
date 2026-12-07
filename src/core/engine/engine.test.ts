@@ -19,6 +19,7 @@ import {
 } from "../model/rules.ts";
 import { presetBag } from "../model/presets.ts";
 import { badMoonRisingScript, sectsAndVioletsScript } from "../model/scripts.ts";
+import { stepReveal } from "../model/reveal.ts";
 import {
   createGame,
   importGame,
@@ -94,6 +95,7 @@ import {
 import { moduleInfoForStep } from "./information.ts";
 import type { InformationContext, InformationDecision } from "../roles/ability.ts";
 import type { RoleModule } from "../roles/types.ts";
+import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import type { DeadAt, GameState, NightStep, Nomination, RoleId } from "../model/types.ts";
 
@@ -1169,7 +1171,6 @@ test("a suppressed ability keeps its dated effect as a record that never applies
   // A module whose ability failed but still names a dated, replacing effect.
   const wasted: RoleModule = {
     id: "poisoner",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1223,7 +1224,6 @@ function monkNightTwo(): { state: GameState; step: NightStep; at: DeadAt } {
 function endingModule(seen: boolean[]): RoleModule {
   return {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1327,7 +1327,6 @@ test("the safe and drunk dated effects are stored as the Innkeeper's protection 
   const facts: Array<string | null> = [];
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1394,7 +1393,6 @@ test("the survives-execution dated effect is stored as the Devil's Advocate's pr
   const { state, step, at } = monkNightTwo();
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1451,7 +1449,6 @@ test("the record of tonight's choice names the module's role and is written also
   const choices: Array<string | null> = ["3", null];
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1504,7 +1501,6 @@ test("the record of a choice of no one names the module's role and is written al
   const { state, step, at } = monkNightTwo();
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1554,7 +1550,6 @@ test("the record of tonight's players keeps the record it replaces as last night
   const chosen: string[][] = [["3", "4"], ["5"]];
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1627,7 +1622,6 @@ test("the madness intent writes the token under the module's ability with an id 
   };
   const module: RoleModule = {
     id: "monk",
-    edition: "tb",
     capabilities: [
       {
         kind: "night-step",
@@ -1683,7 +1677,6 @@ test("the madness intent writes the token under the module's ability with an id 
 // tests below use it, so they do not depend on the Imp's wording.
 const attacker: RoleModule = {
   id: "imp",
-  edition: "tb",
   capabilities: [
     {
       kind: "night-step",
@@ -2779,7 +2772,6 @@ test("an impaired Empath is a host choice on the command path and the answer com
 function answering(decision: InformationDecision, seen: InformationContext[] = []): RoleModule {
   return {
     id: "empath",
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "any", step: { target: "two", infoKind: "yes-no" } },
       {
@@ -2863,12 +2855,11 @@ test("a module without an information capability leaves the answer to the engine
   const step = roleStep(state, "empath");
   const stepOnly: RoleModule = {
     id: "empath",
-    edition: "tb",
     capabilities: [{ kind: "night-step", timing: "any", step: { infoKind: "number" } }],
   };
 
   assert.equal(moduleInfoForStep(state, stepOnly, step), null);
-  assert.equal(moduleInfoForStep(state, { id: "empath", edition: "tb" }, step), null);
+  assert.equal(moduleInfoForStep(state, { id: "empath" }, step), null);
   assert.equal(moduleInfoForStep(state, null, step), null);
 });
 
@@ -5478,7 +5469,6 @@ for (const scenario of [
 function naming(decision: InformationDecision, seen: InformationContext[] = []): RoleModule {
   return {
     id: "undertaker",
-    edition: "tb",
     nightStep: { infoKind: "character" },
     capabilities: [
       {
@@ -6844,7 +6834,6 @@ function preparing(
 ): RoleModule {
   return {
     id,
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "first", step: { infoKind: shape } },
       {
@@ -7282,7 +7271,6 @@ function showing(
 ): RoleModule {
   return {
     id,
-    edition: "tb",
     capabilities: [
       { kind: "night-step", timing: "any", step: { infoKind: shape } },
       {
@@ -7474,9 +7462,17 @@ test("the new Demon is woken the night after a daytime Scarlet Woman succession 
 
   // Scarlet Woman r3117, How to Run: "That night, wake the new Imp, show them
   // the YOU ARE info token, then show them the Imp token."
-  assert.equal(endDay(state).ok, true);
+  assert.equal(endDay(state, { ...systemPorts, rulesetVersion: RULESET_VERSION }).ok, true);
   const change = state.night.queue.find((step) => step.system === "demonchange");
   assert.ok(change, "the new Imp is woken after a daytime succession");
+  assert.deepEqual(
+    stepReveal(state, change)?.parts,
+    [
+      { kind: "placard", placard: "you-are" },
+      { kind: "role", roleId: "imp" },
+    ],
+    "Scarlet Woman r3117: YOU ARE, then the Imp token",
+  );
   assert.equal(completeStep(state, change.key, {}).ok, true);
   assert.equal(state.night.queue.find((step) => step.key === change.key)!.done, true);
 });
@@ -11143,6 +11139,16 @@ test("the Klutz public choice runs through the command surface", () => {
   const state = makeSnv({ 1: "klutz", 2: "clockmaker", 3: "witch", 7: "fanggu" }, { count: 7 });
   assert.equal(startNight(state).ok, true);
   state.players["1"].alive = false;
+  state.phase = "day";
+  state.day = {
+    number: state.night.number,
+    morning: [{ playerId: "1" }],
+    nominations: [],
+    activeNominationId: null,
+    execution: null,
+    ended: false,
+    open: false,
+  };
   const result = applyCommand(state, {
     id: "klutz-choice",
     type: "recordKlutzChoice",

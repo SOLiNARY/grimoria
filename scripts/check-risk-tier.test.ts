@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { checkRisk, classify } from "./check-risk-tier.ts";
 import { parseChangedFiles } from "./changed-files.ts";
@@ -8,16 +9,12 @@ test("the diff decides the tier from its highest-risk path", () => {
   assert.equal(classify(["docs/official/roles.json"]), "R3");
   assert.equal(classify(["package.json"]), "R3");
   assert.equal(classify(["AGENTS.md"]), "R3");
-  assert.equal(classify(["openspec/config.yaml"]), "R3");
   assert.equal(classify(["scripts/check-acceptance.ts"]), "R3");
-  assert.equal(classify(["scripts/archive-index.ts"]), "R3");
   assert.equal(classify(["scripts/sync-rules-matrix.ts"]), "R3");
   assert.equal(classify(["src/application/store/create-game-store.ts"]), "R3");
   assert.equal(classify(["scripts/rule-traceability.ts"]), "R3");
-  assert.equal(classify(["scripts/openspec-reconcile.ts"]), "R3");
   assert.equal(classify(["fixtures/conformance/engine-contract.json"]), "R3");
   assert.equal(classify(["scripts/check-types-policy.ts"]), "R3");
-  assert.equal(classify(["scripts/check-risk-artifacts.ts"]), "R3");
   assert.equal(classify(["src/infrastructure/storage/local-game-storage.ts"]), "R3");
   assert.equal(classify(["docs/x.md"]), "R0");
   assert.equal(classify(["README.md"]), "R0");
@@ -35,16 +32,16 @@ test("the diff decides the tier from its highest-risk path", () => {
     "a role dossier is rule metadata, not gameplay code",
   );
   assert.equal(classify(["src/core/engine/commands.ts"]), "R3");
-  assert.equal(classify(["scripts/verification/gates.ts"]), "R3");
-  assert.equal(classify(["openspec/specs/workflow/verification-gates/spec.md"]), "R3");
-  assert.equal(classify(["openspec/config.yaml"]), "R3");
-  assert.equal(classify(["openspec/changes/sample/proposal.md"]), "R3");
-  assert.equal(classify(["openspec/specs/game/setup/spec.md"]), "R0");
-  assert.equal(classify(["openspec/specs/app/ui-shell/spec.md"]), "R0");
   assert.equal(
-    classify(["src/core/roles/sailor/role.ts", "openspec/specs/game/setup/spec.md"]),
-    "R2",
-    "a product spec delta does not raise a localized fix to R3",
+    classify(["src/application/ports/index.ts"]),
+    "R3",
+    "an adapter port is a transaction boundary, not a UI refactor",
+  );
+  assert.equal(classify(["scripts/verification/gates.ts"]), "R3");
+  assert.equal(
+    classify(["src/application/AGENTS.md"]),
+    "R0",
+    "a nested AGENTS.md is scoped documentation",
   );
 });
 
@@ -175,7 +172,7 @@ test("cited evidence must resolve to a real test file and a registry rule", () =
   );
 });
 
-test("a proven release metadata diff is R0 without an OpenSpec package", () => {
+test("a proven release metadata diff is R0 without extra artifacts", () => {
   const paths = ["VERSION", "package.json", "CHANGELOG.md", "RELEASE_STATE.md"];
   const release = body("R0", "- `node scripts/check-version.ts` passed.");
   assert.equal(checkRisk(release, paths).ok, false, "the file names alone keep the package tier");
@@ -188,4 +185,14 @@ test("a changed-file list may be NUL or newline separated", () => {
   assert.deepEqual(parseChangedFiles("a.ts\0b.ts\0"), ["a.ts", "b.ts"]);
   assert.deepEqual(parseChangedFiles('src/has"quote.ts\0'), ['src/has"quote.ts']);
   assert.deepEqual(parseChangedFiles(""), []);
+});
+
+test("the shipped pull request template satisfies the R0 evidence check", () => {
+  const template = readFileSync(
+    new URL("../.github/pull_request_template.md", import.meta.url),
+    "utf8",
+  );
+  const body = template.replace("Issue: #N", "Issue: #551").replace(/^Risk:$/m, "Risk: R0");
+  const result = checkRisk(body, ["docs/x.md"]);
+  assert.equal(result.ok, true, result.errors.join("\n"));
 });

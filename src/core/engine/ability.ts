@@ -1,6 +1,6 @@
 import type { DeadAt, GameState, NightStep, RoleId } from "../model/types.ts";
 import { livingPlayers, playerById, registersAlive, seatName } from "../model/state.ts";
-import { roleTeam } from "../model/rules.ts";
+import { roleEdition, roleTeam } from "../model/rules.ts";
 import type {
   AbilityDecision,
   DayContext,
@@ -17,13 +17,15 @@ import type {
 } from "../roles/ability.ts";
 import { nightArmFor } from "../roles/night-step.ts";
 import type { RoleModule } from "../roles/types.ts";
-import { setStepNote } from "./context.ts";
+import { insertRevealStep, setStepNote } from "./context.ts";
+import { queuesTokenReveals } from "./command-versions.ts";
 import { idSuffix, systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, kill, resolveAttack, resolveDemonDeath } from "./death.ts";
 import { givenBy, isImpaired, SAFE_EFFECT, SURVIVES_EXECUTION_EFFECT } from "./effects.ts";
 import { keepDemonAsleep } from "./bmr.ts";
 import { delayPukkaDeath, poisonPukkaPlayer, pukkaPendings, resolvePukkaDeath } from "./pukka.ts";
+import { writesTrueInnkeeperNote } from "./command-versions.ts";
 
 /** The host's answers for one step. The command path has validated them. */
 export interface HostAnswers {
@@ -79,6 +81,7 @@ export function applyRoleAbility(
     drunkId: answers.drunkId ?? null,
     impaired: isImpaired(state, actorId, at),
     at: { phase: "night", number: at.number },
+    truthfulNote: writesTrueInnkeeperNote(ports.rulesetVersion),
     pendings: pukkaPendings(state, actorId).map((effect): PendingDeathFact => ({
       id: effect.id,
       playerId: effect.targetId == null ? null : String(effect.targetId),
@@ -199,14 +202,16 @@ function applyEffect(
 ): unknown {
   switch (effect.kind) {
     case "kill":
-      // The ability name and the edition marker are engine bookkeeping, so
-      // they come from the module, not from the role's intent.
+      // The ability name and the edition marker are engine bookkeeping: the
+      // name comes from the module, the edition from the character registry.
       kill(
         state,
         effect.playerId,
         effect.cause || "ability",
         at,
-        module.edition === "bmr" ? { ability: module.id, bmr: true } : { ability: module.id },
+        roleEdition(module.id) === "bmr"
+          ? { ability: module.id, bmr: true }
+          : { ability: module.id },
         ports,
       );
       return null;
@@ -304,6 +309,22 @@ function applyEffect(
         expires: { phase: effect.expires.phase, number: effect.expires.number },
         active: true,
       });
+      // Cerenovus r3048: "Wake this player, show them the THIS CHARACTER
+      // SELECTED YOU info token, then the Cerenovus token, then the character
+      // token of the character they are mad about being." Only the Cerenovus
+      // wakes the mad player; the Mutant's own ability card needs no card.
+      if (module.id === "cerenovus" && queuesTokenReveals(ports.rulesetVersion)) {
+        const target = playerById(state, effect.playerId);
+        if (target)
+          insertRevealStep(
+            state,
+            "cerenovus",
+            target,
+            (step.order || 0) + 0.05,
+            [],
+            ports.rulesetVersion,
+          );
+      }
       return null;
     }
     case "block-demon": {

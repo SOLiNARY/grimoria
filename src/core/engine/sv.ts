@@ -30,7 +30,13 @@ type SvInfoOptions = { targetIds?: string[]; registrations?: Record<string, stri
 // the printed abilities; the engine owns the official night order, setup
 // prompts, death bookkeeping, No Dashii poison, Fang Gu succession and the
 // Vortox/Evil Twin/Witch win conditions.
-import { isSupportedRole, nightSequence, roleLabel, roleTeam } from "../model/rules.ts";
+import {
+  isManualScript,
+  isSupportedRole,
+  nightSequence,
+  roleLabel,
+  roleTeam,
+} from "../model/rules.ts";
 
 import {
   effectiveRoleId,
@@ -40,15 +46,24 @@ import {
   orderedPlayers,
   playerById,
   realTeamOf,
+  registersAlive,
 } from "../model/state.ts";
 
-import { addLog, currentAt, dayAt, insertStepInto, nightAt, setStepNote } from "./context.ts";
+import {
+  addLog,
+  currentAt,
+  dayAt,
+  insertRevealStep,
+  insertStepInto,
+  nightAt,
+  setStepNote,
+} from "./context.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { checkWin, evilTwinPair, kill, setWinner } from "./death.ts";
 import { activeEffects, bmrCannotDie, isImpaired, protectionFor, soldierSafe } from "./effects.ts";
-import { vigormortisActive } from "./retention.ts";
+import { vigormortisRetainsFor } from "./retention.ts";
 import {
   deathStepOf,
   firstNightStepOf,
@@ -64,13 +79,29 @@ import {
 import { informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
+  excludesOnlyOwnMathematicianMark,
+  enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
+  queuesChangeReveals,
+  queuesCreatedDemonWake,
+  queuesTokenReveals,
+  readsRegisteredLife,
   recordsAttackSource,
   recordsEvilTwinShown,
+  refusesDeadDemonInBarberPair,
   requiresInfoPair,
+  refusesKlutzChoiceAtNight,
+  requiresWorkingLedgerClear,
+  resolvesDaySweetheart,
+  validatesSvDemonDeath,
 } from "./command-versions.ts";
 
 const DEMON_ROLES = new Set(["fanggu", "nodashii", "vigormortis", "vortox"]);
+
+/** Whether an ability that chooses an alive player must refuse this one. */
+function targetIsDead(target: Player, version: string | undefined): boolean {
+  return readsRegisteredLife(version) ? !registersAlive(target) : !target.alive;
+}
 
 // The Fang Gu's ONCE reminder stays in the centre for the whole game, even
 // after the Demon changes character (wiki r2974). Older saves recorded it only
@@ -94,22 +125,23 @@ export const MADNESS_PENALTIES = ["execute", "none"] as const;
 // expiry. The Cerenovus token lasts until the next night; the Mutant's standing
 // requirement lasts while the holder is a living Mutant. The penalty stays a
 // Storyteller decision and is recorded through the `madnessPenalty` command.
-export function madnessEffects(state: GameState, at: DeadAt = currentAt(state)) {
-  return activeEffects(state, "madness", at);
+export function madnessEffects(state: GameState, at: DeadAt = currentAt(state), version?: string) {
+  return activeEffects(state, "madness", at, version);
 }
 
 export function activeMadness(
   state: GameState,
   playerId: string,
   at: DeadAt = currentAt(state),
+  version?: string,
 ): (typeof state.effects)[number] | null {
-  return madnessEffects(state, at).find((effect) => effect.targetId === playerId) || null;
+  return madnessEffects(state, at, version).find((effect) => effect.targetId === playerId) || null;
 }
 
 /** Active madness that still needs a Storyteller decision before this day ends. */
-export function madnessReviewsDue(state: GameState) {
+export function madnessReviewsDue(state: GameState, version?: string) {
   const at = dayAt(state);
-  return madnessEffects(state, at).filter((effect) => effect.decidedDay !== at.number);
+  return madnessEffects(state, at, version).filter((effect) => effect.decidedDay !== at.number);
 }
 
 export function reconcileMutantMadness(state: GameState) {
@@ -151,9 +183,15 @@ export function recordAbnormal(
   if (guard) return guard;
   const player = playerById(state, playerId);
   if (!player) return { ok: false, errorCode: "error.1", error: "Игрок не найден." };
-  // Mathematician r3153: "The Mathematician does not detect their own ability
-  // failing." The Storyteller cannot mark the Mathematician's own working.
-  if (hasAbility(player, "mathematician"))
+  // A holder's failure can be relevant to another holder (Mathematician r3365).
+  // A lone holder cannot use their own mark, and older commands disallowed every holder.
+  if (
+    hasAbility(player, "mathematician") &&
+    (!excludesOnlyOwnMathematicianMark(ports.rulesetVersion) ||
+      !orderedPlayers(state).some(
+        (other) => other.id !== player.id && other.alive && hasAbility(other, "mathematician"),
+      ))
+  )
     return {
       ok: false,
       errorCode: "error.mathematician-self",
@@ -577,21 +615,27 @@ function requeueForCharacter(
   order: number,
   currentKey: string | null,
   suppressWake: boolean = false,
+  version?: string,
 ) {
   for (const step of state.night.queue) {
     if (step.done || step.skipped || step.key === currentKey) continue;
+    // A reveal or other system handoff is not the old character's wake.
+    if (step.system) continue;
     if (step.actorId !== player.id) continue;
     step.done = true;
     step.skipped = true;
     setStepNote(step, "note.characterChanged", null, "Персонаж сменился до пробуждения.");
   }
   if (state.phase !== "night" || !player.roleId) return;
-  // Pit-Hag r2998: "if a Demon is made, deaths tonight are arbitrary". The
-  // created Demon does not take the normal Demon turn, so its slot is not
-  // added; the host records the arbitrary deaths on the Pit-Hag step.
-  if (suppressWake && roleTeam(player.roleId) === "demon") return;
   const night = nightAt(state).number;
   const roleId = player.roleId;
+  // Pit-Hag r3326: the host may "wake the Demon, see who they choose to attack,
+  // and decide that no one dies". A created Demon that would be suppressed
+  // takes its printed step as an optional wake instead; an old journal keeps
+  // the suppression (the step is not added at all).
+  const createdDemon =
+    suppressWake && roleTeam(player.roleId) === "demon" && queuesCreatedDemonWake(version);
+  if (suppressWake && roleTeam(player.roleId) === "demon" && !createdDemon) return;
   const declared = roleModule(roleId);
   const current = nightStepFor(declared, night);
   // INFO-006 and Barber r1757: a character created mid-game starts knowing at
@@ -614,6 +658,12 @@ function requeueForCharacter(
       : null;
   if (!actor) return;
   const step = makeStep(state, index, roleId, actor, { ...spec });
+  if (createdDemon) {
+    // Skipping it is the host's "no one dies" answer, and its outcome may
+    // record no death at all even for a living, unprotected target.
+    step.optional = true;
+    step.arbitraryDeaths = true;
+  }
   if (state.night.queue.some((candidate) => candidate.key === step.key)) return;
   insertStepInto(state.night.queue, step);
 }
@@ -632,6 +682,7 @@ export function replaceCharacter(
     currentKey?: string | null;
     suppressWake?: boolean;
     cause?: "pithag";
+    version?: string | undefined;
   } = {},
 ): SvStepResult {
   const player = playerById(state, playerId);
@@ -665,12 +716,18 @@ export function replaceCharacter(
     state.setup.evilTwinGoodPlayerId = null;
     state.setup.evilTwinPlayerId = null;
   }
+  // The reveal precedes the new character's ability: a character created
+  // mid-night may wake right after the step that created it (INFO-006).
+  if (queuesChangeReveals(options.version)) {
+    insertRevealStep(state, "rolechange", player, (options.order || 0) + 0.05, [], options.version);
+  }
   requeueForCharacter(
     state,
     player,
     options.order || 0,
     options.currentKey ?? null,
     options.suppressWake === true,
+    options.version,
   );
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
@@ -687,7 +744,13 @@ function swapCharacters(
   state: GameState,
   first: Player,
   second: Player,
-  options: { order?: number; currentKey?: string | null; alignments?: boolean } = {},
+  options: {
+    order?: number;
+    currentKey?: string | null;
+    alignments?: boolean;
+    reveal?: "youare" | "rolechange";
+    version?: string | undefined;
+  } = {},
 ) {
   const firstRole = first.roleId;
   const secondRole = second.roleId;
@@ -706,6 +769,13 @@ function swapCharacters(
     delete player.used.goonFromEvil;
     if (roleId !== "philosopher") delete player.used.philosopherAbility;
     else delete player.used.philosopher;
+  }
+  // Both reveals precede the newly queued abilities: a swapped-in character
+  // with only a first-night step wakes at order + 0.1 (INFO-006).
+  if (options.reveal && queuesChangeReveals(options.version)) {
+    const order = options.order || 0;
+    insertRevealStep(state, options.reveal, first, order + 0.05, [], options.version);
+    insertRevealStep(state, options.reveal, second, order + 0.1, [], options.version);
   }
   requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
   requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
@@ -751,7 +821,10 @@ function philosopherAbilityStep(
   return makeStep(state, index, roleId, actor, { ...spec });
 }
 
-export function buildSvNightQueue(state: GameState): NightStep[] {
+export function buildSvNightQueue(
+  state: GameState,
+  ports: CommandExecutionContext = systemPorts,
+): NightStep[] {
   const night = nightAt(state).number;
   const sequence = nightSequence(night, "snv");
   const steps: NightStep[] = [];
@@ -780,12 +853,16 @@ export function buildSvNightQueue(state: GameState): NightStep[] {
       : stillWakes(state, candidate)
         ? candidate
         : null;
-    if (!actor) return;
+    if (!actor || ownsDaySweetheartChoice(roleId, actor, ports)) return;
     steps.push(makeStep(state, index, roleId, actor, { ...spec }));
   });
   for (const player of orderedPlayers(state)) {
     const step = philosopherAbilityStep(state, player);
-    if (step && !steps.some((candidate) => candidate.key === step.key)) {
+    if (
+      step &&
+      !ownsDaySweetheartChoice(step.roleId, player, ports) &&
+      !steps.some((candidate) => candidate.key === step.key)
+    ) {
       insertStepInto(steps, step);
     }
   }
@@ -882,7 +959,6 @@ export function reconcileNoDashiiPoison(state: GameState) {
 // exists and the dead source is still a Minion (r3015). Recompute after
 // deaths, character changes and source loss.
 export function reconcileVigormortisPoison(state: GameState) {
-  const active = vigormortisActive(state);
   for (const effect of state.effects) {
     if (effect.vigormortis !== true) continue;
     const source = effect.sourceId == null ? null : playerById(state, effect.sourceId);
@@ -890,8 +966,8 @@ export function reconcileVigormortisPoison(state: GameState) {
     // impairment: a drunk or poisoned dead Minion's ability does nothing, so
     // the neighbour is healthy until the Minion is sober and healthy again.
     const shouldBeActive = Boolean(
-      active &&
       source &&
+      vigormortisRetainsFor(state, source.id) &&
       roleTeam(source.roleId || "") === "minion" &&
       !isImpaired(state, source.id, currentAt(state)),
     );
@@ -924,6 +1000,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
             twins: pair ? { goodId: pair.good.id, evilId: pair.evil.id } : null,
           }),
         )
@@ -964,6 +1041,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1002,6 +1080,8 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            version,
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1067,6 +1147,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1256,6 +1337,7 @@ export function svInfoForStep(
           registrations: {},
           impaired,
           at: currentAt(state),
+          rulesetVersion: version,
         })
       : null;
     const decision = declared && facts ? resolveInformationCapability(declared, facts) : null;
@@ -1342,6 +1424,7 @@ export function svInfoForStep(
             registrations: {},
             impaired,
             at: currentAt(state),
+            rulesetVersion: version,
           }),
         )
       : null;
@@ -1378,11 +1461,92 @@ export function svInfoForStep(
 // States r1039: an ability that triggers while drunk or poisoned is wasted,
 // even if the player becomes healthy later. The death record stores the
 // trigger-time fact; the live effect graph is only a fallback.
-function failedAtDeath(state: GameState, playerId: string): boolean {
+export function failedAtDeath(state: GameState, playerId: string): boolean {
   const death = [...state.deaths].reverse().find((entry) => entry.playerId === playerId);
   return typeof death?.impaired === "boolean"
     ? death.impaired
     : isImpaired(state, playerId, currentAt(state));
+}
+
+// Sweetheart r3338 and Abilities r1376: a daytime death resolves now, not at
+// the reminder in the night order. Match the actual death's private effect.
+export function pendingDaySweetheart(state: GameState) {
+  if (state.phase !== "day" || state.winner || isManualScript(state.script)) return null;
+  for (const death of state.deaths) {
+    if (death.fake || death.phase !== "day" || death.number !== state.day.number) continue;
+    const actor = playerById(state, death.playerId);
+    if (!actor || actor.alive || !hasAbility(actor, "sweetheart")) continue;
+    if (death.impaired ?? failedAtDeath(state, actor.id)) continue;
+    const resolved = state.effects.some(
+      (effect) =>
+        effect.onDeath &&
+        effect.kind === "drunk" &&
+        effect.sourceId === actor.id &&
+        effect.start?.phase === "day" &&
+        effect.start.number === death.number,
+    );
+    if (!resolved) return { key: "day-sweetheart:" + death.id, actor, death };
+  }
+  return null;
+}
+
+function ownsDaySweetheartChoice(
+  roleId: RoleId | null | undefined,
+  actor: Player,
+  ports: CommandExecutionContext,
+): boolean {
+  return (
+    roleId === "sweetheart" &&
+    actor.deadAt?.phase === "day" &&
+    resolvesDaySweetheart(ports.rulesetVersion)
+  );
+}
+
+function applySweetheartDrunk(state: GameState, actor: Player, targetId: string, start: DeadAt) {
+  state.effects.push({
+    id: "eff-sweetheart-" + targetId,
+    kind: "drunk",
+    sourceId: actor.id,
+    targetId,
+    start,
+    expires: null,
+    active: true,
+    onDeath: true,
+  });
+}
+
+export function resolveDaySweetheart(
+  state: GameState,
+  key: string,
+  targets: string[],
+  ports: CommandExecutionContext,
+): SvStepResult {
+  const pending = pendingDaySweetheart(state);
+  const targetId = targets.length === 1 ? targets[0] : undefined;
+  const target = targetId ? playerById(state, targetId) : null;
+  if (!pending || pending.key !== key || !target) {
+    return {
+      ok: false,
+      errorCode: "error.sweetheart-before-night",
+      error: "Выберите одного игрока для Душечки.",
+    };
+  }
+  applySweetheartDrunk(state, pending.actor, target.id, {
+    phase: "day",
+    number: pending.death.number,
+  });
+  addLog(
+    state,
+    {
+      secret: true,
+      kind: "ability",
+      title: "Душечка",
+      detail: target.name + " пьян до конца игры.",
+      playerId: pending.actor.id,
+    },
+    ports,
+  );
+  return { ok: true };
 }
 
 function resolveKlutzChoice(
@@ -1435,12 +1599,21 @@ export function recordKlutzChoice(
 ): SvStepResult {
   const guard = lifecycleGuard(state, "recordKlutzChoice");
   if (guard) return guard;
+  // Klutz r3335: the player chooses when the death is announced, so the night
+  // that hid the death cannot decide the game before dawn.
+  if (refusesKlutzChoiceAtNight(ports.rulesetVersion) && state.phase === "night") {
+    return {
+      ok: false,
+      errorCode: "error.81",
+      error: "Смерть ещё не объявлена: выбор Растяпы записывается днём.",
+    };
+  }
   const klutz = orderedPlayers(state).find(
     (player) => hasAbility(player, "klutz") && !player.alive && !(player.used && player.used.klutz),
   );
   if (!klutz) return { ok: false, errorCode: "error.29", error: "Растяпа не может выбрать." };
   const target = playerById(state, targetId);
-  if (!target || !target.alive) {
+  if (!target || targetIsDead(target, ports.rulesetVersion)) {
     return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
   }
   const step =
@@ -1493,15 +1666,24 @@ export function completeSvStep(
   const at = currentAt(state);
   const order = Number(step.order) || 0;
   const impaired = isImpaired(state, actor.id, at);
-  // Cerenovus r3048: "any Townsfolk or Outsider icon". The command refuses
-  // another character before the ability resolves.
-  if (
-    step.roleId === "cerenovus" &&
-    targets[0] &&
-    options.roleId &&
-    !GOOD_ROLES(state).includes(options.roleId)
-  ) {
-    return { ok: false, errorCode: "error.2", error: "Выберите добрую роль из сценария." };
+  // Cerenovus r3329: "choose a player & a good character". From the
+  // command-contract version an incomplete choice does not close the step;
+  // older journals keep the recorded no-effect completion.
+  if (step.roleId === "cerenovus") {
+    if (enforcesSvCommandContracts(ports.rulesetVersion)) {
+      if (!targets[0] || !options.roleId) {
+        return {
+          ok: false,
+          errorCode: "error.2",
+          error: "Выберите игрока и добрую роль из сценария.",
+        };
+      }
+      if (!GOOD_ROLES(state).includes(options.roleId)) {
+        return { ok: false, errorCode: "error.2", error: "Выберите добрую роль из сценария." };
+      }
+    } else if (targets[0] && options.roleId && !GOOD_ROLES(state).includes(options.roleId)) {
+      return { ok: false, errorCode: "error.2", error: "Выберите добрую роль из сценария." };
+    }
   }
   const declared = step.roleId ? roleModule(step.roleId) : null;
   if (declared && nightResolverFor(declared, at.number)) {
@@ -1625,6 +1807,7 @@ export function completeSvStep(
       currentKey: step.key,
       suppressWake: createsDemon,
       cause: "pithag",
+      version: ports.rulesetVersion,
     });
     if (createsDemon) step.canKill = true;
     if (decision.roleId === "eviltwin") {
@@ -1652,8 +1835,9 @@ export function completeSvStep(
 
   if (step.roleId === "snakecharmer") {
     const target = targets[0] ? playerById(state, targets[0]) : null;
-    // Snake Charmer r2905: "choose an alive player".
-    if (target && !target.alive) {
+    // Snake Charmer r3367: "choose an alive player". A Zombuul registers dead
+    // (Zombuul r3263: "counts as a dead player in almost every way").
+    if (target && targetIsDead(target, ports.rulesetVersion)) {
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
     if (!target || !target.roleId) return { ok: true };
@@ -1676,6 +1860,8 @@ export function completeSvStep(
       order,
       currentKey: step.key,
       alignments: decision.alignments,
+      reveal: "youare",
+      version: ports.rulesetVersion,
     });
     if (!decision.poisoned) {
       setStepNote(
@@ -1719,17 +1905,28 @@ export function completeSvStep(
     }
     const [first, second] = targets.map((id) => playerById(state, id));
     if (!first || !second || first.id === second.id) return { ok: true };
-    // Barber r1757: the Demon chooses two players and may choose itself, but
+    // Barber r3341: the Demon chooses two players and may choose itself, but
     // not another Demon. With several living Demons the Storyteller chooses
     // which one makes the swap, so the chosen Demon is the one among the two
-    // targets; only a second Demon in the same swap is illegal.
+    // targets; only a second Demon in the same swap is illegal. A dead Demon
+    // cannot be the chooser either, so a pair that holds one is illegal too.
     const demonTargets = [first, second].filter(
       (player) => roleTeam(player.roleId || "") === "demon",
     );
-    if (demonTargets.length > 1) {
+    if (
+      demonTargets.length > 1 ||
+      (demonTargets.length === 1 &&
+        demonTargets[0]!.alive !== true &&
+        refusesDeadDemonInBarberPair(ports.rulesetVersion))
+    ) {
       return { ok: false, errorCode: "error.53", error: "Нельзя выбрать другого Демона." };
     }
-    swapCharacters(state, first, second, { order, currentKey: step.key });
+    swapCharacters(state, first, second, {
+      order,
+      currentKey: step.key,
+      reveal: "rolechange",
+      version: ports.rulesetVersion,
+    });
     setStepNote(
       step,
       "note.characterSwap",
@@ -1740,6 +1937,15 @@ export function completeSvStep(
   }
 
   if (step.roleId === "klutz") {
+    // Klutz r3335: the choice happens when the death is announced, so the
+    // step the death queued cannot settle the game before dawn.
+    if (refusesKlutzChoiceAtNight(ports.rulesetVersion) && state.phase === "night") {
+      return {
+        ok: false,
+        errorCode: "error.81",
+        error: "Смерть ещё не объявлена: выбор Растяпы записывается днём.",
+      };
+    }
     const recordedId = typeof actor.used.klutzTarget === "string" ? actor.used.klutzTarget : null;
     const targetId = targets[0] || recordedId;
     const target = targetId ? playerById(state, targetId) : null;
@@ -1747,7 +1953,7 @@ export function completeSvStep(
     // The public choice is made when the Klutz learns of the death, so a new
     // choice must be a living player. A choice recorded at the death stands
     // even if that player dies before the queued step resolves.
-    if (!recordedId && !target.alive) {
+    if (!recordedId && targetIsDead(target, ports.rulesetVersion)) {
       return { ok: false, errorCode: "error.55", error: "Нельзя выбрать мёртвого игрока." };
     }
     resolveKlutzChoice(state, actor, step, target, ports);
@@ -1781,21 +1987,41 @@ export function completeSvStep(
     });
   }
   if (step.roleId === "sweetheart" && targets[0] && !failedAtDeath(state, actor.id)) {
-    state.effects.push({
-      id: "eff-sweetheart-" + targets[0],
-      kind: "drunk",
-      sourceId: actor.id,
-      targetId: targets[0],
-      // Sweetheart r2704: "1 player is drunk from now on". The window starts
-      // at the death, not at the Sweetheart's night slot. Glossary r3168: a
-      // dead player's persistent effects end, but this one begins at the death.
-      start: actor.deadAt || at,
-      expires: null,
-      active: true,
-      onDeath: true,
-    });
+    applySweetheartDrunk(state, actor, targets[0], actor.deadAt || at);
   }
-  if (step.roleId === "mathematician") state.abnormal = [];
+  if (step.roleId === "eviltwin") {
+    // Evil Twin r3101: "Point at the Evil Twin, then show the Evil Twin token
+    // to the Good Twin. Point at the Good Twin, then show the Good Twin's
+    // character token to the Evil Twin." A missing partner keeps the
+    // correction path and offers no card.
+    const pair = evilTwinPair(state);
+    if (pair && queuesTokenReveals(ports.rulesetVersion)) {
+      insertRevealStep(
+        state,
+        "eviltwin",
+        pair.good,
+        order + 0.05,
+        [pair.evil.id],
+        ports.rulesetVersion,
+      );
+      insertRevealStep(
+        state,
+        "eviltwin",
+        pair.evil,
+        order + 0.1,
+        [pair.good.id],
+        ports.rulesetVersion,
+      );
+    }
+  }
+  if (step.roleId === "mathematician") {
+    // Mathematician r3365 removes the reminders at its wake, and States r1039
+    // gives a drunk or poisoned player no ability, so only a working holder's
+    // completed wake removes them.
+    if (!requiresWorkingLedgerClear(ports.rulesetVersion) || !isImpaired(state, actor.id, at)) {
+      state.abnormal = [];
+    }
+  }
   return { ok: true };
 }
 
@@ -1858,6 +2084,49 @@ export function recordSvOutcome(
       error: "Способность не сработала: игрок отравлен или пьян.",
     };
   }
+  if (demon && validatesSvDemonDeath(ports.rulesetVersion)) {
+    const chosenTargets = Array.isArray(step.targetIds) ? step.targetIds.map(String) : [];
+    // Fang Gu r2974: "Each night*, choose a player: they die." The Sects &
+    // Violets outcome may only repeat the chosen target, and at most the
+    // number the step allows. A Demon the Pit-Hag created may kill any players
+    // that night (Pit-Hag r3326: "you may choose any players to kill").
+    if (!step.arbitraryDeaths && deathIds.some((id) => !chosenTargets.includes(id))) {
+      return {
+        ok: false,
+        errorCode: "error.51",
+        error: "Смерть должна совпадать с выбранными целями.",
+      };
+    }
+    const maximum = step.arbitraryDeaths ? 0 : Number(step.maxTargets || 0);
+    if (maximum && deathIds.length > maximum) {
+      return {
+        ok: false,
+        errorCode: "error.51",
+        error: "Смертей больше, чем позволяет способность.",
+      };
+    }
+    // Sects & Violets has no role that stops a Demon's kill except a dead or
+    // protected target and an impaired Demon, so a working Demon cannot record
+    // an empty night for a living, unprotected target. A Demon the Pit-Hag
+    // created this night is the exception: "deaths tonight are arbitrary"
+    // (Pit-Hag r3326), so its step may record none.
+    if (!deathIds.length && step.actorId && !isImpaired(state, step.actorId, at)) {
+      const target = chosenTargets[0] ? playerById(state, chosenTargets[0]) : null;
+      if (
+        !step.arbitraryDeaths &&
+        target &&
+        target.alive &&
+        !protectionFor(state, target.id, at) &&
+        !bmrCannotDie(state, target.id, at, { cause: "ability", demonAttack: true }, ports)
+      ) {
+        return {
+          ok: false,
+          errorCode: "error.51",
+          error: "Демон убивает выбранную цель.",
+        };
+      }
+    }
+  }
   const deaths = [];
   let jumped = false;
   if (step.roleId === "fanggu") {
@@ -1871,7 +2140,7 @@ export function recordSvOutcome(
       !isImpaired(state, oldDemon.id, at) &&
       !fangguJumpUsed(state) &&
       !protectionFor(state, target.id, at) &&
-      !bmrCannotDie(state, target.id, at, { cause: "ability" })
+      !bmrCannotDie(state, target.id, at, { cause: "ability" }, ports)
     ) {
       jumped = true;
       state.fangguJumped = true;
@@ -1882,6 +2151,16 @@ export function recordSvOutcome(
       target.shownRoleId = "fanggu";
       target.team = "evil";
       target.used = target.used || {};
+      if (queuesChangeReveals(ports.rulesetVersion)) {
+        insertRevealStep(
+          state,
+          "youare",
+          target,
+          (step.order || 0) + 0.05,
+          [],
+          ports.rulesetVersion,
+        );
+      }
       addLog(
         state,
         {
@@ -1941,6 +2220,9 @@ export function recordSvOutcome(
           ...(step.actorId && recordsAttackSource(ports.rulesetVersion)
             ? { attackerId: step.actorId }
             : {}),
+          ...(step.roleId === "vigormortis" && enforcesSvCommandContracts(ports.rulesetVersion)
+            ? { killerBinding: true }
+            : {}),
         },
         ports,
       );
@@ -1967,14 +2249,17 @@ export function recordSvOutcome(
   }
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
-  appendSvConditionalSteps(state);
+  appendSvConditionalSteps(state, ports);
   checkWin(state, {}, ports);
   return { ok: true, deaths };
 }
 
 // Adds Sects and Violets steps that only exist after a death: the Sweetheart's
 // drunk choice, the Barber's swap and the Sage's information.
-export function appendSvConditionalSteps(state: GameState) {
+export function appendSvConditionalSteps(
+  state: GameState,
+  ports: CommandExecutionContext = systemPorts,
+) {
   const night = nightAt(state).number;
   const queue = state.night.queue;
   const sequence = nightSequence(night, "snv");
@@ -1991,7 +2276,7 @@ export function appendSvConditionalSteps(state: GameState) {
     const candidate =
       actorOverride || orderedPlayers(state).find((player) => player.roleId === roleId) || null;
     const actor = spec.actor ? spec.actor(state, night, candidate) : candidate;
-    if (!actor) return;
+    if (!actor || ownsDaySweetheartChoice(roleId, actor, ports)) return;
     // The queue orders by the compressed sequence index, not the printed
     // 0-99 sheet number. A role without a slot wakes after the last step.
     const slot = sequence.indexOf(roleId);

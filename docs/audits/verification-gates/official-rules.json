@@ -5,9 +5,9 @@
     "category": "CORE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Alignment"
     },
     "related": [
@@ -20,9 +20,9 @@
     "category": "CORE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Night"
     },
     "timing": "вся игра"
@@ -33,9 +33,9 @@
     "category": "CORE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Day"
     },
     "timing": "день"
@@ -46,9 +46,9 @@
     "category": "CORE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Night"
     },
     "timing": "ночь"
@@ -144,9 +144,9 @@
     "category": "CORE",
     "classification": "CONDITIONAL",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Choose"
     },
     "storytellerAuthority": true,
@@ -160,9 +160,9 @@
     "category": "CORE",
     "classification": "CONDITIONAL",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Might"
     },
     "storytellerAuthority": true,
@@ -348,9 +348,9 @@
     "category": "SETUP",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Demon info"
     },
     "timing": "первая ночь",
@@ -378,9 +378,9 @@
     "category": "NIGHT",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Wake"
     },
     "timing": "ночь"
@@ -404,9 +404,9 @@
     "category": "NIGHT",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "How to Run"
     },
     "timing": "рассвет",
@@ -420,9 +420,9 @@
     "category": "NIGHT",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "First night"
     },
     "timing": "первый день"
@@ -433,9 +433,9 @@
     "category": "NIGHT",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Each night*"
     },
     "timing": "ночь"
@@ -446,9 +446,9 @@
     "category": "DAY",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Day"
     },
     "timing": "день"
@@ -459,9 +459,9 @@
     "category": "DAY",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Nomination"
     },
     "timing": "день",
@@ -475,9 +475,9 @@
     "category": "DAY",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Nomination"
     },
     "timing": "день",
@@ -491,9 +491,9 @@
     "category": "VOTE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Vote"
     },
     "timing": "день",
@@ -507,9 +507,9 @@
     "category": "VOTE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Vote"
     },
     "timing": "день"
@@ -520,9 +520,9 @@
     "category": "VOTE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Execution"
     },
     "timing": "день",
@@ -549,9 +549,9 @@
     "category": "VOTE",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Vote token"
     },
     "timing": "день"
@@ -562,9 +562,9 @@
     "category": "EXEC",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Execution"
     },
     "timing": "день"
@@ -575,9 +575,9 @@
     "category": "EXEC",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Execution"
     },
     "timing": "день"
@@ -601,9 +601,9 @@
     "category": "EXEC",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Exile"
     },
     "timing": "день"
@@ -614,9 +614,9 @@
     "category": "EXEC",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Exile"
     },
     "timing": "день"
@@ -627,9 +627,9 @@
     "category": "EXEC",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Exile"
     },
     "timing": "день",
@@ -687,9 +687,9 @@
     "category": "DEATH",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Dead"
     },
     "timing": "смерть"
@@ -713,9 +713,9 @@
     "category": "STATUS",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "State"
     }
   },
@@ -766,9 +766,9 @@
     "category": "STATUS",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Once per game"
     },
     "related": [
@@ -856,9 +856,9 @@
     "category": "STATUS",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Register"
     },
     "related": [
@@ -909,9 +909,9 @@
     "category": "STATUS",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Alive neighbours"
     }
   },
@@ -921,9 +921,9 @@
     "category": "INFO",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "False info"
     },
     "related": [
@@ -951,9 +951,9 @@
     "category": "INFO",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Ability"
     },
     "related": [
@@ -967,9 +967,9 @@
     "category": "INFO",
     "classification": "CONDITIONAL",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Demon info"
     },
     "timing": "первая ночь"
@@ -980,9 +980,9 @@
     "category": "INFO",
     "classification": "CONDITIONAL",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Minion info"
     },
     "timing": "первая ночь"
@@ -993,9 +993,9 @@
     "category": "INFO",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Start knowing"
     },
     "timing": "первая ночь"
@@ -1006,9 +1006,9 @@
     "category": "INFO",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Resurrected / Regurgitated / Reborn / Raised"
     },
     "related": [
@@ -1021,9 +1021,9 @@
     "category": "WIN",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Win"
     },
     "trigger": "смерть Demon",
@@ -1037,9 +1037,9 @@
     "category": "WIN",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Win"
     },
     "trigger": "два живых игрока",
@@ -1053,9 +1053,9 @@
     "category": "WIN",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Win"
     }
   },
@@ -1065,9 +1065,9 @@
     "category": "WIN",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Demon"
     },
     "related": [
@@ -1080,9 +1080,9 @@
     "category": "ST",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Storyteller"
     }
   },
@@ -1104,9 +1104,9 @@
     "category": "ST",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+      "file": "docs/official/wiki/Pacifist.r3290.wikitext",
       "page": "Pacifist",
-      "revision": 2601,
+      "revision": 3290,
       "section": "Summary"
     },
     "related": [
@@ -1134,9 +1134,9 @@
     "category": "ST",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Choose"
     },
     "related": [
@@ -1149,9 +1149,9 @@
     "category": "ST",
     "classification": "MANDATORY",
     "source": {
-      "file": "docs/official/wiki/Glossary.r3168.wikitext",
+      "file": "docs/official/wiki/Glossary.r3403.wikitext",
       "page": "Glossary",
-      "revision": 3168,
+      "revision": 3403,
       "section": "Might"
     },
     "related": [
@@ -1165,9 +1165,9 @@
     "classification": "MANDATORY",
     "role": "assassin",
     "source": {
-      "file": "docs/official/wiki/Assassin.r1786.wikitext",
+      "file": "docs/official/wiki/Assassin.r3273.wikitext",
       "page": "Assassin",
-      "revision": 1786,
+      "revision": 3273,
       "section": "How to Run"
     },
     "timing": "ночь*",
@@ -1180,9 +1180,9 @@
     "classification": "MANDATORY",
     "role": "assassin",
     "source": {
-      "file": "docs/official/wiki/Assassin.r1786.wikitext",
+      "file": "docs/official/wiki/Assassin.r3273.wikitext",
       "page": "Assassin",
-      "revision": 1786,
+      "revision": 3273,
       "section": "Summary"
     }
   },
@@ -1193,9 +1193,9 @@
     "classification": "CONDITIONAL",
     "role": "assassin",
     "source": {
-      "file": "docs/official/wiki/Assassin.r1786.wikitext",
+      "file": "docs/official/wiki/Assassin.r3273.wikitext",
       "page": "Assassin",
-      "revision": 1786,
+      "revision": 3273,
       "section": "Summary"
     },
     "related": [
@@ -1209,9 +1209,9 @@
     "classification": "CONDITIONAL",
     "role": "assassin",
     "source": {
-      "file": "docs/official/wiki/Assassin.r1786.wikitext",
+      "file": "docs/official/wiki/Assassin.r3273.wikitext",
       "page": "Assassin",
-      "revision": 1786,
+      "revision": 3273,
       "section": "Summary"
     }
   },
@@ -1222,9 +1222,9 @@
     "classification": "MANDATORY",
     "role": "assassin",
     "source": {
-      "file": "docs/official/wiki/Assassin.r1786.wikitext",
+      "file": "docs/official/wiki/Assassin.r3273.wikitext",
       "page": "Assassin",
-      "revision": 1786,
+      "revision": 3273,
       "section": "How to Run"
     },
     "related": [
@@ -1238,9 +1238,9 @@
     "classification": "MANDATORY",
     "role": "chambermaid",
     "source": {
-      "file": "docs/official/wiki/Chambermaid.r2966.wikitext",
+      "file": "docs/official/wiki/Chambermaid.r3310.wikitext",
       "page": "Chambermaid",
-      "revision": 2966,
+      "revision": 3310,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -1253,9 +1253,9 @@
     "classification": "PROHIBITED",
     "role": "chambermaid",
     "source": {
-      "file": "docs/official/wiki/Chambermaid.r2966.wikitext",
+      "file": "docs/official/wiki/Chambermaid.r3310.wikitext",
       "page": "Chambermaid",
-      "revision": 2966,
+      "revision": 3310,
       "section": "How to Run"
     },
     "forbiddenTargets": "сама Chambermaid; мёртвые"
@@ -1267,9 +1267,9 @@
     "classification": "MANDATORY",
     "role": "chambermaid",
     "source": {
-      "file": "docs/official/wiki/Chambermaid.r2966.wikitext",
+      "file": "docs/official/wiki/Chambermaid.r3310.wikitext",
       "page": "Chambermaid",
-      "revision": 2966,
+      "revision": 3310,
       "section": "How to Run"
     },
     "requiredResult": "число 0–2"
@@ -1281,9 +1281,9 @@
     "classification": "MANDATORY",
     "role": "chambermaid",
     "source": {
-      "file": "docs/official/wiki/Chambermaid.r2966.wikitext",
+      "file": "docs/official/wiki/Chambermaid.r3310.wikitext",
       "page": "Chambermaid",
-      "revision": 2966,
+      "revision": 3310,
       "section": "Summary"
     }
   },
@@ -1294,9 +1294,9 @@
     "classification": "CONDITIONAL",
     "role": "chambermaid",
     "source": {
-      "file": "docs/official/wiki/Chambermaid.r2966.wikitext",
+      "file": "docs/official/wiki/Chambermaid.r3310.wikitext",
       "page": "Chambermaid",
-      "revision": 2966,
+      "revision": 3310,
       "section": "Summary"
     }
   },
@@ -1307,9 +1307,9 @@
     "classification": "CONDITIONAL",
     "role": "chambermaid",
     "source": {
-      "file": "docs/official/wiki/Chambermaid.r2966.wikitext",
+      "file": "docs/official/wiki/Chambermaid.r3310.wikitext",
       "page": "Chambermaid",
-      "revision": 2966,
+      "revision": 3310,
       "section": "How to Run"
     }
   },
@@ -1320,9 +1320,9 @@
     "classification": "MANDATORY",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "How to Run"
     },
     "timing": "ночь",
@@ -1336,9 +1336,9 @@
     "classification": "MANDATORY",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "Summary"
     }
   },
@@ -1349,9 +1349,9 @@
     "classification": "CONDITIONAL",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "How to Run"
     },
     "trigger": "персонаж в игре"
@@ -1363,9 +1363,9 @@
     "classification": "MANDATORY",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "Summary"
     }
   },
@@ -1376,9 +1376,9 @@
     "classification": "CONDITIONAL",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "Summary"
     }
   },
@@ -1389,9 +1389,9 @@
     "classification": "CONDITIONAL",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "Summary"
     }
   },
@@ -1402,9 +1402,9 @@
     "classification": "MANDATORY",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "How to Run"
     },
     "related": [
@@ -1418,9 +1418,9 @@
     "classification": "CONDITIONAL",
     "role": "courtier",
     "source": {
-      "file": "docs/official/wiki/Courtier.r2968.wikitext",
+      "file": "docs/official/wiki/Courtier.r3299.wikitext",
       "page": "Courtier",
-      "revision": 2968,
+      "revision": 3299,
       "section": "How to Run"
     }
   },
@@ -1431,9 +1431,9 @@
     "classification": "MANDATORY",
     "role": "devils-advocate",
     "source": {
-      "file": "docs/official/wiki/Devil's_Advocate.r2594.wikitext",
+      "file": "docs/official/wiki/Devil's_Advocate.r3278.wikitext",
       "page": "Devil's Advocate",
-      "revision": 2594,
+      "revision": 3278,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -1446,9 +1446,9 @@
     "classification": "PROHIBITED",
     "role": "devils-advocate",
     "source": {
-      "file": "docs/official/wiki/Devil's_Advocate.r2594.wikitext",
+      "file": "docs/official/wiki/Devil's_Advocate.r3278.wikitext",
       "page": "Devil's Advocate",
-      "revision": 2594,
+      "revision": 3278,
       "section": "Summary"
     },
     "forbiddenTargets": "цель прошлой ночи"
@@ -1460,9 +1460,9 @@
     "classification": "CONDITIONAL",
     "role": "devils-advocate",
     "source": {
-      "file": "docs/official/wiki/Devil's_Advocate.r2594.wikitext",
+      "file": "docs/official/wiki/Devil's_Advocate.r3278.wikitext",
       "page": "Devil's Advocate",
-      "revision": 2594,
+      "revision": 3278,
       "section": "How to Run"
     },
     "trigger": "казнь выбранного"
@@ -1474,9 +1474,9 @@
     "classification": "MANDATORY",
     "role": "devils-advocate",
     "source": {
-      "file": "docs/official/wiki/Devil's_Advocate.r2594.wikitext",
+      "file": "docs/official/wiki/Devil's_Advocate.r3278.wikitext",
       "page": "Devil's Advocate",
-      "revision": 2594,
+      "revision": 3278,
       "section": "Summary"
     }
   },
@@ -1487,9 +1487,9 @@
     "classification": "MANDATORY",
     "role": "devils-advocate",
     "source": {
-      "file": "docs/official/wiki/Devil's_Advocate.r2594.wikitext",
+      "file": "docs/official/wiki/Devil's_Advocate.r3278.wikitext",
       "page": "Devil's Advocate",
-      "revision": 2594,
+      "revision": 3278,
       "section": "Summary"
     }
   },
@@ -1500,9 +1500,9 @@
     "classification": "CONDITIONAL",
     "role": "devils-advocate",
     "source": {
-      "file": "docs/official/wiki/Devil's_Advocate.r2594.wikitext",
+      "file": "docs/official/wiki/Devil's_Advocate.r3278.wikitext",
       "page": "Devil's Advocate",
-      "revision": 2594,
+      "revision": 3278,
       "section": "Summary"
     }
   },
@@ -1513,9 +1513,9 @@
     "classification": "MANDATORY",
     "role": "exorcist",
     "source": {
-      "file": "docs/official/wiki/Exorcist.r2973.wikitext",
+      "file": "docs/official/wiki/Exorcist.r3309.wikitext",
       "page": "Exorcist",
-      "revision": 2973,
+      "revision": 3309,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -1527,9 +1527,9 @@
     "classification": "PROHIBITED",
     "role": "exorcist",
     "source": {
-      "file": "docs/official/wiki/Exorcist.r2973.wikitext",
+      "file": "docs/official/wiki/Exorcist.r3309.wikitext",
       "page": "Exorcist",
-      "revision": 2973,
+      "revision": 3309,
       "section": "Summary"
     },
     "forbiddenTargets": "цель прошлой ночи"
@@ -1541,9 +1541,9 @@
     "classification": "CONDITIONAL",
     "role": "exorcist",
     "source": {
-      "file": "docs/official/wiki/Exorcist.r2973.wikitext",
+      "file": "docs/official/wiki/Exorcist.r3309.wikitext",
       "page": "Exorcist",
-      "revision": 2973,
+      "revision": 3309,
       "section": "How to Run"
     },
     "trigger": "выбран Demon"
@@ -1555,9 +1555,9 @@
     "classification": "CONDITIONAL",
     "role": "exorcist",
     "source": {
-      "file": "docs/official/wiki/Exorcist.r2973.wikitext",
+      "file": "docs/official/wiki/Exorcist.r3309.wikitext",
       "page": "Exorcist",
-      "revision": 2973,
+      "revision": 3309,
       "section": "Summary"
     }
   },
@@ -1568,9 +1568,9 @@
     "classification": "MANDATORY",
     "role": "exorcist",
     "source": {
-      "file": "docs/official/wiki/Exorcist.r2973.wikitext",
+      "file": "docs/official/wiki/Exorcist.r3309.wikitext",
       "page": "Exorcist",
-      "revision": 2973,
+      "revision": 3309,
       "section": "Summary"
     }
   },
@@ -1581,9 +1581,9 @@
     "classification": "CONDITIONAL",
     "role": "exorcist",
     "source": {
-      "file": "docs/official/wiki/Exorcist.r2973.wikitext",
+      "file": "docs/official/wiki/Exorcist.r3309.wikitext",
       "page": "Exorcist",
-      "revision": 2973,
+      "revision": 3309,
       "section": "How to Run"
     }
   },
@@ -1594,9 +1594,9 @@
     "classification": "CONDITIONAL",
     "role": "fool",
     "source": {
-      "file": "docs/official/wiki/Fool.r2636.wikitext",
+      "file": "docs/official/wiki/Fool.r3288.wikitext",
       "page": "Fool",
-      "revision": 2636,
+      "revision": 3288,
       "section": "How to Run"
     },
     "trigger": "первая смерть",
@@ -1609,9 +1609,9 @@
     "classification": "MANDATORY",
     "role": "fool",
     "source": {
-      "file": "docs/official/wiki/Fool.r2636.wikitext",
+      "file": "docs/official/wiki/Fool.r3288.wikitext",
       "page": "Fool",
-      "revision": 2636,
+      "revision": 3288,
       "section": "Summary"
     }
   },
@@ -1622,9 +1622,9 @@
     "classification": "CONDITIONAL",
     "role": "fool",
     "source": {
-      "file": "docs/official/wiki/Fool.r2636.wikitext",
+      "file": "docs/official/wiki/Fool.r3288.wikitext",
       "page": "Fool",
-      "revision": 2636,
+      "revision": 3288,
       "section": "Summary"
     }
   },
@@ -1635,9 +1635,9 @@
     "classification": "MANDATORY",
     "role": "fool",
     "source": {
-      "file": "docs/official/wiki/Fool.r2636.wikitext",
+      "file": "docs/official/wiki/Fool.r3288.wikitext",
       "page": "Fool",
-      "revision": 2636,
+      "revision": 3288,
       "section": "How to Run"
     }
   },
@@ -1648,9 +1648,9 @@
     "classification": "CONDITIONAL",
     "role": "fool",
     "source": {
-      "file": "docs/official/wiki/Fool.r2636.wikitext",
+      "file": "docs/official/wiki/Fool.r3288.wikitext",
       "page": "Fool",
-      "revision": 2636,
+      "revision": 3288,
       "section": "How to Run"
     },
     "related": [
@@ -1664,9 +1664,9 @@
     "classification": "MANDATORY",
     "role": "fool",
     "source": {
-      "file": "docs/official/wiki/Fool.r2636.wikitext",
+      "file": "docs/official/wiki/Fool.r3288.wikitext",
       "page": "Fool",
-      "revision": 2636,
+      "revision": 3288,
       "section": "How to Run"
     },
     "related": [
@@ -1680,9 +1680,9 @@
     "classification": "MANDATORY",
     "role": "gambler",
     "source": {
-      "file": "docs/official/wiki/Gambler.r3073.wikitext",
+      "file": "docs/official/wiki/Gambler.r3304.wikitext",
       "page": "Gambler",
-      "revision": 3073,
+      "revision": 3304,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -1694,9 +1694,9 @@
     "classification": "CONDITIONAL",
     "role": "gambler",
     "source": {
-      "file": "docs/official/wiki/Gambler.r3073.wikitext",
+      "file": "docs/official/wiki/Gambler.r3304.wikitext",
       "page": "Gambler",
-      "revision": 3073,
+      "revision": 3304,
       "section": "How to Run"
     },
     "trigger": "неверная догадка",
@@ -1709,9 +1709,9 @@
     "classification": "CONDITIONAL",
     "role": "gambler",
     "source": {
-      "file": "docs/official/wiki/Gambler.r3073.wikitext",
+      "file": "docs/official/wiki/Gambler.r3304.wikitext",
       "page": "Gambler",
-      "revision": 3073,
+      "revision": 3304,
       "section": "Summary"
     }
   },
@@ -1722,9 +1722,9 @@
     "classification": "MANDATORY",
     "role": "gambler",
     "source": {
-      "file": "docs/official/wiki/Gambler.r3073.wikitext",
+      "file": "docs/official/wiki/Gambler.r3304.wikitext",
       "page": "Gambler",
-      "revision": 3073,
+      "revision": 3304,
       "section": "Summary"
     }
   },
@@ -1735,9 +1735,9 @@
     "classification": "MANDATORY",
     "role": "gambler",
     "source": {
-      "file": "docs/official/wiki/Gambler.r3073.wikitext",
+      "file": "docs/official/wiki/Gambler.r3304.wikitext",
       "page": "Gambler",
-      "revision": 3073,
+      "revision": 3304,
       "section": "Summary"
     }
   },
@@ -1748,9 +1748,9 @@
     "classification": "CONDITIONAL",
     "role": "gambler",
     "source": {
-      "file": "docs/official/wiki/Gambler.r3073.wikitext",
+      "file": "docs/official/wiki/Gambler.r3304.wikitext",
       "page": "Gambler",
-      "revision": 3073,
+      "revision": 3304,
       "section": "Summary"
     },
     "related": [
@@ -1764,9 +1764,9 @@
     "classification": "MANDATORY",
     "role": "godfather",
     "source": {
-      "file": "docs/official/wiki/Godfather.r2394.wikitext",
+      "file": "docs/official/wiki/Godfather.r3279.wikitext",
       "page": "Godfather",
-      "revision": 2394,
+      "revision": 3279,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -1781,9 +1781,9 @@
     "classification": "MANDATORY",
     "role": "godfather",
     "source": {
-      "file": "docs/official/wiki/Godfather.r2394.wikitext",
+      "file": "docs/official/wiki/Godfather.r3279.wikitext",
       "page": "Godfather",
-      "revision": 2394,
+      "revision": 3279,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -1795,9 +1795,9 @@
     "classification": "CONDITIONAL",
     "role": "godfather",
     "source": {
-      "file": "docs/official/wiki/Godfather.r2394.wikitext",
+      "file": "docs/official/wiki/Godfather.r3279.wikitext",
       "page": "Godfather",
-      "revision": 2394,
+      "revision": 3279,
       "section": "How to Run"
     },
     "trigger": "Outsider умер днём"
@@ -1809,9 +1809,9 @@
     "classification": "MANDATORY",
     "role": "godfather",
     "source": {
-      "file": "docs/official/wiki/Godfather.r2394.wikitext",
+      "file": "docs/official/wiki/Godfather.r3279.wikitext",
       "page": "Godfather",
-      "revision": 2394,
+      "revision": 3279,
       "section": "Summary"
     }
   },
@@ -1822,9 +1822,9 @@
     "classification": "CONDITIONAL",
     "role": "godfather",
     "source": {
-      "file": "docs/official/wiki/Godfather.r2394.wikitext",
+      "file": "docs/official/wiki/Godfather.r3279.wikitext",
       "page": "Godfather",
-      "revision": 2394,
+      "revision": 3279,
       "section": "Summary"
     }
   },
@@ -1835,9 +1835,9 @@
     "classification": "CONDITIONAL",
     "role": "godfather",
     "source": {
-      "file": "docs/official/wiki/Godfather.r2394.wikitext",
+      "file": "docs/official/wiki/Godfather.r3279.wikitext",
       "page": "Godfather",
-      "revision": 2394,
+      "revision": 3279,
       "section": "Examples"
     }
   },
@@ -1848,9 +1848,9 @@
     "classification": "CONDITIONAL",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "How to Run"
     },
     "trigger": "первый выбор Goon за ночь"
@@ -1862,9 +1862,9 @@
     "classification": "MANDATORY",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "Summary"
     }
   },
@@ -1875,9 +1875,9 @@
     "classification": "CONDITIONAL",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "Summary"
     }
   },
@@ -1888,9 +1888,9 @@
     "classification": "CONDITIONAL",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "How to Run"
     },
     "trigger": "выбор Goon"
@@ -1902,9 +1902,9 @@
     "classification": "MANDATORY",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "Summary"
     },
     "related": [
@@ -1918,9 +1918,9 @@
     "classification": "MANDATORY",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "Summary"
     }
   },
@@ -1931,9 +1931,9 @@
     "classification": "CONDITIONAL",
     "role": "goon",
     "source": {
-      "file": "docs/official/wiki/Goon.r2977.wikitext",
+      "file": "docs/official/wiki/Goon.r3286.wikitext",
       "page": "Goon",
-      "revision": 2977,
+      "revision": 3286,
       "section": "Summary"
     }
   },
@@ -1944,9 +1944,9 @@
     "classification": "OPTIONAL",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "How to Run"
     },
     "timing": "день"
@@ -1958,9 +1958,9 @@
     "classification": "MANDATORY",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "Summary"
     }
   },
@@ -1971,9 +1971,9 @@
     "classification": "CONDITIONAL",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "How to Run"
     },
     "trigger": "истинное заявление",
@@ -1986,9 +1986,9 @@
     "classification": "CONDITIONAL",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "Summary"
     }
   },
@@ -1999,9 +1999,9 @@
     "classification": "CONDITIONAL",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "Summary"
     }
   },
@@ -2012,9 +2012,9 @@
     "classification": "CONDITIONAL",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "Examples"
     },
     "related": [
@@ -2028,9 +2028,9 @@
     "classification": "RECOMMENDATION",
     "role": "gossip",
     "source": {
-      "file": "docs/official/wiki/Gossip.r1773.wikitext",
+      "file": "docs/official/wiki/Gossip.r3302.wikitext",
       "page": "Gossip",
-      "revision": 1773,
+      "revision": 3302,
       "section": "How to Run"
     }
   },
@@ -2041,9 +2041,9 @@
     "classification": "MANDATORY",
     "role": "grandmother",
     "source": {
-      "file": "docs/official/wiki/Grandmother.r2978.wikitext",
+      "file": "docs/official/wiki/Grandmother.r3313.wikitext",
       "page": "Grandmother",
-      "revision": 2978,
+      "revision": 3313,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -2055,9 +2055,9 @@
     "classification": "MANDATORY",
     "role": "grandmother",
     "source": {
-      "file": "docs/official/wiki/Grandmother.r2978.wikitext",
+      "file": "docs/official/wiki/Grandmother.r3313.wikitext",
       "page": "Grandmother",
-      "revision": 2978,
+      "revision": 3313,
       "section": "Summary"
     }
   },
@@ -2068,9 +2068,9 @@
     "classification": "CONDITIONAL",
     "role": "grandmother",
     "source": {
-      "file": "docs/official/wiki/Grandmother.r2978.wikitext",
+      "file": "docs/official/wiki/Grandmother.r3313.wikitext",
       "page": "Grandmother",
-      "revision": 2978,
+      "revision": 3313,
       "section": "How to Run"
     },
     "trigger": "Demon убивает Grandchild"
@@ -2082,9 +2082,9 @@
     "classification": "CONDITIONAL",
     "role": "grandmother",
     "source": {
-      "file": "docs/official/wiki/Grandmother.r2978.wikitext",
+      "file": "docs/official/wiki/Grandmother.r3313.wikitext",
       "page": "Grandmother",
-      "revision": 2978,
+      "revision": 3313,
       "section": "Summary"
     }
   },
@@ -2095,9 +2095,9 @@
     "classification": "CONDITIONAL",
     "role": "grandmother",
     "source": {
-      "file": "docs/official/wiki/Grandmother.r2978.wikitext",
+      "file": "docs/official/wiki/Grandmother.r3313.wikitext",
       "page": "Grandmother",
-      "revision": 2978,
+      "revision": 3313,
       "section": "Examples"
     },
     "related": [
@@ -2111,9 +2111,9 @@
     "classification": "ST_DISCRETION",
     "role": "grandmother",
     "source": {
-      "file": "docs/official/wiki/Grandmother.r2978.wikitext",
+      "file": "docs/official/wiki/Grandmother.r3313.wikitext",
       "page": "Grandmother",
-      "revision": 2978,
+      "revision": 3313,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -2125,9 +2125,9 @@
     "classification": "MANDATORY",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "How to Run"
     },
     "timing": "каждую ночь*",
@@ -2140,9 +2140,9 @@
     "classification": "MANDATORY",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "How to Run"
     },
     "requiredResult": "защита от смерти ночью"
@@ -2154,9 +2154,9 @@
     "classification": "MANDATORY",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "Summary"
     }
   },
@@ -2167,9 +2167,9 @@
     "classification": "MANDATORY",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -2181,9 +2181,9 @@
     "classification": "CONDITIONAL",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "Summary"
     }
   },
@@ -2194,9 +2194,9 @@
     "classification": "MANDATORY",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "How to Run"
     }
   },
@@ -2207,9 +2207,9 @@
     "classification": "MANDATORY",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "Summary"
     }
   },
@@ -2220,9 +2220,9 @@
     "classification": "CONDITIONAL",
     "role": "innkeeper",
     "source": {
-      "file": "docs/official/wiki/Innkeeper.r3160.wikitext",
+      "file": "docs/official/wiki/Innkeeper.r3305.wikitext",
       "page": "Innkeeper",
-      "revision": 3160,
+      "revision": 3305,
       "section": "Summary"
     },
     "related": [
@@ -2316,9 +2316,9 @@
     "classification": "CONDITIONAL",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "How to Run"
     },
     "trigger": "казнь Demon"
@@ -2330,9 +2330,9 @@
     "classification": "MANDATORY",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "How to Run"
     }
   },
@@ -2343,9 +2343,9 @@
     "classification": "CONDITIONAL",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "How to Run"
     },
     "trigger": "казнь good-игрока"
@@ -2357,9 +2357,9 @@
     "classification": "CONDITIONAL",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "How to Run"
     },
     "trigger": "казнь evil-игрока или отсутствие казни"
@@ -2371,9 +2371,9 @@
     "classification": "MANDATORY",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "Summary"
     }
   },
@@ -2384,9 +2384,9 @@
     "classification": "CONDITIONAL",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "Summary"
     },
     "related": [
@@ -2400,9 +2400,9 @@
     "classification": "MANDATORY",
     "role": "mastermind",
     "source": {
-      "file": "docs/official/wiki/Mastermind.r2993.wikitext",
+      "file": "docs/official/wiki/Mastermind.r3253.wikitext",
       "page": "Mastermind",
-      "revision": 2993,
+      "revision": 3253,
       "section": "Summary"
     }
   },
@@ -2413,9 +2413,9 @@
     "classification": "CONDITIONAL",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "How to Run"
     },
     "trigger": "Minion умирает от казни"
@@ -2427,9 +2427,9 @@
     "classification": "MANDATORY",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "Summary"
     },
     "duration": "до заката следующего дня"
@@ -2441,9 +2441,9 @@
     "classification": "MANDATORY",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "Summary"
     }
   },
@@ -2454,9 +2454,9 @@
     "classification": "CONDITIONAL",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "Summary"
     }
   },
@@ -2467,9 +2467,9 @@
     "classification": "CONDITIONAL",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "Summary"
     },
     "related": [
@@ -2483,9 +2483,9 @@
     "classification": "CONDITIONAL",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "Summary"
     }
   },
@@ -2496,9 +2496,9 @@
     "classification": "CONDITIONAL",
     "role": "minstrel",
     "source": {
-      "file": "docs/official/wiki/Minstrel.r2600.wikitext",
+      "file": "docs/official/wiki/Minstrel.r3295.wikitext",
       "page": "Minstrel",
-      "revision": 2600,
+      "revision": 3295,
       "section": "Summary"
     }
   },
@@ -2509,9 +2509,9 @@
     "classification": "MANDATORY",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "How to Run"
     },
     "trigger": "смерть Moonchild",
@@ -2524,9 +2524,9 @@
     "classification": "CONDITIONAL",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "How to Run"
     },
     "trigger": "выбран good-игрок"
@@ -2538,9 +2538,9 @@
     "classification": "CONDITIONAL",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "Summary"
     }
   },
@@ -2551,9 +2551,9 @@
     "classification": "MANDATORY",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "Summary"
     }
   },
@@ -2564,9 +2564,9 @@
     "classification": "CONDITIONAL",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "Summary"
     }
   },
@@ -2577,9 +2577,9 @@
     "classification": "CONDITIONAL",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "Summary"
     }
   },
@@ -2590,9 +2590,9 @@
     "classification": "CONDITIONAL",
     "role": "moonchild",
     "source": {
-      "file": "docs/official/wiki/Moonchild.r1783.wikitext",
+      "file": "docs/official/wiki/Moonchild.r3281.wikitext",
       "page": "Moonchild",
-      "revision": 1783,
+      "revision": 3281,
       "section": "Summary"
     }
   },
@@ -2603,9 +2603,9 @@
     "classification": "ST_DISCRETION",
     "role": "pacifist",
     "source": {
-      "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+      "file": "docs/official/wiki/Pacifist.r3290.wikitext",
       "page": "Pacifist",
-      "revision": 2601,
+      "revision": 3290,
       "section": "How to Run"
     },
     "trigger": "казнь good-игрока",
@@ -2618,9 +2618,9 @@
     "classification": "MANDATORY",
     "role": "pacifist",
     "source": {
-      "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+      "file": "docs/official/wiki/Pacifist.r3290.wikitext",
       "page": "Pacifist",
-      "revision": 2601,
+      "revision": 3290,
       "section": "Summary"
     },
     "related": [
@@ -2634,9 +2634,9 @@
     "classification": "MANDATORY",
     "role": "pacifist",
     "source": {
-      "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+      "file": "docs/official/wiki/Pacifist.r3290.wikitext",
       "page": "Pacifist",
-      "revision": 2601,
+      "revision": 3290,
       "section": "Summary"
     },
     "related": [
@@ -2650,9 +2650,9 @@
     "classification": "MANDATORY",
     "role": "pacifist",
     "source": {
-      "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+      "file": "docs/official/wiki/Pacifist.r3290.wikitext",
       "page": "Pacifist",
-      "revision": 2601,
+      "revision": 3290,
       "section": "Examples"
     },
     "related": [
@@ -2666,9 +2666,9 @@
     "classification": "RECOMMENDATION",
     "role": "pacifist",
     "source": {
-      "file": "docs/official/wiki/Pacifist.r2601.wikitext",
+      "file": "docs/official/wiki/Pacifist.r3290.wikitext",
       "page": "Pacifist",
-      "revision": 2601,
+      "revision": 3290,
       "section": "How to Run"
     }
   },
@@ -2679,9 +2679,9 @@
     "classification": "MANDATORY",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -2693,9 +2693,9 @@
     "classification": "CONDITIONAL",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "How to Run"
     },
     "trigger": "прошлый выбор — никто"
@@ -2707,9 +2707,9 @@
     "classification": "MANDATORY",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "Summary"
     }
   },
@@ -2720,9 +2720,9 @@
     "classification": "MANDATORY",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "Summary"
     },
     "timing": "первая ночь"
@@ -2734,9 +2734,9 @@
     "classification": "CONDITIONAL",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "Summary"
     }
   },
@@ -2747,9 +2747,9 @@
     "classification": "CONDITIONAL",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "Summary"
     }
   },
@@ -2760,9 +2760,9 @@
     "classification": "CONDITIONAL",
     "role": "po",
     "source": {
-      "file": "docs/official/wiki/Po.r3104.wikitext",
+      "file": "docs/official/wiki/Po.r3266.wikitext",
       "page": "Po",
-      "revision": 3104,
+      "revision": 3266,
       "section": "Summary"
     }
   },
@@ -2773,9 +2773,9 @@
     "classification": "MANDATORY",
     "role": "professor",
     "source": {
-      "file": "docs/official/wiki/Professor.r1775.wikitext",
+      "file": "docs/official/wiki/Professor.r3298.wikitext",
       "page": "Professor",
-      "revision": 1775,
+      "revision": 3298,
       "section": "How to Run"
     },
     "timing": "ночь*",
@@ -2788,9 +2788,9 @@
     "classification": "CONDITIONAL",
     "role": "professor",
     "source": {
-      "file": "docs/official/wiki/Professor.r1775.wikitext",
+      "file": "docs/official/wiki/Professor.r3298.wikitext",
       "page": "Professor",
-      "revision": 1775,
+      "revision": 3298,
       "section": "How to Run"
     },
     "trigger": "Townsfolk"
@@ -2802,9 +2802,9 @@
     "classification": "CONDITIONAL",
     "role": "professor",
     "source": {
-      "file": "docs/official/wiki/Professor.r1775.wikitext",
+      "file": "docs/official/wiki/Professor.r3298.wikitext",
       "page": "Professor",
-      "revision": 1775,
+      "revision": 3298,
       "section": "Summary"
     }
   },
@@ -2815,9 +2815,9 @@
     "classification": "MANDATORY",
     "role": "professor",
     "source": {
-      "file": "docs/official/wiki/Professor.r1775.wikitext",
+      "file": "docs/official/wiki/Professor.r3298.wikitext",
       "page": "Professor",
-      "revision": 1775,
+      "revision": 3298,
       "section": "Summary"
     },
     "related": [
@@ -2831,9 +2831,9 @@
     "classification": "MANDATORY",
     "role": "professor",
     "source": {
-      "file": "docs/official/wiki/Professor.r1775.wikitext",
+      "file": "docs/official/wiki/Professor.r3298.wikitext",
       "page": "Professor",
-      "revision": 1775,
+      "revision": 3298,
       "section": "How to Run"
     },
     "related": [
@@ -2847,9 +2847,9 @@
     "classification": "CONDITIONAL",
     "role": "professor",
     "source": {
-      "file": "docs/official/wiki/Professor.r1775.wikitext",
+      "file": "docs/official/wiki/Professor.r3298.wikitext",
       "page": "Professor",
-      "revision": 1775,
+      "revision": 3298,
       "section": "Examples"
     }
   },
@@ -2860,9 +2860,9 @@
     "classification": "MANDATORY",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -2875,9 +2875,9 @@
     "classification": "MANDATORY",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "How to Run"
     },
     "timing": "следующая ночь"
@@ -2889,9 +2889,9 @@
     "classification": "MANDATORY",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "Summary"
     },
     "timing": "первая ночь"
@@ -2903,9 +2903,9 @@
     "classification": "CONDITIONAL",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "Summary"
     }
   },
@@ -2916,9 +2916,9 @@
     "classification": "CONDITIONAL",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "Summary"
     }
   },
@@ -2929,9 +2929,9 @@
     "classification": "CONDITIONAL",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "Summary"
     }
   },
@@ -2942,9 +2942,9 @@
     "classification": "CONDITIONAL",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "Summary"
     }
   },
@@ -2955,9 +2955,9 @@
     "classification": "MANDATORY",
     "role": "pukka",
     "source": {
-      "file": "docs/official/wiki/Pukka.r3074.wikitext",
+      "file": "docs/official/wiki/Pukka.r3249.wikitext",
       "page": "Pukka",
-      "revision": 3074,
+      "revision": 3249,
       "section": "How to Run"
     }
   },
@@ -2968,9 +2968,9 @@
     "classification": "MANDATORY",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -2983,9 +2983,9 @@
     "classification": "MANDATORY",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -2997,9 +2997,9 @@
     "classification": "CONDITIONAL",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "Summary"
     }
   },
@@ -3010,9 +3010,9 @@
     "classification": "CONDITIONAL",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "Summary"
     }
   },
@@ -3023,9 +3023,9 @@
     "classification": "CONDITIONAL",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "Summary"
     }
   },
@@ -3036,9 +3036,9 @@
     "classification": "CONDITIONAL",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "How to Run"
     }
   },
@@ -3049,9 +3049,9 @@
     "classification": "ST_DISCRETION",
     "role": "sailor",
     "source": {
-      "file": "docs/official/wiki/Sailor.r1768.wikitext",
+      "file": "docs/official/wiki/Sailor.r3311.wikitext",
       "page": "Sailor",
-      "revision": 1768,
+      "revision": 3311,
       "section": "Summary"
     },
     "storytellerAuthority": true
@@ -3063,9 +3063,9 @@
     "classification": "MANDATORY",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "How to Run"
     },
     "timing": "каждую ночь*",
@@ -3078,9 +3078,9 @@
     "classification": "CONDITIONAL",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "How to Run"
     },
     "trigger": "прошлая атака Shabaloth",
@@ -3093,9 +3093,9 @@
     "classification": "MANDATORY",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "Summary"
     },
     "related": [
@@ -3109,9 +3109,9 @@
     "classification": "CONDITIONAL",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "Summary"
     }
   },
@@ -3122,9 +3122,9 @@
     "classification": "MANDATORY",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "How to Run"
     }
   },
@@ -3135,9 +3135,9 @@
     "classification": "MANDATORY",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "How to Run"
     },
     "related": [
@@ -3151,9 +3151,9 @@
     "classification": "RECOMMENDATION",
     "role": "shabaloth",
     "source": {
-      "file": "docs/official/wiki/Shabaloth.r1790.wikitext",
+      "file": "docs/official/wiki/Shabaloth.r3265.wikitext",
       "page": "Shabaloth",
-      "revision": 1790,
+      "revision": 3265,
       "section": "How to Run"
     }
   },
@@ -3164,9 +3164,9 @@
     "classification": "CONDITIONAL",
     "role": "tea-lady",
     "source": {
-      "file": "docs/official/wiki/Tea_Lady.r1777.wikitext",
+      "file": "docs/official/wiki/Tea_Lady.r3293.wikitext",
       "page": "Tea Lady",
-      "revision": 1777,
+      "revision": 3293,
       "section": "How to Run"
     },
     "trigger": "оба живых соседа good"
@@ -3178,9 +3178,9 @@
     "classification": "MANDATORY",
     "role": "tea-lady",
     "source": {
-      "file": "docs/official/wiki/Tea_Lady.r1777.wikitext",
+      "file": "docs/official/wiki/Tea_Lady.r3293.wikitext",
       "page": "Tea Lady",
-      "revision": 1777,
+      "revision": 3293,
       "section": "Summary"
     }
   },
@@ -3191,9 +3191,9 @@
     "classification": "MANDATORY",
     "role": "tea-lady",
     "source": {
-      "file": "docs/official/wiki/Tea_Lady.r1777.wikitext",
+      "file": "docs/official/wiki/Tea_Lady.r3293.wikitext",
       "page": "Tea Lady",
-      "revision": 1777,
+      "revision": 3293,
       "section": "Summary"
     },
     "related": [
@@ -3207,9 +3207,9 @@
     "classification": "CONDITIONAL",
     "role": "tea-lady",
     "source": {
-      "file": "docs/official/wiki/Tea_Lady.r1777.wikitext",
+      "file": "docs/official/wiki/Tea_Lady.r3293.wikitext",
       "page": "Tea Lady",
-      "revision": 1777,
+      "revision": 3293,
       "section": "Summary"
     }
   },
@@ -3220,9 +3220,9 @@
     "classification": "CONDITIONAL",
     "role": "tea-lady",
     "source": {
-      "file": "docs/official/wiki/Tea_Lady.r1777.wikitext",
+      "file": "docs/official/wiki/Tea_Lady.r3293.wikitext",
       "page": "Tea Lady",
-      "revision": 1777,
+      "revision": 3293,
       "section": "How to Run"
     }
   },
@@ -3233,9 +3233,9 @@
     "classification": "CONDITIONAL",
     "role": "tea-lady",
     "source": {
-      "file": "docs/official/wiki/Tea_Lady.r1777.wikitext",
+      "file": "docs/official/wiki/Tea_Lady.r3293.wikitext",
       "page": "Tea Lady",
-      "revision": 1777,
+      "revision": 3293,
       "section": "Summary"
     },
     "related": [
@@ -3249,9 +3249,9 @@
     "classification": "ST_DISCRETION",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -3263,9 +3263,9 @@
     "classification": "CONDITIONAL",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "How to Run"
     },
     "timing": "день"
@@ -3277,9 +3277,9 @@
     "classification": "CONDITIONAL",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "How to Run"
     },
     "timing": "ночь"
@@ -3291,9 +3291,9 @@
     "classification": "CONDITIONAL",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "Summary"
     }
   },
@@ -3304,9 +3304,9 @@
     "classification": "OPTIONAL",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "How to Run"
     }
   },
@@ -3317,9 +3317,9 @@
     "classification": "RECOMMENDATION",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "How to Run"
     }
   },
@@ -3330,9 +3330,9 @@
     "classification": "CONDITIONAL",
     "role": "tinker",
     "source": {
-      "file": "docs/official/wiki/Tinker.r1782.wikitext",
+      "file": "docs/official/wiki/Tinker.r3282.wikitext",
       "page": "Tinker",
-      "revision": 1782,
+      "revision": 3282,
       "section": "Summary"
     },
     "related": [
@@ -3346,9 +3346,9 @@
     "classification": "CONDITIONAL",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "How to Run"
     },
     "timing": "каждую ночь*",
@@ -3361,9 +3361,9 @@
     "classification": "CONDITIONAL",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "How to Run"
     }
   },
@@ -3374,9 +3374,9 @@
     "classification": "CONDITIONAL",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "How to Run"
     },
     "trigger": "первая смерть"
@@ -3388,9 +3388,9 @@
     "classification": "MANDATORY",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "Summary"
     }
   },
@@ -3401,9 +3401,9 @@
     "classification": "CONDITIONAL",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "Summary"
     },
     "related": [
@@ -3417,9 +3417,9 @@
     "classification": "MANDATORY",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "Summary"
     },
     "related": [
@@ -3433,9 +3433,9 @@
     "classification": "CONDITIONAL",
     "role": "zombuul",
     "source": {
-      "file": "docs/official/wiki/Zombuul.r3022.wikitext",
+      "file": "docs/official/wiki/Zombuul.r3263.wikitext",
       "page": "Zombuul",
-      "revision": 3022,
+      "revision": 3263,
       "section": "Summary"
     },
     "related": [
@@ -3449,9 +3449,9 @@
     "classification": "MANDATORY",
     "role": "artist",
     "source": {
-      "file": "docs/official/wiki/Artist.r3156.wikitext",
+      "file": "docs/official/wiki/Artist.r3348.wikitext",
       "page": "Artist",
-      "revision": 3156,
+      "revision": 3348,
       "section": "How to Run"
     },
     "timing": "день",
@@ -3464,9 +3464,9 @@
     "classification": "MANDATORY",
     "role": "artist",
     "source": {
-      "file": "docs/official/wiki/Artist.r3156.wikitext",
+      "file": "docs/official/wiki/Artist.r3348.wikitext",
       "page": "Artist",
-      "revision": 3156,
+      "revision": 3348,
       "section": "How to Run"
     },
     "requiredResult": "честный ответ"
@@ -3478,9 +3478,9 @@
     "classification": "MANDATORY",
     "role": "artist",
     "source": {
-      "file": "docs/official/wiki/Artist.r3156.wikitext",
+      "file": "docs/official/wiki/Artist.r3348.wikitext",
       "page": "Artist",
-      "revision": 3156,
+      "revision": 3348,
       "section": "Summary"
     }
   },
@@ -3491,9 +3491,9 @@
     "classification": "MANDATORY",
     "role": "artist",
     "source": {
-      "file": "docs/official/wiki/Artist.r3156.wikitext",
+      "file": "docs/official/wiki/Artist.r3348.wikitext",
       "page": "Artist",
-      "revision": 3156,
+      "revision": 3348,
       "section": "Summary"
     }
   },
@@ -3504,9 +3504,9 @@
     "classification": "CONDITIONAL",
     "role": "artist",
     "source": {
-      "file": "docs/official/wiki/Artist.r3156.wikitext",
+      "file": "docs/official/wiki/Artist.r3348.wikitext",
       "page": "Artist",
-      "revision": 3156,
+      "revision": 3348,
       "section": "How to Run"
     }
   },
@@ -3517,9 +3517,9 @@
     "classification": "MANDATORY",
     "role": "artist",
     "source": {
-      "file": "docs/official/wiki/Artist.r3156.wikitext",
+      "file": "docs/official/wiki/Artist.r3348.wikitext",
       "page": "Artist",
-      "revision": 3156,
+      "revision": 3348,
       "section": "How to Run"
     },
     "related": [
@@ -3533,9 +3533,9 @@
     "classification": "CONDITIONAL",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "How to Run"
     },
     "trigger": "смерть Barber"
@@ -3547,9 +3547,9 @@
     "classification": "MANDATORY",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     }
   },
@@ -3560,9 +3560,9 @@
     "classification": "OPTIONAL",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     }
   },
@@ -3573,9 +3573,9 @@
     "classification": "MANDATORY",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     },
     "related": [
@@ -3589,9 +3589,9 @@
     "classification": "PROHIBITED",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     },
     "forbiddenTargets": "другой Demon"
@@ -3603,9 +3603,9 @@
     "classification": "CONDITIONAL",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     }
   },
@@ -3616,9 +3616,9 @@
     "classification": "ST_DISCRETION",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     },
     "storytellerAuthority": true
@@ -3630,9 +3630,9 @@
     "classification": "CONDITIONAL",
     "role": "barber",
     "source": {
-      "file": "docs/official/wiki/Barber.r1757.wikitext",
+      "file": "docs/official/wiki/Barber.r3341.wikitext",
       "page": "Barber",
-      "revision": 1757,
+      "revision": 3341,
       "section": "Summary"
     }
   },
@@ -3643,9 +3643,9 @@
     "classification": "MANDATORY",
     "role": "cerenovus",
     "source": {
-      "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+      "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
       "page": "Cerenovus",
-      "revision": 3048,
+      "revision": 3329,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -3658,9 +3658,9 @@
     "classification": "MANDATORY",
     "role": "cerenovus",
     "source": {
-      "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+      "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
       "page": "Cerenovus",
-      "revision": 3048,
+      "revision": 3329,
       "section": "How to Run"
     }
   },
@@ -3671,9 +3671,9 @@
     "classification": "ST_DISCRETION",
     "role": "cerenovus",
     "source": {
-      "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+      "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
       "page": "Cerenovus",
-      "revision": 3048,
+      "revision": 3329,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -3685,9 +3685,9 @@
     "classification": "MANDATORY",
     "role": "cerenovus",
     "source": {
-      "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+      "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
       "page": "Cerenovus",
-      "revision": 3048,
+      "revision": 3329,
       "section": "Summary"
     }
   },
@@ -3698,9 +3698,9 @@
     "classification": "CONDITIONAL",
     "role": "cerenovus",
     "source": {
-      "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+      "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
       "page": "Cerenovus",
-      "revision": 3048,
+      "revision": 3329,
       "section": "Summary"
     }
   },
@@ -3711,9 +3711,9 @@
     "classification": "MANDATORY",
     "role": "cerenovus",
     "source": {
-      "file": "docs/official/wiki/Cerenovus.r3048.wikitext",
+      "file": "docs/official/wiki/Cerenovus.r3329.wikitext",
       "page": "Cerenovus",
-      "revision": 3048,
+      "revision": 3329,
       "section": "Summary"
     },
     "related": [
@@ -3743,9 +3743,9 @@
     "classification": "MANDATORY",
     "role": "clockmaker",
     "source": {
-      "file": "docs/official/wiki/Clockmaker.r2967.wikitext",
+      "file": "docs/official/wiki/Clockmaker.r3369.wikitext",
       "page": "Clockmaker",
-      "revision": 2967,
+      "revision": 3369,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -3757,9 +3757,9 @@
     "classification": "MANDATORY",
     "role": "clockmaker",
     "source": {
-      "file": "docs/official/wiki/Clockmaker.r2967.wikitext",
+      "file": "docs/official/wiki/Clockmaker.r3369.wikitext",
       "page": "Clockmaker",
-      "revision": 2967,
+      "revision": 3369,
       "section": "Summary"
     }
   },
@@ -3770,9 +3770,9 @@
     "classification": "MANDATORY",
     "role": "clockmaker",
     "source": {
-      "file": "docs/official/wiki/Clockmaker.r2967.wikitext",
+      "file": "docs/official/wiki/Clockmaker.r3369.wikitext",
       "page": "Clockmaker",
-      "revision": 2967,
+      "revision": 3369,
       "section": "Summary"
     },
     "frequency": "один раз"
@@ -3784,9 +3784,9 @@
     "classification": "MANDATORY",
     "role": "clockmaker",
     "source": {
-      "file": "docs/official/wiki/Clockmaker.r2967.wikitext",
+      "file": "docs/official/wiki/Clockmaker.r3369.wikitext",
       "page": "Clockmaker",
-      "revision": 2967,
+      "revision": 3369,
       "section": "Examples"
     }
   },
@@ -3797,9 +3797,9 @@
     "classification": "CONDITIONAL",
     "role": "clockmaker",
     "source": {
-      "file": "docs/official/wiki/Clockmaker.r2967.wikitext",
+      "file": "docs/official/wiki/Clockmaker.r3369.wikitext",
       "page": "Clockmaker",
-      "revision": 2967,
+      "revision": 3369,
       "section": "Examples"
     }
   },
@@ -3810,9 +3810,9 @@
     "classification": "MANDATORY",
     "role": "dreamer",
     "source": {
-      "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+      "file": "docs/official/wiki/Dreamer.r3368.wikitext",
       "page": "Dreamer",
-      "revision": 2904,
+      "revision": 3368,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -3825,9 +3825,9 @@
     "classification": "PROHIBITED",
     "role": "dreamer",
     "source": {
-      "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+      "file": "docs/official/wiki/Dreamer.r3368.wikitext",
       "page": "Dreamer",
-      "revision": 2904,
+      "revision": 3368,
       "section": "Summary"
     },
     "forbiddenTargets": "сам Dreamer; Travellers"
@@ -3839,9 +3839,9 @@
     "classification": "MANDATORY",
     "role": "dreamer",
     "source": {
-      "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+      "file": "docs/official/wiki/Dreamer.r3368.wikitext",
       "page": "Dreamer",
-      "revision": 2904,
+      "revision": 3368,
       "section": "How to Run"
     },
     "requiredResult": "два персонажа, один верный"
@@ -3853,9 +3853,9 @@
     "classification": "MANDATORY",
     "role": "dreamer",
     "source": {
-      "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+      "file": "docs/official/wiki/Dreamer.r3368.wikitext",
       "page": "Dreamer",
-      "revision": 2904,
+      "revision": 3368,
       "section": "Summary"
     }
   },
@@ -3866,9 +3866,9 @@
     "classification": "MANDATORY",
     "role": "dreamer",
     "source": {
-      "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+      "file": "docs/official/wiki/Dreamer.r3368.wikitext",
       "page": "Dreamer",
-      "revision": 2904,
+      "revision": 3368,
       "section": "Summary"
     }
   },
@@ -3879,9 +3879,9 @@
     "classification": "CONDITIONAL",
     "role": "dreamer",
     "source": {
-      "file": "docs/official/wiki/Dreamer.r2904.wikitext",
+      "file": "docs/official/wiki/Dreamer.r3368.wikitext",
       "page": "Dreamer",
-      "revision": 2904,
+      "revision": 3368,
       "section": "Examples"
     },
     "related": [
@@ -3895,9 +3895,9 @@
     "classification": "MANDATORY",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -3910,9 +3910,9 @@
     "classification": "MANDATORY",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -3924,9 +3924,9 @@
     "classification": "CONDITIONAL",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "How to Run"
     },
     "trigger": "казнь Good Twin"
@@ -3938,9 +3938,9 @@
     "classification": "CONDITIONAL",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "Summary"
     },
     "related": [
@@ -3954,9 +3954,9 @@
     "classification": "MANDATORY",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "Summary"
     },
     "related": [
@@ -3970,9 +3970,9 @@
     "classification": "CONDITIONAL",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "Summary"
     }
   },
@@ -3983,9 +3983,9 @@
     "classification": "CONDITIONAL",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "Summary"
     },
     "storytellerAuthority": true
@@ -3997,9 +3997,9 @@
     "classification": "RECOMMENDATION",
     "role": "evil-twin",
     "source": {
-      "file": "docs/official/wiki/Evil_Twin.r3101.wikitext",
+      "file": "docs/official/wiki/Evil_Twin.r3323.wikitext",
       "page": "Evil Twin",
-      "revision": 3101,
+      "revision": 3323,
       "section": "How to Run"
     }
   },
@@ -4010,9 +4010,9 @@
     "classification": "MANDATORY",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -4027,9 +4027,9 @@
     "classification": "MANDATORY",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -4041,9 +4041,9 @@
     "classification": "CONDITIONAL",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "How to Run"
     },
     "trigger": "первое убийство Outsider"
@@ -4055,9 +4055,9 @@
     "classification": "MANDATORY",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "Summary"
     },
     "frequency": "один раз"
@@ -4069,9 +4069,9 @@
     "classification": "MANDATORY",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "Summary"
     },
     "related": [
@@ -4085,9 +4085,9 @@
     "classification": "CONDITIONAL",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "Summary"
     }
   },
@@ -4098,9 +4098,9 @@
     "classification": "MANDATORY",
     "role": "fang-gu",
     "source": {
-      "file": "docs/official/wiki/Fang_Gu.r2974.wikitext",
+      "file": "docs/official/wiki/Fang_Gu.r3320.wikitext",
       "page": "Fang Gu",
-      "revision": 2974,
+      "revision": 3320,
       "section": "How to Run"
     }
   },
@@ -4111,9 +4111,9 @@
     "classification": "MANDATORY",
     "role": "flowergirl",
     "source": {
-      "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+      "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "page": "Flowergirl",
-      "revision": 2907,
+      "revision": 3362,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -4125,9 +4125,9 @@
     "classification": "MANDATORY",
     "role": "flowergirl",
     "source": {
-      "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+      "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "page": "Flowergirl",
-      "revision": 2907,
+      "revision": 3362,
       "section": "Summary"
     }
   },
@@ -4138,9 +4138,9 @@
     "classification": "MANDATORY",
     "role": "flowergirl",
     "source": {
-      "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+      "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "page": "Flowergirl",
-      "revision": 2907,
+      "revision": 3362,
       "section": "Summary"
     }
   },
@@ -4151,9 +4151,9 @@
     "classification": "CONDITIONAL",
     "role": "flowergirl",
     "source": {
-      "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+      "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "page": "Flowergirl",
-      "revision": 2907,
+      "revision": 3362,
       "section": "Summary"
     }
   },
@@ -4164,9 +4164,9 @@
     "classification": "CONDITIONAL",
     "role": "flowergirl",
     "source": {
-      "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+      "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "page": "Flowergirl",
-      "revision": 2907,
+      "revision": 3362,
       "section": "Summary"
     }
   },
@@ -4177,9 +4177,9 @@
     "classification": "RECOMMENDATION",
     "role": "flowergirl",
     "source": {
-      "file": "docs/official/wiki/Flowergirl.r2907.wikitext",
+      "file": "docs/official/wiki/Flowergirl.r3362.wikitext",
       "page": "Flowergirl",
-      "revision": 2907,
+      "revision": 3362,
       "section": "How to Run"
     }
   },
@@ -4190,9 +4190,9 @@
     "classification": "MANDATORY",
     "role": "juggler",
     "source": {
-      "file": "docs/official/wiki/Juggler.r2401.wikitext",
+      "file": "docs/official/wiki/Juggler.r3347.wikitext",
       "page": "Juggler",
-      "revision": 2401,
+      "revision": 3347,
       "section": "How to Run"
     },
     "timing": "первый день",
@@ -4205,9 +4205,9 @@
     "classification": "MANDATORY",
     "role": "juggler",
     "source": {
-      "file": "docs/official/wiki/Juggler.r2401.wikitext",
+      "file": "docs/official/wiki/Juggler.r3347.wikitext",
       "page": "Juggler",
-      "revision": 2401,
+      "revision": 3347,
       "section": "Summary"
     }
   },
@@ -4218,9 +4218,9 @@
     "classification": "OPTIONAL",
     "role": "juggler",
     "source": {
-      "file": "docs/official/wiki/Juggler.r2401.wikitext",
+      "file": "docs/official/wiki/Juggler.r3347.wikitext",
       "page": "Juggler",
-      "revision": 2401,
+      "revision": 3347,
       "section": "Summary"
     }
   },
@@ -4231,9 +4231,9 @@
     "classification": "MANDATORY",
     "role": "juggler",
     "source": {
-      "file": "docs/official/wiki/Juggler.r2401.wikitext",
+      "file": "docs/official/wiki/Juggler.r3347.wikitext",
       "page": "Juggler",
-      "revision": 2401,
+      "revision": 3347,
       "section": "How to Run"
     },
     "timing": "ночь после первого дня"
@@ -4245,9 +4245,9 @@
     "classification": "CONDITIONAL",
     "role": "juggler",
     "source": {
-      "file": "docs/official/wiki/Juggler.r2401.wikitext",
+      "file": "docs/official/wiki/Juggler.r3347.wikitext",
       "page": "Juggler",
-      "revision": 2401,
+      "revision": 3347,
       "section": "Summary"
     }
   },
@@ -4258,9 +4258,9 @@
     "classification": "CONDITIONAL",
     "role": "juggler",
     "source": {
-      "file": "docs/official/wiki/Juggler.r2401.wikitext",
+      "file": "docs/official/wiki/Juggler.r3347.wikitext",
       "page": "Juggler",
-      "revision": 2401,
+      "revision": 3347,
       "section": "Summary"
     }
   },
@@ -4271,9 +4271,9 @@
     "classification": "MANDATORY",
     "role": "klutz",
     "source": {
-      "file": "docs/official/wiki/Klutz.r1758.wikitext",
+      "file": "docs/official/wiki/Klutz.r3335.wikitext",
       "page": "Klutz",
-      "revision": 1758,
+      "revision": 3335,
       "section": "How to Run"
     },
     "trigger": "смерть Klutz",
@@ -4286,9 +4286,9 @@
     "classification": "MANDATORY",
     "role": "klutz",
     "source": {
-      "file": "docs/official/wiki/Klutz.r1758.wikitext",
+      "file": "docs/official/wiki/Klutz.r3335.wikitext",
       "page": "Klutz",
-      "revision": 1758,
+      "revision": 3335,
       "section": "Summary"
     }
   },
@@ -4299,9 +4299,9 @@
     "classification": "CONDITIONAL",
     "role": "klutz",
     "source": {
-      "file": "docs/official/wiki/Klutz.r1758.wikitext",
+      "file": "docs/official/wiki/Klutz.r3335.wikitext",
       "page": "Klutz",
-      "revision": 1758,
+      "revision": 3335,
       "section": "How to Run"
     },
     "trigger": "выбран evil"
@@ -4313,9 +4313,9 @@
     "classification": "CONDITIONAL",
     "role": "klutz",
     "source": {
-      "file": "docs/official/wiki/Klutz.r1758.wikitext",
+      "file": "docs/official/wiki/Klutz.r3335.wikitext",
       "page": "Klutz",
-      "revision": 1758,
+      "revision": 3335,
       "section": "Summary"
     }
   },
@@ -4326,9 +4326,9 @@
     "classification": "CONDITIONAL",
     "role": "klutz",
     "source": {
-      "file": "docs/official/wiki/Klutz.r1758.wikitext",
+      "file": "docs/official/wiki/Klutz.r3335.wikitext",
       "page": "Klutz",
-      "revision": 1758,
+      "revision": 3335,
       "section": "How to Run"
     }
   },
@@ -4339,9 +4339,9 @@
     "classification": "MANDATORY",
     "role": "klutz",
     "source": {
-      "file": "docs/official/wiki/Klutz.r1758.wikitext",
+      "file": "docs/official/wiki/Klutz.r3335.wikitext",
       "page": "Klutz",
-      "revision": 1758,
+      "revision": 3335,
       "section": "Summary"
     }
   },
@@ -4352,9 +4352,9 @@
     "classification": "MANDATORY",
     "role": "mathematician",
     "source": {
-      "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+      "file": "docs/official/wiki/Mathematician.r3365.wikitext",
       "page": "Mathematician",
-      "revision": 3153,
+      "revision": 3365,
       "section": "How to Run"
     },
     "timing": "каждую ночь"
@@ -4366,9 +4366,9 @@
     "classification": "MANDATORY",
     "role": "mathematician",
     "source": {
-      "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+      "file": "docs/official/wiki/Mathematician.r3365.wikitext",
       "page": "Mathematician",
-      "revision": 3153,
+      "revision": 3365,
       "section": "Summary"
     }
   },
@@ -4379,9 +4379,9 @@
     "classification": "MANDATORY",
     "role": "mathematician",
     "source": {
-      "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+      "file": "docs/official/wiki/Mathematician.r3365.wikitext",
       "page": "Mathematician",
-      "revision": 3153,
+      "revision": 3365,
       "section": "Summary"
     }
   },
@@ -4392,9 +4392,9 @@
     "classification": "MANDATORY",
     "role": "mathematician",
     "source": {
-      "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+      "file": "docs/official/wiki/Mathematician.r3365.wikitext",
       "page": "Mathematician",
-      "revision": 3153,
+      "revision": 3365,
       "section": "Summary"
     }
   },
@@ -4405,9 +4405,9 @@
     "classification": "MANDATORY",
     "role": "mathematician",
     "source": {
-      "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+      "file": "docs/official/wiki/Mathematician.r3365.wikitext",
       "page": "Mathematician",
-      "revision": 3153,
+      "revision": 3365,
       "section": "How to Run"
     }
   },
@@ -4418,9 +4418,9 @@
     "classification": "CONDITIONAL",
     "role": "mathematician",
     "source": {
-      "file": "docs/official/wiki/Mathematician.r3153.wikitext",
+      "file": "docs/official/wiki/Mathematician.r3365.wikitext",
       "page": "Mathematician",
-      "revision": 3153,
+      "revision": 3365,
       "section": "Summary"
     }
   },
@@ -4431,9 +4431,9 @@
     "classification": "ST_DISCRETION",
     "role": "mutant",
     "source": {
-      "file": "docs/official/wiki/Mutant.r1755.wikitext",
+      "file": "docs/official/wiki/Mutant.r3344.wikitext",
       "page": "Mutant",
-      "revision": 1755,
+      "revision": 3344,
       "section": "How to Run"
     },
     "storytellerAuthority": true,
@@ -4446,9 +4446,9 @@
     "classification": "MANDATORY",
     "role": "mutant",
     "source": {
-      "file": "docs/official/wiki/Mutant.r1755.wikitext",
+      "file": "docs/official/wiki/Mutant.r3344.wikitext",
       "page": "Mutant",
-      "revision": 1755,
+      "revision": 3344,
       "section": "Summary"
     },
     "timing": "в любой момент"
@@ -4460,9 +4460,9 @@
     "classification": "CONDITIONAL",
     "role": "mutant",
     "source": {
-      "file": "docs/official/wiki/Mutant.r1755.wikitext",
+      "file": "docs/official/wiki/Mutant.r3344.wikitext",
       "page": "Mutant",
-      "revision": 1755,
+      "revision": 3344,
       "section": "How to Run"
     },
     "related": [
@@ -4476,9 +4476,9 @@
     "classification": "CONDITIONAL",
     "role": "mutant",
     "source": {
-      "file": "docs/official/wiki/Mutant.r1755.wikitext",
+      "file": "docs/official/wiki/Mutant.r3344.wikitext",
       "page": "Mutant",
-      "revision": 1755,
+      "revision": 3344,
       "section": "Summary"
     }
   },
@@ -4521,9 +4521,9 @@
     "classification": "MANDATORY",
     "role": "no-dashii",
     "source": {
-      "file": "docs/official/wiki/No_Dashii.r3158.wikitext",
+      "file": "docs/official/wiki/No_Dashii.r3317.wikitext",
       "page": "No Dashii",
-      "revision": 3158,
+      "revision": 3317,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -4535,9 +4535,9 @@
     "classification": "MANDATORY",
     "role": "no-dashii",
     "source": {
-      "file": "docs/official/wiki/No_Dashii.r3158.wikitext",
+      "file": "docs/official/wiki/No_Dashii.r3317.wikitext",
       "page": "No Dashii",
-      "revision": 3158,
+      "revision": 3317,
       "section": "Summary"
     }
   },
@@ -4548,9 +4548,9 @@
     "classification": "MANDATORY",
     "role": "no-dashii",
     "source": {
-      "file": "docs/official/wiki/No_Dashii.r3158.wikitext",
+      "file": "docs/official/wiki/No_Dashii.r3317.wikitext",
       "page": "No Dashii",
-      "revision": 3158,
+      "revision": 3317,
       "section": "Summary"
     }
   },
@@ -4561,9 +4561,9 @@
     "classification": "CONDITIONAL",
     "role": "no-dashii",
     "source": {
-      "file": "docs/official/wiki/No_Dashii.r3158.wikitext",
+      "file": "docs/official/wiki/No_Dashii.r3317.wikitext",
       "page": "No Dashii",
-      "revision": 3158,
+      "revision": 3317,
       "section": "Summary"
     }
   },
@@ -4574,9 +4574,9 @@
     "classification": "CONDITIONAL",
     "role": "no-dashii",
     "source": {
-      "file": "docs/official/wiki/No_Dashii.r3158.wikitext",
+      "file": "docs/official/wiki/No_Dashii.r3317.wikitext",
       "page": "No Dashii",
-      "revision": 3158,
+      "revision": 3317,
       "section": "How to Run"
     }
   },
@@ -4587,9 +4587,9 @@
     "classification": "MANDATORY",
     "role": "oracle",
     "source": {
-      "file": "docs/official/wiki/Oracle.r2909.wikitext",
+      "file": "docs/official/wiki/Oracle.r3358.wikitext",
       "page": "Oracle",
-      "revision": 2909,
+      "revision": 3358,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -4601,9 +4601,9 @@
     "classification": "MANDATORY",
     "role": "oracle",
     "source": {
-      "file": "docs/official/wiki/Oracle.r2909.wikitext",
+      "file": "docs/official/wiki/Oracle.r3358.wikitext",
       "page": "Oracle",
-      "revision": 2909,
+      "revision": 3358,
       "section": "Summary"
     },
     "timing": "после Demon"
@@ -4615,9 +4615,9 @@
     "classification": "MANDATORY",
     "role": "oracle",
     "source": {
-      "file": "docs/official/wiki/Oracle.r2909.wikitext",
+      "file": "docs/official/wiki/Oracle.r3358.wikitext",
       "page": "Oracle",
-      "revision": 2909,
+      "revision": 3358,
       "section": "Summary"
     }
   },
@@ -4628,9 +4628,9 @@
     "classification": "MANDATORY",
     "role": "oracle",
     "source": {
-      "file": "docs/official/wiki/Oracle.r2909.wikitext",
+      "file": "docs/official/wiki/Oracle.r3358.wikitext",
       "page": "Oracle",
-      "revision": 2909,
+      "revision": 3358,
       "section": "Summary"
     }
   },
@@ -4641,9 +4641,9 @@
     "classification": "CONDITIONAL",
     "role": "oracle",
     "source": {
-      "file": "docs/official/wiki/Oracle.r2909.wikitext",
+      "file": "docs/official/wiki/Oracle.r3358.wikitext",
       "page": "Oracle",
-      "revision": 2909,
+      "revision": 3358,
       "section": "Summary"
     },
     "related": [
@@ -4657,9 +4657,9 @@
     "classification": "MANDATORY",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "How to Run"
     },
     "timing": "ночь",
@@ -4673,9 +4673,9 @@
     "classification": "CONDITIONAL",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "How to Run"
     },
     "trigger": "персонаж в игре"
@@ -4687,9 +4687,9 @@
     "classification": "CONDITIONAL",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "Summary"
     }
   },
@@ -4700,9 +4700,9 @@
     "classification": "CONDITIONAL",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "Summary"
     }
   },
@@ -4713,9 +4713,9 @@
     "classification": "CONDITIONAL",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "Summary"
     }
   },
@@ -4726,9 +4726,9 @@
     "classification": "CONDITIONAL",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "Summary"
     }
   },
@@ -4739,9 +4739,9 @@
     "classification": "CONDITIONAL",
     "role": "philosopher",
     "source": {
-      "file": "docs/official/wiki/Philosopher.r2421.wikitext",
+      "file": "docs/official/wiki/Philosopher.r3351.wikitext",
       "page": "Philosopher",
-      "revision": 2421,
+      "revision": 3351,
       "section": "Summary"
     }
   },
@@ -4752,9 +4752,9 @@
     "classification": "MANDATORY",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "How to Run"
     },
     "timing": "каждую ночь*",
@@ -4767,9 +4767,9 @@
     "classification": "CONDITIONAL",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "How to Run"
     },
     "trigger": "персонаж в игре"
@@ -4781,9 +4781,9 @@
     "classification": "CONDITIONAL",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "How to Run"
     }
   },
@@ -4794,9 +4794,9 @@
     "classification": "CONDITIONAL",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "How to Run"
     },
     "trigger": "создан Demon",
@@ -4809,9 +4809,9 @@
     "classification": "MANDATORY",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "How to Run"
     }
   },
@@ -4822,9 +4822,9 @@
     "classification": "MANDATORY",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "Summary"
     },
     "forbiddenTargets": "персонаж уже в игре"
@@ -4836,9 +4836,9 @@
     "classification": "RECOMMENDATION",
     "role": "pit-hag",
     "source": {
-      "file": "docs/official/wiki/Pit-Hag.r2998.wikitext",
+      "file": "docs/official/wiki/Pit-Hag.r3326.wikitext",
       "page": "Pit-Hag",
-      "revision": 2998,
+      "revision": 3326,
       "section": "How to Run"
     }
   },
@@ -4849,9 +4849,9 @@
     "classification": "CONDITIONAL",
     "role": "sage",
     "source": {
-      "file": "docs/official/wiki/Sage.r3009.wikitext",
+      "file": "docs/official/wiki/Sage.r3346.wikitext",
       "page": "Sage",
-      "revision": 3009,
+      "revision": 3346,
       "section": "How to Run"
     },
     "trigger": "смерть от Demon"
@@ -4863,9 +4863,9 @@
     "classification": "MANDATORY",
     "role": "sage",
     "source": {
-      "file": "docs/official/wiki/Sage.r3009.wikitext",
+      "file": "docs/official/wiki/Sage.r3346.wikitext",
       "page": "Sage",
-      "revision": 3009,
+      "revision": 3346,
       "section": "Summary"
     }
   },
@@ -4876,9 +4876,9 @@
     "classification": "MANDATORY",
     "role": "sage",
     "source": {
-      "file": "docs/official/wiki/Sage.r3009.wikitext",
+      "file": "docs/official/wiki/Sage.r3346.wikitext",
       "page": "Sage",
-      "revision": 3009,
+      "revision": 3346,
       "section": "Examples"
     }
   },
@@ -4889,9 +4889,9 @@
     "classification": "CONDITIONAL",
     "role": "sage",
     "source": {
-      "file": "docs/official/wiki/Sage.r3009.wikitext",
+      "file": "docs/official/wiki/Sage.r3346.wikitext",
       "page": "Sage",
-      "revision": 3009,
+      "revision": 3346,
       "section": "How to Run"
     }
   },
@@ -4902,9 +4902,9 @@
     "classification": "OPTIONAL",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "How to Run"
     },
     "timing": "день"
@@ -4916,9 +4916,9 @@
     "classification": "MANDATORY",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "How to Run"
     },
     "requiredResult": "1 истина + 1 ложь"
@@ -4930,9 +4930,9 @@
     "classification": "MANDATORY",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "Summary"
     }
   },
@@ -4943,9 +4943,9 @@
     "classification": "MANDATORY",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "Summary"
     }
   },
@@ -4956,9 +4956,9 @@
     "classification": "CONDITIONAL",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "Summary"
     },
     "related": [
@@ -4972,9 +4972,9 @@
     "classification": "CONDITIONAL",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "Examples"
     },
     "related": [
@@ -4988,9 +4988,9 @@
     "classification": "RECOMMENDATION",
     "role": "savant",
     "source": {
-      "file": "docs/official/wiki/Savant.r2910.wikitext",
+      "file": "docs/official/wiki/Savant.r3356.wikitext",
       "page": "Savant",
-      "revision": 2910,
+      "revision": 3356,
       "section": "How to Run"
     }
   },
@@ -5001,9 +5001,9 @@
     "classification": "MANDATORY",
     "role": "seamstress",
     "source": {
-      "file": "docs/official/wiki/Seamstress.r1999.wikitext",
+      "file": "docs/official/wiki/Seamstress.r3354.wikitext",
       "page": "Seamstress",
-      "revision": 1999,
+      "revision": 3354,
       "section": "How to Run"
     },
     "timing": "ночь",
@@ -5016,9 +5016,9 @@
     "classification": "PROHIBITED",
     "role": "seamstress",
     "source": {
-      "file": "docs/official/wiki/Seamstress.r1999.wikitext",
+      "file": "docs/official/wiki/Seamstress.r3354.wikitext",
       "page": "Seamstress",
-      "revision": 1999,
+      "revision": 3354,
       "section": "How to Run"
     },
     "forbiddenTargets": "сама Seamstress"
@@ -5030,9 +5030,9 @@
     "classification": "CONDITIONAL",
     "role": "seamstress",
     "source": {
-      "file": "docs/official/wiki/Seamstress.r1999.wikitext",
+      "file": "docs/official/wiki/Seamstress.r3354.wikitext",
       "page": "Seamstress",
-      "revision": 1999,
+      "revision": 3354,
       "section": "How to Run"
     },
     "requiredResult": "да/нет о совпадении alignment"
@@ -5044,9 +5044,9 @@
     "classification": "MANDATORY",
     "role": "seamstress",
     "source": {
-      "file": "docs/official/wiki/Seamstress.r1999.wikitext",
+      "file": "docs/official/wiki/Seamstress.r3354.wikitext",
       "page": "Seamstress",
-      "revision": 1999,
+      "revision": 3354,
       "section": "Summary"
     },
     "legalTargets": "любые два игрока"
@@ -5058,9 +5058,9 @@
     "classification": "OPTIONAL",
     "role": "seamstress",
     "source": {
-      "file": "docs/official/wiki/Seamstress.r1999.wikitext",
+      "file": "docs/official/wiki/Seamstress.r3354.wikitext",
       "page": "Seamstress",
-      "revision": 1999,
+      "revision": 3354,
       "section": "How to Run"
     }
   },
@@ -5071,9 +5071,9 @@
     "classification": "MANDATORY",
     "role": "seamstress",
     "source": {
-      "file": "docs/official/wiki/Seamstress.r1999.wikitext",
+      "file": "docs/official/wiki/Seamstress.r3354.wikitext",
       "page": "Seamstress",
-      "revision": 1999,
+      "revision": 3354,
       "section": "How to Run"
     },
     "related": [
@@ -5087,9 +5087,9 @@
     "classification": "MANDATORY",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -5102,9 +5102,9 @@
     "classification": "CONDITIONAL",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "How to Run"
     }
   },
@@ -5115,9 +5115,9 @@
     "classification": "CONDITIONAL",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "How to Run"
     },
     "trigger": "выбран Demon"
@@ -5129,9 +5129,9 @@
     "classification": "MANDATORY",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "How to Run"
     }
   },
@@ -5142,9 +5142,9 @@
     "classification": "MANDATORY",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "How to Run"
     },
     "related": [
@@ -5158,9 +5158,9 @@
     "classification": "CONDITIONAL",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "How to Run"
     }
   },
@@ -5171,9 +5171,9 @@
     "classification": "CONDITIONAL",
     "role": "snake-charmer",
     "source": {
-      "file": "docs/official/wiki/Snake_Charmer.r2905.wikitext",
+      "file": "docs/official/wiki/Snake_Charmer.r3367.wikitext",
       "page": "Snake Charmer",
-      "revision": 2905,
+      "revision": 3367,
       "section": "Summary"
     }
   },
@@ -5184,9 +5184,9 @@
     "classification": "CONDITIONAL",
     "role": "sweetheart",
     "source": {
-      "file": "docs/official/wiki/Sweetheart.r2704.wikitext",
+      "file": "docs/official/wiki/Sweetheart.r3338.wikitext",
       "page": "Sweetheart",
-      "revision": 2704,
+      "revision": 3338,
       "section": "How to Run"
     },
     "trigger": "смерть Sweetheart",
@@ -5199,9 +5199,9 @@
     "classification": "MANDATORY",
     "role": "sweetheart",
     "source": {
-      "file": "docs/official/wiki/Sweetheart.r2704.wikitext",
+      "file": "docs/official/wiki/Sweetheart.r3338.wikitext",
       "page": "Sweetheart",
-      "revision": 2704,
+      "revision": 3338,
       "section": "Summary"
     },
     "duration": "до конца игры"
@@ -5213,9 +5213,9 @@
     "classification": "MANDATORY",
     "role": "sweetheart",
     "source": {
-      "file": "docs/official/wiki/Sweetheart.r2704.wikitext",
+      "file": "docs/official/wiki/Sweetheart.r3338.wikitext",
       "page": "Sweetheart",
-      "revision": 2704,
+      "revision": 3338,
       "section": "Summary"
     }
   },
@@ -5226,9 +5226,9 @@
     "classification": "ST_DISCRETION",
     "role": "sweetheart",
     "source": {
-      "file": "docs/official/wiki/Sweetheart.r2704.wikitext",
+      "file": "docs/official/wiki/Sweetheart.r3338.wikitext",
       "page": "Sweetheart",
-      "revision": 2704,
+      "revision": 3338,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -5240,9 +5240,9 @@
     "classification": "MANDATORY",
     "role": "town-crier",
     "source": {
-      "file": "docs/official/wiki/Town_Crier.r3145.wikitext",
+      "file": "docs/official/wiki/Town_Crier.r3360.wikitext",
       "page": "Town Crier",
-      "revision": 3145,
+      "revision": 3360,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -5254,9 +5254,9 @@
     "classification": "MANDATORY",
     "role": "town-crier",
     "source": {
-      "file": "docs/official/wiki/Town_Crier.r3145.wikitext",
+      "file": "docs/official/wiki/Town_Crier.r3360.wikitext",
       "page": "Town Crier",
-      "revision": 3145,
+      "revision": 3360,
       "section": "Summary"
     }
   },
@@ -5267,9 +5267,9 @@
     "classification": "MANDATORY",
     "role": "town-crier",
     "source": {
-      "file": "docs/official/wiki/Town_Crier.r3145.wikitext",
+      "file": "docs/official/wiki/Town_Crier.r3360.wikitext",
       "page": "Town Crier",
-      "revision": 3145,
+      "revision": 3360,
       "section": "Examples"
     }
   },
@@ -5280,9 +5280,9 @@
     "classification": "RECOMMENDATION",
     "role": "town-crier",
     "source": {
-      "file": "docs/official/wiki/Town_Crier.r3145.wikitext",
+      "file": "docs/official/wiki/Town_Crier.r3360.wikitext",
       "page": "Town Crier",
-      "revision": 3145,
+      "revision": 3360,
       "section": "How to Run"
     }
   },
@@ -5293,9 +5293,9 @@
     "classification": "MANDATORY",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -5310,9 +5310,9 @@
     "classification": "MANDATORY",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -5324,9 +5324,9 @@
     "classification": "CONDITIONAL",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "Summary"
     },
     "trigger": "убит Minion"
@@ -5338,9 +5338,9 @@
     "classification": "MANDATORY",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -5352,9 +5352,9 @@
     "classification": "MANDATORY",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "Summary"
     }
   },
@@ -5365,9 +5365,9 @@
     "classification": "CONDITIONAL",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "Summary"
     }
   },
@@ -5378,9 +5378,9 @@
     "classification": "CONDITIONAL",
     "role": "vigormortis",
     "source": {
-      "file": "docs/official/wiki/Vigormortis.r3015.wikitext",
+      "file": "docs/official/wiki/Vigormortis.r3318.wikitext",
       "page": "Vigormortis",
-      "revision": 3015,
+      "revision": 3318,
       "section": "Summary"
     }
   },
@@ -5391,9 +5391,9 @@
     "classification": "MANDATORY",
     "role": "vortox",
     "source": {
-      "file": "docs/official/wiki/Vortox.r3017.wikitext",
+      "file": "docs/official/wiki/Vortox.r3316.wikitext",
       "page": "Vortox",
-      "revision": 3017,
+      "revision": 3316,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -5405,9 +5405,9 @@
     "classification": "MANDATORY",
     "role": "vortox",
     "source": {
-      "file": "docs/official/wiki/Vortox.r3017.wikitext",
+      "file": "docs/official/wiki/Vortox.r3316.wikitext",
       "page": "Vortox",
-      "revision": 3017,
+      "revision": 3316,
       "section": "Summary"
     }
   },
@@ -5418,9 +5418,9 @@
     "classification": "MANDATORY",
     "role": "vortox",
     "source": {
-      "file": "docs/official/wiki/Vortox.r3017.wikitext",
+      "file": "docs/official/wiki/Vortox.r3316.wikitext",
       "page": "Vortox",
-      "revision": 3017,
+      "revision": 3316,
       "section": "Summary"
     }
   },
@@ -5431,9 +5431,9 @@
     "classification": "CONDITIONAL",
     "role": "vortox",
     "source": {
-      "file": "docs/official/wiki/Vortox.r3017.wikitext",
+      "file": "docs/official/wiki/Vortox.r3316.wikitext",
       "page": "Vortox",
-      "revision": 3017,
+      "revision": 3316,
       "section": "How to Run"
     },
     "trigger": "нет казни днём"
@@ -5445,9 +5445,9 @@
     "classification": "MANDATORY",
     "role": "vortox",
     "source": {
-      "file": "docs/official/wiki/Vortox.r3017.wikitext",
+      "file": "docs/official/wiki/Vortox.r3316.wikitext",
       "page": "Vortox",
-      "revision": 3017,
+      "revision": 3316,
       "section": "Examples"
     },
     "related": [
@@ -5461,9 +5461,9 @@
     "classification": "MANDATORY",
     "role": "witch",
     "source": {
-      "file": "docs/official/wiki/Witch.r2682.wikitext",
+      "file": "docs/official/wiki/Witch.r3332.wikitext",
       "page": "Witch",
-      "revision": 2682,
+      "revision": 3332,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -5476,9 +5476,9 @@
     "classification": "CONDITIONAL",
     "role": "witch",
     "source": {
-      "file": "docs/official/wiki/Witch.r2682.wikitext",
+      "file": "docs/official/wiki/Witch.r3332.wikitext",
       "page": "Witch",
-      "revision": 2682,
+      "revision": 3332,
       "section": "How to Run"
     },
     "trigger": "номинация проклятого"
@@ -5490,9 +5490,9 @@
     "classification": "MANDATORY",
     "role": "witch",
     "source": {
-      "file": "docs/official/wiki/Witch.r2682.wikitext",
+      "file": "docs/official/wiki/Witch.r3332.wikitext",
       "page": "Witch",
-      "revision": 2682,
+      "revision": 3332,
       "section": "Summary"
     },
     "duration": "один день"
@@ -5504,9 +5504,9 @@
     "classification": "CONDITIONAL",
     "role": "witch",
     "source": {
-      "file": "docs/official/wiki/Witch.r2682.wikitext",
+      "file": "docs/official/wiki/Witch.r3332.wikitext",
       "page": "Witch",
-      "revision": 2682,
+      "revision": 3332,
       "section": "Summary"
     },
     "trigger": "3 живых"
@@ -5518,9 +5518,9 @@
     "classification": "CONDITIONAL",
     "role": "witch",
     "source": {
-      "file": "docs/official/wiki/Witch.r2682.wikitext",
+      "file": "docs/official/wiki/Witch.r3332.wikitext",
       "page": "Witch",
-      "revision": 2682,
+      "revision": 3332,
       "section": "Summary"
     },
     "related": [
@@ -5534,9 +5534,9 @@
     "classification": "MANDATORY",
     "role": "baron",
     "source": {
-      "file": "docs/official/wiki/Baron.r2961.wikitext",
+      "file": "docs/official/wiki/Baron.r3268.wikitext",
       "page": "Baron",
-      "revision": 2961,
+      "revision": 3268,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -5551,9 +5551,9 @@
     "classification": "MANDATORY",
     "role": "baron",
     "source": {
-      "file": "docs/official/wiki/Baron.r2961.wikitext",
+      "file": "docs/official/wiki/Baron.r3268.wikitext",
       "page": "Baron",
-      "revision": 2961,
+      "revision": 3268,
       "section": "Summary"
     }
   },
@@ -5564,9 +5564,9 @@
     "classification": "MANDATORY",
     "role": "baron",
     "source": {
-      "file": "docs/official/wiki/Baron.r2961.wikitext",
+      "file": "docs/official/wiki/Baron.r3268.wikitext",
       "page": "Baron",
-      "revision": 2961,
+      "revision": 3268,
       "section": "Summary"
     }
   },
@@ -5577,9 +5577,9 @@
     "classification": "CONDITIONAL",
     "role": "baron",
     "source": {
-      "file": "docs/official/wiki/Baron.r2961.wikitext",
+      "file": "docs/official/wiki/Baron.r3268.wikitext",
       "page": "Baron",
-      "revision": 2961,
+      "revision": 3268,
       "section": "How to Run"
     }
   },
@@ -5590,9 +5590,9 @@
     "classification": "MANDATORY",
     "role": "baron",
     "source": {
-      "file": "docs/official/wiki/Baron.r2961.wikitext",
+      "file": "docs/official/wiki/Baron.r3268.wikitext",
       "page": "Baron",
-      "revision": 2961,
+      "revision": 3268,
       "section": "Setup"
     },
     "related": [
@@ -5606,9 +5606,9 @@
     "classification": "MANDATORY",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -5621,9 +5621,9 @@
     "classification": "PROHIBITED",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "How to Run"
     },
     "forbiddenTargets": "сам Butler"
@@ -5635,9 +5635,9 @@
     "classification": "CONDITIONAL",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "How to Run"
     },
     "trigger": "голосование Master"
@@ -5649,9 +5649,9 @@
     "classification": "MANDATORY",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "Summary"
     }
   },
@@ -5662,9 +5662,9 @@
     "classification": "CONDITIONAL",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "How to Run"
     }
   },
@@ -5675,9 +5675,9 @@
     "classification": "CONDITIONAL",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "Examples"
     },
     "related": [
@@ -5691,9 +5691,9 @@
     "classification": "CONDITIONAL",
     "role": "butler",
     "source": {
-      "file": "docs/official/wiki/Butler.r3120.wikitext",
+      "file": "docs/official/wiki/Butler.r3262.wikitext",
       "page": "Butler",
-      "revision": 3120,
+      "revision": 3262,
       "section": "Summary"
     },
     "related": [
@@ -5707,9 +5707,9 @@
     "classification": "MANDATORY",
     "role": "chef",
     "source": {
-      "file": "docs/official/wiki/Chef.r2510.wikitext",
+      "file": "docs/official/wiki/Chef.r3193.wikitext",
       "page": "Chef",
-      "revision": 2510,
+      "revision": 3193,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -5721,9 +5721,9 @@
     "classification": "MANDATORY",
     "role": "chef",
     "source": {
-      "file": "docs/official/wiki/Chef.r2510.wikitext",
+      "file": "docs/official/wiki/Chef.r3193.wikitext",
       "page": "Chef",
-      "revision": 2510,
+      "revision": 3193,
       "section": "Summary"
     }
   },
@@ -5734,9 +5734,9 @@
     "classification": "MANDATORY",
     "role": "chef",
     "source": {
-      "file": "docs/official/wiki/Chef.r2510.wikitext",
+      "file": "docs/official/wiki/Chef.r3193.wikitext",
       "page": "Chef",
-      "revision": 2510,
+      "revision": 3193,
       "section": "Summary"
     },
     "frequency": "один раз"
@@ -5748,9 +5748,9 @@
     "classification": "CONDITIONAL",
     "role": "chef",
     "source": {
-      "file": "docs/official/wiki/Chef.r2510.wikitext",
+      "file": "docs/official/wiki/Chef.r3193.wikitext",
       "page": "Chef",
-      "revision": 2510,
+      "revision": 3193,
       "section": "Summary"
     },
     "trigger": "Traveller в игре до первой ночи"
@@ -5762,9 +5762,9 @@
     "classification": "CONDITIONAL",
     "role": "chef",
     "source": {
-      "file": "docs/official/wiki/Chef.r2510.wikitext",
+      "file": "docs/official/wiki/Chef.r3193.wikitext",
       "page": "Chef",
-      "revision": 2510,
+      "revision": 3193,
       "section": "Summary"
     },
     "related": [
@@ -5778,9 +5778,9 @@
     "classification": "MANDATORY",
     "role": "drunk",
     "source": {
-      "file": "docs/official/wiki/Drunk.r3165.wikitext",
+      "file": "docs/official/wiki/Drunk.r3271.wikitext",
       "page": "Drunk",
-      "revision": 3165,
+      "revision": 3271,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -5795,9 +5795,9 @@
     "classification": "MANDATORY",
     "role": "drunk",
     "source": {
-      "file": "docs/official/wiki/Drunk.r3165.wikitext",
+      "file": "docs/official/wiki/Drunk.r3271.wikitext",
       "page": "Drunk",
-      "revision": 3165,
+      "revision": 3271,
       "section": "How to Run"
     },
     "related": [
@@ -5811,9 +5811,9 @@
     "classification": "MANDATORY",
     "role": "drunk",
     "source": {
-      "file": "docs/official/wiki/Drunk.r3165.wikitext",
+      "file": "docs/official/wiki/Drunk.r3271.wikitext",
       "page": "Drunk",
-      "revision": 3165,
+      "revision": 3271,
       "section": "Summary"
     },
     "related": [
@@ -5827,9 +5827,9 @@
     "classification": "CONDITIONAL",
     "role": "drunk",
     "source": {
-      "file": "docs/official/wiki/Drunk.r3165.wikitext",
+      "file": "docs/official/wiki/Drunk.r3271.wikitext",
       "page": "Drunk",
-      "revision": 3165,
+      "revision": 3271,
       "section": "How to Run"
     },
     "related": [
@@ -5843,9 +5843,9 @@
     "classification": "MANDATORY",
     "role": "drunk",
     "source": {
-      "file": "docs/official/wiki/Drunk.r3165.wikitext",
+      "file": "docs/official/wiki/Drunk.r3271.wikitext",
       "page": "Drunk",
-      "revision": 3165,
+      "revision": 3271,
       "section": "Summary"
     }
   },
@@ -5856,9 +5856,9 @@
     "classification": "CONDITIONAL",
     "role": "drunk",
     "source": {
-      "file": "docs/official/wiki/Drunk.r3165.wikitext",
+      "file": "docs/official/wiki/Drunk.r3271.wikitext",
       "page": "Drunk",
-      "revision": 3165,
+      "revision": 3271,
       "section": "Examples"
     }
   },
@@ -5869,9 +5869,9 @@
     "classification": "MANDATORY",
     "role": "empath",
     "source": {
-      "file": "docs/official/wiki/Empath.r1724.wikitext",
+      "file": "docs/official/wiki/Empath.r3197.wikitext",
       "page": "Empath",
-      "revision": 1724,
+      "revision": 3197,
       "section": "How to Run"
     },
     "timing": "каждую ночь"
@@ -5883,9 +5883,9 @@
     "classification": "MANDATORY",
     "role": "empath",
     "source": {
-      "file": "docs/official/wiki/Empath.r1724.wikitext",
+      "file": "docs/official/wiki/Empath.r3197.wikitext",
       "page": "Empath",
-      "revision": 1724,
+      "revision": 3197,
       "section": "Summary"
     }
   },
@@ -5896,9 +5896,9 @@
     "classification": "MANDATORY",
     "role": "empath",
     "source": {
-      "file": "docs/official/wiki/Empath.r1724.wikitext",
+      "file": "docs/official/wiki/Empath.r3197.wikitext",
       "page": "Empath",
-      "revision": 1724,
+      "revision": 3197,
       "section": "Summary"
     },
     "related": [
@@ -5912,9 +5912,9 @@
     "classification": "MANDATORY",
     "role": "empath",
     "source": {
-      "file": "docs/official/wiki/Empath.r1724.wikitext",
+      "file": "docs/official/wiki/Empath.r3197.wikitext",
       "page": "Empath",
-      "revision": 1724,
+      "revision": 3197,
       "section": "Summary"
     },
     "timing": "после Demon"
@@ -5926,9 +5926,9 @@
     "classification": "MANDATORY",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -5941,9 +5941,9 @@
     "classification": "MANDATORY",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "Summary"
     }
   },
@@ -5954,9 +5954,9 @@
     "classification": "MANDATORY",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "How to Run"
     },
     "timing": "подготовка",
@@ -5971,9 +5971,9 @@
     "classification": "MANDATORY",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "Summary"
     }
   },
@@ -5984,9 +5984,9 @@
     "classification": "MANDATORY",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "Summary"
     },
     "legalTargets": "мёртвые допустимы"
@@ -5998,9 +5998,9 @@
     "classification": "ST_DISCRETION",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -6012,9 +6012,9 @@
     "classification": "RECOMMENDATION",
     "role": "fortune-teller",
     "source": {
-      "file": "docs/official/wiki/Fortune_Teller.r3123.wikitext",
+      "file": "docs/official/wiki/Fortune_Teller.r3200.wikitext",
       "page": "Fortune Teller",
-      "revision": 3123,
+      "revision": 3200,
       "section": "How to Run"
     }
   },
@@ -6025,9 +6025,9 @@
     "classification": "MANDATORY",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "How to Run"
     },
     "timing": "каждую ночь*",
@@ -6040,9 +6040,9 @@
     "classification": "CONDITIONAL",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "How to Run"
     },
     "trigger": "самоубийство Imp",
@@ -6055,9 +6055,9 @@
     "classification": "MANDATORY",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "Summary"
     },
     "timing": "следующая ночь"
@@ -6069,9 +6069,9 @@
     "classification": "MANDATORY",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "Summary"
     },
     "related": [
@@ -6085,9 +6085,9 @@
     "classification": "CONDITIONAL",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "How to Run"
     },
     "related": [
@@ -6101,9 +6101,9 @@
     "classification": "MANDATORY",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "How to Run"
     },
     "related": [
@@ -6117,9 +6117,9 @@
     "classification": "MANDATORY",
     "role": "imp",
     "source": {
-      "file": "docs/official/wiki/Imp.r3116.wikitext",
+      "file": "docs/official/wiki/Imp.r3242.wikitext",
       "page": "Imp",
-      "revision": 3116,
+      "revision": 3242,
       "section": "Summary"
     },
     "related": [
@@ -6133,9 +6133,9 @@
     "classification": "MANDATORY",
     "role": "investigator",
     "source": {
-      "file": "docs/official/wiki/Investigator.r2983.wikitext",
+      "file": "docs/official/wiki/Investigator.r3194.wikitext",
       "page": "Investigator",
-      "revision": 2983,
+      "revision": 3194,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -6147,9 +6147,9 @@
     "classification": "MANDATORY",
     "role": "investigator",
     "source": {
-      "file": "docs/official/wiki/Investigator.r2983.wikitext",
+      "file": "docs/official/wiki/Investigator.r3194.wikitext",
       "page": "Investigator",
-      "revision": 2983,
+      "revision": 3194,
       "section": "How to Run"
     }
   },
@@ -6160,9 +6160,9 @@
     "classification": "MANDATORY",
     "role": "investigator",
     "source": {
-      "file": "docs/official/wiki/Investigator.r2983.wikitext",
+      "file": "docs/official/wiki/Investigator.r3194.wikitext",
       "page": "Investigator",
-      "revision": 2983,
+      "revision": 3194,
       "section": "Summary"
     },
     "frequency": "один раз"
@@ -6174,9 +6174,9 @@
     "classification": "ST_DISCRETION",
     "role": "investigator",
     "source": {
-      "file": "docs/official/wiki/Investigator.r2983.wikitext",
+      "file": "docs/official/wiki/Investigator.r3194.wikitext",
       "page": "Investigator",
-      "revision": 2983,
+      "revision": 3194,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -6188,9 +6188,9 @@
     "classification": "RECOMMENDATION",
     "role": "investigator",
     "source": {
-      "file": "docs/official/wiki/Investigator.r2983.wikitext",
+      "file": "docs/official/wiki/Investigator.r3194.wikitext",
       "page": "Investigator",
-      "revision": 2983,
+      "revision": 3194,
       "section": "How to Run"
     }
   },
@@ -6201,9 +6201,9 @@
     "classification": "MANDATORY",
     "role": "librarian",
     "source": {
-      "file": "docs/official/wiki/Librarian.r1721.wikitext",
+      "file": "docs/official/wiki/Librarian.r3256.wikitext",
       "page": "Librarian",
-      "revision": 1721,
+      "revision": 3256,
       "section": "How to Run"
     },
     "timing": "первая ночь"
@@ -6215,9 +6215,9 @@
     "classification": "MANDATORY",
     "role": "librarian",
     "source": {
-      "file": "docs/official/wiki/Librarian.r1721.wikitext",
+      "file": "docs/official/wiki/Librarian.r3256.wikitext",
       "page": "Librarian",
-      "revision": 1721,
+      "revision": 3256,
       "section": "How to Run"
     }
   },
@@ -6228,9 +6228,9 @@
     "classification": "CONDITIONAL",
     "role": "librarian",
     "source": {
-      "file": "docs/official/wiki/Librarian.r1721.wikitext",
+      "file": "docs/official/wiki/Librarian.r3256.wikitext",
       "page": "Librarian",
-      "revision": 1721,
+      "revision": 3256,
       "section": "Summary"
     },
     "trigger": "нет Outsiders в игре"
@@ -6242,9 +6242,9 @@
     "classification": "MANDATORY",
     "role": "librarian",
     "source": {
-      "file": "docs/official/wiki/Librarian.r1721.wikitext",
+      "file": "docs/official/wiki/Librarian.r3256.wikitext",
       "page": "Librarian",
-      "revision": 1721,
+      "revision": 3256,
       "section": "Summary"
     },
     "frequency": "один раз"
@@ -6256,9 +6256,9 @@
     "classification": "CONDITIONAL",
     "role": "librarian",
     "source": {
-      "file": "docs/official/wiki/Librarian.r1721.wikitext",
+      "file": "docs/official/wiki/Librarian.r3256.wikitext",
       "page": "Librarian",
-      "revision": 1721,
+      "revision": 3256,
       "section": "Summary"
     },
     "related": [
@@ -6272,9 +6272,9 @@
     "classification": "ST_DISCRETION",
     "role": "librarian",
     "source": {
-      "file": "docs/official/wiki/Librarian.r1721.wikitext",
+      "file": "docs/official/wiki/Librarian.r3256.wikitext",
       "page": "Librarian",
-      "revision": 1721,
+      "revision": 3256,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -6286,9 +6286,9 @@
     "classification": "CONDITIONAL",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "How to Run"
     },
     "trigger": "3 живых и отсутствие казни",
@@ -6302,9 +6302,9 @@
     "classification": "CONDITIONAL",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "How to Run"
     },
     "trigger": "ночная смерть Mayor",
@@ -6317,9 +6317,9 @@
     "classification": "MANDATORY",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "How to Run"
     },
     "related": [
@@ -6333,9 +6333,9 @@
     "classification": "MANDATORY",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "Summary"
     },
     "related": [
@@ -6349,9 +6349,9 @@
     "classification": "MANDATORY",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "Summary"
     }
   },
@@ -6362,9 +6362,9 @@
     "classification": "CONDITIONAL",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "Summary"
     }
   },
@@ -6375,9 +6375,9 @@
     "classification": "RECOMMENDATION",
     "role": "mayor",
     "source": {
-      "file": "docs/official/wiki/Mayor.r2995.wikitext",
+      "file": "docs/official/wiki/Mayor.r3261.wikitext",
       "page": "Mayor",
-      "revision": 2995,
+      "revision": 3261,
       "section": "How to Run"
     }
   },
@@ -6388,9 +6388,9 @@
     "classification": "MANDATORY",
     "role": "monk",
     "source": {
-      "file": "docs/official/wiki/Monk.r3124.wikitext",
+      "file": "docs/official/wiki/Monk.r3257.wikitext",
       "page": "Monk",
-      "revision": 3124,
+      "revision": 3257,
       "section": "How to Run"
     },
     "timing": "каждую ночь*",
@@ -6403,9 +6403,9 @@
     "classification": "PROHIBITED",
     "role": "monk",
     "source": {
-      "file": "docs/official/wiki/Monk.r3124.wikitext",
+      "file": "docs/official/wiki/Monk.r3257.wikitext",
       "page": "Monk",
-      "revision": 3124,
+      "revision": 3257,
       "section": "How to Run"
     },
     "forbiddenTargets": "сам Monk"
@@ -6417,9 +6417,9 @@
     "classification": "CONDITIONAL",
     "role": "monk",
     "source": {
-      "file": "docs/official/wiki/Monk.r3124.wikitext",
+      "file": "docs/official/wiki/Monk.r3257.wikitext",
       "page": "Monk",
-      "revision": 3124,
+      "revision": 3257,
       "section": "Summary"
     },
     "requiredResult": "нет смерти этой ночью"
@@ -6431,9 +6431,9 @@
     "classification": "MANDATORY",
     "role": "monk",
     "source": {
-      "file": "docs/official/wiki/Monk.r3124.wikitext",
+      "file": "docs/official/wiki/Monk.r3257.wikitext",
       "page": "Monk",
-      "revision": 3124,
+      "revision": 3257,
       "section": "Summary"
     }
   },
@@ -6444,9 +6444,9 @@
     "classification": "CONDITIONAL",
     "role": "monk",
     "source": {
-      "file": "docs/official/wiki/Monk.r3124.wikitext",
+      "file": "docs/official/wiki/Monk.r3257.wikitext",
       "page": "Monk",
-      "revision": 3124,
+      "revision": 3257,
       "section": "How to Run"
     }
   },
@@ -6457,9 +6457,9 @@
     "classification": "MANDATORY",
     "role": "monk",
     "source": {
-      "file": "docs/official/wiki/Monk.r3124.wikitext",
+      "file": "docs/official/wiki/Monk.r3257.wikitext",
       "page": "Monk",
-      "revision": 3124,
+      "revision": 3257,
       "section": "How to Run"
     },
     "related": [
@@ -6473,9 +6473,9 @@
     "classification": "MANDATORY",
     "role": "poisoner",
     "source": {
-      "file": "docs/official/wiki/Poisoner.r1737.wikitext",
+      "file": "docs/official/wiki/Poisoner.r3234.wikitext",
       "page": "Poisoner",
-      "revision": 1737,
+      "revision": 3234,
       "section": "How to Run"
     },
     "timing": "каждую ночь",
@@ -6488,9 +6488,9 @@
     "classification": "MANDATORY",
     "role": "poisoner",
     "source": {
-      "file": "docs/official/wiki/Poisoner.r1737.wikitext",
+      "file": "docs/official/wiki/Poisoner.r3234.wikitext",
       "page": "Poisoner",
-      "revision": 1737,
+      "revision": 3234,
       "section": "How to Run"
     },
     "related": [
@@ -6505,9 +6505,9 @@
     "classification": "MANDATORY",
     "role": "poisoner",
     "source": {
-      "file": "docs/official/wiki/Poisoner.r1737.wikitext",
+      "file": "docs/official/wiki/Poisoner.r3234.wikitext",
       "page": "Poisoner",
-      "revision": 1737,
+      "revision": 3234,
       "section": "How to Run"
     },
     "related": [
@@ -6521,9 +6521,9 @@
     "classification": "CONDITIONAL",
     "role": "poisoner",
     "source": {
-      "file": "docs/official/wiki/Poisoner.r1737.wikitext",
+      "file": "docs/official/wiki/Poisoner.r3234.wikitext",
       "page": "Poisoner",
-      "revision": 1737,
+      "revision": 3234,
       "section": "Summary"
     },
     "related": [
@@ -6537,9 +6537,9 @@
     "classification": "MANDATORY",
     "role": "poisoner",
     "source": {
-      "file": "docs/official/wiki/Poisoner.r1737.wikitext",
+      "file": "docs/official/wiki/Poisoner.r3234.wikitext",
       "page": "Poisoner",
-      "revision": 1737,
+      "revision": 3234,
       "section": "How to Run"
     },
     "timing": "закат"
@@ -6551,9 +6551,9 @@
     "classification": "CONDITIONAL",
     "role": "poisoner",
     "source": {
-      "file": "docs/official/wiki/Poisoner.r1737.wikitext",
+      "file": "docs/official/wiki/Poisoner.r3234.wikitext",
       "page": "Poisoner",
-      "revision": 1737,
+      "revision": 3234,
       "section": "Examples"
     }
   },
@@ -6564,9 +6564,9 @@
     "classification": "CONDITIONAL",
     "role": "ravenkeeper",
     "source": {
-      "file": "docs/official/wiki/Ravenkeeper.r3125.wikitext",
+      "file": "docs/official/wiki/Ravenkeeper.r3258.wikitext",
       "page": "Ravenkeeper",
-      "revision": 3125,
+      "revision": 3258,
       "section": "How to Run"
     },
     "trigger": "смерть ночью"
@@ -6578,9 +6578,9 @@
     "classification": "MANDATORY",
     "role": "ravenkeeper",
     "source": {
-      "file": "docs/official/wiki/Ravenkeeper.r3125.wikitext",
+      "file": "docs/official/wiki/Ravenkeeper.r3258.wikitext",
       "page": "Ravenkeeper",
-      "revision": 3125,
+      "revision": 3258,
       "section": "How to Run"
     },
     "requiredResult": "жетон персонажа"
@@ -6592,9 +6592,9 @@
     "classification": "CONDITIONAL",
     "role": "ravenkeeper",
     "source": {
-      "file": "docs/official/wiki/Ravenkeeper.r3125.wikitext",
+      "file": "docs/official/wiki/Ravenkeeper.r3258.wikitext",
       "page": "Ravenkeeper",
-      "revision": 3125,
+      "revision": 3258,
       "section": "Summary"
     }
   },
@@ -6605,9 +6605,9 @@
     "classification": "CONDITIONAL",
     "role": "ravenkeeper",
     "source": {
-      "file": "docs/official/wiki/Ravenkeeper.r3125.wikitext",
+      "file": "docs/official/wiki/Ravenkeeper.r3258.wikitext",
       "page": "Ravenkeeper",
-      "revision": 3125,
+      "revision": 3258,
       "section": "Summary"
     },
     "trigger": "смерть днём"
@@ -6619,9 +6619,9 @@
     "classification": "RECOMMENDATION",
     "role": "ravenkeeper",
     "source": {
-      "file": "docs/official/wiki/Ravenkeeper.r3125.wikitext",
+      "file": "docs/official/wiki/Ravenkeeper.r3258.wikitext",
       "page": "Ravenkeeper",
-      "revision": 3125,
+      "revision": 3258,
       "section": "How to Run"
     }
   },
@@ -6632,9 +6632,9 @@
     "classification": "ST_DISCRETION",
     "role": "recluse",
     "source": {
-      "file": "docs/official/wiki/Recluse.r3007.wikitext",
+      "file": "docs/official/wiki/Recluse.r3229.wikitext",
       "page": "Recluse",
-      "revision": 3007,
+      "revision": 3229,
       "section": "How to Run"
     },
     "storytellerAuthority": true,
@@ -6649,9 +6649,9 @@
     "classification": "CONDITIONAL",
     "role": "recluse",
     "source": {
-      "file": "docs/official/wiki/Recluse.r3007.wikitext",
+      "file": "docs/official/wiki/Recluse.r3229.wikitext",
       "page": "Recluse",
-      "revision": 3007,
+      "revision": 3229,
       "section": "Summary"
     }
   },
@@ -6662,9 +6662,9 @@
     "classification": "MANDATORY",
     "role": "recluse",
     "source": {
-      "file": "docs/official/wiki/Recluse.r3007.wikitext",
+      "file": "docs/official/wiki/Recluse.r3229.wikitext",
       "page": "Recluse",
-      "revision": 3007,
+      "revision": 3229,
       "section": "Summary"
     }
   },
@@ -6675,9 +6675,9 @@
     "classification": "MANDATORY",
     "role": "recluse",
     "source": {
-      "file": "docs/official/wiki/Recluse.r3007.wikitext",
+      "file": "docs/official/wiki/Recluse.r3229.wikitext",
       "page": "Recluse",
-      "revision": 3007,
+      "revision": 3229,
       "section": "Ability"
     }
   },
@@ -6688,9 +6688,9 @@
     "classification": "CONDITIONAL",
     "role": "recluse",
     "source": {
-      "file": "docs/official/wiki/Recluse.r3007.wikitext",
+      "file": "docs/official/wiki/Recluse.r3229.wikitext",
       "page": "Recluse",
-      "revision": 3007,
+      "revision": 3229,
       "section": "Summary"
     },
     "related": [
@@ -6704,9 +6704,9 @@
     "classification": "CONDITIONAL",
     "role": "saint",
     "source": {
-      "file": "docs/official/wiki/Saint.r3119.wikitext",
+      "file": "docs/official/wiki/Saint.r3270.wikitext",
       "page": "Saint",
-      "revision": 3119,
+      "revision": 3270,
       "section": "How to Run"
     },
     "trigger": "смерть от казни",
@@ -6719,9 +6719,9 @@
     "classification": "CONDITIONAL",
     "role": "saint",
     "source": {
-      "file": "docs/official/wiki/Saint.r3119.wikitext",
+      "file": "docs/official/wiki/Saint.r3270.wikitext",
       "page": "Saint",
-      "revision": 3119,
+      "revision": 3270,
       "section": "Summary"
     }
   },
@@ -6732,9 +6732,9 @@
     "classification": "MANDATORY",
     "role": "saint",
     "source": {
-      "file": "docs/official/wiki/Saint.r3119.wikitext",
+      "file": "docs/official/wiki/Saint.r3270.wikitext",
       "page": "Saint",
-      "revision": 3119,
+      "revision": 3270,
       "section": "How to Run"
     }
   },
@@ -6745,9 +6745,9 @@
     "classification": "CONDITIONAL",
     "role": "saint",
     "source": {
-      "file": "docs/official/wiki/Saint.r3119.wikitext",
+      "file": "docs/official/wiki/Saint.r3270.wikitext",
       "page": "Saint",
-      "revision": 3119,
+      "revision": 3270,
       "section": "How to Run"
     }
   },
@@ -6758,9 +6758,9 @@
     "classification": "CONDITIONAL",
     "role": "saint",
     "source": {
-      "file": "docs/official/wiki/Saint.r3119.wikitext",
+      "file": "docs/official/wiki/Saint.r3270.wikitext",
       "page": "Saint",
-      "revision": 3119,
+      "revision": 3270,
       "section": "Examples"
     }
   },
@@ -6771,9 +6771,9 @@
     "classification": "CONDITIONAL",
     "role": "scarlet-woman",
     "source": {
-      "file": "docs/official/wiki/Scarlet_Woman.r3117.wikitext",
+      "file": "docs/official/wiki/Scarlet_Woman.r3267.wikitext",
       "page": "Scarlet Woman",
-      "revision": 3117,
+      "revision": 3267,
       "section": "How to Run"
     },
     "trigger": "смерть Demon при 5+ живых",
@@ -6786,9 +6786,9 @@
     "classification": "MANDATORY",
     "role": "scarlet-woman",
     "source": {
-      "file": "docs/official/wiki/Scarlet_Woman.r3117.wikitext",
+      "file": "docs/official/wiki/Scarlet_Woman.r3267.wikitext",
       "page": "Scarlet Woman",
-      "revision": 3117,
+      "revision": 3267,
       "section": "Summary"
     }
   },
@@ -6799,9 +6799,9 @@
     "classification": "MANDATORY",
     "role": "scarlet-woman",
     "source": {
-      "file": "docs/official/wiki/Scarlet_Woman.r3117.wikitext",
+      "file": "docs/official/wiki/Scarlet_Woman.r3267.wikitext",
       "page": "Scarlet Woman",
-      "revision": 3117,
+      "revision": 3267,
       "section": "Summary"
     }
   },
@@ -6812,9 +6812,9 @@
     "classification": "CONDITIONAL",
     "role": "scarlet-woman",
     "source": {
-      "file": "docs/official/wiki/Scarlet_Woman.r3117.wikitext",
+      "file": "docs/official/wiki/Scarlet_Woman.r3267.wikitext",
       "page": "Scarlet Woman",
-      "revision": 3117,
+      "revision": 3267,
       "section": "Summary"
     },
     "related": [
@@ -6828,9 +6828,9 @@
     "classification": "CONDITIONAL",
     "role": "scarlet-woman",
     "source": {
-      "file": "docs/official/wiki/Scarlet_Woman.r3117.wikitext",
+      "file": "docs/official/wiki/Scarlet_Woman.r3267.wikitext",
       "page": "Scarlet Woman",
-      "revision": 3117,
+      "revision": 3267,
       "section": "Summary"
     }
   },
@@ -6841,9 +6841,9 @@
     "classification": "MANDATORY",
     "role": "scarlet-woman",
     "source": {
-      "file": "docs/official/wiki/Scarlet_Woman.r3117.wikitext",
+      "file": "docs/official/wiki/Scarlet_Woman.r3267.wikitext",
       "page": "Scarlet Woman",
-      "revision": 3117,
+      "revision": 3267,
       "section": "How to Run"
     },
     "timing": "ночь смерти Demon"
@@ -6855,9 +6855,9 @@
     "classification": "MANDATORY",
     "role": "slayer",
     "source": {
-      "file": "docs/official/wiki/Slayer.r3122.wikitext",
+      "file": "docs/official/wiki/Slayer.r3259.wikitext",
       "page": "Slayer",
-      "revision": 3122,
+      "revision": 3259,
       "section": "How to Run"
     },
     "timing": "день",
@@ -6870,9 +6870,9 @@
     "classification": "CONDITIONAL",
     "role": "slayer",
     "source": {
-      "file": "docs/official/wiki/Slayer.r3122.wikitext",
+      "file": "docs/official/wiki/Slayer.r3259.wikitext",
       "page": "Slayer",
-      "revision": 3122,
+      "revision": 3259,
       "section": "How to Run"
     },
     "requiredResult": "смерть Demon"
@@ -6884,9 +6884,9 @@
     "classification": "CONDITIONAL",
     "role": "slayer",
     "source": {
-      "file": "docs/official/wiki/Slayer.r3122.wikitext",
+      "file": "docs/official/wiki/Slayer.r3259.wikitext",
       "page": "Slayer",
-      "revision": 3122,
+      "revision": 3259,
       "section": "How to Run"
     }
   },
@@ -6897,9 +6897,9 @@
     "classification": "MANDATORY",
     "role": "slayer",
     "source": {
-      "file": "docs/official/wiki/Slayer.r3122.wikitext",
+      "file": "docs/official/wiki/Slayer.r3259.wikitext",
       "page": "Slayer",
-      "revision": 3122,
+      "revision": 3259,
       "section": "How to Run"
     },
     "related": [
@@ -6913,9 +6913,9 @@
     "classification": "CONDITIONAL",
     "role": "slayer",
     "source": {
-      "file": "docs/official/wiki/Slayer.r3122.wikitext",
+      "file": "docs/official/wiki/Slayer.r3259.wikitext",
       "page": "Slayer",
-      "revision": 3122,
+      "revision": 3259,
       "section": "Summary"
     },
     "related": [
@@ -6929,9 +6929,9 @@
     "classification": "CONDITIONAL",
     "role": "slayer",
     "source": {
-      "file": "docs/official/wiki/Slayer.r3122.wikitext",
+      "file": "docs/official/wiki/Slayer.r3259.wikitext",
       "page": "Slayer",
-      "revision": 3122,
+      "revision": 3259,
       "section": "Summary"
     },
     "related": [
@@ -6945,9 +6945,9 @@
     "classification": "MANDATORY",
     "role": "soldier",
     "source": {
-      "file": "docs/official/wiki/Soldier.r3121.wikitext",
+      "file": "docs/official/wiki/Soldier.r3260.wikitext",
       "page": "Soldier",
-      "revision": 3121,
+      "revision": 3260,
       "section": "Summary"
     },
     "requiredResult": "нет смерти"
@@ -6959,9 +6959,9 @@
     "classification": "CONDITIONAL",
     "role": "soldier",
     "source": {
-      "file": "docs/official/wiki/Soldier.r3121.wikitext",
+      "file": "docs/official/wiki/Soldier.r3260.wikitext",
       "page": "Soldier",
-      "revision": 3121,
+      "revision": 3260,
       "section": "How to Run"
     }
   },
@@ -6972,9 +6972,9 @@
     "classification": "MANDATORY",
     "role": "soldier",
     "source": {
-      "file": "docs/official/wiki/Soldier.r3121.wikitext",
+      "file": "docs/official/wiki/Soldier.r3260.wikitext",
       "page": "Soldier",
-      "revision": 3121,
+      "revision": 3260,
       "section": "Summary"
     }
   },
@@ -6985,9 +6985,9 @@
     "classification": "CONDITIONAL",
     "role": "soldier",
     "source": {
-      "file": "docs/official/wiki/Soldier.r3121.wikitext",
+      "file": "docs/official/wiki/Soldier.r3260.wikitext",
       "page": "Soldier",
-      "revision": 3121,
+      "revision": 3260,
       "section": "Examples"
     },
     "related": [
@@ -7001,9 +7001,9 @@
     "classification": "MANDATORY",
     "role": "spy",
     "source": {
-      "file": "docs/official/wiki/Spy.r3118.wikitext",
+      "file": "docs/official/wiki/Spy.r3269.wikitext",
       "page": "Spy",
-      "revision": 3118,
+      "revision": 3269,
       "section": "How to Run"
     },
     "timing": "каждую ночь"
@@ -7015,9 +7015,9 @@
     "classification": "ST_DISCRETION",
     "role": "spy",
     "source": {
-      "file": "docs/official/wiki/Spy.r3118.wikitext",
+      "file": "docs/official/wiki/Spy.r3269.wikitext",
       "page": "Spy",
-      "revision": 3118,
+      "revision": 3269,
       "section": "How to Run"
     },
     "storytellerAuthority": true,
@@ -7032,9 +7032,9 @@
     "classification": "CONDITIONAL",
     "role": "spy",
     "source": {
-      "file": "docs/official/wiki/Spy.r3118.wikitext",
+      "file": "docs/official/wiki/Spy.r3269.wikitext",
       "page": "Spy",
-      "revision": 3118,
+      "revision": 3269,
       "section": "Summary"
     }
   },
@@ -7045,9 +7045,9 @@
     "classification": "MANDATORY",
     "role": "spy",
     "source": {
-      "file": "docs/official/wiki/Spy.r3118.wikitext",
+      "file": "docs/official/wiki/Spy.r3269.wikitext",
       "page": "Spy",
-      "revision": 3118,
+      "revision": 3269,
       "section": "Summary"
     }
   },
@@ -7058,9 +7058,9 @@
     "classification": "MANDATORY",
     "role": "spy",
     "source": {
-      "file": "docs/official/wiki/Spy.r3118.wikitext",
+      "file": "docs/official/wiki/Spy.r3269.wikitext",
       "page": "Spy",
-      "revision": 3118,
+      "revision": 3269,
       "section": "Ability"
     }
   },
@@ -7071,9 +7071,9 @@
     "classification": "MANDATORY",
     "role": "spy",
     "source": {
-      "file": "docs/official/wiki/Spy.r3118.wikitext",
+      "file": "docs/official/wiki/Spy.r3269.wikitext",
       "page": "Spy",
-      "revision": 3118,
+      "revision": 3269,
       "section": "Summary"
     },
     "related": [
@@ -7087,9 +7087,9 @@
     "classification": "MANDATORY",
     "role": "undertaker",
     "source": {
-      "file": "docs/official/wiki/Undertaker.r3115.wikitext",
+      "file": "docs/official/wiki/Undertaker.r3202.wikitext",
       "page": "Undertaker",
-      "revision": 3115,
+      "revision": 3202,
       "section": "How to Run"
     },
     "timing": "каждую ночь*"
@@ -7101,9 +7101,9 @@
     "classification": "CONDITIONAL",
     "role": "undertaker",
     "source": {
-      "file": "docs/official/wiki/Undertaker.r3115.wikitext",
+      "file": "docs/official/wiki/Undertaker.r3202.wikitext",
       "page": "Undertaker",
-      "revision": 3115,
+      "revision": 3202,
       "section": "Summary"
     },
     "trigger": "нет казнённого со смертью"
@@ -7115,9 +7115,9 @@
     "classification": "MANDATORY",
     "role": "undertaker",
     "source": {
-      "file": "docs/official/wiki/Undertaker.r3115.wikitext",
+      "file": "docs/official/wiki/Undertaker.r3202.wikitext",
       "page": "Undertaker",
-      "revision": 3115,
+      "revision": 3202,
       "section": "Summary"
     },
     "timing": "не первая ночь"
@@ -7129,9 +7129,9 @@
     "classification": "CONDITIONAL",
     "role": "undertaker",
     "source": {
-      "file": "docs/official/wiki/Undertaker.r3115.wikitext",
+      "file": "docs/official/wiki/Undertaker.r3202.wikitext",
       "page": "Undertaker",
-      "revision": 3115,
+      "revision": 3202,
       "section": "Summary"
     }
   },
@@ -7142,9 +7142,9 @@
     "classification": "CONDITIONAL",
     "role": "undertaker",
     "source": {
-      "file": "docs/official/wiki/Undertaker.r3115.wikitext",
+      "file": "docs/official/wiki/Undertaker.r3202.wikitext",
       "page": "Undertaker",
-      "revision": 3115,
+      "revision": 3202,
       "section": "Summary"
     },
     "related": [
@@ -7158,9 +7158,9 @@
     "classification": "ST_DISCRETION",
     "role": "undertaker",
     "source": {
-      "file": "docs/official/wiki/Undertaker.r3115.wikitext",
+      "file": "docs/official/wiki/Undertaker.r3202.wikitext",
       "page": "Undertaker",
-      "revision": 3115,
+      "revision": 3202,
       "section": "How to Run"
     },
     "storytellerAuthority": true
@@ -7172,9 +7172,9 @@
     "classification": "CONDITIONAL",
     "role": "virgin",
     "source": {
-      "file": "docs/official/wiki/Virgin.r1729.wikitext",
+      "file": "docs/official/wiki/Virgin.r3211.wikitext",
       "page": "Virgin",
-      "revision": 1729,
+      "revision": 3211,
       "section": "How to Run"
     },
     "trigger": "первая номинация",
@@ -7187,9 +7187,9 @@
     "classification": "MANDATORY",
     "role": "virgin",
     "source": {
-      "file": "docs/official/wiki/Virgin.r1729.wikitext",
+      "file": "docs/official/wiki/Virgin.r3211.wikitext",
       "page": "Virgin",
-      "revision": 1729,
+      "revision": 3211,
       "section": "How to Run"
     },
     "related": [
@@ -7203,9 +7203,9 @@
     "classification": "CONDITIONAL",
     "role": "virgin",
     "source": {
-      "file": "docs/official/wiki/Virgin.r1729.wikitext",
+      "file": "docs/official/wiki/Virgin.r3211.wikitext",
       "page": "Virgin",
-      "revision": 1729,
+      "revision": 3211,
       "section": "How to Run"
     }
   },
@@ -7216,9 +7216,9 @@
     "classification": "MANDATORY",
     "role": "virgin",
     "source": {
-      "file": "docs/official/wiki/Virgin.r1729.wikitext",
+      "file": "docs/official/wiki/Virgin.r3211.wikitext",
       "page": "Virgin",
-      "revision": 1729,
+      "revision": 3211,
       "section": "Summary"
     }
   },
@@ -7229,9 +7229,9 @@
     "classification": "CONDITIONAL",
     "role": "virgin",
     "source": {
-      "file": "docs/official/wiki/Virgin.r1729.wikitext",
+      "file": "docs/official/wiki/Virgin.r3211.wikitext",
       "page": "Virgin",
-      "revision": 1729,
+      "revision": 3211,
       "section": "Examples"
     },
     "related": [

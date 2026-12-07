@@ -6,7 +6,7 @@
       "roleId": "slayer",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3122",
+      "revision": "r3259",
       "requirement": "Once per game, during the day, publicly choose a player: if they are the Demon, they die.",
       "assertingTests": [
         {

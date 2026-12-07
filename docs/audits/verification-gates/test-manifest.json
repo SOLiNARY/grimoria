@@ -2,184 +2,29 @@
   "version": 1,
   "tests": [
     {
-      "key": "scripts/archive-index.test.ts::a dangling archived test reference needs a reviewed correction",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a dangling archived test reference needs a reviewed correction"
+      "key": "scripts/archive-freeze.test.ts::a lightweight tag fails because its target can move",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a lightweight tag fails because its target can move"
     },
     {
-      "key": "scripts/archive-index.test.ts::a delta requirement body must match the baseline at the transition",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a delta requirement body must match the baseline at the transition"
+      "key": "scripts/archive-freeze.test.ts::a missing archived file or a changed file list fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a missing archived file or a changed file list fails"
     },
     {
-      "key": "scripts/archive-index.test.ts::a disappeared historical record stops the index build",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a disappeared historical record stops the index build"
+      "key": "scripts/archive-freeze.test.ts::a retrievable file whose digest changed fails",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "a retrievable file whose digest changed fails"
     },
     {
-      "key": "scripts/archive-index.test.ts::a later archive keeps every historical record",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a later archive keeps every historical record"
+      "key": "scripts/archive-freeze.test.ts::an unreachable commit and a tag moved to another commit fail",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "an unreachable commit and a tag moved to another commit fail"
     },
     {
-      "key": "scripts/archive-index.test.ts::a legacy test path needs one reviewed mapping and must be used",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a legacy test path needs one reviewed mapping and must be used"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a malformed baseline cannot silently drop pinned records",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a malformed baseline cannot silently drop pinned records"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a multi-archive squash keeps the integrated check green",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a multi-archive squash keeps the integrated check green"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a new archive cannot use a fabricated origin",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a new archive cannot use a fabricated origin"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a new archive is appended to the baseline and an accepted hash is never rewritten",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a new archive is appended to the baseline and an accepted hash is never rewritten"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a re-archive takes the provenance the history scan derived",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a re-archive takes the provenance the history scan derived"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a recorded origin must be the first add, not a later one",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a recorded origin must be the first add, not a later one"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a same-commit origin is self-attested and fails",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a same-commit origin is self-attested and fails"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::a target-branch archive tree cannot lose or rewrite an accepted change",
-      "file": "scripts/archive-index.test.ts",
-      "name": "a target-branch archive tree cannot lose or rewrite an accepted change"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an archive accepted on the target branch cannot be removed",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an archive accepted on the target branch cannot be removed"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an archive outside the accepted anchor must be finished and applied",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an archive outside the accepted anchor must be finished and applied"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an explicit correction replaces a baseline hash and needs a reason",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an explicit correction replaces a baseline hash and needs a reason"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an indented checklist and evidence line still count",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an indented checklist and evidence line still count"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::an origin record must match the index and carry a reason",
-      "file": "scripts/archive-index.test.ts",
-      "name": "an origin record must match the index and carry a reason"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive corrections are unique and target the current tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive corrections are unique and target the current tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive hashes canonicalize text and keep binary bytes",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive hashes canonicalize text and keep binary bytes"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive origins survive repeated feature, squash, release and back-merge cycles",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive origins survive repeated feature, squash, release and back-merge cycles"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive origins survive squash integration into a legacy target",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive origins survive squash integration into a legacy target"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::archive provenance validates path, date and commit shape",
-      "file": "scripts/archive-index.test.ts",
-      "name": "archive provenance validates path, date and commit shape"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::binary bytes without a NUL stay unchanged and index metadata is validated",
-      "file": "scripts/archive-index.test.ts",
-      "name": "binary bytes without a NUL stay unchanged and index metadata is validated"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::every archived change names a test and the anchor matches the target tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "every archived change names a test and the anchor matches the target tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::malformed archive corrections and index files fail closed",
-      "file": "scripts/archive-index.test.ts",
-      "name": "malformed archive corrections and index files fail closed"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::provenance survives a squash with missing origin commits",
-      "file": "scripts/archive-index.test.ts",
-      "name": "provenance survives a squash with missing origin commits"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive check fails closed on an invalid target ref",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive check fails closed on an invalid target ref"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive CLI refuses a bypassed anchor, a re-pin and a malformed index",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive CLI refuses a bypassed anchor, a re-pin and a malformed index"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the archive index sorts by name and rejects a duplicate entry",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the archive index sorts by name and rejects a duplicate entry"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the baseline rejects a dropped or rewritten archived tree",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the baseline rejects a dropped or rewritten archived tree"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the baseline rejects duplicates, extra records and unpinned trees",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the baseline rejects duplicates, extra records and unpinned trees"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the committed archive index carries an origin and issue reference",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the committed archive index carries an origin and issue reference"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the original anchor cannot gain, lose or change a record",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the original anchor cannot gain, lose or change a record"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the original baseline catches a coordinated archive deletion",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the original baseline catches a coordinated archive deletion"
-    },
-    {
-      "key": "scripts/archive-index.test.ts::the target tree, not a working anchor, exempts an introduced archive",
-      "file": "scripts/archive-index.test.ts",
-      "name": "the target tree, not a working anchor, exempts an introduced archive"
+      "key": "scripts/archive-freeze.test.ts::the real archive freeze resolves at the pinned commit and tag",
+      "file": "scripts/archive-freeze.test.ts",
+      "name": "the real archive freeze resolves at the pinned commit and tag"
     },
     {
       "key": "scripts/build-official-roles.test.ts::a missing How to Run fails the build",
@@ -200,6 +45,11 @@
       "key": "scripts/build-official-roles.test.ts::a supported jinx pair appears on both roles",
       "file": "scripts/build-official-roles.test.ts",
       "name": "a supported jinx pair appears on both roles"
+    },
+    {
+      "key": "scripts/build-official-roles.test.ts::check mode exits 1 when a generated file is stale",
+      "file": "scripts/build-official-roles.test.ts",
+      "name": "check mode exits 1 when a generated file is stale"
     },
     {
       "key": "scripts/build-official-roles.test.ts::check mode reports missing, changed and extra files",
@@ -225,6 +75,16 @@
       "key": "scripts/build-official-roles.test.ts::wake state comes from the official reminders",
       "file": "scripts/build-official-roles.test.ts",
       "name": "wake state comes from the official reminders"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::a rule row added to the matrix regenerates into the runtime dataset",
+      "file": "scripts/build-reference.test.ts",
+      "name": "a rule row added to the matrix regenerates into the runtime dataset"
+    },
+    {
+      "key": "scripts/build-reference.test.ts::the shipped reference dataset keeps the machine contract of a fresh build",
+      "file": "scripts/build-reference.test.ts",
+      "name": "the shipped reference dataset keeps the machine contract of a fresh build"
     },
     {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
@@ -277,6 +137,11 @@
       "name": "the same identifier declared by two roles fails"
     },
     {
+      "key": "scripts/check-official.test.ts::--write-known-roster writes nothing outside the repo root",
+      "file": "scripts/check-official.test.ts",
+      "name": "--write-known-roster writes nothing outside the repo root"
+    },
+    {
       "key": "scripts/check-official.test.ts::a covered pin passes",
       "file": "scripts/check-official.test.ts",
       "name": "a covered pin passes"
@@ -287,9 +152,34 @@
       "name": "a file without a manifest entry fails"
     },
     {
+      "key": "scripts/check-official.test.ts::a localOnly marker on a committed snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a localOnly marker on a committed snapshot fails"
+    },
+    {
       "key": "scripts/check-official.test.ts::a manifest entry without a file fails",
       "file": "scripts/check-official.test.ts",
       "name": "a manifest entry without a file fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a matrix ability that differs from the pinned Summary fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a matrix ability that differs from the pinned Summary fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a matrix ability that matches the pinned Summary passes",
+      "file": "scripts/check-official.test.ts",
+      "name": "a matrix ability that matches the pinned Summary passes"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a missing shared-rule snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a missing shared-rule snapshot fails"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a pinned ability row without a snapshot fails",
+      "file": "scripts/check-official.test.ts",
+      "name": "a pinned ability row without a snapshot fails"
     },
     {
       "key": "scripts/check-official.test.ts::a pinned revision without a manifest entry fails",
@@ -297,19 +187,19 @@
       "name": "a pinned revision without a manifest entry fails"
     },
     {
-      "key": "scripts/check-official.test.ts::a present localOnly snapshot is still verified",
+      "key": "scripts/check-official.test.ts::a present localOnly snapshot fails on the marker and the hash",
       "file": "scripts/check-official.test.ts",
-      "name": "a present localOnly snapshot is still verified"
+      "name": "a present localOnly snapshot fails on the marker and the hash"
+    },
+    {
+      "key": "scripts/check-official.test.ts::a roster that drifts from the known ids fails with the regeneration hint",
+      "file": "scripts/check-official.test.ts",
+      "name": "a roster that drifts from the known ids fails with the regeneration hint"
     },
     {
       "key": "scripts/check-official.test.ts::a tree that matches the manifest passes and writes nothing",
       "file": "scripts/check-official.test.ts",
       "name": "a tree that matches the manifest passes and writes nothing"
-    },
-    {
-      "key": "scripts/check-official.test.ts::an absent localOnly snapshot does not fail",
-      "file": "scripts/check-official.test.ts",
-      "name": "an absent localOnly snapshot does not fail"
     },
     {
       "key": "scripts/check-official.test.ts::manifest.json and README.md need no entry",
@@ -320,51 +210,6 @@
       "key": "scripts/check-official.test.ts::one changed byte fails with a hash mismatch",
       "file": "scripts/check-official.test.ts",
       "name": "one changed byte fails with a hash mismatch"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::a runtime path with a quote still needs its capability delta",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "a runtime path with a quote still needs its capability delta"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::a storage change needs the state-and-storage delta spec",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "a storage change needs the state-and-storage delta spec"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archive-only transition keeps the package and its evidence",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archive-only transition keeps the package and its evidence"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archived change resolves by its exact name or date prefix only",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archived change resolves by its exact name or date prefix only"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an archived package cannot satisfy a behavior change",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an archived package cannot satisfy a behavior change"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::an R3 change must name a same-issue OpenSpec package",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "an R3 change must name a same-issue OpenSpec package"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::archive evidence must belong to the named transition",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "archive evidence must belong to the named transition"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::files alongside a delta cannot stand in for a changed spec",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "files alongside a delta cannot stand in for a changed spec"
-    },
-    {
-      "key": "scripts/check-risk-artifacts.test.ts::release metadata needs no OpenSpec package",
-      "file": "scripts/check-risk-artifacts.test.ts",
-      "name": "release metadata needs no OpenSpec package"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::a changed-file list may be NUL or newline separated",
@@ -382,9 +227,9 @@
       "name": "a mixed gameplay and R3 diff keeps the gameplay evidence"
     },
     {
-      "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without an OpenSpec package",
+      "key": "scripts/check-risk-tier.test.ts::a proven release metadata diff is R0 without extra artifacts",
       "file": "scripts/check-risk-tier.test.ts",
-      "name": "a proven release metadata diff is R0 without an OpenSpec package"
+      "name": "a proven release metadata diff is R0 without extra artifacts"
     },
     {
       "key": "scripts/check-risk-tier.test.ts::a Verification section is the evidence when no Evidence line exists",
@@ -415,6 +260,11 @@
       "key": "scripts/check-risk-tier.test.ts::the diff decides the tier from its highest-risk path",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "the diff decides the tier from its highest-risk path"
+    },
+    {
+      "key": "scripts/check-risk-tier.test.ts::the shipped pull request template satisfies the R0 evidence check",
+      "file": "scripts/check-risk-tier.test.ts",
+      "name": "the shipped pull request template satisfies the R0 evidence check"
     },
     {
       "key": "scripts/check-toolchain.test.ts::a format script that still calls prettier is reported",
@@ -717,29 +567,9 @@
       "name": "the public projection exposes aggregates only"
     },
     {
-      "key": "scripts/documentation-consumers.test.ts::the consumer inventory includes readers that join the filename to a directory",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer inventory includes readers that join the filename to a directory"
-    },
-    {
-      "key": "scripts/documentation-consumers.test.ts::the consumer map ignores binary content instead of matching raw bytes",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer map ignores binary content instead of matching raw bytes"
-    },
-    {
-      "key": "scripts/documentation-consumers.test.ts::the consumer map names every file that reads an artifact and not the artifact itself",
-      "file": "scripts/documentation-consumers.test.ts",
-      "name": "the consumer map names every file that reads an artifact and not the artifact itself"
-    },
-    {
-      "key": "scripts/documentation-inventory.test.ts::counts committed blobs and separates active and archived OpenSpec changes",
-      "file": "scripts/documentation-inventory.test.ts",
-      "name": "counts committed blobs and separates active and archived OpenSpec changes"
-    },
-    {
-      "key": "scripts/documentation-inventory.test.ts::reports an empty tree and rejects malformed input instead of undercounting",
-      "file": "scripts/documentation-inventory.test.ts",
-      "name": "reports an empty tree and rejects malformed input instead of undercounting"
+      "key": "scripts/engine-boundary.test.ts::no second engine remains in the source or the build",
+      "file": "scripts/engine-boundary.test.ts",
+      "name": "no second engine remains in the source or the build"
     },
     {
       "key": "scripts/engine-boundary.test.ts::the boundary records its invariants and the conformance pilot status",
@@ -750,6 +580,11 @@
       "key": "scripts/engine-boundary.test.ts::the engine boundary names only source files that exist",
       "file": "scripts/engine-boundary.test.ts",
       "name": "the engine boundary names only source files that exist"
+    },
+    {
+      "key": "scripts/fetch-official.test.ts::a refresh removes a legacy localOnly marker",
+      "file": "scripts/fetch-official.test.ts",
+      "name": "a refresh removes a legacy localOnly marker"
     },
     {
       "key": "scripts/fetch-official.test.ts::a second run leaves the manifest and snapshots byte-identical",
@@ -777,9 +612,9 @@
       "name": "drift names every moved page, writes nothing and exits 1"
     },
     {
-      "key": "scripts/fetch-official.test.ts::sync writes one localOnly snapshot per pin",
+      "key": "scripts/fetch-official.test.ts::sync writes one committed snapshot per pin without a localOnly marker",
       "file": "scripts/fetch-official.test.ts",
-      "name": "sync writes one localOnly snapshot per pin"
+      "name": "sync writes one committed snapshot per pin without a localOnly marker"
     },
     {
       "key": "scripts/fetch-official.test.ts::the matrix parser deduplicates pins and decodes titles",
@@ -790,16 +625,6 @@
       "key": "scripts/fetch-official.test.ts::the real matrix yields every pinned revision",
       "file": "scripts/fetch-official.test.ts",
       "name": "the real matrix yields every pinned revision"
-    },
-    {
-      "key": "scripts/guidance-map.test.ts::every root guidance section has a canonical home that exists",
-      "file": "scripts/guidance-map.test.ts",
-      "name": "every root guidance section has a canonical home that exists"
-    },
-    {
-      "key": "scripts/guidance-map.test.ts::the section scan keeps each heading separate and counts its bytes",
-      "file": "scripts/guidance-map.test.ts",
-      "name": "the section scan keeps each heading separate and counts its bytes"
     },
     {
       "key": "scripts/harness.test.ts::mapLimit propagates a worker failure",
@@ -825,56 +650,6 @@
       "key": "scripts/harness.test.ts::workerCount defaults to three and clamps the override",
       "file": "scripts/harness.test.ts",
       "name": "workerCount defaults to three and clamps the override"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a change is archive-ready only with a finished checklist and every requirement in the baseline",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a change is archive-ready only with a finished checklist and every requirement in the baseline"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta file may mix ADDED and MODIFIED sections",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta file may mix ADDED and MODIFIED sections"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta that cannot be applied to the baseline is a conflict, not a sync",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta that cannot be applied to the baseline is a conflict, not a sync"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a delta without an operation header or capability path is rejected",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a delta without an operation header or capability path is rejected"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a matching requirement heading with a different body is not a sync",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a matching requirement heading with a different body is not a sync"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a modified requirement ends before the next operation heading",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a modified requirement ends before the next operation heading"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a removed requirement counts as synced only when the baseline no longer holds it",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a removed requirement counts as synced only when the baseline no longer holds it"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::a RENAMED operation is rejected explicitly",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "a RENAMED operation is rejected explicitly"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::an unsynced delta and an open task both block an archive",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "an unsynced delta and an open task both block an archive"
-    },
-    {
-      "key": "scripts/openspec-reconcile.test.ts::missing evidence and empty task lists block an archive separately",
-      "file": "scripts/openspec-reconcile.test.ts",
-      "name": "missing evidence and empty task lists block an archive separately"
     },
     {
       "key": "scripts/release-metadata.test.ts::a dependency, script or lock dependency change fails the exemption",
@@ -915,21 +690,6 @@
       "key": "scripts/release-metadata.test.ts::root paths named after Object members are not release metadata",
       "file": "scripts/release-metadata.test.ts",
       "name": "root paths named after Object members are not release metadata"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a differing target first add needs the reviewed record",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a differing target first add needs the reviewed record"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a record that differs from the index fails",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a record that differs from the index fails"
-    },
-    {
-      "key": "scripts/release-provenance.test.ts::a target first add that equals the index needs no record",
-      "file": "scripts/release-provenance.test.ts",
-      "name": "a target first add that equals the index needs no record"
     },
     {
       "key": "scripts/role-ownership.test.ts::a migrated attack keeps the references of the shared succession, not of the step completion",
@@ -1192,14 +952,19 @@
       "name": "a missing argument exits non-zero with one message and no other output"
     },
     {
-      "key": "scripts/rules-for.test.ts::a supported role prints all five sections",
+      "key": "scripts/rules-for.test.ts::a supported role prints all four sections",
       "file": "scripts/rules-for.test.ts",
-      "name": "a supported role prints all five sections"
+      "name": "a supported role prints all four sections"
     },
     {
       "key": "scripts/rules-for.test.ts::an unknown role exits non-zero with one message and no other output",
       "file": "scripts/rules-for.test.ts",
       "name": "an unknown role exits non-zero with one message and no other output"
+    },
+    {
+      "key": "scripts/run-scenarios.test.ts::the scenario runner refuses a filter that matches no scenario",
+      "file": "scripts/run-scenarios.test.ts",
+      "name": "the scenario runner refuses a filter that matches no scenario"
     },
     {
       "key": "scripts/serve-dist.test.ts::a missing 404.html answers a plain 404 instead of a half-sent response",
@@ -1210,6 +975,21 @@
       "key": "scripts/serve-dist.test.ts::an existing 404.html is served for an unknown path",
       "file": "scripts/serve-dist.test.ts",
       "name": "an existing 404.html is served for an unknown path"
+    },
+    {
+      "key": "scripts/verification/browser-registry.test.ts::a legacy sequence is marked full-run only, so a focused run cannot start mid-state",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "a legacy sequence is marked full-run only, so a focused run cannot start mid-state"
+    },
+    {
+      "key": "scripts/verification/browser-registry.test.ts::every browser case has a unique name and an executable body",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "every browser case has a unique name and an executable body"
+    },
+    {
+      "key": "scripts/verification/browser-registry.test.ts::the manifest indexes exactly the executable browser cases",
+      "file": "scripts/verification/browser-registry.test.ts",
+      "name": "the manifest indexes exactly the executable browser cases"
     },
     {
       "key": "scripts/verification/findings.test.ts::F-001 the UI does not offer survives from a broad role list",
@@ -1270,11 +1050,6 @@
       "key": "scripts/verification/findings.test.ts::F-012 a registering Spy does not make every not-in-play role legal without the pair",
       "file": "scripts/verification/findings.test.ts",
       "name": "F-012 a registering Spy does not make every not-in-play role legal without the pair"
-    },
-    {
-      "key": "scripts/verification/findings.test.ts::F-013 the spec allows a dead player to be executed",
-      "file": "scripts/verification/findings.test.ts",
-      "name": "F-013 the spec allows a dead player to be executed"
     },
     {
       "key": "scripts/verification/findings.test.ts::F-014 the correction form exposes effect and shown changes",
@@ -1387,6 +1162,11 @@
       "name": "testDeclarations ignores test source carried in a string literal"
     },
     {
+      "key": "scripts/verification/source-text.test.ts::testDeclarations keeps indexing after a regex literal holds an apostrophe",
+      "file": "scripts/verification/source-text.test.ts",
+      "name": "testDeclarations keeps indexing after a regex literal holds an apostrophe"
+    },
+    {
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats an options-skipped suite and a body skip as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats an options-skipped suite and a body skip as skipped"
@@ -1395,6 +1175,21 @@
       "key": "scripts/verification/source-text.test.ts::testDeclarations treats every test in a skipped suite as skipped",
       "file": "scripts/verification/source-text.test.ts",
       "name": "testDeclarations treats every test in a skipped suite as skipped"
+    },
+    {
+      "key": "scripts/verification/verify-grimoria.test.ts::a release plan clears inherited selectors and keeps the full suite",
+      "file": "scripts/verification/verify-grimoria.test.ts",
+      "name": "a release plan clears inherited selectors and keeps the full suite"
+    },
+    {
+      "key": "scripts/verification/verify-grimoria.test.ts::each focused step sets only its own check and never a stale build",
+      "file": "scripts/verification/verify-grimoria.test.ts",
+      "name": "each focused step sets only its own check and never a stale build"
+    },
+    {
+      "key": "scripts/verification/verify-grimoria.test.ts::the proof label separates an exact head, a dirty tree and a moved head",
+      "file": "scripts/verification/verify-grimoria.test.ts",
+      "name": "the proof label separates an exact head, a dirty tree and a moved head"
     },
     {
       "key": "src/application/dispatch/adapt.test.ts::a missing payload becomes an empty object",
@@ -1442,9 +1237,24 @@
       "name": "the public snapshot matches the legacy projection"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Bad Moon Rising killing step prefills only its lawful deaths (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stops protecting (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Bad Moon Rising prefill reads the chosen order, so a dying Tea Lady stops protecting (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a madness told on the current night waits for the next day in the projection",
       "file": "src/application/read-models/table.test.ts",
       "name": "a madness told on the current night waits for the next day in the projection"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::a protected Sects & Violets target keeps the death clearable",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a protected Sects & Violets target keeps the death clearable"
     },
     {
       "key": "src/application/read-models/table.test.ts::a registered-dead Zombuul is not offered as a nominator",
@@ -1467,6 +1277,11 @@
       "name": "a seat projection reports its impairment, protection and butler master"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a Sects & Violets Demon outcome offers only its chosen living target",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a Sects & Violets Demon outcome offers only its chosen living target"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a step projection asks for the mayor redirect only on an Imp attack",
       "file": "src/application/read-models/table.test.ts",
       "name": "a step projection asks for the mayor redirect only on an Imp attack"
@@ -1475,6 +1290,11 @@
       "key": "src/application/read-models/table.test.ts::a step projection with registrations equals the engine's registered answer",
       "file": "src/application/read-models/table.test.ts",
       "name": "a step projection with registrations equals the engine's registered answer"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::an impaired Sects & Violets Demon cannot pre-mark a death",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "an impaired Sects & Violets Demon cannot pre-mark a death"
     },
     {
       "key": "src/application/read-models/table.test.ts::seatProjection keeps a drunk and a poisoned state apart (UI-074)",
@@ -1492,9 +1312,24 @@
       "name": "target bounds follow the step's fixed target mode"
     },
     {
+      "key": "src/application/read-models/table.test.ts::the abnormal panel is not offered in a manual script without a consumer",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the abnormal panel is not offered in a manual script without a consumer"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the abnormal panel is offered only while a Mathematician wake can consume its ledger (SNV-MATHEMATICIAN-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::the Artist and Savant projections see a borrowed Philosopher ability",
       "file": "src/application/read-models/table.test.ts",
       "name": "the Artist and Savant projections see a borrowed Philosopher ability"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::the Artist projection flags the false answer a living Vortox forces (SNV-VORTOX-02)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Artist projection flags the false answer a living Vortox forces (SNV-VORTOX-02)"
     },
     {
       "key": "src/application/read-models/table.test.ts::the Artist projection follows the effective character and the spent flag",
@@ -1515,6 +1350,11 @@
       "key": "src/application/read-models/table.test.ts::the dispatch preview issues a fresh id without touching the state",
       "file": "src/application/read-models/table.test.ts",
       "name": "the dispatch preview issues a fresh id without touching the state"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul"
     },
     {
       "key": "src/application/read-models/table.test.ts::the resurrect select offers only the targets the engine accepts",
@@ -1562,9 +1402,19 @@
       "name": "a command that violates invariants is rejected without mutation or publication"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a compatible draft save imports and an ambiguous .11 save is refused without a write",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a compatible draft save imports and an ambiguous .11 save is refused without a write"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a corrupt save is backed up, left in place and reported with an explicit error",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a corrupt save is backed up, left in place and reported with an explicit error"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a corrupt v3 save falls through to v2 and both originals remain",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a corrupt v3 save falls through to v2 and both originals remain"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a damaged legacy save remains recoverable when a duplicate backup cannot fit",
@@ -1672,6 +1522,11 @@
       "name": "a legacy save without a journal keeps its log and accepts a command"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a loaded journal that no longer reproduces its state keeps undo off and names the reason",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a loaded journal that no longer reproduces its state keeps undo off and names the reason"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a local edit before the first save protects the draft from another window",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a local edit before the first save protects the draft from another window"
@@ -1707,6 +1562,11 @@
       "name": "a rejected, Storyteller-choice or preview command cannot mutate or persist"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a reload undoes the last command when the loaded journal reproduces the state",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a reload undoes the last command when the loaded journal reproduces the state"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a repeated id with another payload or a foreign ruleset version is rejected unsaved",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a repeated id with another payload or a foreign ruleset version is rejected unsaved"
@@ -1720,6 +1580,11 @@
       "key": "src/application/store/create-game-store.test.ts::a repeated record-only command stays idempotent after journal coalescing",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a repeated record-only command stays idempotent after journal coalescing"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a replayable save adopted from another window keeps its history read-only",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a replayable save adopted from another window keeps its history read-only"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a reset command clears the legacy undo snapshot",
@@ -1772,9 +1637,24 @@
       "name": "an identical repeated failure does not publish another snapshot"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal does not reproduce its state is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal does not reproduce its state is rejected"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an import whose journal has entries but no base is rejected",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an import whose journal has entries but no base is rejected"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::an import with a failed write leaves the game unchanged",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "an import with a failed write leaves the game unchanged"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::an imported own __proto__ key stays data and never changes the prototype",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "an imported own __proto__ key stays data and never changes the prototype"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::an invalid legacy save is backed up and the fresh game can be saved",
@@ -1832,6 +1712,11 @@
       "name": "redo restores the undone id without losing a coalesced accepted id"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::replaceState keeps an own __proto__ key as data",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "replaceState keeps an own __proto__ key as data"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::storage denying reads cannot overwrite an unread save even if writes are available",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "storage denying reads cannot overwrite an unread save even if writes are available"
@@ -1845,6 +1730,11 @@
       "key": "src/application/store/create-game-store.test.ts::the committed state stays visible throughout a dispatch that fails its storage write",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the committed state stays visible throughout a dispatch that fails its storage write"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::the import command rejects a non-reproducing journal",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the import command rejects a non-reproducing journal"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::the live game can retry a repair after multiple external damaged writes while backups were blocked",
@@ -1992,9 +1882,34 @@
       "name": "a Chambermaid choosing the Goon gets false information (BMR-CHAMBERMAID-04)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a changed Goon receives only the new alignment after the chooser's wake (BMR-GOON-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a chooser who was already drunk still triggers the Goon",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a chooser who was already drunk still triggers the Goon"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent at the current ruleset version lets the attack kill a Tea Lady's lone neighbour (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now counts the declined Assassin wake for the Chambermaid (BMR-CHAMBERMAID-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now resolves the Shabaloth's deaths in the chosen order (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a command sent now wakes the resurrected Grandmother right after the Professor (BMR-PROFESSOR-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a completed night step records the actor and the chosen players on the log line (Issue #491)",
@@ -2037,6 +1952,16 @@
       "name": "a Demon killed at night does not arm the Mastermind (ROLE-MASTERMIND-007)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Demon that dies before its wake takes the Lunatic card with it (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Demon the Exorcist did not choose gets no card (BMR-EXORCIST-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Devil's Advocate who left play and returned is not bound by the old target",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Devil's Advocate who left play and returned is not bound by the old target"
@@ -2055,6 +1980,11 @@
       "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Demon records no host-marked deaths (BMR6)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a drunk or poisoned Demon records no host-marked deaths (BMR6)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a drunk or poisoned Godfather is not shown the true Outsider list (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a drunk or poisoned Goon grants nothing",
@@ -2087,9 +2017,19 @@
       "name": "a functioning Sailor or Innkeeper requires the host's drunk choice (BMR23)"
     },
     {
-      "key": "src/core/engine/bmr.test.ts::a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)",
+      "key": "src/core/engine/bmr.test.ts::a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)",
       "file": "src/core/engine/bmr.test.ts",
-      "name": "a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)"
+      "name": "a Gambler command sent at the current ruleset version needs the guess (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Gambler who names no character is rejected and spends nothing (BMR-GAMBLER-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a good but drunk or poisoned Tea Lady neighbour is still protected",
@@ -2157,6 +2097,11 @@
       "name": "a Minstrel killed at night ends everyone's drunkenness (BMR-MINSTREL-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Moonchild choice recorded before the registered-dead rule keeps the Zombuul (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Moonchild choice recorded before the registered-dead rule keeps the Zombuul (BMR-MOONCHILD-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Moonchild poisoned at night does not kill a sober choice (BMR-MOONCHILD-01, BMR-PUKKA-04)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Moonchild poisoned at night does not kill a sober choice (BMR-MOONCHILD-01, BMR-PUKKA-04)"
@@ -2212,6 +2157,11 @@
       "name": "a Professor who chooses a non-Townsfolk spends the ability (BMR-PROFESSOR-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Professor's start-knowing resurrected player wakes right after the Professor (BMR-PROFESSOR-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a protected Pukka victim chosen twice becomes healthy",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a protected Pukka victim chosen twice becomes healthy"
@@ -2257,6 +2207,11 @@
       "name": "a registered-dead Zombuul still wakes and kills (BMR-ZOMBUUL-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a regurgitated Godfather learns the Outsiders in play again (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a regurgitated Moonchild chooses again on the next death (BMR-MOONCHILD-03)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a regurgitated Moonchild chooses again on the next death (BMR-MOONCHILD-03)"
@@ -2287,6 +2242,11 @@
       "name": "a resurrected player regains a used once-per-game ability (BMR10)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a returned Godfather keeps the Outsiders note beside the day's revenge kill (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Sailor choosing the Goon completes without an effect cycle (BMR-SAILOR-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Sailor choosing the Goon completes without an effect cycle (BMR-SAILOR-02)"
@@ -2300,6 +2260,11 @@
       "key": "src/core/engine/bmr.test.ts::a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a saved Outsider execution does not wake the Godfather (ROLE-GODFATHER-006)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a self-drunk Innkeeper protects nobody and the note says so (BMR-INNKEEPER-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a self-drunk Innkeeper protects nobody until they sober up (ROLE-INNKEEPER-005)",
@@ -2335,6 +2300,21 @@
       "key": "src/core/engine/bmr.test.ts::a sober Zombuul replaces its first death and dies on the second",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a sober Zombuul replaces its first death and dies on the second"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady protects two distinct registered-alive good neighbours (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady with one other registered-alive player protects nobody (BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "a Tea Lady with only one registered-alive good neighbour protects nobody (BMR-TEALADY-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)",
@@ -2457,6 +2437,11 @@
       "name": "an Innkeeper choosing the Goon completes without an effect cycle"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "an Innkeeper command sent at the current ruleset version writes the true note (BMR-INNKEEPER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::an Innkeeper killed after choosing ends the target's drunkenness (BMR-INNKEEPER-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "an Innkeeper killed after choosing ends the target's drunkenness (BMR-INNKEEPER-01)"
@@ -2497,6 +2482,11 @@
       "name": "executing an already dead Minion triggers no Minstrel drunk (ROLE-MINSTREL-005)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::four publicly living players and a first-dead Zombuul require three votes for execution (BMR-ZOMBUUL-02)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "four publicly living players and a first-dead Zombuul require three votes for execution (BMR-ZOMBUUL-02)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::Innkeeper protection stops the Godfather and the Gossip but not the Assassin (ROLE-INNKEEPER-007)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "Innkeeper protection stops the Godfather and the Gossip but not the Assassin (ROLE-INNKEEPER-007)"
@@ -2505,6 +2495,11 @@
       "key": "src/core/engine/bmr.test.ts::official Mastermind extension includes the intervening night before its extra day",
       "file": "src/core/engine/bmr.test.ts",
       "name": "official Mastermind extension includes the intervening night before its extra day"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "one good and one evil registered-alive neighbour gives the Tea Lady nobody to protect (BMR-TEALADY-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::Pukka consequences are identical through validate, preview and apply",
@@ -2540,6 +2535,11 @@
       "key": "src/core/engine/bmr.test.ts::the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Chambermaid counts an impaired player who woke for their ability (ROLE-CHAMBERMAID-005)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Chambermaid counts an unused optional wake but not a skipped mandatory step (BMR-CHAMBERMAID-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Chambermaid counts only characters who woke due to their ability (BMR-CHAMBERMAID-01)",
@@ -2617,6 +2617,11 @@
       "name": "the Devil's Advocate's choice gets tomorrow's execution protection, and the next choice ends it (BMR-DEVILSADVOCATE-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Exorcist block queues the Demon a card naming the Exorcist (BMR-EXORCIST-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Exorcist cannot choose the same target on consecutive nights",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Exorcist cannot choose the same target on consecutive nights"
@@ -2692,6 +2697,11 @@
       "name": "the Godfather learns the Outsiders in play on the first night (BMR-GODFATHER-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Godfather's card appears when its first-night step resolves, naming the in-play Outsider tokens (BMR-GODFATHER-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Goon drinks its first chooser until dusk and takes their alignment (BMR-GOON-01)"
@@ -2757,9 +2767,29 @@
       "name": "the Lunatic attacks as the Demon mask, with its target mode (BMR27)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic card goes to the Demon that actually wakes (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic card skips a dead Demon and goes to the living Demon at seat 6 (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic shown the Pukka pretends an attack on the first night (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Lunatic wears a Demon mask and the real Demon learns its choice",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Lunatic wears a Demon mask and the real Demon learns its choice"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Lunatic's simulated choice does not trigger the Goon",
@@ -2792,6 +2822,16 @@
       "name": "the Mastermind plays the extra day with only two players alive (ROLE-MASTERMIND-006)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Moonchild cannot choose a registered-dead Zombuul (BMR-MOONCHILD-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Moonchild chooses on the announcement day but not a later day (BMR-MOONCHILD-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Moonchild does not kill an evil target (BMR-MOONCHILD-02)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Moonchild does not kill an evil target (BMR-MOONCHILD-02)"
@@ -2805,6 +2845,11 @@
       "key": "src/core/engine/bmr.test.ts::the Moonchild kills the chosen good player on the next night (BMR-MOONCHILD-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Moonchild kills the chosen good player on the next night (BMR-MOONCHILD-01)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Moonchild may choose after dawn but not before the night death is announced (BMR-MOONCHILD-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Moonchild picks a living player after dying",
@@ -2832,6 +2877,11 @@
       "name": "the Po may hit three players only after a night with no choice (BMR-PO-01)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Po resolves its three deaths in the order the host chose the players (BMR-PO-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Po's choice of a player is recorded with its death, and a Po who chooses the Goon is drunk (BMR-PO-01, BMR-GOON-01)"
@@ -2850,6 +2900,11 @@
       "key": "src/core/engine/bmr.test.ts::the Professor ability is once per game (BMR-PROFESSOR-03)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Professor ability is once per game (BMR-PROFESSOR-03)"
+    },
+    {
+      "key": "src/core/engine/bmr.test.ts::the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Professor may choose a registered-dead Zombuul and resurrects nobody (BMR-PROFESSOR-01)"
     },
     {
       "key": "src/core/engine/bmr.test.ts::the Professor resurrects a dead Townsfolk only (BMR-PROFESSOR-01)",
@@ -2957,6 +3012,11 @@
       "name": "the Shabaloth regurgitates before its new kills, so protection is active (BMR11)"
     },
     {
+      "key": "src/core/engine/bmr.test.ts::the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/bmr.test.ts",
+      "name": "the Shabaloth resolves its two deaths in the order the host chose the players (BMR-SHABALOTH-01)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::the Storyteller picks any players as the Lunatic's first-night Minions",
       "file": "src/core/engine/bmr.test.ts",
       "name": "the Storyteller picks any players as the Lunatic's first-night Minions"
@@ -3010,6 +3070,86 @@
       "key": "src/core/engine/bmr.test.ts::two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)",
       "file": "src/core/engine/bmr.test.ts",
       "name": "two Outsider deaths in one day still give the Godfather one night kill (ROLE-GODFATHER-005)"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::.11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": ".11 keeps the #630 contracts without the #629 rules, and 2026-12-06 keeps only the token reveals"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::a journal recorded under either current identity replays deterministically",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "a journal recorded under either current identity replays deterministically"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::a late Twin introduction is enabled only for new commands",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "a late Twin introduction is enabled only for new commands"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::every current ruleset identity enables every shared feature predicate",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "every current ruleset identity enables every shared feature predicate"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the command-contract identity is the only one that enforces the four audited contracts",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the command-contract identity is the only one that enforces the four audited contracts"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the freeze rule is the only behavior the token identity adds",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the freeze rule is the only behavior the token identity adds"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the full identity enables every #629 rule, while .11 and the token identity enable none",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the full identity enables every #629 rule, while .11 and the token identity enable none"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the full identity turns on every merged fix, and the released identities turn them off",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the full identity turns on every merged fix, and the released identities turn them off"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled from .17, but not .16 or earlier rule identities",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the Goon alignment card is enabled from .17, but not .16 or earlier rule identities"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the Moonchild limit starts at .18 and stays enabled today",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the Moonchild limit starts at .18 and stays enabled today"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the outcome rule is the only new behavior the reveal identity does not have"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the returned Godfather card is gated to the new identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the returned Godfather card is gated to the new identity"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the reveal writer freezes a card only under the identity that introduced the field",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the reveal writer freezes a card only under the identity that introduced the field"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the split identities compose: a new game gets both fixes, each older journal keeps one",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the split identities compose: a new game gets both fixes, each older journal keeps one"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::wake-time Librarian validation is new and inherits every previous rule",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "wake-time Librarian validation is new and inherits every previous rule"
     },
     {
       "key": "src/core/engine/commands.test.ts::a bag update that resizes the roster keeps the journal base and replays",
@@ -3227,6 +3367,11 @@
       "name": "preview reports consequences and delayed effects without mutating"
     },
     {
+      "key": "src/core/engine/commands.test.ts::prototype-named command ids are own ledger data (F-05)",
+      "file": "src/core/engine/commands.test.ts",
+      "name": "prototype-named command ids are own ledger data (F-05)"
+    },
+    {
       "key": "src/core/engine/commands.test.ts::record-only command identities keep the saved state linear",
       "file": "src/core/engine/commands.test.ts",
       "name": "record-only command identities keep the saved state linear"
@@ -3400,6 +3545,31 @@
       "key": "src/core/engine/crossrole-oracle.test.ts::the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)",
       "file": "src/core/engine/crossrole-oracle.test.ts",
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .20 without changing the .12 or .16–.19 identities",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "a new game uses .20 without changing the .12 or .16–.19 identities"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::every compatible draft journal replays to its captured state",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "every compatible draft journal replays to its captured state"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::importing the ambiguous draft through a command rejects it and leaves the game unchanged",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "the .11 journal recorded with the #629 rules is refused, not migrated"
     },
     {
       "key": "src/core/engine/engine.test.ts::5–6 player first night has no evil introduction and no bluffs (SYS-SETUP-04)",
@@ -4962,6 +5132,11 @@
       "name": "a Mayor redirect compares the Demon's choice, not the death (JINX-LUNATIC-06)"
     },
     {
+      "key": "src/core/engine/jinxes.test.ts::a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)"
+    },
+    {
       "key": "src/core/engine/jinxes.test.ts::a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)"
@@ -5122,6 +5297,91 @@
       "name": "the lifecycle guard reports a finished game before the phase (SYS-LIFECYCLE-02)"
     },
     {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a charged Po cannot complete with three targets and no recorded death (BMR-PO-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a chosen target that is already dead is a lawful empty outcome (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a chosen target that is already dead is a lawful empty outcome (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Godfather after a daytime Outsider death cannot complete without the death (BMR-GODFATHER-02)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Gossip after a true statement cannot complete without the scheduled death (BMR-GOSSIP-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Mayor target is the Storyteller's redirect, not a lost outcome (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Mayor target is the Storyteller's redirect, not a lost outcome (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a protected target is recorded as a prevented death, not refused (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Shabaloth resolves its two chosen deaths in order: a dying Tea Lady stops protecting her neighbour (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Shabaloth resolves its two chosen deaths in order: a dying Tea Lady stops protecting her neighbour (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Soldier chosen by a Demon is lawful while the ability works (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Tea Lady chosen second protects her neighbour chosen first (BMR-SHABALOTH-01, BMR-TEALADY-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Tea Lady chosen second protects her neighbour chosen first (BMR-SHABALOTH-01, BMR-TEALADY-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a Tea Lady neighbour and an Innkeeper target stay lawful empty outcomes when the host marks them (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a Tea Lady neighbour and an Innkeeper target stay lawful empty outcomes when the host marks them (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a woken Zombuul cannot complete without the death it chose (BMR-ZOMBUUL-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Po cannot complete after choosing a player without recording the death (BMR-PO-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Shabaloth cannot complete with two living targets and only one recorded death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "a working Shabaloth cannot complete with two living unprotected targets and no recorded death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::an Exorcist-blocked Demon records no death and is not refused (BMR-EXORCIST-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "an Exorcist-blocked Demon records no death and is not refused (BMR-EXORCIST-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::an impaired killing ability completes with no death (BMR-SHABALOTH-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "an impaired killing ability completes with no death (BMR-SHABALOTH-01)"
+    },
+    {
+      "key": "src/core/engine/mandatory-outcome.test.ts::the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)",
+      "file": "src/core/engine/mandatory-outcome.test.ts",
+      "name": "the Po's printed choose-nobody stays a lawful empty outcome (BMR-PO-01)"
+    },
+    {
       "key": "src/core/engine/manual.test.ts::a certified mixed pool without manual-only mode deals automatically (SYS-SCRIPTS-05)",
       "file": "src/core/engine/manual.test.ts",
       "name": "a certified mixed pool without manual-only mode deals automatically (SYS-SCRIPTS-05)"
@@ -5172,9 +5432,19 @@
       "name": "manual-only mode is rejected for a same-edition script (SYS-SCRIPTS-10)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a certified mixed pool keeps the Godfather card and places it after its step (MIXED-REVEAL-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a certified mixed script composes one official queue across TB, BMR and S&V (MIXED-QUEUE-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a definition-only mixed script sets up, wakes, saves and replays (MIXED-DEFINITION-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)",
@@ -5207,6 +5477,11 @@
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the BMR Fool's first death (MIXED-PROTECTION-03)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed S&V Demon respects the BMR Fool's first death (MIXED-PROTECTION-03)"
@@ -5220,6 +5495,11 @@
       "key": "src/core/engine/mixed.test.ts::a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::an unknown character stays explicitly unsupported (MIXED-SAFETY-01)",
@@ -5242,6 +5522,11 @@
       "name": "the Scarlet Woman inherits the dead Demon's character, not the Imp (MIXED-SUCCESSION-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::the script composition selects the night path, not the edition label (MIXED-LABEL-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the script composition selects the night path, not the edition label (MIXED-LABEL-01)"
+    },
+    {
       "key": "src/core/engine/model-based.test.ts::a legal Bad Moon Rising game keeps state, journal and privacy invariants",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Bad Moon Rising game keeps state, journal and privacy invariants"
@@ -5255,6 +5540,121 @@
       "key": "src/core/engine/model-based.test.ts::a legal Trouble Brewing game keeps state invariants through several full days",
       "file": "src/core/engine/model-based.test.ts",
       "name": "a legal Trouble Brewing game keeps state invariants through several full days"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Chambermaid night recorded before the declined-wake fix still replays one wake",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Chambermaid night recorded before the declined-wake fix still replays one wake"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a first night recorded before the pretend fix still replays its Minion tips",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a first night recorded before the pretend fix still replays its Minion tips"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Moonchild choice recorded before the registered-dead rule still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Moonchild choice recorded before the registered-dead rule still replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Professor's old journal still wakes the Grandmother at her printed slot",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Professor's old journal still wakes the Grandmother at her printed slot"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth journal with one killing death for two targets still replays before #645",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Shabaloth journal with one killing death for two targets still replays before #645"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Shabaloth night recorded before the attack-order fix still replays its marked death order",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Shabaloth night recorded before the attack-order fix still replays its marked death order"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::a Tea Lady night recorded before the good-neighbours fix still replays its prevention",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "a Tea Lady night recorded before the good-neighbours fix still replays its prevention"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Gambler step recorded without a character still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Gambler step recorded without a character still replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::an old Innkeeper note recorded before the truth fix still replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "an old Innkeeper note recorded before the truth fix still replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save has exact provenance and a valid ledger",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save has exact provenance and a valid ledger"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::every committed released save replays to its canonical state",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "every committed released save replays to its canonical state"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the 18-entry legacy journal is present and replays",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the 18-entry legacy journal is present and replays"
+    },
+    {
+      "key": "src/core/engine/persistence-corpus.test.ts::the corpus covers every accepted ruleset identity",
+      "file": "src/core/engine/persistence-corpus.test.ts",
+      "name": "the corpus covers every accepted ruleset identity"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a journal with entries and no base stays rejected at both explicit entry points",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a journal with entries and no base stays rejected at both explicit entry points"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a save written after the repair imports again",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a save written after the repair imports again"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::a tampered save stays rejected at both explicit entry points",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "a tampered save stays rejected at both explicit entry points"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::an imported repair keeps journal entries and the undo baseline",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "an imported repair keeps journal entries and the undo baseline"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::loading the released save repairs the base before the next write",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "loading the released save repairs the base before the next write"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the core parser accepts the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the core parser accepts the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the engine command imports the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the engine command imports the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the imported journal replays to the repaired state",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the imported journal replays to the repaired state"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the store imports the v0.14.0 repaired-pair save",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the store imports the v0.14.0 repaired-pair save"
+    },
+    {
+      "key": "src/core/engine/released-save-regression.test.ts::the v0.14.0 repaired-pair save stores the repaired pair over the old journal base",
+      "file": "src/core/engine/released-save-regression.test.ts",
+      "name": "the v0.14.0 repaired-pair save stores the repaired pair over the old journal base"
     },
     {
       "key": "src/core/engine/setup.test.ts::a bluff shuffle with too few eligible roles rejects without changing either list (BMR-LUNATIC-01)",
@@ -5422,6 +5822,11 @@
       "name": "a bag reset clears the Fang Gu once-per-game limit"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Barber pair with a dead Demon recorded before the pair gate still swaps and replays (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Barber swap after death replays and undoes with its conditional wake (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Barber swap after death replays and undoes with its conditional wake (SNV-BARBER-01)"
@@ -5435,6 +5840,11 @@
       "key": "src/core/engine/snv.test.ts::a Barber swap grants the start-knowing ability to the new holder (ROLE-BARBER-004, SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Barber swap grants the start-knowing ability to the new holder (ROLE-BARBER-004, SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Barber swap queues a role reveal for each player and a Pit-Hag change one for its target (SNV-BARBER-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Barber swap queues a role reveal for each player and a Pit-Hag change one for its target (SNV-BARBER-01, SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Barber who died drunk enables no swap (SNV-BARBER-03)",
@@ -5452,9 +5862,24 @@
       "name": "a borrowed death-triggered ability wakes after the Philosopher dies"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Cerenovus killed by the Vigormortis keeps the madness while its killer is unimpaired"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Cerenovus madness execution can happen during the following night",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Cerenovus madness execution can happen during the following night"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Cerenovus target who dies keeps the legal card (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Cerenovus the Vigormortis killed keeps waking and makes a player mad (SNV-CERENOVUS-01, SNV-VIGORMORTIS-01)",
@@ -5467,9 +5892,9 @@
       "name": "a Cerenovus token cannot be executed on the night it is created"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)",
+      "key": "src/core/engine/snv.test.ts::a Cerenovus whose character is swapped away no longer owns the madness",
       "file": "src/core/engine/snv.test.ts",
-      "name": "a Cerenovus who names no character makes nobody mad, and one who names an evil character is refused (SNV-CERENOVUS-01)"
+      "name": "a Cerenovus whose character is swapped away no longer owns the madness"
     },
     {
       "key": "src/core/engine/snv.test.ts::a character change keeps the player's drunk and poison (STATUS-009)",
@@ -5492,9 +5917,29 @@
       "name": "a character the Philosopher chose while absent is created later and its holder is drunk (SNV-PHILOSOPHER-01, SNV-PITHAG-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a completeNightStep that settles the Klutz choice at night is refused (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a completeStep command cannot close a working Demon's night without a death (SNV-FANGGU-05)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a completeStep recorded under the previous ruleset keeps its empty Demon outcome (SNV-FANGGU-05)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a completeStep recorded under the previous ruleset keeps its empty Demon outcome (SNV-FANGGU-05)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a custom all-Sects-and-Violets script is accepted and a mixed one is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "a custom all-Sects-and-Violets script is accepted and a mixed one is rejected"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a daytime Sweetheart choice is required before the Demon wakes (SNV-SWEETHEART-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a dead Barber's optional swap may be skipped (SNV-BARBER-01)",
@@ -5522,9 +5967,14 @@
       "name": "a dead or impaired Philosopher stops making the chosen owner drunk (SNV-PHILOSOPHER-01)"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)",
+      "key": "src/core/engine/snv.test.ts::a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)",
       "file": "src/core/engine/snv.test.ts",
-      "name": "a Demon the Pit-Hag makes does not wake tonight, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+      "name": "a Demon the Pit-Hag makes takes an optional wake, and the host marks the night's deaths on the Pit-Hag's step (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Demon's empty public outcome recorded under the earlier ruleset keeps its outcome and replays (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a drunk dead Minion loses the Vigormortis retention and the neighbour poison until sober (SNV-VIGORMORTIS-02)",
@@ -5535,6 +5985,11 @@
       "key": "src/core/engine/snv.test.ts::a drunk Klutz cannot lose the game for their team",
       "file": "src/core/engine/snv.test.ts",
       "name": "a drunk Klutz cannot lose the game for their team"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a drunk Mathematician's completed step leaves the ledger for the healthy borrower (SNV-MATHEMATICIAN-02)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a drunk Sects and Violets Demon kills nobody (SNV-FANGGU-04)",
@@ -5550,6 +6005,11 @@
       "key": "src/core/engine/snv.test.ts::a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Fang Gu attack on an already dead Outsider does not jump (SNV-FANGGU-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Fang Gu jump queues a YOU ARE reveal for the Outsider who becomes the Fang Gu (SNV-FANGGU-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Fang Gu jump queues a YOU ARE reveal for the Outsider who becomes the Fang Gu (SNV-FANGGU-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Fang Gu jump re-reconciles the Philosopher drunk after the chosen character leaves play (SNV-PHILOSOPHER-01, SNV-FANGGU-01)",
@@ -5572,9 +6032,39 @@
       "name": "a full Sects and Violets game runs from setup to a winner"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a game recorded with an older ruleset version adds no reveal steps (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a game recorded with an older ruleset version adds no reveal steps (SNV-SNAKECHARMER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a good-to-evil change reveals evil and an evil-to-good change reveals good (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a good-to-evil change reveals evil and an evil-to-good change reveals good (SNV-SNAKECHARMER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a healthy Sweetheart's death choice cannot be skipped (SNV-SWEETHEART-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a host answer to the Dreamer and the Sage changes no game state and stays private (SNV-DREAMER-01, SNV-SAGE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the Klutz gate keeps its night choice (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the Pit-Hag wake gate keeps the suppression (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Juggler poisoned on the guessing day is healthy at the night answer (SNV-JUGGLER-01)",
@@ -5590,6 +6080,21 @@
       "key": "src/core/engine/snv.test.ts::a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Klutz poisoned at death cannot lose even after recovering (SNV-KLUTZ-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a legal reveal for a dead player survives pruning and completes (SNV-BARBER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a living Vortox forbids the true Clockmaker distance (SNV-CLOCKMAKER-02)",
@@ -5632,9 +6137,24 @@
       "name": "a madness execution can happen during the night"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Mathematician step recorded before the ledger gate still clears an impaired holder's marks (SNV-MATHEMATICIAN-02)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Mutant can be executed on the first night (Mutant r1755)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Mutant can be executed on the first night (Mutant r1755)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a newly paired Evil Twin queues reciprocal private introductions that night (SNV-EVILTWIN-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a night madness execution of the good twin wins for evil (SNV-EVILTWIN-01)",
@@ -5655,6 +6175,11 @@
       "key": "src/core/engine/snv.test.ts::a no-penalty madness review can be upgraded to execution later that day",
       "file": "src/core/engine/snv.test.ts",
       "name": "a no-penalty madness review can be upgraded to execution later that day"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)",
@@ -5722,9 +6247,29 @@
       "name": "a Pit-Hag step records no arbitrary death until the host creates a Demon (SNV-PITHAG-01)"
     },
     {
-      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)",
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
       "file": "src/core/engine/snv.test.ts",
-      "name": "a Pit-Hag-created Demon does not take the Demon turn and its deaths are not Demon attacks (SNV-PITHAG-01)"
+      "name": "a Pit-Hag step that creates a Demon may record no death or arbitrary deaths (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag-created Demon takes an optional step, and a death on the Pit-Hag's step is not a Demon attack (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag-created Demon's optional step may be skipped, so no one dies (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag-created Demon's step may record any deaths that night (SNV-PITHAG-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag-created Demon's step may record no death at all (SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Evil Twin keeps the twin win and the good-win block (SNV-EVILTWIN-01)",
@@ -5735,6 +6280,11 @@
       "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Evil Twin needs the host's explicit partner (SNV-EVILTWIN-03)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Pit-Hag-created Evil Twin needs the host's explicit partner (SNV-EVILTWIN-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Pit-Hag-created Mathematician consumes the abnormal ledger and counts a later mark (SNV-MATHEMATICIAN-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Pit-Hag-created Mathematician consumes the abnormal ledger and counts a later mark (SNV-MATHEMATICIAN-01, SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a placed Witch curse does not kill after the Witch dies or is impaired (SNV-WITCH-01)",
@@ -5762,6 +6312,11 @@
       "name": "a poisoned Cerenovus makes nobody mad and gets the shared note, not a failure note (SNV-CERENOVUS-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a poisoned Cerenovus makes nobody mad and queues no card (SNV-CERENOVUS-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a poisoned Cerenovus suspends the madness and it resumes when healthy (SNV-CERENOVUS-01)"
@@ -5770,6 +6325,11 @@
       "key": "src/core/engine/snv.test.ts::a poisoned Mathematician still counts zero when its only mark is its own (SNV-MATHEMATICIAN-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a poisoned Mathematician still counts zero when its only mark is its own (SNV-MATHEMATICIAN-04)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a poisoned Mathematician's completed step leaves the abnormal ledger (SNV-MATHEMATICIAN-02)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a poisoned Sects & Violets Demon's step completes without a failure note, and its outcome refuses the death (SNV-FANGGU-04)",
@@ -5782,14 +6342,24 @@
       "name": "a protected Outsider does not become the new Fang Gu (SNV-FANGGU-01, BMR-TEALADY-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a protected target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a protected, impaired or already dead target keeps a Sects & Violets Demon's outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a queued reveal step survives journal replay, undo, redo and a reloaded save (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a queued reveal step survives journal replay, undo, redo and a reloaded save (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
-    },
-    {
-      "key": "src/core/engine/snv.test.ts::a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)",
-      "file": "src/core/engine/snv.test.ts",
-      "name": "a recorded Klutz choice finishes the queued step and a dead target does not strand it (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a replacement clears the borrowed ability and the drunk",
@@ -5822,6 +6392,21 @@
       "name": "a second living Demon may make the Barber swap (SNV-BARBER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon outcome recorded under the earlier ruleset keeps its death",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Sects & Violets Demon outcome recorded under the earlier ruleset keeps its death"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Sects & Violets Demon's outcome refuses a death outside the chosen target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Sects & Violets Demon's outcome refuses more deaths than its one-target step allows (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)"
@@ -5832,9 +6417,24 @@
       "name": "a seven-player Vigormortis bag is legal with no Outsider to remove"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a skipped or pruned Mathematician step no longer clears the abnormal ledger (SNV-MATHEMATICIAN-02)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a skipped Seamstress keeps the once-per-game ability for the next night (SNV-SEAMSTRESS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a skipped Seamstress keeps the once-per-game ability for the next night (SNV-SEAMSTRESS-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snake Charmer swap queues a YOU ARE reveal for the new Snake Charmer and the new Demon (SNV-SNAKECHARMER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Snake Charmer swap recorded before the token identity replays without a frozen card (SNV-SNAKECHARMER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Snake Charmer swap replays and undoes with its poison and the new Demon wake (SNV-SNAKECHARMER-01)",
@@ -5877,9 +6477,24 @@
       "name": "a sober Sage offers only pairs with the Demon that killed them (SNV-SAGE-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a sober, healthy Sects & Violets Demon cannot record an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Sweetheart poisoned at death makes nobody drunk even after recovering (SNV-SWEETHEART-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Sweetheart whose ability failed at death may be skipped with no drunk (SNV-SWEETHEART-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a token reveal survives replay, undo, redo, export and a reloaded save (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Townsfolk information step demands the host's answer while the Vortox lives (SNV-VORTOX-02)",
@@ -5895,6 +6510,26 @@
       "key": "src/core/engine/snv.test.ts::a Vortox falsifies the information of a Clockmaker created mid-game (INFO-006, SNV-CLOCKMAKER-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Vortox falsifies the information of a Clockmaker created mid-game (INFO-006, SNV-CLOCKMAKER-02)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Witch who becomes drunk loses the curse while impaired and regains it when healthy",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Witch who becomes drunk loses the curse while impaired and regains it when healthy"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Witch whose character is swapped away no longer curses, and the cursed player nominates safely",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Witch whose character is swapped away no longer curses, and the cursed player nominates safely"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a working Mathematician's completed step still clears the abnormal ledger (SNV-MATHEMATICIAN-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an already dead chosen target keeps a Demon's empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::an evil Klutz choosing an evil player loses for evil",
@@ -5942,6 +6577,11 @@
       "name": "an impaired Clockmaker's answer is journaled as false information (SNV-CLOCKMAKER-02)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an impaired Demon keeps an empty public outcome legal (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::an impaired Dreamer may show any good and evil pair, a Vortox forbids the true one (SNV-DREAMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "an impaired Dreamer may show any good and evil pair, a Vortox forbids the true one (SNV-DREAMER-01)"
@@ -5982,6 +6622,11 @@
       "name": "an impaired Philosopher spends the ability and gains nothing"
     },
     {
+      "key": "src/core/engine/snv.test.ts::an impaired player's reveal carries no poison or impairment flag (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an impaired player's reveal carries no poison or impairment flag (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::an impaired Sage may show the Demon, and a Vortox forbids it (SNV-SAGE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "an impaired Sage may show the Demon, and a Vortox forbids it (SNV-SAGE-01)"
@@ -6017,6 +6662,11 @@
       "name": "an old-version false Dreamer answer stays free text and a current note is rejected (SNV-DREAMER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an Oracle step recorded before the registration gate still counts a registered-dead Zombuul as alive (SNV-ORACLE-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::an Sects and Violets game deals, validates and builds the first night",
       "file": "src/core/engine/snv.test.ts",
       "name": "an Sects and Violets game deals, validates and builds the first night"
@@ -6030,6 +6680,16 @@
       "key": "src/core/engine/snv.test.ts::an unknown target character offers no pair and the engine refuses a fabricated one (SNV-DREAMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "an unknown target character offers no pair and the engine refuses a fabricated one (SNV-DREAMER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an unpaired Evil Twin offers no card (SNV-EVILTWIN-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::both swap reveals precede an ability queued by the same change (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "both swap reveals precede an ability queued by the same change (SNV-BARBER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::both twins alive still block a good win after they swap",
@@ -6055,6 +6715,11 @@
       "key": "src/core/engine/snv.test.ts::ending the day is blocked until active madness has a Storyteller review",
       "file": "src/core/engine/snv.test.ts",
       "name": "ending the day is blocked until active madness has a Storyteller review"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "every change reveal follows its source's pinned YOU ARE sequence (SNV-SNAKECHARMER-01, SNV-FANGGU-01, SNV-BARBER-01, SNV-PITHAG-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::executing the good Evil Twin wins the game for evil (SNV-EVILTWIN-01)",
@@ -6107,6 +6772,11 @@
       "name": "official Witch curse stops while its source is dead, drunk or poisoned"
     },
     {
+      "key": "src/core/engine/snv.test.ts::one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::random Sects and Violets bags are legal at every player count",
       "file": "src/core/engine/snv.test.ts",
       "name": "random Sects and Violets bags are legal at every player count"
@@ -6152,6 +6822,16 @@
       "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Barber lets a living Demon swap itself with a dead non-Demon (SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Barber refuses a dead Demon in the pair and moves no character (SNV-BARBER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Barber rejects another Demon but allows the Demon to swap itself",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Barber rejects another Demon but allows the Demon to swap itself"
@@ -6165,6 +6845,11 @@
       "key": "src/core/engine/snv.test.ts::the Barber swap rejects the same player twice (SNV-BARBER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Barber swap rejects the same player twice (SNV-BARBER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Cerenovus has a step on every night, choosing one player and a good character (SNV-CERENOVUS-01)",
@@ -6185,6 +6870,16 @@
       "key": "src/core/engine/snv.test.ts::the Cerenovus needs a good character before it records madness",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Cerenovus needs a good character before it records madness"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Cerenovus queues a madness card naming the character it forbade (SNV-CERENOVUS-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Cerenovus records madness for a full public choice and accepts it without effect while impaired (SNV-CERENOVUS-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Clockmaker and the Evil Twin wake on the first night only, the Dreamer and the Mathematician every night, and the Flowergirl, the Town Crier and the Oracle from the second (SNV-CLOCKMAKER-01, SNV-EVILTWIN-01, SNV-DREAMER-01, SNV-MATHEMATICIAN-01, SNV-FLOWERGIRL-01, SNV-TOWNCRIER-01, SNV-ORACLE-01)",
@@ -6217,6 +6912,11 @@
       "name": "the console's poison choice reaches the engine through completeNightStep"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Demon's public command refuses an empty night for a living target (SNV-FANGGU-05, SNV-NODASHII-03, SNV-VIGORMORTIS-05, SNV-VORTOX-03)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Dreamer cannot choose themself (SNV-DREAMER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Dreamer cannot choose themself (SNV-DREAMER-01)"
@@ -6235,6 +6935,11 @@
       "key": "src/core/engine/snv.test.ts::the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Evil Twin introduction survives preview, apply, replay, undo and export (SNV-EVILTWIN-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Evil Twin pair queues one card for each twin naming the other (SNV-EVILTWIN-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Evil Twin setup requires a good twin",
@@ -6327,9 +7032,19 @@
       "name": "the Juggler's answer counts the guesses from the guessing day (SNV-JUGGLER-02)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz cannot choose a Zombuul that registers dead (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Klutz choosing a non-evil player does not lose, and a dead choice is rejected",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Klutz choosing a non-evil player does not lose, and a dead choice is rejected"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz day choice records a living target and refuses a dead one (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)",
@@ -6337,9 +7052,24 @@
       "name": "the Klutz loses the game when the public choice is evil (SNV-KLUTZ-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz night step stays skippable and the public choice then decides on the day (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz public choice is refused while the death is still unannounced (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Klutz public choice resolves the game as soon as the Klutz learns of the death (SNV-KLUTZ-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Klutz still chooses an ordinary living player (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the living Mutant needs a new madness review each day",
@@ -6387,6 +7117,11 @@
       "name": "the new Fang Gu's death wins for good and a jump queues no Demon information (SNV-FANGGU-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the night ends after a skipped Klutz step and the day choice then decides the game (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the No Dashii poison ends when the No Dashii dies (SNV-NODASHII-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the No Dashii poison ends when the No Dashii dies (SNV-NODASHII-02)"
@@ -6407,9 +7142,24 @@
       "name": "the Oracle counts a dead player whose team is opposite the printed token (SNV-ORACLE-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Oracle counts an evil Zombuul that registers dead as dead (SNV-ORACLE-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Oracle counts dead evil players, not death events (SNV-ORACLE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Oracle counts dead evil players, not death events (SNV-ORACLE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Oracle still counts an ordinary living evil player as alive (SNV-ORACLE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Outsider the Fang Gu jumps into wakes as the Fang Gu from the next night (SNV-FANGGU-01)",
@@ -6420,6 +7170,11 @@
       "key": "src/core/engine/snv.test.ts::the Philosopher can decline and keep the once-per-game ability",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Philosopher can decline and keep the once-per-game ability"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Philosopher counts a marked failure of the original Mathematician, not their own (SNV-MATHEMATICIAN-03)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Philosopher gains the chosen ability and drunks its owner (SNV-PHILOSOPHER-01)",
@@ -6502,6 +7257,11 @@
       "name": "the Snake Charmer cannot choose a dead player"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Snake Charmer cannot choose a Zombuul that registers dead (SNV-SNAKECHARMER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Snake Charmer has a step on every night choosing one player, and the Pit-Hag from the second night with every character (SNV-SNAKECHARMER-01, SNV-PITHAG-01)"
@@ -6510,6 +7270,11 @@
       "key": "src/core/engine/snv.test.ts::the Snake Charmer leaves a non-Demon target unchanged",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Snake Charmer leaves a non-Demon target unchanged"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the Snake Charmer still chooses an ordinary living player (SNV-SNAKECHARMER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::the Snake Charmer swaps characters and alignments with the chosen Demon (SNV-SNAKECHARMER-01)",
@@ -6660,6 +7425,11 @@
       "key": "src/core/engine/tb-audit.test.ts::a healthy Slayer cannot use the once-per-game ability twice (TB-SLAYER-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "a healthy Slayer cannot use the once-per-game ability twice (TB-SLAYER-01)"
+    },
+    {
+      "key": "src/core/engine/tb-audit.test.ts::a historical journal keeps the Librarian zero it recorded before wake-time validation",
+      "file": "src/core/engine/tb-audit.test.ts",
+      "name": "a historical journal keeps the Librarian zero it recorded before wake-time validation"
     },
     {
       "key": "src/core/engine/tb-audit.test.ts::a Librarian learns the Drunk Outsider, never its Townsfolk mask (TB-LIBRARIAN-01)",
@@ -6942,6 +7712,11 @@
       "name": "the Investigator learns a Minion and a Recluse may be the prepared Minion (TB-INVESTIGATOR-01, TB-RECLUSE-02)"
     },
     {
+      "key": "src/core/engine/tb-audit.test.ts::the Librarian keeps a prepared zero if the sole Recluse can register or the Librarian is impaired (TB-LIBRARIAN-01)",
+      "file": "src/core/engine/tb-audit.test.ts",
+      "name": "the Librarian keeps a prepared zero if the sole Recluse can register or the Librarian is impaired (TB-LIBRARIAN-01)"
+    },
+    {
       "key": "src/core/engine/tb-audit.test.ts::the Librarian may learn zero with no Outsider and a pair otherwise (TB-LIBRARIAN-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "the Librarian may learn zero with no Outsider and a pair otherwise (TB-LIBRARIAN-01)"
@@ -6970,6 +7745,11 @@
       "key": "src/core/engine/tb-audit.test.ts::the Ravenkeeper wakes only after a night death, never after an execution (TB-RAVENKEEPER-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "the Ravenkeeper wakes only after a night death, never after an execution (TB-RAVENKEEPER-01)"
+    },
+    {
+      "key": "src/core/engine/tb-audit.test.ts::the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)",
+      "file": "src/core/engine/tb-audit.test.ts",
+      "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
     },
     {
       "key": "src/core/engine/tb-audit.test.ts::the Soldier can still die by execution (TB-SOLDIER-01)",
@@ -7152,6 +7932,26 @@
       "name": "repair keeps chosen roles and fills the missing teams"
     },
     {
+      "key": "src/core/model/role-ids.test.ts::an unknown or prototype-named id has no edition",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "an unknown or prototype-named id has no edition"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::every character record is the one source of its team and edition",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "every character record is the one source of its team and edition"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::the edition pools are derived from the registry in model order",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "the edition pools are derived from the registry in model order"
+    },
+    {
+      "key": "src/core/model/role-ids.test.ts::the official snapshot team and edition agree with the registry",
+      "file": "src/core/model/role-ids.test.ts",
+      "name": "the official snapshot team and edition agree with the registry"
+    },
+    {
       "key": "src/core/model/role-ids.test.ts::the supported role tuple lists every supported role once in model order",
       "file": "src/core/model/role-ids.test.ts",
       "name": "the supported role tuple lists every supported role once in model order"
@@ -7167,9 +7967,24 @@
       "name": "bag problems carry the values the localized reason interpolates"
     },
     {
+      "key": "src/core/model/rules.test.ts::guarded rules lookups never read inherited object keys",
+      "file": "src/core/model/rules.test.ts",
+      "name": "guarded rules lookups never read inherited object keys"
+    },
+    {
       "key": "src/core/model/rules.test.ts::modifier and mask problems name the count and the shown role",
       "file": "src/core/model/rules.test.ts",
       "name": "modifier and mask problems name the count and the shown role"
+    },
+    {
+      "key": "src/core/model/rules.test.ts::the composition, not the edition label, routes the night engine",
+      "file": "src/core/model/rules.test.ts",
+      "name": "the composition, not the edition label, routes the night engine"
+    },
+    {
+      "key": "src/core/model/rules.test.ts::the outsider-count modifiers reproduce the legacy formula",
+      "file": "src/core/model/rules.test.ts",
+      "name": "the outsider-count modifiers reproduce the legacy formula"
     },
     {
       "key": "src/core/model/script-definition.test.ts::a host-choice role lowers the level but keeps automatic play",
@@ -7182,9 +7997,19 @@
       "name": "a mixed script of verified characters is automatically runnable"
     },
     {
+      "key": "src/core/model/script-definition.test.ts::a null script exposes no known-unsupported characters",
+      "file": "src/core/model/script-definition.test.ts",
+      "name": "a null script exposes no known-unsupported characters"
+    },
+    {
       "key": "src/core/model/script-definition.test.ts::a registered jinx with an asserting behavior is verified and automatic",
       "file": "src/core/model/script-definition.test.ts",
       "name": "a registered jinx with an asserting behavior is verified and automatic"
+    },
+    {
+      "key": "src/core/model/script-definition.test.ts::an official character this build does not implement is known-unsupported",
+      "file": "src/core/model/script-definition.test.ts",
+      "name": "an official character this build does not implement is known-unsupported"
     },
     {
       "key": "src/core/model/script-definition.test.ts::an official script is imported data, not the only supported shape",
@@ -7215,6 +8040,11 @@
       "key": "src/core/model/scripts.test.ts::accepts plain role ids and object scripts",
       "file": "src/core/model/scripts.test.ts",
       "name": "accepts plain role ids and object scripts"
+    },
+    {
+      "key": "src/core/model/scripts.test.ts::an empty catalog still accepts implemented characters",
+      "file": "src/core/model/scripts.test.ts",
+      "name": "an empty catalog still accepts implemented characters"
     },
     {
       "key": "src/core/model/scripts.test.ts::official scripts mark all three core scenarios as supported",
@@ -7352,6 +8182,11 @@
       "name": "the export is the host's complete private history and public views omit it (SYS-STATE-06, SYS-PRIVACY-01)"
     },
     {
+      "key": "src/core/model/support.test.ts::a hostile id cannot resolve a prototype member from the registry or the support map",
+      "file": "src/core/model/support.test.ts",
+      "name": "a hostile id cannot resolve a prototype member from the registry or the support map"
+    },
+    {
       "key": "src/core/model/support.test.ts::a jinx lookup names the pair, or the verdict marks an unknown character unsupported",
       "file": "src/core/model/support.test.ts",
       "name": "a jinx lookup names the pair, or the verdict marks an unknown character unsupported"
@@ -7365,6 +8200,11 @@
       "key": "src/core/model/support.test.ts::a script reports the three support levels instead of claiming full support",
       "file": "src/core/model/support.test.ts",
       "name": "a script reports the three support levels instead of claiming full support"
+    },
+    {
+      "key": "src/core/model/support.test.ts::an official character this build does not implement is known-unsupported",
+      "file": "src/core/model/support.test.ts",
+      "name": "an official character this build does not implement is known-unsupported"
     },
     {
       "key": "src/core/model/support.test.ts::an unknown character is an explicit unsupported result, not a silent fallback",
@@ -7390,6 +8230,16 @@
       "key": "src/core/model/support.test.ts::the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)",
       "file": "src/core/model/support.test.ts",
       "name": "the jinx table is versioned and every applicable pair has a source and a reason (SYS-SCRIPTS-08)"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the known roster module equals the official ids in snapshot order",
+      "file": "src/core/model/support.test.ts",
+      "name": "the known roster module equals the official ids in snapshot order"
+    },
+    {
+      "key": "src/core/model/support.test.ts::the status split ignores the object prototype",
+      "file": "src/core/model/support.test.ts",
+      "name": "the status split ignores the object prototype"
     },
     {
       "key": "src/core/model/support.test.ts::the three support levels name exactly the roles the matrix records",
@@ -8177,14 +9027,9 @@
       "name": "a role the game does not support has no module"
     },
     {
-      "key": "src/core/roles/registry.test.ts::each module names its own key and the edition the model gives the role",
+      "key": "src/core/roles/registry.test.ts::each module names its own key",
       "file": "src/core/roles/registry.test.ts",
-      "name": "each module names its own key and the edition the model gives the role"
-    },
-    {
-      "key": "src/core/roles/registry.test.ts::the module edition matches the official snapshot edition",
-      "file": "src/core/roles/registry.test.ts",
-      "name": "the module edition matches the official snapshot edition"
+      "name": "each module names its own key"
     },
     {
       "key": "src/core/roles/registry.test.ts::the registry keeps one module for every supported role",
@@ -8752,6 +9597,11 @@
       "name": "every engine note and error code resolves in all three catalogs"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::every reveal placard resolves in all three catalogs",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "every reveal placard resolves in all three catalogs"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::madness review guidance is translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "madness review guidance is translated in ru, en and az"
@@ -8772,9 +9622,34 @@
       "name": "table action labels are translated in ru, en and az"
     },
     {
+      "key": "src/ui/i18n/strings.test.ts::the Artist Vortox warning is translated in ru, en and az",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Artist Vortox warning is translated in ru, en and az"
+    },
+    {
       "key": "src/ui/i18n/strings.test.ts::the audit win reasons and host copy are translated in ru, en and az",
       "file": "src/ui/i18n/strings.test.ts",
       "name": "the audit win reasons and host copy are translated in ru, en and az"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the Barber hint lets the Demon swap itself and forbids another Demon (SNV-BARBER-01)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Barber hint lets the Demon swap itself and forbids another Demon (SNV-BARBER-01)"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the madness copy names the decision window for both sources (Cerenovus r3048, Mutant r1755)"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the madness decision copy names the one-decision and same-day upgrade contract",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the madness decision copy names the one-decision and same-day upgrade contract"
+    },
+    {
+      "key": "src/ui/i18n/strings.test.ts::the Mutant copy makes madness a prohibition and frees the next day's execution",
+      "file": "src/ui/i18n/strings.test.ts",
+      "name": "the Mutant copy makes madness a prohibition and frees the next day's execution"
     },
     {
       "key": "src/ui/i18n/strings.test.ts::the Russian guide and error copy do not drift from the pinned rules",
@@ -8852,9 +9727,9 @@
       "name": "the reference shows only user-facing rule text, not internal rule ids"
     },
     {
-      "key": "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors every rule and example of the English dataset",
+      "key": "src/ui/screens/reference/reference-data.test.ts::the Russian reference mirrors the English structure and keeps its examples",
       "file": "src/ui/screens/reference/reference-data.test.ts",
-      "name": "the Russian reference mirrors every rule and example of the English dataset"
+      "name": "the Russian reference mirrors the English structure and keeps its examples"
     },
     {
       "key": "src/ui/screens/seat-projection.test.ts::a player without a name still occupies a seat",
@@ -8992,6 +9867,21 @@
       "name": "the all-roles sheet lists every Traveller once"
     },
     {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the advice covers all 72 supported characters",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the advice covers all 72 supported characters"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the lead tip is not repeated among the other tips",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the lead tip is not repeated among the other tips"
+    },
+    {
+      "key": "src/ui/screens/sheet-tips/tips-data.test.ts::the Russian tips mirror every role, tip and nested bullet of the English set",
+      "file": "src/ui/screens/sheet-tips/tips-data.test.ts",
+      "name": "the Russian tips mirror every role, tip and nested bullet of the English set"
+    },
+    {
       "key": "src/ui/screens/structure.test.ts::no screen module imports the engine or the legacy tree",
       "file": "src/ui/screens/structure.test.ts",
       "name": "no screen module imports the engine or the legacy tree"
@@ -9022,6 +9912,11 @@
       "name": "a correction draft follows its original game and deal even when seat IDs repeat"
     },
     {
+      "key": "src/ui/screens/table/handoff.test.ts::a manual reveal survives notes and only closes on a phase change, a winner or another game",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "a manual reveal survives notes and only closes on a phase change, a winner or another game"
+    },
+    {
       "key": "src/ui/screens/table/handoff.test.ts::a shown role stays open through notes and loses its context when its assignment changes or disappears",
       "file": "src/ui/screens/table/handoff.test.ts",
       "name": "a shown role stays open through notes and loses its context when its assignment changes or disappears"
@@ -9032,9 +9927,19 @@
       "name": "a winner invalidates an open handoff before the host victory panel can appear"
     },
     {
+      "key": "src/ui/screens/table/handoff.test.ts::an older save with no dealt bluffs uses the setup list and still invalidates on a change",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "an older save with no dealt bluffs uses the setup list and still invalidates on a change"
+    },
+    {
       "key": "src/ui/screens/table/handoff.test.ts::both night handoffs lose their context when the wake or the game changes",
       "file": "src/ui/screens/table/handoff.test.ts",
       "name": "both night handoffs lose their context when the wake or the game changes"
+    },
+    {
+      "key": "src/ui/screens/table/handoff.test.ts::the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::a blocked attack result is a prevented death",
@@ -9045,6 +9950,11 @@
       "key": "src/ui/screens/table/helpers.test.ts::a countdown ticks only while it runs and releases its clock when stopped",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "a countdown ticks only while it runs and releases its clock when stopped"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::a failed undo or redo carries its store reason into the rejection banner",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a failed undo or redo carries its store reason into the rejection banner"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::a player card names the shown role, not the real role",
@@ -9177,9 +10087,9 @@
       "name": "stepTitle names the role, the system step or the generic step"
     },
     {
-      "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms the sheet can show",
+      "key": "src/ui/screens/table/helpers.test.ts::the day-help count names the role forms plus the host actions the sheet shows",
       "file": "src/ui/screens/table/helpers.test.ts",
-      "name": "the day-help count names the role forms the sheet can show"
+      "name": "the day-help count names the role forms plus the host actions the sheet shows"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the day-help sheet offers a borrowed ability and hides a Drunk's shown one (SNV-PHILOSOPHER-02)",
@@ -9252,9 +10162,34 @@
       "name": "winReasonKey separates an executed Demon from a night death"
     },
     {
+      "key": "src/ui/screens/table/step-context.test.ts::a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a Bad Moon Rising killing step sends its prefilled death and keeps a cleared draft"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a death draft from the previous target is dropped after the target changes",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a death draft from the previous target is dropped after the target changes"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a mandatory Demon death cannot be cleared by an empty stale draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a mandatory Demon death cannot be cleared by an empty stale draft"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a protected target keeps an intentionally cleared death draft",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a protected target keeps an intentionally cleared death draft"
+    },
+    {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",
       "file": "src/ui/screens/table/step-context.verification.test.ts",
       "name": "a healthy information step has no given blocker"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.verification.test.ts::a stale Recluse registration is ignored by both the Chef preview and completion",
+      "file": "src/ui/screens/table/step-context.verification.test.ts",
+      "name": "a stale Recluse registration is ignored by both the Chef preview and completion"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::an impaired information step is blocked until a given answer exists",
@@ -9359,9 +10294,19 @@
   ],
   "browser": [
     {
+      "key": "scripts/browser-check.ts::abnormal-ledger",
+      "file": "scripts/browser-check.ts",
+      "name": "abnormal-ledger"
+    },
+    {
       "key": "scripts/browser-check.ts::adjudication-persistence",
       "file": "scripts/browser-check.ts",
       "name": "adjudication-persistence"
+    },
+    {
+      "key": "scripts/browser-check.ts::artist-vortox",
+      "file": "scripts/browser-check.ts",
+      "name": "artist-vortox"
     },
     {
       "key": "scripts/browser-check.ts::bag",
@@ -9372,6 +10317,11 @@
       "key": "scripts/browser-check.ts::bag-edit-races",
       "file": "scripts/browser-check.ts",
       "name": "bag-edit-races"
+    },
+    {
+      "key": "scripts/browser-check.ts::bluffs-card",
+      "file": "scripts/browser-check.ts",
+      "name": "bluffs-card"
     },
     {
       "key": "scripts/browser-check.ts::cerenovus-privacy",
@@ -9419,6 +10369,11 @@
       "name": "drunk-slayer"
     },
     {
+      "key": "scripts/browser-check.ts::evil-twin-card",
+      "file": "scripts/browser-check.ts",
+      "name": "evil-twin-card"
+    },
+    {
       "key": "scripts/browser-check.ts::evil-twin-introduction",
       "file": "scripts/browser-check.ts",
       "name": "evil-twin-introduction"
@@ -9442,6 +10397,11 @@
       "key": "scripts/browser-check.ts::game-end-chronicle",
       "file": "scripts/browser-check.ts",
       "name": "game-end-chronicle"
+    },
+    {
+      "key": "scripts/browser-check.ts::godfather-card",
+      "file": "scripts/browser-check.ts",
+      "name": "godfather-card"
     },
     {
       "key": "scripts/browser-check.ts::goon-alignment",
@@ -9484,6 +10444,11 @@
       "name": "load and identity"
     },
     {
+      "key": "scripts/browser-check.ts::lunatic-card",
+      "file": "scripts/browser-check.ts",
+      "name": "lunatic-card"
+    },
+    {
       "key": "scripts/browser-check.ts::lunatic-setup",
       "file": "scripts/browser-check.ts",
       "name": "lunatic-setup"
@@ -9509,6 +10474,11 @@
       "name": "mayor-redirect"
     },
     {
+      "key": "scripts/browser-check.ts::minion-intro",
+      "file": "scripts/browser-check.ts",
+      "name": "minion-intro"
+    },
+    {
       "key": "scripts/browser-check.ts::mixed-script",
       "file": "scripts/browser-check.ts",
       "name": "mixed-script"
@@ -9517,6 +10487,11 @@
       "key": "scripts/browser-check.ts::mobile-bag-order",
       "file": "scripts/browser-check.ts",
       "name": "mobile-bag-order"
+    },
+    {
+      "key": "scripts/browser-check.ts::moonchild-day",
+      "file": "scripts/browser-check.ts",
+      "name": "moonchild-day"
     },
     {
       "key": "scripts/browser-check.ts::night-resurrection",
@@ -9594,6 +10569,11 @@
       "name": "reference-reading"
     },
     {
+      "key": "scripts/browser-check.ts::reveal-placards",
+      "file": "scripts/browser-check.ts",
+      "name": "reveal-placards"
+    },
+    {
       "key": "scripts/browser-check.ts::role steps",
       "file": "scripts/browser-check.ts",
       "name": "role steps"
@@ -9639,9 +10619,29 @@
       "name": "step-action"
     },
     {
+      "key": "scripts/browser-check.ts::step-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "step-reveal"
+    },
+    {
+      "key": "scripts/browser-check.ts::step-role-ability",
+      "file": "scripts/browser-check.ts",
+      "name": "step-role-ability"
+    },
+    {
       "key": "scripts/browser-check.ts::storefront-welcome",
       "file": "scripts/browser-check.ts",
       "name": "storefront-welcome"
+    },
+    {
+      "key": "scripts/browser-check.ts::sv-demon-prefill",
+      "file": "scripts/browser-check.ts",
+      "name": "sv-demon-prefill"
+    },
+    {
+      "key": "scripts/browser-check.ts::sweetheart-day",
+      "file": "scripts/browser-check.ts",
+      "name": "sweetheart-day"
     },
     {
       "key": "scripts/browser-check.ts::table surface",
@@ -9654,6 +10654,11 @@
       "name": "table-handoff-replacement"
     },
     {
+      "key": "scripts/browser-check.ts::tb-wake-registration",
+      "file": "scripts/browser-check.ts",
+      "name": "tb-wake-registration"
+    },
+    {
       "key": "scripts/browser-check.ts::tinker-first-night",
       "file": "scripts/browser-check.ts",
       "name": "tinker-first-night"
@@ -9662,6 +10667,11 @@
       "key": "scripts/browser-check.ts::tinker-night",
       "file": "scripts/browser-check.ts",
       "name": "tinker-night"
+    },
+    {
+      "key": "scripts/browser-check.ts::token-reveal",
+      "file": "scripts/browser-check.ts",
+      "name": "token-reveal"
     },
     {
       "key": "scripts/browser-check.ts::verification-contracts",

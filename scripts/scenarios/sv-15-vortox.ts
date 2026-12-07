@@ -80,7 +80,12 @@ async function saveWithoutLastDay(page: Page) {
   await tableMenu(page);
   await page.locator('[data-act="import"]:visible').click();
   await page.waitForSelector("[data-import-text]");
-  const saved = { ...exported, game: { ...exported.game, lastDay: null } };
+  // Removing the day breaks journal reproduction, so the probe imports as a
+  // fresh history; the import command rebases the journal on the new state.
+  const saved = {
+    ...exported,
+    game: { ...exported.game, lastDay: null, journal: { base: null, entries: [] } },
+  };
   await page.locator("[data-import-text]").fill(JSON.stringify(saved));
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator('[data-act="apply-import"]').click();
@@ -139,8 +144,10 @@ await runScenario("sv-15-vortox", async ({ page }) => {
   shot = await snapshot(page);
   assert.equal(shot.phase, "day", "night 1 ends into day 1");
 
-  // The Cerenovus madness needs a host review before the day can end.
+  // The Cerenovus madness needs a host review before the day can end. The
+  // day-help sheet owns it; the table menu links to that sheet.
   await page.locator('[data-act="menu"]').click();
+  await page.locator('[data-menu] [data-act="day-help"]').click();
   await page.waitForSelector("[data-madness-review]");
   await page.locator('[data-madness-reason="2"]').fill("P2 stayed mad.");
   await page.locator('[data-madness-action="none"]').click();

@@ -6,7 +6,7 @@
       "roleId": "courtier",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r2968",
+      "revision": "r3299",
       "requirement": "Once per game, at night, choose a character: they are drunk for 3 nights & 3 days.",
       "assertingTests": [
         {

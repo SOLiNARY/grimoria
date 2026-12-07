@@ -935,7 +935,7 @@
       "tests": "src/core/engine/engine.test.ts; src/core/engine/tb-audit.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
-      "note": "The engine accepts a dead target (States r1039: dead players may be executed again) and records the day's one execution with no death. The UI lists dead players with an 'already dead' suffix. The OpenSpec day-and-win requirement that requires error.55 contradicts the pin; see F-013.",
+      "note": "The engine accepts a dead target (States r1039: dead players may be executed again) and records the day's one execution with no death. The UI lists dead players with an 'already dead' suffix.",
       "command": "executeByDecision",
       "display": "Target select and execution result.",
       "action": "Execute.",

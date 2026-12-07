@@ -6,7 +6,7 @@
       "roleId": "mutant",
       "edition": "snv",
       "level": "host-choice",
-      "revision": "r1755",
+      "revision": "r3344",
       "requirement": "If you are “mad” about being an Outsider, you might be executed.",
       "assertingTests": [
         {

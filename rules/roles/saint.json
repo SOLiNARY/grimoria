@@ -6,7 +6,7 @@
       "roleId": "saint",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3119",
+      "revision": "r3270",
       "requirement": "If you die by execution, your team loses.",
       "assertingTests": [
         {
@@ -24,7 +24,7 @@
       "roleId": "saint",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3119",
+      "revision": "r3270",
       "requirement": "If you die by execution, your team loses.",
       "assertingTests": [
         {

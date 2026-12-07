@@ -3,10 +3,10 @@ name: create-pr
 description: >
   Create the worktree, branch, commits, push and GitHub pull request for
   Grimoria. Use when asked to create a branch, commit current changes, open a
-  PR or draft PR, or recover from gh pr create failures. Covers the
-  origin/dev worktree, branch prefixes and Conventional Commit titles with
-  (#N), the pull request template and its Issue: / OpenSpec change: / Closes
-  lines, CI verification, and the stop-before-merge rule.
+  PR or draft PR, or recover from gh pr create failures. Covers the origin/dev
+  worktree, branch prefixes and Conventional Commit titles with (#N), the pull
+  request template and its Issue: / Risk: / Evidence: lines, CI verification,
+  and the stop-before-merge rule.
 metadata:
   internal: true
 ---
@@ -26,9 +26,9 @@ git diff -- <paths>
 - Never commit, push or branch on `main` or `dev`.
 - Stage only your own hunks. Other agents and the user may share the checkout:
   use `git add -p` when a file mixes hunks, and leave unrelated files alone.
-- New functionality needs a GitHub issue and an OpenSpec change in
-  `openspec/changes/<name>/`. Doc-only and typo changes that alter no behavior
-  skip the change but still name an issue.
+- New functionality starts from a GitHub issue with objective, scope,
+  acceptance criteria and constraints. Doc-only and typo changes that alter no
+  behavior still name an issue.
 
 ## 1. Worktree and branch
 
@@ -82,41 +82,39 @@ gh pr create --base dev --draft \
 ## PR body
 
 Copy `.github/pull_request_template.md`, keep its headings, and fill each
-section for a human reviewer: `What?`, `Why?` and `How?` carry what a reader
-needs without opening the diff. Three lines are machine-read and must start at
-column zero:
+section. The PR body is the implementation report; update it when
+implementation, verification or review results materially change.
+
+Two lines are machine-read and must start at column zero:
 
 | Line | When |
 |---|---|
-| `Issue: #N` | PR touches `openspec/changes/**` |
-| `OpenSpec change: <change-dir-name>` | same condition |
-| `Closes #N` | the PR closes its issue |
+| `Issue: #N` | always |
+| `Risk: R0`-`R3` | always |
 
-GitHub resolves `Closes` on `main`, so a `dev` PR still states it. Keep the
-closing line when the body is edited later.
+`Closes #N` is optional; GitHub resolves it on `main`, so a `dev` PR still
+states it.
 
 Section content:
 
-- **Rules and sources** — the pinned wiki `oldid` or the `docs/rules-matrix.md`
-  row for every rule touched; `none` for tooling-only changes.
-- **What? / Why? / How?** — the change and its motivation for the Storyteller
-  or developer; implementation notes only where the diff is not
-  self-explanatory.
-- **Verification** — the commands that prove the PR. For a behavior change,
-  name the command that failed before the change and passes after it;
-  `tasks.md` keeps the `- RED:` and `- GREEN:` lines. For documentation,
-  tooling or CI only: `not applicable` plus the check that proves the change.
-- **CI** — pending at creation; report the actual result after the run.
-
-Do not invent RED evidence for work that merged before this workflow existed;
-cite the merged PR and its tests. Never weaken or delete a test to reach green.
+- **Summary / Changes** — what changed and why, from the Storyteller or
+  developer perspective; remove and preserve lines where relevant.
+- **Rules check** — the pinned wiki `oldid` and rule ID for every rule touched,
+  or `not applicable`.
+- **Verification** — an `Evidence:` block of bullets (the risk check reads
+  them), then the table. Report only executed checks; for an R2 gameplay fix
+  add the pinned source, the rule id and `RED:`/`GREEN:` bullets. Never weaken
+  or delete a test to reach green.
+- **Review** — reviewer, reviewed commit, findings, verdict.
+- **Impact** — measured file, documentation, CI and performance deltas.
+- **Remaining work** — real blockers and deferred work, or `None`.
+- **Status** — `READY`/`BLOCKED` and the exact HEAD.
 
 ## Verify before reporting
 
 ```bash
-npm run verify                     # typecheck, lint, format, test, build, fallback, offline, policy
-node scripts/openspec-check.ts
-openspec validate --changes --strict
+npm run verify
+node scripts/check-risk-tier.ts <pr-body> <changed-files>
 ```
 
 - Behavior change: RED and GREEN commands recorded. Docs or tooling: the one
@@ -145,9 +143,3 @@ Report the PR URL and the CI result, then stop. No merge, no auto-merge, no
 approving your own change. Only an owner message `merge PR #N` authorizes that
 one merge. Cleanup (worktree removal, local branch delete, back-merge, tag) is
 a follow-up after the merge.
-
-## Related skills
-
-- `$openspec-propose` — create the change artifacts before implementation.
-- `$openspec-apply-change` — implement the change tasks.
-- `$openspec-archive-change` — archive the change after the merge.

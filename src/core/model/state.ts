@@ -79,6 +79,27 @@ export function emptyJournal(): GameJournal {
 }
 
 /**
+ * Defines an own data property. A plain assignment to `__proto__` would change
+ * the object's prototype instead of storing the key, so every copied state key
+ * uses this path.
+ */
+export function setOwnProperty(target: object, key: string, value: unknown): void {
+  Object.defineProperty(target, key, {
+    value,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+}
+
+/** Copies every own enumerable key as own data, including `__proto__`. */
+export function copyOwnProperties(target: object, source: object): void {
+  for (const key of Object.keys(source)) {
+    setOwnProperty(target, key, Reflect.get(source, key));
+  }
+}
+
+/**
  * Puts `journal` right after `applied`, the position `createGame` declares, so
  * a state built by a migration or an import serialises with the same key order
  * as a fresh game.
@@ -88,13 +109,13 @@ export function placeJournal(state: GameState, journal: GameJournal): void {
   for (const key of Object.keys(state)) Reflect.deleteProperty(state, key);
   let placed = false;
   for (const [key, value] of values) {
-    Reflect.set(state, key, value);
+    setOwnProperty(state, key, value);
     if (key === "applied") {
-      Reflect.set(state, "journal", journal);
+      setOwnProperty(state, "journal", journal);
       placed = true;
     }
   }
-  if (!placed) Reflect.set(state, "journal", journal);
+  if (!placed) setOwnProperty(state, "journal", journal);
 }
 
 export function createGame(
@@ -269,6 +290,21 @@ export function livingPlayers(state: GameState): Player[] {
 /** A player another ability sees as alive; a registered-dead Zombuul is not. */
 export function registersAlive(player: Player | null | undefined): boolean {
   return Boolean(player && player.alive && !player.registeredDead);
+}
+
+/**
+ * The character tokens a team holds in play, in seat order and without
+ * repeats. The Godfather's note and its reveal card read this one function, so
+ * the two cannot list different characters (Godfather r2394).
+ */
+export function characterTokensOf(state: GameState, team: string, includeDead: boolean): RoleId[] {
+  const out: RoleId[] = [];
+  for (const player of includeDead ? orderedPlayers(state) : livingPlayers(state)) {
+    const roleId = player.roleId;
+    if (!roleId || roleTeam(roleId) !== team || out.includes(roleId)) continue;
+    out.push(roleId);
+  }
+  return out;
 }
 
 /** The last execution death of one day, or null when nobody was executed. */
@@ -953,6 +989,15 @@ function resolveEvilTwinPlayers(state: GameState) {
   state.setup.evilTwinGoodPlayerId = good.id;
 }
 
+// The twin repair is a legacy normalization, so it must reach the journal base
+// as well as the top-level state. A repaired pair stored over an unrepaired
+// base cannot replay; repairing both keeps the recorded history and the saved
+// state equal. A base with an explicit valid pair is left untouched.
+function repairEvilTwinPair(state: GameState) {
+  resolveEvilTwinPlayers(state);
+  if (state.journal?.base) resolveEvilTwinPlayers(state.journal.base);
+}
+
 // Imported files are an untyped external boundary; every field is validated.
 export function importGame(
   value: unknown,
@@ -990,7 +1035,7 @@ export function importGame(
           errors: graph.effectIds,
         };
       }
-      resolveEvilTwinPlayers(migrated);
+      repairEvilTwinPair(migrated);
       return { ok: true, state: migrated };
     } catch (error) {
       return {
@@ -1018,7 +1063,7 @@ export function importGame(
   placeJournal(state, state.journal);
   state.storageError = null;
   state.migratedFrom = typeof candidate.migratedFrom === "string" ? candidate.migratedFrom : null;
-  resolveEvilTwinPlayers(state);
+  repairEvilTwinPair(state);
   return { ok: true, state };
 }
 

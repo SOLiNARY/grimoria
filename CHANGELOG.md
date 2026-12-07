@@ -6,6 +6,94 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-07
+
+### Fixed
+
+- Let a Godfather brought back by the Shabaloth see a private card with the in-play Outsiders, including dead Outsiders. Keep the revenge wake and older journals unchanged (#597).
+- Ask the Storyteller to correct the Librarian’s prepared zero if the only Outsider loses their alternate registration, and hide unavailable night registration choices (#217).
+
+## [0.16.1] - 2026-12-06
+
+### Fixed
+
+- Show the Drunk’s believed character on the storyteller table, with the actual role marked by a separate host-only badge (#659).
+
+## [0.16.0] - 2026-12-06
+
+### Changed
+
+- Move every host action (the madness review, the abnormal ability mark, the Tinker's daytime death and the manual winner) into the day-help sheet; the table menu links to the sheet and the dock counts its entries (#589).
+
+### Added
+
+- Queue a private character-change card when a rule changes a player's character or alignment — a Snake Charmer swap, a Barber swap, a Pit-Hag creation, a Fang Gu jump or a Demon change — so the player sees their new role and, for a change of Demon or alignment, the side they now serve (#594, #595).
+- Read every character's tips on the role sheet: a tips control on each row opens the main advice first, then the rest, the wiki's nested bullets and the bluff section, translated into Russian (#654).
+- Open a role's rule from the table without losing the current selection (#640).
+- Open the demon's three bluff tokens as a private card from the table menu, in either phase and after the first night (#591).
+- Show the Exorcist's block to the blocked Demon, the Cerenovus madness to its target, the in-play Outsider tokens to the Godfather, the Twin pair to each twin and the Lunatic's pick to the real Demon, each as the existing private reveal card opened from the step that caused it (#596, #597, #598, #599).
+- Freeze a reveal's parts when its source resolves, so a later correction cannot rewrite a card the Storyteller already opened; a card survives journal replay, undo, redo, export and a reloaded save (#596).
+- Keep every rule-driven reveal in a certified mixed script, and place it against the official night order instead of dropping the system step (#596).
+
+### Fixed
+
+- Offer the Moonchild’s public choice after a death announcement (including after an execution), and close it when the next night starts; older recorded choices still replay (#629).
+- Show the Goon a private alignment-only card after the chooser finishes, only when the Goon changes sides (#629).
+- A Mathematician counts another holder's marked failure, including a drunk original when read by a healthy Philosopher; each recipient excludes their own mark (#630).
+- Resolve a working Sweetheart's daytime death before the night starts, so a Demon the Storyteller chooses is already drunk on its turn (#630).
+- Queue both private introductions after a new Evil Twin pairing at night when its normal wake has already passed; keep the pair out of public views (#599).
+- Refuse a draft `tb-bmr-snv-2026-12-06.11` journal that no longer replays, with a message that the number briefly meant two different rulesets, that the file is unchanged and that new games use `tb-bmr-snv-2026-12-06.18`; a `.11` journal that still replays keeps opening, and `.12-06` from #626 keeps its token reveals (#629).
+- Keep the Russian reference translations when the generator syncs a changed source pin, so a re-pin updates the revision without replacing translated rule prose with English (#627).
+- End a Witch's curse and a Cerenovus's madness when their source no longer holds the character, while a drunk source still only suspends it and a Vigormortis-retained Minion keeps it; older journals read the old predicate so they replay as written (#630).
+- Remove the ABNORMAL reminders only after a working Mathematician's wake: a drunk or poisoned holder's completed, skipped or pruned step no longer wipes the ledger the healthy Philosopher copy still reads, and an older journal keeps the unconditional clear (#630).
+- Read the Zombuul's registered death in the Snake Charmer's target, the Oracle's count and the Klutz's public choice, so the secretly-alive Zombuul cannot be chosen as an alive player and does count as a dead evil one; an older journal keeps the physical-life reading (#630).
+- Hold the Sects & Violets command to the pinned rule: a working Demon cannot close its night with an empty outcome for a living, unprotected target, a Savant visits the Storyteller once per day, a Juggler guesses only on the holder's first day, and the Cerenovus needs a player and a good character (#630).
+- Make the healthy Sweetheart's death choice mandatory, and record the Klutz's public choice only after the death is announced; older journals keep the skip and the night choice (#630).
+- Refuse the Klutz's public choice from the night step as well, so the host cannot set the winner before the death is announced: the step stays skippable and an older journal keeps its night completion (#630).
+- Hold the Barber and the Pit-Hag to their pinned rules: a Barber pair that holds a dead Demon is refused with no character moved, and a Demon the Pit-Hag creates takes its own optional wake, so the host may skip it or decide that no one dies; older journals keep the old pair acceptance and the old suppression (#630).
+- The Tea Lady protects only when both of her registered-alive neighbours exist and are good, so a lone good neighbour or a registered-dead Zombuul no longer grants protection (#629).
+- Count an optional night role that woke and declined its ability as having woken, so the Chambermaid learns 1 after an Assassin shakes their head no (#629).
+- Resolve a Shabaloth's or Po's deaths in the order the host chose the players, so a Tea Lady chosen before her neighbour no longer protects the neighbour after her own death (#629).
+- Let the Moonchild choose only a player who registers as alive, so a Zombuul after its first death cannot be picked (#629).
+- Require the Gambler's guessed character, so a target without a guess is rejected and changes nothing (#629).
+- Describe the Innkeeper's real outcome when they make themself drunk: the step note no longer claims a protection that does not exist (#629).
+- Wake a player resurrected by the Professor or regurgitated by the Shabaloth as soon as the reviving step ends when their ability is "you start knowing", and let a returned Godfather learn the Outsiders in play again (#629).
+- Give a Godfather regurgitated on a night when an Outsider died that day both the Outsider list and the revenge kill, on distinct step keys (#629).
+- A Bad Moon Rising night step whose ability kills (Shabaloth, Po, Zombuul, Gossip, Godfather) is refused while a chosen, living, unprotected target has no recorded death, so a lawful night death can no longer be lost (#629).
+- The console prefills a killing step's lawful deaths, so choosing a target and pressing Open step completes the step while a protected target's empty outcome stays clearable (#629).
+- Let the Professor choose a registered-dead Zombuul: the dead-only check now reads registration like every other ability, so the choice is legal, the once-per-game is spent and nobody is raised or revealed (#629).
+- Correct the Barber hint in RU, EN and AZ: the Demon may choose two players, itself included, and may not choose another Demon; warn the Storyteller on the Artist panel that a living, unimpaired Vortox makes the honest answer illegal (#630).
+- Keep a registered-dead player out of the day nomination picker, with a browser case that proves the Zombuul seat never charges and a living seat does (#573).
+- Undo and redo the journal that arrived with a save when replaying it rebuilds the loaded state, explain a disabled history button, and show a rejected undo or redo in the console banner (#593).
+
+## [0.15.0] - 2026-12-04
+
+### Changed
+
+- Show the waking role's ability in the dock hint, keep a role-specific check prompt when the role defines one, and cover the hint at the phone layout (#583).
+- Highlight the Minion seats at the table during the night-one Minion introduction step (#582).
+- Declare the four outsider-count setup modifiers on their character records and derive composition from the declarations instead of named ids (#570).
+- Guard every character-keyed lookup map against prototype names, and carry the implemented / known-unsupported / unknown status through script import and command validation (#570).
+- Drop edition-presence gates where the owning role or capability already decides the night, death and win rules (#570).
+- Distinguish an implemented character from a known official character this build does not implement and from an unknown id, from the pinned official roster (#570).
+- Select the night path from the script's characters instead of its edition label, so a definition alone drives setup, night order and available actions (#570).
+- Give every character record its support level, and derive the level lists and `ROLE_SUPPORT` from the records (#570).
+- Drop the duplicated edition from the role modules; the night sequence and the engine's BMR bookkeeping read the registry edition (#570).
+- Derive the six edition night sequences from the official night order and the registry edition, so a new character needs no night-list edit (#570).
+- Derive the supported role ids, edition pools and team lookup from one character registry, so a character's identity, team and edition live in one record (#570).
+- Retire OpenSpec: GitHub issues and pull requests are the evidence trail, and the risk and evidence check runs in CI (#551).
+- Restore the TypeScript engine as the only production rules engine and discontinue the Rust/WASM migration (#535). The released 0.14.0 engine is the recovery baseline; the migration stays in git history on `archive/rust-wasm-migration`.
+
+### Fixed
+
+- Keep the journal base in sync with an imported Evil Twin repair, so released v0.14.0 saves import and replay without losing history (#578).
+- Reject an imported journal that does not reproduce its state, and try every pre-v4 storage key in priority order so a corrupt v3 save falls through to a valid v2 save and both originals stay recoverable (#572).
+- Keep prototype-named command ids, such as `__proto__`, as own ledger data instead of writing through the object prototype (#535).
+
+### Removed
+
+- Remove the Rust crates, WASM asset loader, session handle, dual-engine selection, Rust build commands and Rust CI jobs (#535).
+
 ## [0.14.0] - 2026-11-28
 
 ### Changed
@@ -347,7 +435,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Add the public and player projections that omit secret roles, bluffs and notes from shared views
 
-[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/hose1021/grimoria/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/hose1021/grimoria/releases/tag/v0.15.0
 [0.14.0]: https://github.com/hose1021/grimoria/releases/tag/v0.14.0
 [0.13.0]: https://github.com/hose1021/grimoria/releases/tag/v0.13.0
 [0.12.0]: https://github.com/hose1021/grimoria/releases/tag/v0.12.0

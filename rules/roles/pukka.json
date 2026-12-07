@@ -6,7 +6,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {
@@ -24,7 +24,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {
@@ -42,7 +42,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {
@@ -60,7 +60,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {
@@ -78,7 +78,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {
@@ -96,7 +96,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "host-choice",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {
@@ -118,7 +118,7 @@
       "roleId": "pukka",
       "edition": "bmr",
       "level": "verified",
-      "revision": "r3074",
+      "revision": "r3249",
       "requirement": "Each night, choose a player: they are poisoned. The previously poisoned player dies then becomes healthy.",
       "assertingTests": [
         {

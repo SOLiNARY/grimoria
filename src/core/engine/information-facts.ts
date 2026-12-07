@@ -5,12 +5,15 @@
 import type { DeadAt, GameState, Player, RoleId } from "../model/types.ts";
 
 import { ALL_ROLES, roleTeam } from "../model/rules.ts";
-import { playerById, realTeamOf, executionDeathForDay } from "../model/state.ts";
+import { playerById, realTeamOf, executionDeathForDay, registersAlive } from "../model/state.ts";
 
 import { aliveNeighbors } from "./context.ts";
+import { excludesOnlyOwnMathematicianMark, readsRegisteredLife } from "./command-versions.ts";
 import { isImpaired } from "./effects.ts";
 import type { InformationContext } from "../roles/ability.ts";
-import { wokeTonight } from "../roles/wake-facts.ts";
+import { CURRENT_WAKE_RULES, wokeTonight } from "../roles/wake-facts.ts";
+import type { WakeRules } from "../roles/wake-facts.ts";
+import { countsDeclinedWake } from "./command-versions.ts";
 
 export type Registrations = Record<string, string>;
 
@@ -113,10 +116,10 @@ export function characterChoices(
 // ABNORMAL reminder since the last Mathematician wake. The Storyteller marks
 // each abnormal working; the engine only counts and never infers the cause.
 // The step clears the ledger, so the interval is exactly the live marks.
-export function abnormalCount(state: GameState): number {
+export function abnormalCount(state: GameState, exceptPlayerId?: string): number {
   const ids = new Set<string>();
   for (const mark of state.abnormal || []) {
-    if (!mark || !mark.playerId) continue;
+    if (!mark || !mark.playerId || mark.playerId === exceptPlayerId) continue;
     ids.add(mark.playerId);
   }
   return ids.size;
@@ -172,9 +175,21 @@ export function informationFacts(
     at: DeadAt;
     /** The validated Evil Twin pair, when the caller's engine path has one. */
     twins?: InformationContext["twins"];
+    /** The ruleset the command was recorded under. */
+    version?: string | undefined;
+    /**
+     * The recorded ruleset version, when a command supplies one. The wake set
+     * reads a declined optional step from it, so an old journal's Chambermaid
+     * answer replays exactly as recorded.
+     */
+    rulesetVersion?: string | undefined;
   },
 ): InformationContext {
   const { registrations } = query;
+  const wakeRules: WakeRules =
+    query.rulesetVersion === undefined
+      ? CURRENT_WAKE_RULES
+      : { countsDeclined: countsDeclinedWake(query.rulesetVersion) };
   return {
     actorId: query.actorId,
     infoKind: query.infoKind,
@@ -182,9 +197,17 @@ export function informationFacts(
     impaired: query.impaired,
     at: query.at,
     seatIds: state.order.slice(),
-    isAlive: (playerId) => Boolean(playerById(state, playerId)?.alive),
-    abnormalCount: abnormalCount(state),
-    wokeTonight: (playerId: string) => wokeTonight(state, playerId),
+    isAlive: (playerId) =>
+      readsRegisteredLife(query.version)
+        ? registersAlive(playerById(state, playerId))
+        : Boolean(playerById(state, playerId)?.alive),
+    abnormalCount: abnormalCount(
+      state,
+      query.infoKind === "mathematician" && excludesOnlyOwnMathematicianMark(query.rulesetVersion)
+        ? query.actorId
+        : undefined,
+    ),
+    wokeTonight: (playerId: string) => wokeTonight(state, playerId, wakeRules),
     aliveNeighborIds: (playerId) => aliveNeighbors(state, playerId),
     registeredTeamOf: (playerId) => alignmentOf(state, playerById(state, playerId), registrations),
     // Recluse r3007 and Spy r3118: a sober and healthy Recluse might register

@@ -1,0 +1,1346 @@
+{
+  "format": "pocket-grimoire",
+  "version": 4,
+  "exportedAt": "2030-01-01T00:00:00.000Z",
+  "game": {
+    "v": 4,
+    "scriptId": "bmr",
+    "script": {
+      "id": "bmr",
+      "name": "Bad Moon Rising",
+      "edition": "bmr",
+      "source": "official",
+      "author": "",
+      "roles": [
+        "chambermaid",
+        "courtier",
+        "exorcist",
+        "fool",
+        "gambler",
+        "gossip",
+        "grandmother",
+        "innkeeper",
+        "minstrel",
+        "pacifist",
+        "professor",
+        "sailor",
+        "tealady",
+        "goon",
+        "lunatic",
+        "moonchild",
+        "tinker",
+        "assassin",
+        "devilsadvocate",
+        "godfather",
+        "mastermind",
+        "po",
+        "pukka",
+        "shabaloth",
+        "zombuul"
+      ],
+      "manualOnly": false
+    },
+    "createdAt": "2026-12-06T18:06:58.053Z",
+    "updatedAt": "2026-12-06T18:06:58.054Z",
+    "phase": "night",
+    "setup": {
+      "count": 8,
+      "roles": ["fool", "chambermaid", "sailor", "courtier", "po", "assassin", "exorcist", "goon"],
+      "bluffs": ["gambler", "gossip", "grandmother"],
+      "drunkShownId": null,
+      "lunaticShownId": null,
+      "lunaticShownExplicit": false,
+      "lunaticBluffs": [],
+      "godfatherOutsider": 1,
+      "grandmotherId": null,
+      "evilTwinGoodId": null,
+      "evilTwinGoodPlayerId": null,
+      "evilTwinPlayerId": null,
+      "herringId": null,
+      "info": {
+        "washerwoman": null,
+        "librarian": null,
+        "investigator": null
+      },
+      "ready": true
+    },
+    "order": ["1", "2", "3", "4", "5", "6", "7", "8"],
+    "players": {
+      "1": {
+        "id": "1",
+        "seat": 1,
+        "name": "",
+        "roleId": "fool",
+        "shownRoleId": "fool",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "2": {
+        "id": "2",
+        "seat": 2,
+        "name": "",
+        "roleId": "chambermaid",
+        "shownRoleId": "chambermaid",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "3": {
+        "id": "3",
+        "seat": 3,
+        "name": "",
+        "roleId": "sailor",
+        "shownRoleId": "sailor",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "4": {
+        "id": "4",
+        "seat": 4,
+        "name": "",
+        "roleId": "courtier",
+        "shownRoleId": "courtier",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "5": {
+        "id": "5",
+        "seat": 5,
+        "name": "",
+        "roleId": "po",
+        "shownRoleId": "po",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {
+          "poNoOne": true
+        },
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "6": {
+        "id": "6",
+        "seat": 6,
+        "name": "",
+        "roleId": "assassin",
+        "shownRoleId": "assassin",
+        "team": "evil",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "7": {
+        "id": "7",
+        "seat": 7,
+        "name": "",
+        "roleId": "exorcist",
+        "shownRoleId": "exorcist",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {
+          "exorcistTarget": "1",
+          "exorcistTargetNight": 2
+        },
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      },
+      "8": {
+        "id": "8",
+        "seat": 8,
+        "name": "",
+        "roleId": "goon",
+        "shownRoleId": "goon",
+        "team": "good",
+        "alive": true,
+        "claimed": false,
+        "reminders": [],
+        "used": {},
+        "voteToken": true,
+        "butlerMasterId": null,
+        "changedFrom": null,
+        "deadAt": null,
+        "notes": ""
+      }
+    },
+    "bluffs": ["gambler", "gossip", "grandmother"],
+    "herringId": null,
+    "gossip": null,
+    "juggler": null,
+    "jugglers": {},
+    "artist": null,
+    "savant": null,
+    "abnormal": [],
+    "lastDay": {
+      "number": 1,
+      "nominations": [],
+      "execution": null
+    },
+    "mastermind": null,
+    "fangguJumped": false,
+    "night": {
+      "number": 2,
+      "queue": [
+        {
+          "key": "n2-0-sailor-3",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "sailor",
+          "actorId": "3",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 0,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": false,
+          "canKill": false,
+          "canResurrect": false,
+          "note": "Выбор: . Пьян до заката: .",
+          "noteKey": "note.bmr.sailorChoice",
+          "targetIds": ["1"],
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "noteVars": {
+            "target": "",
+            "drunk": ""
+          },
+          "impaired": false
+        },
+        {
+          "key": "n2-1-courtier-4",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "courtier",
+          "actorId": "4",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 1,
+          "targetMode": "none",
+          "minTargets": 0,
+          "maxTargets": 0,
+          "infoKind": "none",
+          "optional": true,
+          "canKill": false,
+          "canResurrect": false,
+          "note": "Пропущено: declined",
+          "noteKey": "note.skipped",
+          "targetIds": [],
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": true,
+          "completedAt": null,
+          "roleChoices": [
+            "chambermaid",
+            "courtier",
+            "exorcist",
+            "fool",
+            "gambler",
+            "gossip",
+            "grandmother",
+            "innkeeper",
+            "minstrel",
+            "pacifist",
+            "professor",
+            "sailor",
+            "tealady",
+            "goon",
+            "lunatic",
+            "moonchild",
+            "tinker",
+            "assassin",
+            "devilsadvocate",
+            "godfather",
+            "mastermind",
+            "po",
+            "pukka",
+            "shabaloth",
+            "zombuul"
+          ],
+          "noteVars": {
+            "reason": "declined"
+          }
+        },
+        {
+          "key": "n2-6-exorcist-7",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "exorcist",
+          "actorId": "7",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 6,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": false,
+          "canKill": false,
+          "canResurrect": false,
+          "note": "Шаг выполнен.",
+          "noteKey": "note.finished",
+          "targetIds": ["1"],
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "impaired": false,
+          "noteVars": null
+        },
+        {
+          "key": "n2-10-po-5",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "po",
+          "actorId": "5",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 10,
+          "targetMode": "po",
+          "minTargets": 0,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": false,
+          "canKill": true,
+          "canResurrect": false,
+          "note": "Шаг выполнен.",
+          "noteKey": "note.finished",
+          "targetIds": [],
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "impaired": false,
+          "noteVars": null
+        },
+        {
+          "key": "n2-11-assassin-6",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "assassin",
+          "actorId": "6",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 11,
+          "targetMode": "one-any",
+          "minTargets": 1,
+          "maxTargets": 1,
+          "infoKind": "none",
+          "optional": true,
+          "canKill": true,
+          "canResurrect": false,
+          "note": "Пропущено: declined",
+          "noteKey": "note.skipped",
+          "targetIds": [],
+          "registrations": {},
+          "given": null,
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": true,
+          "completedAt": null,
+          "noteVars": {
+            "reason": "declined"
+          }
+        },
+        {
+          "key": "n2-18-chambermaid-2",
+          "kind": "role",
+          "bmr": true,
+          "roleId": "chambermaid",
+          "actorId": "2",
+          "actorName": "",
+          "actorAlive": true,
+          "order": 18,
+          "targetMode": "two",
+          "minTargets": 2,
+          "maxTargets": 2,
+          "infoKind": "number",
+          "optional": false,
+          "canKill": false,
+          "canResurrect": false,
+          "note": "Шаг выполнен.",
+          "noteKey": "note.finished",
+          "targetIds": ["6", "3"],
+          "registrations": {},
+          "given": {
+            "kind": "number",
+            "value": 1,
+            "impaired": false,
+            "needsChoice": false,
+            "options": []
+          },
+          "result": null,
+          "pending": null,
+          "done": true,
+          "skipped": false,
+          "completedAt": "2030-01-01T00:00:00.000Z",
+          "impaired": false,
+          "noteVars": null
+        }
+      ],
+      "currentIndex": 0,
+      "demonChanged": false
+    },
+    "day": {
+      "number": 2,
+      "morning": [],
+      "nominations": [],
+      "activeNominationId": null,
+      "execution": null,
+      "ended": false,
+      "open": false
+    },
+    "deaths": [],
+    "executions": [],
+    "effects": [
+      {
+        "id": "eff-1-1imp",
+        "kind": "drunk",
+        "sourceId": "3",
+        "targetId": "1",
+        "start": {
+          "phase": "night",
+          "number": 1
+        },
+        "expires": {
+          "phase": "night",
+          "number": 2
+        },
+        "active": false
+      },
+      {
+        "id": "eff-2-tvtm",
+        "kind": "drunk",
+        "sourceId": "3",
+        "targetId": "1",
+        "start": {
+          "phase": "night",
+          "number": 2
+        },
+        "expires": {
+          "phase": "night",
+          "number": 3
+        },
+        "active": true
+      }
+    ],
+    "corrections": [],
+    "log": [
+      {
+        "id": "log-1-pmmqx",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Подготовка",
+        "kind": "setup",
+        "title": "Роли разданы",
+        "detail": "Передайте устройство по кругу. Не обсуждайте роли до конца первой ночи.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-2-d1jkm",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "phase",
+        "title": "Ночь 1",
+        "detail": "Разбудите роли по порядку. Не называйте роли вслух.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-3-1ihrl",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Знакомство Приспешников",
+        "detail": "Информация показана.",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-4-7sloo",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Знакомство Демона",
+        "detail": "Информация показана.",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-5-3z03o",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Моряк",
+        "detail": "Выбор: . Пьян до заката: .",
+        "playerId": null,
+        "secret": true,
+        "roleId": "sailor",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.bmr.sailorChoice",
+        "noteVars": {
+          "target": "",
+          "drunk": ""
+        }
+      },
+      {
+        "id": "log-6-60hyq",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Шаг пропущен",
+        "detail": "courtier: declined",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-7-hgx70",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 1",
+        "kind": "night",
+        "title": "Горничная",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "chambermaid",
+        "phaseCode": "night",
+        "phaseNumber": 1,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-8-c5bjh",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "День 1",
+        "kind": "phase",
+        "title": "Утро 1",
+        "detail": "Ночью никто не погиб.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-9-4qb2i",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "phase",
+        "title": "Ночь 2",
+        "detail": "Город засыпает. Разбудите роли по порядку.",
+        "playerId": null,
+        "secret": false
+      },
+      {
+        "id": "log-10-lnvt1",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Моряк",
+        "detail": "Выбор: . Пьян до заката: .",
+        "playerId": null,
+        "secret": true,
+        "roleId": "sailor",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.bmr.sailorChoice",
+        "noteVars": {
+          "target": "",
+          "drunk": ""
+        }
+      },
+      {
+        "id": "log-11-bhjx5",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Шаг пропущен",
+        "detail": "courtier: declined",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-12-tdiu4",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Экзорцист",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "exorcist",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-13-6vtsi",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "По",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "po",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      },
+      {
+        "id": "log-14-ynxup",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Шаг пропущен",
+        "detail": "assassin: declined",
+        "playerId": null,
+        "secret": true
+      },
+      {
+        "id": "log-15-wktjo",
+        "at": "2030-01-01T00:00:00.000Z",
+        "phase": "Ночь 2",
+        "kind": "night",
+        "title": "Горничная",
+        "detail": "Шаг выполнен.",
+        "playerId": null,
+        "secret": true,
+        "roleId": "chambermaid",
+        "phaseCode": "night",
+        "phaseNumber": 2,
+        "noteKey": "note.finished",
+        "noteVars": null
+      }
+    ],
+    "notes": "",
+    "winner": null,
+    "reviewOpen": false,
+    "publicRevealed": false,
+    "applied": {
+      "chambermaid-1": {
+        "type": "bagUpdate",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "4181e741c464ae3ec84ce9eb8a5206f8",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-2": {
+        "type": "dealGame",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "83454460a935d64966e2cb9eab160b6f",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-3": {
+        "type": "startNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "35a8115b0f534cd42253b5613610c582",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-4": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "16e4fb6ee7ca71d1c779d0d410296f27",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-5": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "0fe4e92d7499206cf94d933709f165de",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-6": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "c1bd9db5ae6e6988718fdf230e84a436",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-7": {
+        "type": "skipStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "bb4ed2dfe9d01dca651641c9c89403d4",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-8": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "7233e881fd112e846c60913bdbf1c2ae",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-9": {
+        "type": "endNight",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "75ad93c84fcb0d9fd63aadfaeb5181e9",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-10": {
+        "type": "endDay",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "b3f58f5c9111352b8f8ba2365078351d",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-11": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "7febef025cc1beb326bd7e780414a909",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-12": {
+        "type": "skipStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "2a9da3d217c4f0f7eb0f858c59db9c51",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-13": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "6f81806f9cc5d5a639cdeedde51de154",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-14": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "afe242e57f8f155085c1be5f05b3f9da",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-15": {
+        "type": "skipStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "e271071dc5b22e26f65c42136e058ee4",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      },
+      "chambermaid-16": {
+        "type": "completeNightStep",
+        "at": "2030-01-01T00:00:00.000Z",
+        "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+        "identity": "3b3dd21a9f3890ed860f9af84a18967b",
+        "followUp": null,
+        "result": null,
+        "undoable": true
+      }
+    },
+    "journal": {
+      "base": {
+        "v": 4,
+        "scriptId": "bmr",
+        "script": {
+          "id": "bmr",
+          "name": "Bad Moon Rising",
+          "edition": "bmr",
+          "source": "official",
+          "roles": [
+            "chambermaid",
+            "courtier",
+            "exorcist",
+            "fool",
+            "gambler",
+            "gossip",
+            "grandmother",
+            "innkeeper",
+            "minstrel",
+            "pacifist",
+            "professor",
+            "sailor",
+            "tealady",
+            "goon",
+            "lunatic",
+            "moonchild",
+            "tinker",
+            "assassin",
+            "devilsadvocate",
+            "godfather",
+            "mastermind",
+            "po",
+            "pukka",
+            "shabaloth",
+            "zombuul"
+          ]
+        },
+        "createdAt": "2026-12-06T18:06:58.053Z",
+        "updatedAt": "2026-12-06T18:06:58.054Z",
+        "phase": "setup",
+        "setup": {
+          "count": 8,
+          "roles": [
+            "fool",
+            "chambermaid",
+            "sailor",
+            "courtier",
+            "po",
+            "assassin",
+            "exorcist",
+            "goon"
+          ],
+          "bluffs": ["gambler", "gossip", "grandmother"],
+          "drunkShownId": null,
+          "lunaticShownId": null,
+          "lunaticShownExplicit": false,
+          "lunaticBluffs": [],
+          "godfatherOutsider": 1,
+          "grandmotherId": null,
+          "evilTwinGoodId": null,
+          "evilTwinGoodPlayerId": null,
+          "evilTwinPlayerId": null,
+          "herringId": null,
+          "info": {
+            "washerwoman": null,
+            "librarian": null,
+            "investigator": null
+          },
+          "ready": false
+        },
+        "order": ["1", "2", "3", "4", "5", "6", "7", "8"],
+        "players": {
+          "1": {
+            "id": "1",
+            "seat": 1,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "2": {
+            "id": "2",
+            "seat": 2,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "3": {
+            "id": "3",
+            "seat": 3,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "4": {
+            "id": "4",
+            "seat": 4,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "5": {
+            "id": "5",
+            "seat": 5,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "6": {
+            "id": "6",
+            "seat": 6,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "7": {
+            "id": "7",
+            "seat": 7,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          },
+          "8": {
+            "id": "8",
+            "seat": 8,
+            "name": "",
+            "roleId": null,
+            "shownRoleId": null,
+            "team": null,
+            "alive": true,
+            "claimed": false,
+            "reminders": [],
+            "used": {},
+            "voteToken": true,
+            "butlerMasterId": null,
+            "changedFrom": null,
+            "deadAt": null,
+            "notes": ""
+          }
+        },
+        "bluffs": [],
+        "herringId": null,
+        "gossip": null,
+        "juggler": null,
+        "jugglers": {},
+        "artist": null,
+        "savant": null,
+        "abnormal": [],
+        "lastDay": null,
+        "mastermind": null,
+        "fangguJumped": false,
+        "night": {
+          "number": 0,
+          "queue": [],
+          "currentIndex": 0,
+          "demonChanged": false
+        },
+        "day": {
+          "number": 0,
+          "morning": [],
+          "nominations": [],
+          "activeNominationId": null,
+          "execution": null,
+          "ended": false,
+          "open": false
+        },
+        "deaths": [],
+        "executions": [],
+        "effects": [],
+        "corrections": [],
+        "log": [],
+        "notes": "",
+        "winner": null,
+        "reviewOpen": false,
+        "publicRevealed": false,
+        "applied": {},
+        "storageError": null,
+        "migratedFrom": null
+      },
+      "entries": [
+        {
+          "id": "chambermaid-1",
+          "type": "bagUpdate",
+          "payload": {
+            "patch": {
+              "count": 8,
+              "resetRoster": true,
+              "roles": [
+                "fool",
+                "chambermaid",
+                "sailor",
+                "courtier",
+                "po",
+                "assassin",
+                "exorcist",
+                "goon"
+              ],
+              "bluffs": ["gambler", "gossip", "grandmother"],
+              "script": {
+                "id": "bmr",
+                "name": "Bad Moon Rising",
+                "edition": "bmr",
+                "source": "official",
+                "roles": [
+                  "chambermaid",
+                  "courtier",
+                  "exorcist",
+                  "fool",
+                  "gambler",
+                  "gossip",
+                  "grandmother",
+                  "innkeeper",
+                  "minstrel",
+                  "pacifist",
+                  "professor",
+                  "sailor",
+                  "tealady",
+                  "goon",
+                  "lunatic",
+                  "moonchild",
+                  "tinker",
+                  "assassin",
+                  "devilsadvocate",
+                  "godfather",
+                  "mastermind",
+                  "po",
+                  "pukka",
+                  "shabaloth",
+                  "zombuul"
+                ]
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"patch\":{\"bluffs\":[\"gambler\",\"gossip\",\"grandmother\"],\"count\":8,\"resetRoster\":true,\"roles\":[\"fool\",\"chambermaid\",\"sailor\",\"courtier\",\"po\",\"assassin\",\"exorcist\",\"goon\"],\"script\":{\"edition\":\"bmr\",\"id\":\"bmr\",\"name\":\"Bad Moon Rising\",\"roles\":[\"chambermaid\",\"courtier\",\"exorcist\",\"fool\",\"gambler\",\"gossip\",\"grandmother\",\"innkeeper\",\"minstrel\",\"pacifist\",\"professor\",\"sailor\",\"tealady\",\"goon\",\"lunatic\",\"moonchild\",\"tinker\",\"assassin\",\"devilsadvocate\",\"godfather\",\"mastermind\",\"po\",\"pukka\",\"shabaloth\",\"zombuul\"],\"source\":\"official\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"bagUpdate\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-2",
+          "type": "dealGame",
+          "payload": {
+            "options": {
+              "assignment": {
+                "1": "fool",
+                "2": "chambermaid",
+                "3": "sailor",
+                "4": "courtier",
+                "5": "po",
+                "6": "assassin",
+                "7": "exorcist",
+                "8": "goon"
+              }
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"options\":{\"assignment\":{\"1\":\"fool\",\"2\":\"chambermaid\",\"3\":\"sailor\",\"4\":\"courtier\",\"5\":\"po\",\"6\":\"assassin\",\"7\":\"exorcist\",\"8\":\"goon\"}}},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"dealGame\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-3",
+          "type": "startNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"startNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-4",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-0-minioninfo-all",
+            "targetIds": [],
+            "given": {
+              "kind": "note",
+              "text": "fixture"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"key\":\"n1-0-minioninfo-all\",\"targetIds\":[]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-5",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-1.5-demoninfo-all",
+            "targetIds": [],
+            "given": {
+              "kind": "note",
+              "text": "fixture"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"key\":\"n1-1.5-demoninfo-all\",\"targetIds\":[]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-6",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-2-sailor-3",
+            "targetIds": ["1"],
+            "given": {
+              "kind": "note",
+              "text": "fixture"
+            },
+            "drunkId": "1"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"drunkId\":\"1\",\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"key\":\"n1-2-sailor-3\",\"targetIds\":[\"1\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-7",
+          "type": "skipStep",
+          "payload": {
+            "key": "n1-3-courtier-4",
+            "reason": "declined"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-3-courtier-4\",\"reason\":\"declined\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"skipStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-8",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n1-8-chambermaid-2",
+            "targetIds": ["1", "3"]
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n1-8-chambermaid-2\",\"targetIds\":[\"1\",\"3\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-9",
+          "type": "endNight",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"endNight\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-10",
+          "type": "endDay",
+          "payload": {},
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"endDay\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-11",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-0-sailor-3",
+            "targetIds": ["1"],
+            "given": {
+              "kind": "note",
+              "text": "fixture"
+            },
+            "drunkId": "1"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"drunkId\":\"1\",\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"key\":\"n2-0-sailor-3\",\"targetIds\":[\"1\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-12",
+          "type": "skipStep",
+          "payload": {
+            "key": "n2-1-courtier-4",
+            "reason": "declined"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-1-courtier-4\",\"reason\":\"declined\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"skipStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-13",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-6-exorcist-7",
+            "targetIds": ["1"],
+            "given": {
+              "kind": "note",
+              "text": "fixture"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"key\":\"n2-6-exorcist-7\",\"targetIds\":[\"1\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-14",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-10-po-5",
+            "targetIds": [],
+            "given": {
+              "kind": "note",
+              "text": "fixture"
+            }
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"given\":{\"kind\":\"note\",\"text\":\"fixture\"},\"key\":\"n2-10-po-5\",\"targetIds\":[]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-15",
+          "type": "skipStep",
+          "payload": {
+            "key": "n2-11-assassin-6",
+            "reason": "declined"
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-11-assassin-6\",\"reason\":\"declined\"},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"skipStep\"}",
+          "undoable": true
+        },
+        {
+          "id": "chambermaid-16",
+          "type": "completeNightStep",
+          "payload": {
+            "key": "n2-18-chambermaid-2",
+            "targetIds": ["6", "3"]
+          },
+          "at": "2030-01-01T00:00:00.000Z",
+          "rulesetVersion": "tb-bmr-snv-2026-12-05.1",
+          "fingerprint": "{\"payload\":{\"key\":\"n2-18-chambermaid-2\",\"targetIds\":[\"6\",\"3\"]},\"rulesetVersion\":\"tb-bmr-snv-2026-12-05.1\",\"type\":\"completeNightStep\"}",
+          "undoable": true
+        }
+      ]
+    },
+    "storageError": null,
+    "migratedFrom": null
+  }
+}

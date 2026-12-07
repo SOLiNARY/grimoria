@@ -30,7 +30,6 @@ function resolve({ targetIds, impaired, at }: AbilityContext): AbilityDecision {
 
 export const role = {
   id: "devilsadvocate",
-  edition: "bmr",
   capabilities: [
     // "Each night, wake the Devil's Advocate", the first night included. The
     // two nights differ only in the note the host reads.

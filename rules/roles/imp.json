@@ -6,7 +6,7 @@
       "roleId": "imp",
       "edition": "tb",
       "level": "verified",
-      "revision": "r3116",
+      "revision": "r3242",
       "requirement": "Each night*, choose a player: they die. If you kill yourself this way, a Minion becomes the Imp.",
       "assertingTests": [
         {

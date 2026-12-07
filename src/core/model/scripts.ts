@@ -1,12 +1,22 @@
 import type { Role, RoleId, Script } from "./types.js";
 
-type ParseResult =
-  | { ok: true; script: Script; travellers: RoleId[] }
-  | { ok: false; error: string };
+export type ParseFailureCode = "unknown" | "unsupported" | "traveller" | "script";
+
+export interface ParseFailure {
+  ok: false;
+  code: ParseFailureCode;
+  error: string;
+  unknown: RoleId[];
+  knownUnsupported: RoleId[];
+  travellers: RoleId[];
+}
+
+type ParseResult = { ok: true; script: Script; travellers: RoleId[] } | ParseFailure;
 
 // Scenario (script) definitions and Blood on the Clocktower script import.
 // Pure data and parsing: no DOM, no storage, no window access.
-import { ALL_ROLES, BMR_ALL, SNV_ALL, SUPPORTED_ROLES, roleTeam } from "./rules.ts";
+import { ALL_ROLES, BMR_ALL, SNV_ALL, roleTeam } from "./rules.ts";
+import { roleSupport } from "./support.ts";
 
 // Official scripts known to the picker. All three core scenarios have a rules
 // implementation; Sects and Violets is host-adjudicated like Bad Moon Rising.
@@ -64,10 +74,6 @@ export function sectsAndVioletsScript(): Script {
     source: "official",
     roles: SNV_ALL.slice(),
   };
-}
-
-export function isSupportedRole(id: RoleId): boolean {
-  return SUPPORTED_ROLES.includes(id);
 }
 
 function scriptIdFor(name: string, roles: RoleId[]): string {
@@ -137,84 +143,85 @@ export function parseScript(
   source: string = "file",
   fallbackName: string = "Свой сценарий",
 ): ParseResult {
+  const found = {
+    unknown: [] as RoleId[],
+    knownUnsupported: [] as RoleId[],
+    travellers: [] as RoleId[],
+  };
+  const fail = (code: ParseFailureCode, error: string): ParseFailure => ({
+    ok: false,
+    code,
+    error,
+    unknown: found.unknown,
+    knownUnsupported: found.knownUnsupported,
+    travellers: found.travellers,
+  });
   let value;
   if (typeof text === "string") {
     try {
       value = JSON.parse(text.replace(/^\uFEFF/, ""));
     } catch (error) {
-      return {
-        ok: false,
-        error:
-          "Не удалось прочитать JSON: " + (error instanceof Error ? error.message : String(error)),
-      };
+      return fail(
+        "script",
+        "Не удалось прочитать JSON: " + (error instanceof Error ? error.message : String(error)),
+      );
     }
   } else {
     value = text;
   }
   if (!value || typeof value !== "object") {
-    return {
-      ok: false,
-      error: "Сценарий должен быть JSON-массивом ролей или объектом с полем roles.",
-    };
+    return fail("script", "Сценарий должен быть JSON-массивом ролей или объектом с полем roles.");
   }
 
   const ids = collectIds(value);
   if (!ids || !ids.length) {
-    return { ok: false, error: "В сценарии не найдено ни одной роли." };
+    return fail("script", "В сценарии не найдено ни одной роли.");
   }
 
   const meta = metaOf(value);
   const byId = new Map(catalog.map((role) => [role.id, role]));
-  const unknown: RoleId[] = [];
-  const unsupported: RoleId[] = [];
-  const travellers: RoleId[] = [];
+  const { unknown, knownUnsupported, travellers } = found;
   const roles: RoleId[] = [];
   for (const id of ids) {
-    const role = byId.get(id);
-    if (!role) {
-      if (!unknown.includes(id)) unknown.push(id);
-      continue;
-    }
-    if (role.team === "traveller") {
+    if (byId.get(id)?.team === "traveller") {
       if (!travellers.includes(id)) travellers.push(id);
       continue;
     }
-    if (!isSupportedRole(id)) {
-      if (!unsupported.includes(id)) unsupported.push(id);
-      continue;
+    const status = roleSupport(id).status;
+    if (status === "implemented") {
+      if (!roles.includes(id)) roles.push(id);
+    } else if (status === "known-unsupported") {
+      if (!knownUnsupported.includes(id)) knownUnsupported.push(id);
+    } else if (!unknown.includes(id)) {
+      unknown.push(id);
     }
-    if (!roles.includes(id)) roles.push(id);
   }
 
   const name = scriptName(value, meta, fallbackName);
   if (unknown.length) {
-    return {
-      ok: false,
-      error: "Неизвестные роли: " + unknown.join(", ") + ". Проверьте написание идентификаторов.",
-    };
+    return fail(
+      "unknown",
+      "Неизвестные роли: " + unknown.join(", ") + ". Проверьте написание идентификаторов.",
+    );
   }
-  if (unsupported.length) {
-    const labels = unsupported.map((id) => {
-      const role = byId.get(id) as Role | undefined;
+  if (knownUnsupported.length) {
+    const labels = knownUnsupported.map((id) => {
+      const role = byId.get(id);
       return role && role.name ? role.name : id;
     });
-    return {
-      ok: false,
-      error:
-        "Движок поддерживает Trouble Brewing, Bad Moon Rising и Sects and Violets. Не поддерживаются: " +
+    return fail(
+      "unsupported",
+      "Движок поддерживает Trouble Brewing, Bad Moon Rising и Sects and Violets. Не поддерживаются: " +
         labels.join(", ") +
         ".",
-    };
+    );
   }
   if (roles.length < 5) {
-    return { ok: false, error: "В сценарии должно быть не меньше пяти ролей." };
+    return fail("script", "В сценарии должно быть не меньше пяти ролей.");
   }
   for (const team of ["townsfolk", "minion", "demon"]) {
     if (!roles.some((id) => roleTeam(id) === team)) {
-      return {
-        ok: false,
-        error: "В сценарии нет ни одной роли команды «" + teamLabel(team) + "».",
-      };
+      return fail("script", "В сценарии нет ни одной роли команды «" + teamLabel(team) + "».");
     }
   }
 

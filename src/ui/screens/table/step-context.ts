@@ -4,10 +4,15 @@
 import {
   mayorRedirectNeeded,
   poisonChoicesProjection,
+  registrationChoicesProjection,
   stepProjection,
   targetBounds,
 } from "../../../application/read-models/table.ts";
-import type { InfoResult, StepProjection } from "../../../application/read-models/table.ts";
+import type {
+  InfoResult,
+  RegistrationChoice,
+  StepProjection,
+} from "../../../application/read-models/table.ts";
 import type { CommandPayloads } from "../../../core/commands/contracts.ts";
 import { playerById } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player } from "../../../core/model/types.ts";
@@ -30,6 +35,7 @@ export interface StepDraftSource {
 export interface StepContext {
   draftKey: string;
   registrations: Record<string, string>;
+  registrationChoices: RegistrationChoice[];
   selected: string[];
   given: StepInfo | undefined;
   redirect: string | null | undefined;
@@ -53,9 +59,27 @@ export function stepContext(
   step: NightStep,
 ): StepContext {
   const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const registrations = drafts.registrations.get(draftKey) || {};
+  const registrationChoices = registrationChoicesProjection(state, step);
+  const storedRegistrations = drafts.registrations.get(draftKey);
+  // A correction may invalidate a choice made before the current snapshot.
+  const registrations = Object.fromEntries(
+    registrationChoices.flatMap(({ player, value }) =>
+      storedRegistrations?.[player.id] === value ? [[player.id, value]] : [],
+    ),
+  );
   const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, { targetIds: selected, registrations });
+  // A stored death list is stale after the target changes, so it must match
+  // the outcome's legal choices and counts or the projection wins.
+  const storedDeaths = drafts.bmrDeaths.get(draftKey);
+  const validStoredDeaths =
+    storedDeaths !== undefined &&
+    storedDeaths.length >= derived.minDeaths &&
+    storedDeaths.length <= derived.maxDeaths &&
+    new Set(storedDeaths).size === storedDeaths.length &&
+    (derived.deathChoices === null ||
+      storedDeaths.every((id) => derived.deathChoices!.includes(id)));
+  const deaths = validStoredDeaths ? storedDeaths : derived.defaultDeaths;
   const info = derived.info;
   const given = drafts.givens.get(draftKey);
   const { min: minTargets, max: maxTargets } = targetBounds(step);
@@ -76,10 +100,7 @@ export function stepContext(
     (step.roleId === "sailor" || step.roleId === "innkeeper") &&
     !targetsIncomplete &&
     !drafts.bmrDrunk.get(draftKey);
-  const poisonChoices =
-    step.roleId === "vigormortis"
-      ? poisonChoicesProjection(state, drafts.bmrDeaths.get(draftKey) || [])
-      : [];
+  const poisonChoices = step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths) : [];
   const payload = {
     key: step.key,
     targetIds: selected,
@@ -90,10 +111,11 @@ export function stepContext(
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
     poisonId: drafts.bmrPoison.get(draftKey) || poisonChoices[0] || null,
-    deathIds: drafts.bmrDeaths.get(draftKey) || [],
+    deathIds: deaths,
   };
   return {
     draftKey,
+    registrationChoices,
     registrations,
     selected,
     given,
