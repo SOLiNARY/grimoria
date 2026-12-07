@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validEntry, validatedNotebook, type IntelEntry, type Notebook } from "./model.ts";
+import {
+  correctNotebookSetup,
+  validEntry,
+  validatedNotebook,
+  type IntelEntry,
+  type Notebook,
+} from "./model.ts";
 
 const book: Notebook = { seats: ["A", "B", "C", "D", "E"], self: 1, token: "empath", entries: [] };
 const clue: IntelEntry = {
@@ -14,6 +20,74 @@ const clue: IntelEntry = {
   note: "",
   source: "observed",
 };
+
+test("a corrected token preserves the exact record and demotes only incompatible firsthand night entries", () => {
+  const first = {
+    ...clue,
+    id: "first",
+    role: "poisoner",
+    targets: [0],
+    result: "",
+    recordedRound: 50,
+    note: "Original note.",
+  };
+  const inherited = { ...first, id: "later", role: "imp" };
+  const hearsay: IntelEntry = {
+    ...clue,
+    id: "heard",
+    actor: 2,
+    targets: [1, 3],
+    source: "reported",
+  };
+  const publiclySeen: IntelEntry = {
+    ...clue,
+    id: "public",
+    kind: "day",
+    actor: 3,
+    role: "slayer",
+    targets: [0],
+    result: "nothing",
+  };
+  const original = {
+    ...book,
+    token: "poisoner",
+    entries: [first, inherited, hearsay, publiclySeen],
+  };
+  const corrected = correctNotebookSetup(original, original.seats, original.self, "spy");
+  assert.deepEqual(corrected.reclassified, [first]);
+  assert.deepEqual(corrected.notebook.entries, [
+    { ...first, source: "reported" },
+    inherited,
+    hearsay,
+    publiclySeen,
+  ]);
+  assert.equal(original.entries[0]!.source, "observed");
+  assert.ok(validatedNotebook(corrected.notebook));
+  const otherSeat = correctNotebookSetup(original, original.seats, 2, "empath");
+  assert.deepEqual(otherSeat.reclassified, [first, inherited]);
+  assert.equal(otherSeat.notebook.entries[2]!.source, "reported");
+  assert.ok(validatedNotebook(otherSeat.notebook));
+  assert.deepEqual(
+    correctNotebookSetup(original, ["Z", "B", "C", "D", "E"], original.self, original.token)
+      .reclassified,
+    [],
+  );
+});
+
+test("base Trouble Brewing rejects new first-night Ravenkeeper readings but allows them on later nights", () => {
+  const raven = {
+    ...clue,
+    actor: 2,
+    role: "ravenkeeper",
+    targets: [3],
+    result: "chef",
+    source: "reported",
+    round: 1,
+  };
+  assert.equal(validEntry(raven, 5), false);
+  assert.equal(validatedNotebook({ ...book, entries: [raven] }), null);
+  assert.ok(validEntry({ ...raven, round: 2 }, 5));
+});
 
 test("the notebook accepts an Empath observation on a later night and preserves its source and neighbours", () => {
   const next = { ...book, entries: [clue] };

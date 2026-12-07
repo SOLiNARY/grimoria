@@ -3,6 +3,7 @@ import {
   DAY_INTEL,
   INTEL_NOTE_LIMIT,
   NIGHT_INTEL,
+  isLegacyRavenkeeperRead,
   type IntelEntry,
   type Notebook,
 } from "../../../application/intel/model.ts";
@@ -126,7 +127,9 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
   const [targetA, setTargetA] = useState(String(entry?.targets[0] ?? ""));
   const [targetB, setTargetB] = useState(String(entry?.targets[1] ?? ""));
   const [result, setResult] = useState(entry?.result ?? "");
-  const [source, setSource] = useState<IntelEntry["source"]>(entry?.source ?? "reported");
+  const [source, setSource] = useState<IntelEntry["source"]>(
+    entry?.source ?? (kind === "night" && actor === book.self ? "observed" : "reported"),
+  );
   const [note, setNote] = useState(entry?.note ?? "");
   const [error, setError] = useState("");
   const roleLabel = (id: string) => roles.byId(id)?.name ?? "";
@@ -144,7 +147,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
   const isResult = kind === "night" || isDay;
   const reported =
     kind === "claim" ||
-    (kind === "night" && actor !== book.self) ||
+    (kind === "night" && (actor !== book.self || source === "reported")) ||
     (isDay && source === "reported");
   const canInherit = book.token === "recluse" || roles.byId(book.token)?.team === "minion";
   const ownNightRole = (id: string) =>
@@ -155,9 +158,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
         label: intelAbilityLabel(t, id, roleLabel),
       }))
     : roleOptions.filter(
-        (o) =>
-          kind !== "night" ||
-          (NIGHT_INTEL[o.value] && (actor !== book.self || ownNightRole(o.value))),
+        (o) => kind !== "night" || (NIGHT_INTEL[o.value] && (reported || ownNightRole(o.value))),
       );
   const targets = isDay
     ? ["virgin", "slayer", "butler"].includes(role)
@@ -211,7 +212,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
     resetAbility(
       value === "night" && actor === book.self && NIGHT_INTEL[book.token] ? book.token : "",
     );
-    setSource("reported");
+    setSource(value === "night" && actor === book.self && !entry ? "observed" : "reported");
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -240,7 +241,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
     if (kind === "note" && !note.trim()) return setError("intelWriteNote");
     const witnessed =
       kind === "night"
-        ? actor === book.self
+        ? actor === book.self && source === "observed"
         : kind === "day"
           ? source === "observed"
           : kind !== "claim";
@@ -286,6 +287,9 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
       <h2 className="m-0 font-role text-[23px] text-text">
         {t(entry ? "intelEditEntry" : "intelNewEntry")}
       </h2>
+      {entry && isLegacyRavenkeeperRead(entry) && (
+        <p className="text-sm text-intel-caution">{t("intelClue_legacyRavenkeeper")}</p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Choice
           label={t("intelEntryType")}
@@ -323,9 +327,10 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
           change={(v) => {
             const next = Number(v);
             setActor(next);
-            if (kind === "night")
+            if (kind === "night") {
+              setSource(next === book.self && !entry ? "observed" : "reported");
               resetAbility(next === book.self && NIGHT_INTEL[book.token] ? book.token : "");
-            else {
+            } else {
               setTargetA("");
               setTargetB("");
             }
@@ -381,15 +386,18 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
             )}
           </>
         )}
-        {isDay && (
+        {(isDay || (kind === "night" && actor === book.self)) && (
           <Choice
             label={t("intelEvidenceSource")}
             name="source"
             value={source}
-            change={(v) => setSource(v === "observed" ? "observed" : "reported")}
+            change={(v) => {
+              setSource(v === "observed" ? "observed" : "reported");
+              if (kind === "night" && v === "observed" && !ownNightRole(role)) resetAbility("");
+            }}
             options={[
-              { value: "reported", label: t("intelHeardAbout") },
-              { value: "observed", label: t("intelSawAtTable") },
+              { value: "reported", label: t(isDay ? "intelHeardAbout" : "intelReported") },
+              { value: "observed", label: t(isDay ? "intelSawAtTable" : "intelObserved") },
             ]}
           />
         )}
@@ -411,7 +419,7 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
       )}
       {kind === "night" && (
         <p className="m-0 text-[13px] text-muted">
-          {t(actor === book.self ? "intelFirsthandNight" : "intelReportedNight")}
+          {t(reported ? "intelNightReportHint" : "intelFirsthandNight")}
         </p>
       )}
       {isDay && role === "virgin" && (

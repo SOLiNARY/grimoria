@@ -40,6 +40,16 @@ export function IntelScreen() {
     [book, round],
   );
   const analysis = useMemo(() => dated && analyzeNotebook(dated), [dated]);
+  const competingNights = Object.values(analysis?.poisonNights ?? {})
+    .filter((night) => night.candidates.length > 1)
+    .sort((a, b) => b.round - a.round);
+  function selectPoisonLead(actor: number, night: number) {
+    setSeat(actor);
+    const entry = dated?.entries.find(
+      (e) => e.actor === actor && e.round === night && analysis?.poison[e.id]?.length,
+    );
+    if (entry) requestAnimationFrame(() => document.getElementById("intel-e-" + entry.id)?.focus());
+  }
   function reload() {
     const result = intel.storage.read();
     setSaved(result);
@@ -279,6 +289,45 @@ export function IntelScreen() {
                           dossier.current?.focus({ preventScroll: false });
                       }}
                     />
+                    {competingNights.length > 0 && (
+                      <section
+                        className="mx-auto mb-2 max-w-md border-t border-edge py-2"
+                        aria-labelledby="intel-poison-overview"
+                      >
+                        <h2 id="intel-poison-overview" className="font-role text-xl">
+                          {t("intelPoisonOverview")}
+                        </h2>
+                        <ul>
+                          {competingNights.map((night) => (
+                            <li
+                              key={night.round}
+                              data-intel-night-leaders={night.round}
+                              className="flex flex-wrap items-center gap-x-2 text-sm"
+                            >
+                              <span>
+                                {t(
+                                  night.leaders.length > 1
+                                    ? "intelTiedTargets"
+                                    : "intelLeadingTarget",
+                                  { round: night.round },
+                                )}
+                              </span>
+                              {night.leaders.map((actor) => (
+                                <button
+                                  type="button"
+                                  key={actor}
+                                  data-leader-seat={actor}
+                                  className="min-h-11 max-w-full break-words text-left text-intel-caution underline"
+                                  onClick={() => selectPoisonLead(actor, night.round)}
+                                >
+                                  {dated.seats[actor]}
+                                </button>
+                              ))}
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
                     <details className="mx-auto max-w-md border-t border-edge">
                       <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted">
                         {t("intelKey")}

@@ -4,6 +4,55 @@ import { createIntelNotebookStorage, INTEL_NOTEBOOK_KEY } from "./intel-notebook
 import type { Notebook } from "../../application/intel/model.ts";
 
 const book: Notebook = { seats: ["A", "B", "C", "D", "E"], self: 0, token: "chef", entries: [] };
+
+test("an old first-night Ravenkeeper entry survives reload and unrelated saves without admitting new invalid reads", async () => {
+  const disk = memory(),
+    store = createIntelNotebookStorage(disk);
+  const legacy = {
+    id: "old",
+    kind: "night",
+    actor: 0,
+    round: 1,
+    recordedRound: 6,
+    role: "ravenkeeper",
+    targets: [4],
+    result: "chef",
+    note: "word for word",
+    source: "observed",
+  } as const;
+  const original: Notebook = {
+    ...book,
+    token: "ravenkeeper",
+    entries: [{ ...legacy, targets: [4] }],
+  };
+  disk.setItem(INTEL_NOTEBOOK_KEY, JSON.stringify({ revision: 3, notebook: original }));
+  assert.deepEqual(store.read(), { ok: true, revision: 3, notebook: original });
+  assert.deepEqual(await store.write(3, { ...original, seats: ["Alex", "B", "C", "D", "E"] }), {
+    ok: true,
+    revision: 4,
+  });
+  const corrected: Notebook = {
+    ...original,
+    token: "chef",
+    entries: [{ ...original.entries[0]!, source: "reported" }],
+  };
+  assert.deepEqual(await store.write(4, corrected), { ok: true, revision: 5 });
+  for (const entry of [
+    { ...corrected.entries[0]!, note: "altered" },
+    { ...corrected.entries[0]!, id: "new" },
+    { ...corrected.entries[0]!, targets: [2] },
+  ]) {
+    assert.deepEqual(await store.write(5, { ...corrected, entries: [entry] }), {
+      ok: false,
+      error: "invalid",
+    });
+  }
+  assert.deepEqual(store.read(), { ok: true, revision: 5, notebook: corrected });
+  assert.deepEqual(
+    await store.write(5, { ...corrected, entries: [{ ...corrected.entries[0]!, round: 2 }] }),
+    { ok: true, revision: 6 },
+  );
+});
 function memory() {
   const data = new Map<string, string>([["pg.game.v4", "private host save"]]);
   return {

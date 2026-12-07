@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Notebook } from "../../../application/intel/model.ts";
+import { correctNotebookSetup, type Notebook } from "../../../application/intel/model.ts";
 import { useShellPorts } from "../../ports.ts";
 
 export function NotebookSetup({
@@ -31,12 +31,13 @@ export function NotebookSetup({
     seats.every((name) => name.length <= 80) &&
     (!revise || seats.length === previous?.seats.length);
   const tokenRole = roles.byId(token);
+  const correction = revise && previous ? correctNotebookSetup(previous, seats, self, token) : null;
   return (
     <form
       className="grid max-w-xl gap-5 rounded-lg border border-edge bg-crypt-2 p-5"
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid) onSave({ seats, self, token, entries: revise ? (previous?.entries ?? []) : [] });
+        if (valid) onSave(correction?.notebook ?? { seats, self, token, entries: [] });
       }}
     >
       <div>
@@ -99,6 +100,23 @@ export function NotebookSetup({
         <div className="flex items-center gap-3 text-sm text-muted">
           <img src={roles.image(tokenRole)} alt="" className="size-12 rounded-full bg-parchment" />
           <span>{tokenRole.ability}</span>
+        </div>
+      )}
+      {correction && correction.reclassified.length > 0 && (
+        <div aria-live="polite" className="rounded border border-intel-caution/50 p-3 text-sm">
+          <p>{t("intelCorrectionSources")}</p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-3 text-accent-text">
+              {t("intelCorrectionReview", { count: correction.reclassified.length })}
+            </summary>
+            <ul className="list-inside list-disc">
+              {correction.reclassified.map((entry) => (
+                <li key={entry.id}>
+                  {t("night")} {entry.round} · {seats[entry.actor]} · {roles.byId(entry.role)?.name}
+                </li>
+              ))}
+            </ul>
+          </details>
         </div>
       )}
       <div className="flex flex-wrap gap-2">

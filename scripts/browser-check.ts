@@ -366,19 +366,30 @@ async function checkIntelNotebook() {
   await page.locator('[data-intel-seat="2"]').click();
   await page.locator("[data-intel-add]").click();
   await page.locator('[name="kind"]').selectOption("day");
-  await page.locator('[name="round"]').fill("6");
+  await page.locator('[name="round"]').fill("4");
   await page.locator('[name="role"]').selectOption("slayer");
   await page.locator('[name="targetA"]').selectOption("1");
   await page.locator('[name="result"]').selectOption("died");
   await page.locator('[name="source"]').selectOption("observed");
   await page.locator('main form button[type="submit"]').click();
   await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
-  assert.equal(await page.locator("#intel-round").inputValue(), "6");
+  assert.equal(await page.locator("#intel-round").inputValue(), "4");
   assert.equal(await page.locator('[data-intel-seat="1"]').getAttribute("data-verdict"), "open");
+  // The Slayer can be executed after shooting. Both readers learn about that
+  // executed seat on Night 5 and disclose their results in Round 6.
+  await page.locator("[data-intel-add]").click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="role"]').selectOption("execution");
+  await page.locator('[name="result"]').selectOption("died");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await page.waitForSelector("[data-intel-dossier]");
   await page.reload();
   await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
   await page.locator('[data-intel-seat="2"]').click();
   assert.ok((await page.locator("[data-intel-dossier]").innerText()).includes("Caro"));
+  await page.locator("#intel-round").fill("6");
+  await page.locator("#intel-round").evaluate((element) => element.blur());
   await page.locator('[data-intel-seat="4"]').click();
   await page.locator("[data-intel-add]").click();
   await page.locator('[name="kind"]').selectOption("night");
@@ -390,10 +401,25 @@ async function checkIntelNotebook() {
   await page.waitForSelector('[data-intel-seat="4"][data-verdict="conflict"]');
   await page.waitForSelector('[data-intel-poison="5"]');
   assert.ok((await page.locator("[data-intel-dossier]").innerText()).includes("Caro"));
+  await page.locator('[data-intel-seat="3"]').click();
+  await page.locator("[data-intel-add]").click();
+  await page.locator('[name="kind"]').selectOption("night");
+  await page.locator('[name="round"]').fill("5");
+  await page.locator('[name="role"]').selectOption("undertaker");
+  await page.locator('[name="targetA"]').selectOption("2");
+  await page.locator('[name="result"]').selectOption("mayor");
+  await page.locator('main form button[type="submit"]').click();
+  const tied = page.locator('[data-intel-poison="5"][data-poison-leaders="3,4"]');
+  await tied.first().waitFor();
+  assert.match(await tied.first().innerText(), /Dia/);
+  assert.match(await tied.first().innerText(), /Eli/);
+  await page.locator('[data-intel-night-leaders="5"] button[data-leader-seat="4"]').click();
+  assert.equal(await page.locator("[data-intel-dossier] h2").innerText(), "Eli");
   await page.locator("#intel-round").fill("5");
   await page.locator("#intel-round").evaluate((element) => element.blur());
   await page.waitForSelector('[data-intel-seat="4"][data-verdict="open"]');
   assert.equal(await page.locator("[data-intel-poison]").count(), 0);
+  assert.equal(await page.locator("[data-intel-night-leaders]").count(), 0);
   assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
   await overflow();
 }

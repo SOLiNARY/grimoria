@@ -1,6 +1,16 @@
 // @ts-check
 // Keyed UI catalog. Role names and abilities come from assets/data.
 export default {
+  intelClue_observedRoleMatch: "The reading matches the role established by the witnessed ability.",
+  intelCorrectionSources:
+    "Saving this correction changes the listed night entries from firsthand observations to player reports.",
+  intelCorrectionReview: "Review affected entries ({count})",
+  intelNightReportHint: "This entry is treated as a report about the named player's ability.",
+  intelClue_legacyRavenkeeper:
+    "This reading requires a night death. In Trouble Brewing everyone survives Night 1. Correct the night to use the reading as evidence.",
+  intelPoisonOverview: "Possible poison targets",
+  intelLeadingTarget: "Night {round} · strongest lead",
+  intelTiedTargets: "Night {round} · equally supported",
   intelClue_saintContinued:
     "The claimant died by execution and play continued. A working Saint ability would have ended the game.",
   intelClue_mayorContinued:
@@ -12,7 +22,12 @@ export default {
   intelClue_token: "Your starting token establishes your team in Trouble Brewing.",
   intelClue_retold:
     "These accounts give different details for the same player's ability on the same night.",
-  intelClue_doubleClaim: "Two players claim the same character for this period.",
+  intelClue_doubleClaim: "These players currently claim the same character.",
+  intelClue_tokenClaim: "This player currently claims the character on your starting token.",
+  intelClue_chefClaimDifference:
+    "If everyone held the role they claimed, this pair count would differ. Someone may be bluffing about their role, and the number alone does not identify them.",
+  intelClue_empathClaimDifference:
+    "The number differs from what the neighbours’ claimed roles suggest. Either neighbour could be bluffing, and the number alone does not identify which.",
   intelClue_dayRecord: "This daytime event is linked to the named seats.",
   intelClue_nightRecord: "This night entry is linked to the named seats.",
   intelClue_reportedDay: "Another player reported this daytime action.",
@@ -49,9 +64,9 @@ export default {
   intelClue_fortunePair:
     "The Fortune Teller checked a pair. A red herring or Recluse can explain a yes.",
   intelClue_chefMismatch:
-    "The reported Chef number falls outside the adjacent-pair counts allowed by these claims.",
+    "A working Chef could not receive this pair count given the setup and the established registrations. Check the report and whether the Chef’s ability worked.",
   intelClue_empathMismatch:
-    "The reported Empath number falls outside the counts allowed by these neighbours' claims at the wake.",
+    "A working Empath could not receive this number given the established registrations of the neighbours at that wake. Check the report and whether the Empath’s ability worked.",
   intelClue_chefCount:
     "The Chef's number counts adjacent evil pairs around the first-night circle.",
   intelClue_empathCount:
@@ -103,10 +118,22 @@ export default {
   intelEvidence: "Linked entries",
   intelBackSeats: "Back to seats",
   intelEmptySeat: "No entries for this seat yet.",
+  intelPoisonBest: "The recorded clues most strongly support {names}.",
+  intelPoisonTie: "The recorded clues support {names} equally.",
+  intelPoisonAlternatives: "Other possible targets include {names}.",
+  intelPoisonCompareEvidence: "Compare the dated clues",
+  intelPoisonShowEvidence: "See the dated clues",
+  intelPoisonBasis_choice: "Your private target choice names this player for this night.",
+  intelPoisonBasis_witness: "The result conflicts with an event you witnessed at the table.",
+  intelPoisonBasis_constraint:
+    "The result conflicts with the known setup or your own starting token.",
+  intelPoisonBasis_read: "A different player gave a conflicting reading of the same seat.",
+  intelPoisonBasis_claim: "The discrepancy depends on someone’s role claim.",
+  intelPoisonIndependent: "{count} distinct observations or readers support this comparison.",
   intelPoisonLead: "Possible poison · {who}, Night {round}",
   intelStrongerLead: "Multiple clues point to possible poison · {who}, Night {round}",
   intelPoisonReason:
-    "One target per night. Compare this lead with drunkenness, registration or a mistaken report.",
+    "One player can be targeted each night. Drunkenness, different registration, a bluff or a mistaken report can also explain a discrepancy.",
   intelHeardOn: "Entered in round {round}",
   intelAdd: "Add intel",
   intelEntry: "Entry",

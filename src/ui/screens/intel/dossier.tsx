@@ -3,6 +3,7 @@ import type { IntelEntry, Notebook } from "../../../application/intel/model.ts";
 import { useShellPorts } from "../../ports.ts";
 import { intelAbilityLabel, intelAnswerLabel } from "./editor.tsx";
 import { seatStyle } from "./square.tsx";
+import { PoisonComparison } from "./poison-comparison.tsx";
 
 type Analysis = ReturnType<typeof analyzeNotebook>;
 export function PlayerDossier({
@@ -21,17 +22,14 @@ export function PlayerDossier({
     strings: { t },
   } = useShellPorts();
   const roleName = (id: string) => roles.byId(id)?.name ?? "";
-  const { status, clues } = analysis.seats[seat]!;
+  const { status, clues, claimedRole } = analysis.seats[seat]!;
   const tone = seatStyle[status];
   const ids = new Set(clues.flatMap((clue) => clue.ids));
   const entries = book.entries
     .filter((e) => e.actor === seat || e.targets.includes(seat) || ids.has(e.id))
     .toReversed()
     .sort((a, b) => (b.recordedRound ?? b.round) - (a.recordedRound ?? a.round));
-  const role =
-    seat === book.self
-      ? book.token
-      : entries.find((e) => e.actor === seat && (e.kind === "claim" || e.kind === "night"))?.role;
+  const role = seat === book.self ? book.token : claimedRole;
   const guess = entries.find((e) => e.kind === "guess" && e.actor === seat);
   const roleData = role ? roles.byId(role) : null;
   const date = (entry: IntelEntry) =>
@@ -161,40 +159,16 @@ export function PlayerDossier({
                 {t("intelEdit")}
               </button>
             </div>
-            {analysis.poison[e.id]?.map((p) => (
-              <div
-                key={p.actor + "-" + p.round}
-                data-intel-poison={p.round}
-                className="mt-2 rounded border border-intel-caution/50 bg-crypt px-3 py-2"
-              >
-                <b className="text-sm text-intel-caution">
-                  {t(p.independent > 1 ? "intelStrongerLead" : "intelPoisonLead", {
-                    who: book.seats[p.actor]!,
-                    round: p.round,
-                  })}
-                </b>
-                <p className="text-xs text-muted">{t("intelPoisonReason")}</p>
-                <div className="flex flex-wrap gap-x-2">
-                  {p.clueIds
-                    .filter((id) => id !== e.id)
-                    .map((id) => {
-                      const other = book.entries.find((item) => item.id === id);
-                      return (
-                        other && (
-                          <button
-                            type="button"
-                            key={id}
-                            className="min-h-11 text-left text-xs text-accent-text underline"
-                            onClick={() => onEdit(other)}
-                          >
-                            {date(other)} · {title(other)}
-                          </button>
-                        )
-                      );
-                    })}
-                </div>
-              </div>
-            ))}
+            {Boolean(analysis.poison[e.id]?.length) && analysis.poisonNights[e.round] && (
+              <PoisonComparison
+                book={book}
+                night={analysis.poisonNights[e.round]!}
+                actor={e.actor}
+                date={date}
+                title={title}
+                onEdit={onEdit}
+              />
+            )}
           </li>
         ))}
       </ul>

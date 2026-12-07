@@ -3,6 +3,176 @@ import test from "node:test";
 import { analyzeNotebook } from "./analysis.ts";
 import type { IntelEntry, Notebook } from "./model.ts";
 
+test("An Undertaker report naming the wrong execution victim cannot corroborate another read in either entry order", () => {
+  const claimant = entry("claim", "claim", 3, "soldier");
+  const death = entry("death", "day", 4, "execution", "died", [], 3, "observed");
+  const challenged = entry("challenged", "night", 1, "ravenkeeper", "monk", [3], 4);
+  const invalid = entry("wrong-victim", "night", 2, "undertaker", "soldier", [3], 4);
+  for (const nights of [
+    [challenged, invalid],
+    [invalid, challenged],
+  ]) {
+    const a = analyzeNotebook(book([claimant, death, ...nights], "chef"));
+    assert.deepEqual(a.poison.challenged?.[0]?.clueIds, [challenged.id, claimant.id]);
+    assert.equal(a.poison[invalid.id], undefined);
+    assert.ok(
+      a.seats[2]!.clues.some((c) => c.key === "executionMismatch" && c.ids.includes(death.id)),
+    );
+    assert.ok(!a.poisonNights[4]?.candidates.some((c) => c.evidenceIds.includes(invalid.id)));
+  }
+});
+
+test("Repeating a corroborating reading and role claim preserves the originals while a retraction starts a new claim", () => {
+  const claim = entry("on-day-1", "claim", 3, "soldier");
+  const corroboration = entry("on-night-4", "night", 2, "ravenkeeper", "soldier", [3], 4);
+  const challenged = entry("different", "night", 1, "undertaker", "imp", [3], 5);
+  const copyClaim = { ...claim, id: "claim-copy", recordedRound: 6 };
+  const copyRead = { ...corroboration, id: "read-copy", recordedRound: 6 };
+  const expected = [challenged.id, claim.id, corroboration.id];
+  for (const entries of [
+    [claim, corroboration, challenged, copyClaim, copyRead],
+    [copyRead, copyClaim, challenged, corroboration, claim],
+  ]) {
+    const a = analyzeNotebook(book(entries, "chef"));
+    assert.deepEqual(a.poison.different?.[0]?.clueIds, expected);
+    assert.deepEqual(new Set(a.poisonNights[5]!.candidates[0]!.evidenceIds), new Set(expected));
+  }
+  const retract = entry("retract", "claim", 3, "slayer", "", [], 2);
+  const again = entry("again", "claim", 3, "soldier", "", [], 3);
+  const a = analyzeNotebook(book([claim, retract, again, challenged, copyClaim], "chef"));
+  assert.deepEqual(a.poison.different?.[0]?.clueIds, [challenged.id, again.id]);
+});
+
+test("The Drunk is compatible with a claimed Townsfolk token but incompatible with a witnessed successful Townsfolk ability", () => {
+  for (const [role, result] of [
+    ["virgin", "executed"],
+    ["slayer", "died"],
+  ] as const) {
+    const read = entry("read", "night", 1, "ravenkeeper", "drunk", [2], 4);
+    const act = entry("act", "day", 2, role, result, [3], 2, "observed");
+    const claim = entry("claim", "claim", 2, role);
+    const soft = analyzeNotebook(book([claim, read], "chef"));
+    assert.equal(soft.poison.read, undefined);
+    const hard = analyzeNotebook(book([act, read], "chef"));
+    assert.deepEqual(hard.poison.read?.[0]?.clueIds, [read.id, act.id]);
+    assert.equal(hard.seats[1]!.status, "conflict");
+    assert.equal(hard.seats[2]!.status, "good");
+  }
+});
+
+test("Only the latest effective claim of each player is compared with still-current claims from other rounds", () => {
+  const first = entry("first", "claim", 1, "chef");
+  const second = entry("second", "claim", 2, "chef", "", [], 2);
+  const later = entry("changed", "claim", 1, "monk", "", [], 3);
+  const historical = { ...entry("past", "night", 1, "chef", "0"), recordedRound: 4 };
+  const check = (entries: IntelEntry[]) => analyzeNotebook(book(entries, "soldier"));
+  const conflict = check([second, first]);
+  for (const seat of [1, 2]) {
+    assert.equal(conflict.seats[seat]!.status, "conflict");
+    assert.deepEqual(
+      new Set(conflict.seats[seat]!.clues.find((c) => c.key === "doubleClaim")!.ids),
+      new Set(["first", "second"]),
+    );
+  }
+  for (const entries of [
+    [first, second, later, historical],
+    [first, { ...second, round: 1 }, later],
+    [first, second, { ...entry("action", "night", 1, "monk", "", [4], 3) }],
+  ]) {
+    const updated = check(entries);
+    assert.equal(updated.seats[1]!.claimedRole, "monk");
+    assert.ok(updated.seats.every((seat) => seat.clues.every((c) => c.key !== "doubleClaim")));
+    assert.equal(updated.seats[2]!.status, "open");
+  }
+  const token = analyzeNotebook(book([second], "chef"));
+  assert.equal(token.seats[0]!.status, "good");
+  assert.equal(token.seats[2]!.status, "conflict");
+  assert.deepEqual(token.seats[2]!.clues.find((c) => c.key === "tokenClaim")?.ids, ["second"]);
+});
+
+test("A true Empath or Chef number can disagree with ordinary good-role bluffs without creating any poisoned or suspicious seat", () => {
+  const empath = analyzeNotebook(
+    book(
+      [
+        entry("left", "claim", 2, "saint"),
+        entry("right", "claim", 5, "monk"),
+        entry("read", "night", 1, "empath", "1", [2, 5], 7),
+      ],
+      "soldier",
+    ),
+  );
+  const claims = ["chef", "virgin", "saint", "monk", "mayor", "washerwoman"].map((r, i) =>
+    entry("c" + i, "claim", i + 1, r),
+  );
+  const chef = analyzeNotebook(
+    book([...claims, entry("read", "night", 1, "chef", "1")], "soldier"),
+  );
+  for (const [analysis, key] of [
+    [empath, "empathClaimDifference"],
+    [chef, "chefClaimDifference"],
+  ] as const) {
+    assert.equal(analysis.poison.read, undefined);
+    assert.ok(analysis.seats.every((s) => s.status !== "conflict"));
+    assert.ok(
+      analysis.seats[1]!.clues.some(
+        (c) => c.key === key && c.ids.includes("read") && c.ids.length > 1,
+      ),
+    );
+  }
+});
+
+test("Hard numeric discrepancies cite the observed registration evidence and keep ordinary claimants unresolved", () => {
+  const act = entry("trigger", "day", 2, "virgin", "executed", [4], 3, "observed");
+  const left = entry("claim", "claim", 5, "monk");
+  const read = entry("read", "night", 1, "empath", "2", [2, 5], 7);
+  const a = analyzeNotebook(book([act, left, read], "soldier"));
+  assert.deepEqual(a.poison.read?.[0]?.clueIds, ["read", "trigger"]);
+  assert.equal(a.seats[5]!.status, "open");
+  assert.equal(a.seats[2]!.status, "good");
+  const flex = analyzeNotebook(book([{ ...read, targets: [0, 5] }], "recluse", 8));
+  assert.equal(flex.poison.read, undefined);
+});
+
+test("An observed Saint execution supplies the public victim to the Undertaker and excludes a Mayor no-execution comparison that day", () => {
+  const saint = entry("saint", "day", 3, "saint", "continued", [], 5, "observed");
+  const mayor = entry("mayor", "day", 1, "mayor", "continued", [], 5, "observed");
+  const read = entry("ut", "night", 2, "undertaker", "soldier", [4], 6);
+  const a = analyzeNotebook(
+    book(
+      [entry("mc", "claim", 1, "mayor"), entry("sc", "claim", 3, "saint"), mayor, saint, read],
+      "chef",
+    ),
+  );
+  assert.equal(a.poison.mayor, undefined);
+  assert.equal(a.seats[1]!.status, "open");
+  assert.deepEqual(a.seats[2]!.clues.find((c) => c.key === "executionMismatch")?.ids, [
+    "ut",
+    "saint",
+  ]);
+  assert.ok(a.poison.saint);
+  const uncertain = analyzeNotebook(
+    book([entry("mc", "claim", 1, "mayor"), mayor, { ...saint, source: "reported" }, read], "chef"),
+  );
+  assert.ok(uncertain.poison.mayor);
+  assert.ok(!uncertain.seats[2]!.clues.some((c) => c.key === "executionMismatch"));
+});
+
+test("An archived first-night Ravenkeeper report stays linked as an old entry and contributes no conflict, role claim, or poisoning evidence", () => {
+  const legacy = entry("legacy", "night", 1, "ravenkeeper", "mayor", [2], 1);
+  const normal = entry("current", "claim", 3, "ravenkeeper", "", [], 4);
+  const a = analyzeNotebook(book([legacy, normal, entry("target", "claim", 2, "monk")], "chef"));
+  assert.equal(a.poison.legacy, undefined);
+  assert.ok(a.seats.every((seat) => seat.status !== "conflict"));
+  assert.ok(
+    a.seats[2]!.clues.some((c) => c.key === "legacyRavenkeeper" && c.ids.includes("legacy")),
+  );
+  assert.ok(
+    a.seats.every((s) =>
+      s.clues.every((c) => !c.ids.includes("legacy") || c.key === "legacyRavenkeeper"),
+    ),
+  );
+});
+
 test("Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning", () => {
   const result = entry("woke", "night", 2, "fortuneteller", "yes", [3, 4], 7);
   for (const first of [
@@ -193,15 +363,18 @@ test("Only directly witnessed successful Virgin and Slayer actions confirm the a
 
 test("An Empath result uses the recorded living neighbours of its own night", () => {
   const analysis = analyzeNotebook(
-    book([
-      entry("l", "claim", 2, "saint"),
-      entry("r", "claim", 5, "monk"),
-      entry("n", "night", 1, "empath", "2", [2, 5], 7),
-    ]),
+    book(
+      [
+        entry("l", "day", 2, "virgin", "executed", [4], 3, "observed"),
+        entry("r", "claim", 5, "monk"),
+        entry("n", "night", 1, "empath", "2", [2, 5], 7),
+      ],
+      "soldier",
+    ),
   );
   assert.equal(analysis.seats[1]!.status, "conflict");
   assert.equal(analysis.seats[4]!.status, "open");
-  assert.ok(analysis.poison.n);
+  assert.deepEqual(analysis.poison.n?.[0]?.clueIds, ["n", "l"]);
 });
 
 test("A Fortune Teller yes can come from a good red herring and never proves evil", () => {

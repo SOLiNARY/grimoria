@@ -50,7 +50,7 @@ export const NIGHT_INTEL: Record<string, NightIntelShape> = {
   fortuneteller: { timing: "each", targets: "pair", answer: "yesNo" },
   undertaker: { timing: "later", targets: "one", answer: "role" },
   monk: { timing: "later", targets: "one", answer: "none", excludeActor: true },
-  ravenkeeper: { timing: "each", targets: "one", answer: "role" },
+  ravenkeeper: { timing: "later", targets: "one", answer: "role" },
   butler: { timing: "each", targets: "one", answer: "none", excludeActor: true },
   poisoner: { timing: "each", targets: "one", answer: "none" },
   imp: { timing: "later", targets: "one", answer: "none" },
@@ -137,7 +137,17 @@ const entryKeys = new Set([
 ]);
 const notebookKeys = new Set(["seats", "self", "token", "entries"]);
 
-export function validEntry(value: unknown, count: number): value is IntelEntry {
+export function isLegacyRavenkeeperRead(
+  entry: Pick<IntelEntry, "kind" | "role" | "round">,
+): boolean {
+  return entry.kind === "night" && entry.role === "ravenkeeper" && entry.round === 1;
+}
+
+export function validEntry(
+  value: unknown,
+  count: number,
+  mode: "current" | "stored" = "current",
+): value is IntelEntry {
   if (!record(value) || !Object.keys(value).every((key) => entryKeys.has(key))) return false;
   if (!text(value.id, 160) || !seat(value.actor, count)) return false;
   if (typeof value.round !== "number" || !Number.isSafeInteger(value.round) || value.round < 1)
@@ -180,6 +190,10 @@ export function validEntry(value: unknown, count: number): value is IntelEntry {
     targets: value.targets,
     kind: value.kind as IntelEntry["kind"],
   };
+  // Old releases accepted this single timing error. Validate every other
+  // field normally and retain the recorded round in the notebook.
+  if (mode === "stored" && isLegacyRavenkeeperRead(entry))
+    return validNight({ ...entry, round: 2 }, count);
   return validContent(entry, count);
 }
 
@@ -196,7 +210,46 @@ function ownResultMatches(entry: IntelEntry, self: number, token: string): boole
   );
 }
 
-export function validatedNotebook(value: unknown): Notebook | null {
+export function correctNotebookSetup(
+  previous: Notebook,
+  seats: string[],
+  self: number,
+  token: string,
+): {
+  notebook: Notebook;
+  reclassified: IntelEntry[];
+} {
+  const reclassified: IntelEntry[] = [];
+  const entries = previous.entries.map((entry): IntelEntry => {
+    if (ownResultMatches(entry, self, token)) return entry;
+    reclassified.push(entry);
+    return { ...entry, source: "reported" };
+  });
+  return { notebook: { seats, self, token, entries }, reclassified };
+}
+
+/** Only an original historical entry can be retained, including a source
+ * demotion caused by correcting the player's identity. */
+export function preservesHistoricalReads(prior: Notebook | null, next: Notebook): boolean {
+  return next.entries.filter(isLegacyRavenkeeperRead).every((entry) => {
+    const old = prior?.entries.find((previous) => previous.id === entry.id);
+    if (!old || !isLegacyRavenkeeperRead(old)) return false;
+    const source = ownResultMatches(old, next.self, next.token) ? old.source : "reported";
+    return (
+      entry.source === source &&
+      entry.actor === old.actor &&
+      entry.targets[0] === old.targets[0] &&
+      entry.result === old.result &&
+      entry.note === old.note &&
+      entry.recordedRound === old.recordedRound
+    );
+  });
+}
+
+export function validatedNotebook(
+  value: unknown,
+  mode: "current" | "stored" = "current",
+): Notebook | null {
   if (!record(value) || !Object.keys(value).every((key) => notebookKeys.has(key))) return null;
   const { seats, self, token, entries } = value;
   if (
@@ -217,7 +270,7 @@ export function validatedNotebook(value: unknown): Notebook | null {
   const ids = new Set<string>();
   for (const entry of entries) {
     if (
-      !validEntry(entry, seats.length) ||
+      !validEntry(entry, seats.length, mode) ||
       ids.has(entry.id) ||
       !ownResultMatches(entry, self, token)
     )

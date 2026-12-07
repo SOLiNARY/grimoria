@@ -8,7 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
-- Add a private Trouble Brewing Town Square notebook with dated claims, cross-player clues, daytime abilities and possible poison targets (#39).
+- Add a private Trouble Brewing Town Square notebook with dated claims, cross-player clues, daytime abilities and nightly poison comparisons that explain the strongest candidates and show ties (#39).
 
 ## [0.16.2] - 2026-12-07
 

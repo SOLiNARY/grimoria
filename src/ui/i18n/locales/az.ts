@@ -1,6 +1,17 @@
 // @ts-check
 // Keyed UI catalog. Role names and abilities come from assets/data.
 export default {
+  intelClue_observedRoleMatch:
+    "Alınan nəticə şahidi olduğunuz bacarığın təsdiqlədiyi rolla üst-üstə düşür.",
+  intelCorrectionSources:
+    "Düzəliş saxlananda siyahıdakı gecə qeydləri şəxsi müşahidədən oyunçu məlumatına çevriləcək.",
+  intelCorrectionReview: "Təsirlənən qeydlərə bax ({count})",
+  intelNightReportHint: "Bu qeyd seçilmiş oyunçunun bacarığı haqqında məlumat kimi nəzərə alınır.",
+  intelClue_legacyRavenkeeper:
+    "Bu məlumatı almaq üçün oyunçu gecə ölməlidir. Trouble Brewing ssenarisində hamı ilk gecəni sağ keçirir. Qeydi dəlil kimi istifadə etmək üçün gecənin nömrəsini düzəldin.",
+  intelPoisonOverview: "Ehtimal olunan zəhər hədəfləri",
+  intelLeadingTarget: "Gecə {round} · ən güclü ehtimal",
+  intelTiedTargets: "Gecə {round} · eyni dərəcədə əsaslı ehtimallar",
   intelClue_saintContinued:
     "Özünü Müqəddəs adlandıran oyunçu edamdan öldü və oyun davam etdi. Müqəddəsin bacarığı işləsəydi, oyun bitərdi.",
   intelClue_mayorContinued:
@@ -12,7 +23,12 @@ export default {
   intelClue_token: "Trouble Brewing ssenarisində başlanğıc jetonunuz komandanızı göstərir.",
   intelClue_retold:
     "Bu qeydlər eyni oyunçunun eyni gecə istifadə etdiyi bacarıq haqqında fərqli məlumat verir.",
-  intelClue_doubleClaim: "İki oyunçu bu müddət üçün eyni personaj olduğunu deyir.",
+  intelClue_doubleClaim: "Bu oyunçular hazırda eyni personaj olduqlarını deyirlər.",
+  intelClue_tokenClaim: "Bu oyunçu hazırda sizin başlanğıc jetonunuzdakı personaj olduğunu deyir.",
+  intelClue_chefClaimDifference:
+    "Hər kəs dediyi rolda olsaydı, yanaşı oturan şər cütlərin sayı fərqli olardı. Kimsə rolunu gizlədə bilər. Təkcə bu say həmin oyunçunu müəyyən etmir.",
+  intelClue_empathClaimDifference:
+    "Qonşuların dedikləri rollara görə başqa say gözlənilirdi. Hər iki qonşudan biri rolunu gizlədə bilər. Təkcə bu say onun kim olduğunu göstərmir.",
   intelClue_dayRecord: "Bu gündüz hadisəsi göstərilən oyunçularla əlaqəlidir.",
   intelClue_nightRecord: "Bu gecə qeydi göstərilən oyunçularla əlaqəlidir.",
   intelClue_reportedDay: "Bu gündüz hərəkəti haqqında başqa oyunçu məlumat verib.",
@@ -49,9 +65,9 @@ export default {
   intelClue_fortunePair:
     "Falçı iki oyunçunu yoxlayıb. Yanıldıcı hədəf və ya Münzəvi «bəli» cavabını izah edə bilər.",
   intelClue_chefMismatch:
-    "Aşpazın bildirdiyi ədəd bu iddialara görə yanaşı oturan şər cütlərin mümkün sayına uyğun deyil.",
+    "Bu oyun tərkibinə və oyunçuların necə tanındığı barədə təsdiqlənmiş məlumatlara əsasən, işlək Aşpaz bacarığı belə say verə bilməzdi. Xəbəri və bacarığın işləyib-işləmədiyini yoxlayın.",
   intelClue_empathMismatch:
-    "Empatın bildirdiyi ədəd oyananda sağ olan qonşularının iddialarına uyğun deyil.",
+    "Oyanış vaxtı qonşuların necə tanındığı barədə təsdiqlənmiş məlumatlar işlək Empat bacarığı üçün bu sayı istisna edir. Xəbəri və bacarığın işləyib-işləmədiyini yoxlayın.",
   intelClue_chefCount: "Aşpazın aldığı ədəd ilk gecə yanaşı oturan şər oyunçu cütlərinin sayıdır.",
   intelClue_empathCount:
     "Empatın aldığı ədəd həmin gecə oyandığı vaxt ən yaxın iki sağ qonşusuna aiddir.",
@@ -100,10 +116,22 @@ export default {
   intelEvidence: "Əlaqəli qeydlər",
   intelBackSeats: "Yerlərə qayıt",
   intelEmptySeat: "Bu yer üçün hələ qeyd yoxdur.",
+  intelPoisonBest: "Qeydlərə əsasən ən güclü ehtimal {names}.",
+  intelPoisonTie: "Qeydlər {names} üçün bərabər əsas verir.",
+  intelPoisonAlternatives: "{names} da mümkün hədəflər sırasındadır.",
+  intelPoisonCompareEvidence: "Tarixli ipuclarını müqayisə et",
+  intelPoisonShowEvidence: "Tarixli ipuclarını göstər",
+  intelPoisonBasis_choice: "Həmin gecə bu oyunçunu şəxsən hədəf seçmisiniz.",
+  intelPoisonBasis_witness: "Nəticə masa arxasında gördüyünüz hadisə ilə ziddiyyət təşkil edir.",
+  intelPoisonBasis_constraint:
+    "Nəticə məlum oyun tərkibi və ya başlanğıc jetonunuzla ziddiyyət təşkil edir.",
+  intelPoisonBasis_read: "Başqa oyunçunun eyni yer haqqında bildirdiyi nəticə fərqlidir.",
+  intelPoisonBasis_claim: "Ziddiyyət oyunçunun rol iddiasına əsaslanır.",
+  intelPoisonIndependent: "Bu müqayisəni {count} ayrı müşahidə və ya məlumat verən dəstəkləyir.",
   intelPoisonLead: "Zəhərlənmə ehtimalı · {who}, gecə {round}",
   intelStrongerLead: "Bir neçə ipucu zəhərlənmə ehtimalını göstərir · {who}, gecə {round}",
   intelPoisonReason:
-    "Gecədə bir hədəf seçilir. Sərxoşluq, fərqli tanınma və ya yanlış məlumatı da nəzərə alın.",
+    "Hər gecə bir oyunçu hədəf seçilə bilər. Sərxoşluq, fərqli tanınma, blef və ya səhv çatdırılmış məlumat da ziddiyyəti izah edə bilər.",
   intelHeardOn: "{round}-ci raundda qeydə alındı",
   intelAdd: "Məlumat əlavə et",
   intelEntry: "Qeyd",
