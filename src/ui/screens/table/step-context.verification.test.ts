@@ -69,3 +69,29 @@ test("a healthy information step has no given blocker", () => {
   assert.equal(context.info.needsChoice, false);
   assert.equal(context.blockers.includes("given"), false);
 });
+
+test("a stale Recluse registration is ignored by both the Chef preview and completion", () => {
+  const game = gameWithChef(false);
+  const recluse = game.players["3"]!;
+  recluse.roleId = "recluse";
+  const step = chefStep(game);
+  const source = drafts();
+  const key = stepContext(game, source, step).draftKey;
+  source.registrations.set(key, { "3": "evil" });
+  const before = stepContext(game, source, step);
+  assert.deepEqual(before.payload.registrations, { "3": "evil" });
+  assert.equal(before.registrationChoices[0]?.player.id, "3");
+  game.effects.push({
+    id: "poison-recluse",
+    kind: "poison",
+    sourceId: "4",
+    targetId: "3",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  const after = stepContext(game, source, step);
+  assert.deepEqual(after.registrationChoices, []);
+  assert.deepEqual(after.payload.registrations, {});
+  assert.notEqual(before.info.value, after.info.value);
+});

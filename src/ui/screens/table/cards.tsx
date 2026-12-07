@@ -52,7 +52,7 @@ import type { StepInfo } from "./helpers.ts";
 import { GameLog } from "./log.tsx";
 import { TableRuleButton } from "./rule-sheet.tsx";
 import { Warn } from "./parts.tsx";
-import { stepContext } from "./step-context.ts";
+import { stepContext, type StepContext } from "./step-context.ts";
 import { writeStepDraft } from "./step-draft.ts";
 import type { StepDraft } from "./step-draft.ts";
 import type { TableView } from "./view.ts";
@@ -384,7 +384,7 @@ function StepCard({
         </label>
       ) : null}
 
-      <RegistrationStep view={view} step={step} draftKey={draftKey} />
+      <RegistrationStep view={view} step={step} context={context} />
 
       {step.infoKind !== "none" ? (
         <div className={SECTION}>
@@ -522,78 +522,46 @@ function bmrWarning(view: TableView) {
 function RegistrationStep({
   view,
   step,
-  draftKey,
+  context,
 }: {
   view: TableView;
   step: NightStep;
-  draftKey: string;
+  context: StepContext;
 }) {
-  const { state, drafts, ports } = view;
+  const { drafts, ports } = view;
+  const { draftKey, registrationChoices, registrations } = context;
   const t = ports.strings.t;
-  const relevant = orderedPlayers(state).filter(
-    (player) => player.roleId === "spy" || player.roleId === "recluse",
-  );
-  if (!relevant.length) return null;
-  const regs = drafts.registrations.get(draftKey) || {};
+  if (!registrationChoices.length) return null;
   const setReg = (playerId: string, value: string, checked: boolean) => {
-    const next = { ...regs };
+    const next = { ...registrations };
     if (checked) next[playerId] = value;
     else delete next[playerId];
     drafts.putRegistrations(draftKey, next);
   };
-  if (step.roleId === "chef" || step.roleId === "empath") {
-    return (
-      <div className="mb-2 grid gap-1">
-        <span className="label">{t("registration")}</span>
-        {relevant.map((player) => {
-          const spy = player.roleId === "spy";
-          const value = spy ? "good" : "evil";
-          return (
-            <label key={player.id} className={CHECK}>
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                data-reg={step.key}
-                data-reg-player={player.id}
-                data-reg-value={value}
-                checked={regs[player.id] === value}
-                onChange={(event) => setReg(player.id, value, event.target.checked)}
-              />
-              <span>
-                {spy ? t("ui.spyGood") : t("recluseEvil")} — {displayName(player, t)}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    );
-  }
-  if (step.roleId === "fortuneteller") {
-    return (
-      <div className="mb-2 grid gap-1">
-        <span className="label">{t("registration")}</span>
-        {relevant
-          .filter((player) => player.roleId === "recluse")
-          .map((player) => (
-            <label key={player.id} className={CHECK}>
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                data-reg={step.key}
-                data-reg-player={player.id}
-                data-reg-value="demon"
-                checked={regs[player.id] === "demon"}
-                onChange={(event) => setReg(player.id, "demon", event.target.checked)}
-              />
-              <span>
-                {t("recluseDemon")} — {displayName(player, t)}
-              </span>
-            </label>
-          ))}
-      </div>
-    );
-  }
-  return null;
+  return (
+    <div className="mb-2 grid gap-1">
+      <span className="label">{t("registration")}</span>
+      {registrationChoices.map(({ player, value }) => (
+        <label key={player.id} className={CHECK}>
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            data-reg={step.key}
+            data-reg-player={player.id}
+            data-reg-value={value}
+            checked={registrations[player.id] === value}
+            onChange={(event) => setReg(player.id, value, event.target.checked)}
+          />
+          <span>
+            {t(
+              value === "good" ? "ui.spyGood" : value === "demon" ? "recluseDemon" : "recluseEvil",
+            )}{" "}
+            — {displayName(player, t)}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
 }
 
 function GivenSelect({

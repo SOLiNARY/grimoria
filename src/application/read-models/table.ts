@@ -22,6 +22,7 @@ import {
   pendingDaySweetheart,
   protectionFor,
   professorTargetLegal,
+  registrationError,
   savantTruthChoices,
   secretsErrors,
   setupErrors,
@@ -72,6 +73,29 @@ export function nominatorChoices(state: GameState): Player[] {
  */
 export function professorSeatDisabled(player: Player): boolean {
   return !professorTargetLegal(player);
+}
+
+export type RegistrationChoice = { player: Player; value: "good" | "evil" | "demon" };
+
+/** Options the table supports and the engine will accept at this moment. */
+export function registrationChoicesProjection(
+  state: GameState,
+  step: NightStep,
+): RegistrationChoice[] {
+  const alignment = step.roleId === "chef" || step.roleId === "empath";
+  const demon = step.roleId === "fortuneteller";
+  if (!alignment && !demon) return [];
+  return orderedPlayers(state).flatMap((player) => {
+    const value =
+      player.roleId === "recluse"
+        ? demon
+          ? "demon"
+          : "evil"
+        : alignment && player.roleId === "spy"
+          ? "good"
+          : null;
+    return value && !registrationError(state, { [player.id]: value }) ? [{ player, value }] : [];
+  });
 }
 
 // Only an actual Mathematician wake reads the abnormal ledger

@@ -2,6 +2,8 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/command-versions.test.ts::only the new identity limits the Moonchild to the announcement day": "Renamed to pin .18 and subsequent supported behavior when the Godfather change introduced .19 (#597).",
+    "src/core/engine/draft-saves.test.ts::a new game uses .18 without changing the .12, .16 or .17 identities": "Renamed to verify .19 for new games and preserve all assertions about the existing identities (#597).",
     "src/core/engine/draft-saves.test.ts::a new game uses .17 without changing the .12 or .16 identities": "Renamed to cover .18 for new games while preserving .12, .16 and .17 as historical identities (#629).",
     "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled for .17, but not .16 or other saved rule identities": "Renamed to assert inheritance of the Goon card in .18 while continuing to exclude .16 and earlier versions (#629).",
     "src/core/engine/draft-saves.test.ts::a new game uses .16 without changing the full .12 identity": "Renamed to assert .17 for new games while keeping both historical .12 and .16 assertions (#629).",
@@ -245,6 +247,7 @@
     "src/core/engine/command-versions.test.ts::both current ruleset identities enable every shared feature predicate": "Renamed to 'every current ruleset identity enables every shared feature predicate': the token-reveal ruleset identity that queues the Exorcist, Cerenovus, Godfather, Evil Twin and Lunatic cards is now covered too (#596-#599).",
     "src/core/engine/command-versions.test.ts::a change-reveal journal recorded before the freeze rule replays without the field": "Replaced for #626 by 'the reveal writer freezes a card only under the identity that introduced the field': manualCorrection queues no reveal, so the old replay test passed under any freeze rule.",
     "src/core/engine/bmr.test.ts::the Lunatic's pick is frozen on the real Demon's step, so an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)": "Renamed for #626 to 'the Lunatic's pick is its own step before the Demon's wake, and an Exorcist block removes it (BMR-LUNATIC-01, BMR-EXORCIST-01)': the card is a reveal step before the wake, not a payload on the Demon's role step.",
-    "src/core/engine/bmr.test.ts::a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)": "#629/#636: the same fixture is now split into 'a Gambler who names no character is rejected and spends nothing' for the current identity and the version-gated rejection test; the old target-only completion is proven by 'an old Gambler step recorded without a character still replays' in src/core/engine/persistence-corpus.test.ts (Gambler r3073)."
+    "src/core/engine/bmr.test.ts::a Gambler who names no character keeps their life and the step is completed (BMR-GAMBLER-01)": "#629/#636: the same fixture is now split into 'a Gambler who names no character is rejected and spends nothing' for the current identity and the version-gated rejection test; the old target-only completion is proven by 'an old Gambler step recorded without a character still replays' in src/core/engine/persistence-corpus.test.ts (Gambler r3073).",
+    "src/core/engine/draft-saves.test.ts::a new game uses .19 without changing the .12 or .16–.18 identities": "#217: renamed for .20; .19 remains asserted as the Godfather identity."
   }
 }

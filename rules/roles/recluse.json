@@ -16,6 +16,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a drunk or poisoned Spy or Recluse registration never applies to an ability (TB-RECLUSE-01, TB-SPY-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         }
       ]
     },

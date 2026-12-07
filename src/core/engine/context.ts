@@ -29,7 +29,7 @@ import { idSuffix } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import type { RevealStepKind } from "../model/reveal.ts";
 import { revealPartsFor } from "../model/reveal.ts";
-import { freezesRevealParts } from "./command-versions.ts";
+import { freezesRevealParts, showsReturnedGodfatherCard } from "./command-versions.ts";
 
 export function nightAt(state: GameState): DeadAt {
   return { phase: "night", number: Math.max(1, state.night.number || 1) };
@@ -80,7 +80,7 @@ export function revealStep(
   // correction cannot rewrite what the recipient was shown. A journal recorded
   // before this field existed must replay without it.
   if (freezesRevealParts(version)) {
-    const parts = revealPartsFor(state, step, player);
+    const parts = revealPartsFor(state, step, player, showsReturnedGodfatherCard(version));
     if (parts) step.revealParts = parts;
   }
   return step;

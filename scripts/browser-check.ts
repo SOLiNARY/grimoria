@@ -395,6 +395,7 @@ export const browserCases: BrowserCase[] = [
   { name: "lunatic-setup", run: lunaticSetupControls, focused: true },
   { name: "verification-contracts", run: verificationContracts, focused: true },
   { name: "setup-zero", run: setupZeroIsTheLibrariansAlone, focused: true },
+  { name: "tb-wake-registration", run: tbWakeRegistration, focused: true },
   { name: "washerwoman", run: washerwomanFalseInformationCard, focused: true },
   { name: "demon-wake", run: newDemonWakesOnce, focused: true },
   { name: "pukka-goon", run: pukkaChoosesGoonWhileSelfPoisoned, focused: true },
@@ -1781,7 +1782,12 @@ async function tokenRevealThroughTable() {
 // at the end of that step's own form.
 async function godfatherCardThroughTable() {
   await page.setViewportSize({ width: 390, height: 844 });
-  const seeded = await page.evaluate(async () => {
+  await godfatherCardCase(false);
+  await godfatherCardCase(true);
+}
+
+async function godfatherCardCase(returned: boolean) {
+  const seeded = await page.evaluate(async (returned) => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const roles = [
       "godfather",
@@ -1791,7 +1797,7 @@ async function godfatherCardThroughTable() {
       "courtier",
       "moonchild",
       "tinker",
-      "po",
+      returned ? "shabaloth" : "po",
     ];
     const game = model.createGame(8);
     game.scriptId = "bmr";
@@ -1818,13 +1824,55 @@ async function godfatherCardThroughTable() {
         "5": "courtier",
         "6": "moonchild",
         "7": "tinker",
-        "8": "po",
+        "8": returned ? "shabaloth" : "po",
       },
     });
     if (!dealt.ok) return dealt;
     engine.autoSecrets(game);
     game.phase = "seat";
     if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    if (returned) {
+      const advanceUntil = (role: string | null) => {
+        let current = engine.currentStep(game);
+        for (let n = 0; current && current.roleId !== role && n < 40; n += 1) {
+          window.fixtureSkip(engine, game, current.key, "browser check");
+          current = engine.currentStep(game);
+        }
+        return current;
+      };
+      // Finish all steps, including the initial information cards.
+      const finish = () => {
+        for (let n = 0; engine.currentStep(game) && n < 40; n += 1) {
+          window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+        }
+        return engine.endNight(game).ok;
+      };
+      if (!finish() || !engine.endDay(game).ok)
+        return { ok: false, error: "night 2 did not start" };
+      const first = advanceUntil("shabaloth");
+      if (
+        !first ||
+        !engine.completeStep(game, first.key, { targetIds: ["1", "2"] }).ok ||
+        !engine.recordBmrOutcome(game, first.key, { deathIds: ["1"] }).ok ||
+        !finish()
+      ) {
+        return { ok: false, error: "the first Shabaloth attack failed" };
+      }
+      if (
+        !engine.kill(game, "6", "execution", { phase: "day", number: game.day.number }) ||
+        !engine.endDay(game).ok
+      ) {
+        return { ok: false, error: "the Outsider death was not recorded" };
+      }
+      const second = advanceUntil("shabaloth");
+      if (
+        !second ||
+        !engine.completeStep(game, second.key, { targetIds: ["2", "3"] }).ok ||
+        !engine.recordBmrOutcome(game, second.key, { resurrectId: "1" }).ok
+      ) {
+        return { ok: false, error: "regurgitation failed" };
+      }
+    }
     while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "godfather") {
       window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
     }
@@ -1836,7 +1884,7 @@ async function godfatherCardThroughTable() {
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, returned);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
@@ -1881,9 +1929,17 @@ async function godfatherCardThroughTable() {
     "the Godfather card carries tokens only",
   );
   assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 1/);
-  await page.screenshot({ path: join(screenshots, "godfather-card-390.png") });
+  await page.screenshot({
+    path: join(
+      screenshots,
+      returned ? "godfather-returned-card-390.png" : "godfather-card-390.png",
+    ),
+  });
   await page.locator('[data-act="hide-card"]').click();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  if (returned) {
+    assert.ok(tokens.includes("moonchild"), "the dead Outsider remains in play");
+  }
 }
 
 async function evilTwinCardsThroughTable() {
@@ -4207,6 +4263,101 @@ async function setupZeroIsTheLibrariansAlone() {
     { done: true, roleId: "chef", pair: ["4", "5"], zero: false },
     "the Washerwoman learns the prepared character and players",
   );
+}
+
+async function tbWakeRegistration() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  async function seedFor(actor: "librarian" | "chef", poisoned: string) {
+    const result = await page.evaluate(
+      async ({ actor, poisoned }) => {
+        const { model, engine, store } = await window.PG_MODULES();
+        const assignment = {
+          1: actor,
+          2: "recluse",
+          3: "empath",
+          4: "soldier",
+          5: "poisoner",
+          6: "imp",
+        };
+        const game = model.createGame(6);
+        game.setup.roles = Object.values(assignment);
+        for (const [id, player] of Object.entries(game.players)) {
+          player.name = "P" + id;
+          player.claimed = true;
+        }
+        const dealt = engine.dealGame(game, { assignment });
+        if (!dealt.ok) return dealt;
+        engine.autoSecrets(game);
+        if (actor === "librarian") game.setup.info.librarian = { zero: true, pair: [] };
+        const started = engine.startNight(game);
+        if (!started.ok) return started;
+        const step = engine.currentStep(game);
+        if (step?.roleId !== "poisoner") return { ok: false, step };
+        const completed = engine.completeStep(game, step.key, { targetIds: [poisoned] });
+        if (!completed.ok) return completed;
+        store.replaceState(game);
+        dispatchEvent(new PopStateEvent("popstate"));
+        return { ok: true };
+      },
+      { actor, poisoned },
+    );
+    assert.equal(result.ok, true, JSON.stringify(result));
+    await route("/table");
+  }
+
+  const registration = page.locator('[data-reg-player="2"][data-reg-value="evil"]');
+  for (const poisoned of ["2", "4"]) {
+    await seedFor("chef", poisoned);
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForSelector('[data-act="step-confirm"]');
+    assert.equal(await registration.count(), poisoned === "2" ? 0 : 1);
+    if (poisoned === "4") {
+      await registration.check();
+      await page.locator('[data-act="step-confirm"]').click();
+      await settled();
+      assert.equal(
+        await page.evaluate(async () => {
+          const { store } = await window.PG_MODULES();
+          return store.state.night.queue.find((entry) => entry.roleId === "chef")?.registrations?.[
+            "2"
+          ];
+        }),
+        "evil",
+      );
+    } else {
+      await page.keyboard.press("Escape");
+      await page.waitForSelector('[data-act="step-confirm"]', { state: "hidden" });
+    }
+  }
+
+  await seedFor("librarian", "2");
+  assert.equal(await page.locator('[data-act="open-secrets"]').count(), 1);
+  assert.equal(await page.locator('[data-act="complete"]').count(), 0);
+  await page.locator('[data-act="open-secrets"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "secrets");
+  await page.locator('[data-obligation="librarian"]').click();
+  await page.locator('[data-info-zero="librarian"]').click();
+  await page.locator('[data-info-role="librarian"]').selectOption("recluse");
+  await page.locator('[data-player="pair-a-librarian"]').selectOption("2");
+  await page.locator('[data-player="pair-b-librarian"]').selectOption("4");
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-info"]').click();
+  const card = page.locator("[data-player-card]");
+  await card.waitFor();
+  assert.match(await card.innerText(), /Затворник/);
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.night.queue.find((entry) => entry.roleId === "librarian")?.given?.roleId;
+    }),
+    "recluse",
+  );
+  await overflow();
 }
 
 async function washerwomanFalseInformationCard() {

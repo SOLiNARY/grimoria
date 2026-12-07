@@ -37,7 +37,7 @@ import { BMR_ALL, isGoodRole, roleTeam, nightSequence, roleLabel } from "../mode
 
 import {
   effectiveRoleId,
-  livingCharactersOf,
+  characterTokensOf,
   livingPlayers,
   orderedPlayers,
   playerById,
@@ -75,6 +75,7 @@ import {
   lunaticFirstNightPretend,
   marksAnyDeathOnTinkerStep,
   queuesTokenReveals,
+  showsReturnedGodfatherCard,
   recordsStepChoice,
   resolvesDeathsInChosenOrder,
   requiresGamblerGuess,
@@ -518,7 +519,7 @@ export function buildBmrNightQueue(
       );
     }
     if (roleId === "godfather" && night === 1) {
-      const note = godfatherOutsidersNote(state);
+      const note = godfatherOutsidersNote(state, ports.rulesetVersion);
       setStepNote(step, note.textKey, note.textVars, note.text);
     }
     steps.push(step);
@@ -541,24 +542,13 @@ export function buildBmrNightQueue(
   return steps;
 }
 
-/** The Outsider character tokens in play, without naming their seats. */
-function outsiderCharacters(state: GameState): string[] {
-  return [
-    ...new Set(
-      livingPlayers(state)
-        .filter((player) => roleTeam(player.roleId || "") === "outsider")
-        .map((player) => player.roleId!),
-    ),
-  ];
-}
-
 /**
  * The Godfather's start-knowing note (Godfather r3279: "You start knowing
  * which Outsiders are in play"). Built once for the first-night step and every
  * restored step, so a returning Godfather learns the list again.
  */
-function godfatherOutsidersNote(state: GameState) {
-  const outsiders = outsiderCharacters(state);
+function godfatherOutsidersNote(state: GameState, version?: string) {
+  const outsiders = characterTokensOf(state, "outsider", showsReturnedGodfatherCard(version));
   return {
     textKey: "note.bmr.godfatherOutsiders",
     textVars: { outsiders: outsiders.join(", ") || "—" },
@@ -727,17 +717,24 @@ export function completeBmrStep(
       reportLunaticChoice(state, step, actor, targets, ports);
     return;
   }
-  if (role === "godfather" && actor && step.kind === "role" && at.number === 1) {
-    // Godfather r2394: "Show them the character tokens of all Outsiders in
-    // play." The card appears once the step resolves, so it always follows it.
-    // A bag with no Outsider has nothing to show and gets no empty card.
-    // A drunk or poisoned Godfather has no working ability (States r1039), so
-    // the engine must not freeze the true list for them: the Storyteller shows
-    // the card by hand, as the note already says.
+  const returnedGodfatherCard = showsReturnedGodfatherCard(ports.rulesetVersion);
+  if (
+    role === "godfather" &&
+    actor &&
+    step.kind === "role" &&
+    (at.number === 1 || (returnedGodfatherCard && step.noteKey === "note.bmr.godfatherOutsiders"))
+  ) {
+    // Shabaloth r3265 restores the Godfather's start-knowing information.
+    // Glossary r3403 includes dead characters in play. Keep the revenge step
+    // separate, and leave false information to the host when impaired.
+    if (returnedGodfatherCard) {
+      const note = godfatherOutsidersNote(state, ports.rulesetVersion);
+      setStepNote(step, note.textKey, note.textVars, note.text);
+    }
     if (
       queuesTokenReveals(ports.rulesetVersion) &&
       !isImpaired(state, actor.id, at) &&
-      livingCharactersOf(state, "outsider").length
+      characterTokensOf(state, "outsider", returnedGodfatherCard).length
     ) {
       insertRevealStep(
         state,
@@ -1127,7 +1124,7 @@ export function bmrInfoForStep(
     step.kind === "role" &&
     (state.night.number === 1 || step.noteKey === "note.bmr.godfatherOutsiders")
   ) {
-    return { kind: "note", ...godfatherOutsidersNote(state) };
+    return { kind: "note", ...godfatherOutsidersNote(state, ports.rulesetVersion) };
   }
   if (role === "lunatic") {
     if (state.night.number === 1) {
@@ -1633,7 +1630,7 @@ function restoreResurrectedSteps(
     }
     const step = makeBmrStep(state, order, roleId, player, { ...spec });
     if (roleId === "godfather" && (spec.infoKind || "none") === "note") {
-      const note = godfatherOutsidersNote(state);
+      const note = godfatherOutsidersNote(state, ports.rulesetVersion);
       setStepNote(step, note.textKey, note.textVars, note.text);
     }
     insertStepInto(queue, step);

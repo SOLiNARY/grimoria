@@ -1,20 +1,22 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-06.
+Canonical handoff for the owner-controlled release. Updated 2026-12-07.
 
 ## Current state
 
-- Live Pages baseline: 0.16.0 from `main@945d651` (PR #639). The `dev` back-merge is #658. GitHub tagging and release publication are separate owner-controlled steps.
-- Candidate 0.16.1: host-table hotfix from `main@945d651` for #659. The Drunk's seat shows their believed character and a Storyteller-only badge.
-- No changes to engine rules, public/player projections, command identities, saved games or journal format. New commands still use `tb-bmr-snv-2026-12-06.18`.
+- Live Pages baseline: 0.16.1 from main at 477c270 (PR #660). The dev synchronization is #661. GitHub tags and Releases are separate owner-controlled steps.
+- Candidate 0.16.2: the verified dev tree at 4f1de06 plus release metadata only.
+- Bad Moon Rising: the healthy Godfather sees a private Outsider card after the Shabaloth brings them back (#664).
+- Trouble Brewing: correct an invalid prepared Librarian zero and hide unavailable night registration choices (#666). Audit #217 stays open until the deployed version is verified.
+- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.20; older recorded commands retain their original behavior.
 
 ## Release checklist (owner-controlled)
 
-- [x] Prepare the hotfix and patch-version metadata.
-- [ ] Verify exact-head GitHub CI and independent review.
-- [ ] Owner authorizes and merges the hotfix into `main`.
-- [ ] Verify Pages and the new host-table rendering on the deployed version.
-- [ ] Tag, publish and back-merge only as authorized.
+- [x] Prepare the patch-version metadata from the verified dev tree.
+- [ ] Verify preflight, exact-head GitHub CI and independent review.
+- [ ] Owner authorizes the PR merge into main, which triggers Pages.
+- [ ] Verify Pages, the private Godfather card, both Trouble Brewing fixes and old saves on the deployed version.
+- [ ] Tag, publish GitHub Release and back-merge only as authorized.
 
 ## Historical baselines (do not treat as current)
 

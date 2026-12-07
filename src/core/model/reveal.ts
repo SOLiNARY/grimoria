@@ -3,7 +3,7 @@
 // names the night step that produces it, and that step is its only record.
 import type { Alignment, GameState, NightStep, Player, RoleId } from "./types.ts";
 import { roleTeam } from "./rules.ts";
-import { livingCharactersOf, playerById, realTeamOf } from "./state.ts";
+import { characterTokensOf, playerById, realTeamOf } from "./state.ts";
 
 export type PlacardId =
   | "this-demon"
@@ -114,9 +114,10 @@ export function revealPartsFor(
   state: GameState,
   step: NightStep,
   player: Player,
+  includeDeadOutsiders = false,
 ): RevealPart[] | null {
   const source: RevealSource = { kind: "step", stepKey: step.key };
-  const parts = derivedReveal(state, step, player, source)?.parts;
+  const parts = derivedReveal(state, step, player, source, includeDeadOutsiders)?.parts;
   return parts ? [...parts] : null;
 }
 
@@ -126,6 +127,7 @@ function derivedReveal(
   step: NightStep,
   player: Player,
   source: RevealSource,
+  includeDeadOutsiders = false,
 ): PrivateReveal | null {
   const roleId = player.roleId;
   const youAre: RevealPart = { kind: "placard", placard: "you-are" };
@@ -189,7 +191,7 @@ function derivedReveal(
     };
   }
   if (step.system === "godfather") {
-    const outsiders = livingCharactersOf(state, "outsider");
+    const outsiders = characterTokensOf(state, "outsider", includeDeadOutsiders);
     if (!outsiders.length) return null;
     return {
       recipientId: player.id,
