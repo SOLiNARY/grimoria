@@ -2,6 +2,7 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/draft-saves.test.ts::a new game uses .20 without changing the .12 or .16–.19 identities": "#663: renamed for .21; the Librarian .20 identity and earlier identities remain asserted.",
     "src/core/engine/command-versions.test.ts::only the new identity limits the Moonchild to the announcement day": "Renamed to pin .18 and subsequent supported behavior when the Godfather change introduced .19 (#597).",
     "src/core/engine/draft-saves.test.ts::a new game uses .18 without changing the .12, .16 or .17 identities": "Renamed to verify .19 for new games and preserve all assertions about the existing identities (#597).",
     "src/core/engine/draft-saves.test.ts::a new game uses .17 without changing the .12 or .16 identities": "Renamed to cover .18 for new games while preserving .12, .16 and .17 as historical identities (#629).",

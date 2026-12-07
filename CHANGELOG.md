@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- If the Pit-Hag turns the last Demon into the Evil Twin, wait for the Storyteller’s choice of partner before awarding a good win (#663).
+
 ## [0.16.2] - 2026-12-07
 
 ### Fixed

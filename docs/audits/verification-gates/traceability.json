@@ -9330,6 +9330,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/evil-twin-choice.test.ts",
+          "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "an Evil Twin that leaves play stops the twin win and the block (SNV-EVILTWIN-02)"
         },
@@ -9461,6 +9465,10 @@
         {
           "file": "src/core/engine/evil-twin-choice.test.ts",
           "name": "an unpaired, dead or impaired holder still gets the missing Evil Twin note (P0.2)"
+        },
+        {
+          "file": "src/core/engine/evil-twin-choice.test.ts",
+          "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -35084,6 +35092,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an Evil Twin that leaves play stops the twin win and the block (SNV-EVILTWIN-02)"
+        },
+        {
+          "file": "src/core/engine/evil-twin-choice.test.ts",
+          "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
         }
       ],
       "source": "registry"

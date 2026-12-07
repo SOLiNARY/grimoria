@@ -3092,6 +3092,11 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the current identity defers the no-Demon win for an unpaired Evil Twin",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the current identity defers the no-Demon win for an unpaired Evil Twin"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
@@ -3552,9 +3557,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .20 without changing the .12 or .16–.19 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .21 without changing the .12 or .16–.20 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .20 without changing the .12 or .16–.19 identities"
+      "name": "a new game uses .21 without changing the .12 or .16–.20 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -4912,6 +4917,11 @@
       "name": "a Pit-Hag-created Evil Twin starts unpaired and blocks the end of the night (P0.2)"
     },
     {
+      "key": "src/core/engine/evil-twin-choice.test.ts::a pre-fix final-night Evil Twin command replays its original immediate winner (SNV-EVILTWIN-02)",
+      "file": "src/core/engine/evil-twin-choice.test.ts",
+      "name": "a pre-fix final-night Evil Twin command replays its original immediate winner (SNV-EVILTWIN-02)"
+    },
+    {
       "key": "src/core/engine/evil-twin-choice.test.ts::a retained dead Evil Twin still requires the partner (P0.2)",
       "file": "src/core/engine/evil-twin-choice.test.ts",
       "name": "a retained dead Evil Twin still requires the partner (P0.2)"
@@ -4930,6 +4940,11 @@
       "key": "src/core/engine/evil-twin-choice.test.ts::an unpaired, dead or impaired holder still gets the missing Evil Twin note (P0.2)",
       "file": "src/core/engine/evil-twin-choice.test.ts",
       "name": "an unpaired, dead or impaired holder still gets the missing Evil Twin note (P0.2)"
+    },
+    {
+      "key": "src/core/engine/evil-twin-choice.test.ts::the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)",
+      "file": "src/core/engine/evil-twin-choice.test.ts",
+      "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
     },
     {
       "key": "src/core/engine/host-choice.test.ts::a Bad Moon Rising step with options rejects an answer outside them",
