@@ -304,13 +304,6 @@ export function analyzeNotebook(book: Notebook): Evidence {
   }
   // A discrepancy between two retellings is not two independent ability results.
   for (const [index, e] of night.entries()) {
-    if (e.actor === book.self && e.source === "reported" && isEvilRole(book.token)) {
-      const own = ownerRole(e);
-      if (e.role !== own.role && !(own.couldBeImp && e.role === "imp")) {
-        ineffectiveRead.add(e.id);
-        clue("privateAbilityBluff", [e.actor, ...e.targets], [e.id]);
-      }
-    }
     for (const other of night.slice(0, index)) {
       if (!sameWake(e, other)) continue;
       const targets = (r: IntelEntry) => r.targets.toSorted((a, b) => a - b).join(",");
@@ -526,8 +519,16 @@ export function analyzeNotebook(book: Notebook): Evidence {
     )
       witnessedRoles.set(d.actor, d);
   }
-  // Reject a wrong execution target before other readers can cite this report.
+  // Check which night reports can be used as ability evidence before comparing readers.
   for (const e of night) {
+    if (e.actor === book.self && e.source === "reported" && book.token) {
+      const own = ownerRole(e);
+      if (e.role !== own.role && !(own.couldBeImp && e.role === "imp")) {
+        ineffectiveRead.add(e.id);
+        clue("privateAbilityBluff", [e.actor, ...e.targets], [e.id]);
+        continue;
+      }
+    }
     if (e.role === "undertaker") {
       const other = day.find(
         (o) =>

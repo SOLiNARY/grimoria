@@ -416,6 +416,32 @@ async function checkIntelNotebook() {
   await expectBottomActions();
   await playerButton.click();
   await expectPlayer("Ada");
+  setUiLang((await page.locator("html").getAttribute("lang")) ?? "ru");
+  // Ada's Fortune Teller token rules out her public Chef story as a real Chef result.
+  await addButton.click();
+  await page.locator('[name="source"]').selectOption("reported");
+  await page.locator('[name="role"]').selectOption("chef");
+  await page.locator('[name="result"]').selectOption("7");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Ada");
+  assert.ok(
+    (await dossier.locator("li > p:visible").allTextContents()).includes(
+      t("intelClue_privateAbilityBluff"),
+    ),
+  );
+  assert.equal(await dossier.locator("[data-intel-poison]:visible").count(), 0);
+  await showSquare();
+  await page.locator('[data-intel-seat="6"]').click();
+  await expectPlayer("Gia");
+  await addButton.click();
+  await page.locator('[name="role"]').selectOption("chef");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Gia");
+  assert.ok(
+    (await dossier.locator("li > p:visible").allTextContents()).includes(
+      t("intelClue_doubleClaim"),
+    ),
+  );
   await showSquare();
   await page.locator('[data-intel-seat="2"]:visible').click();
   await expectPlayer("Caro");
@@ -510,7 +536,6 @@ async function checkIntelNotebook() {
   await page.locator('[name="source"]').selectOption("observed");
   await page.locator('main form button[type="submit"]').click();
   await expectPlayer("Finn");
-  setUiLang((await page.locator("html").getAttribute("lang")) ?? "ru");
   const explanations = await dossier.locator("li > p:visible").allTextContents();
   assert.ok(explanations.includes(t("intelClue_virginNominatorDrunk")), explanations.join("\n"));
   const lead = dossier.locator('[data-intel-poison="2"][data-poison-actor="5"]');

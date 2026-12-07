@@ -1237,6 +1237,11 @@
       "name": "A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk nominates them"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::A fabricated Undertaker report from the owner cannot implicate its target or the actual execution victim",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A fabricated Undertaker report from the owner cannot implicate its target or the actual execution victim"
+    },
+    {
       "key": "src/application/intel/analysis.test.ts::A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength"
@@ -1250,6 +1255,11 @@
       "key": "src/application/intel/analysis.test.ts::A Fortune Teller yes can come from a good red herring and never proves evil",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A Fortune Teller yes can come from a good red herring and never proves evil"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A good owner's fabricated Empath count leaves the Ravenkeeper as the only poison lead that night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A good owner's fabricated Empath count leaves the Ravenkeeper as the only poison lead that night"
     },
     {
       "key": "src/application/intel/analysis.test.ts::A known Poisoner's earlier death excludes poisoning on subsequent rounds",

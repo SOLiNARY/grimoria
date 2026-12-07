@@ -811,3 +811,51 @@ test("A Poisoner recording a fabricated night result keeps the public role claim
   assert.equal(a.seats[2]!.status, "open");
   assert.deepEqual(Object.keys(a.poison), []);
 });
+
+test("A good owner's fabricated Empath count leaves the Ravenkeeper as the only poison lead that night", () => {
+  const shot = entry("shot", "day", 1, "slayer", "died", [5], 1, "observed");
+  const trigger = entry("trigger", "day", 8, "virgin", "executed", [6], 2, "observed");
+  const dawn = entry("dawn", "day", 3, "dawn", "died", [], 4, "observed");
+  const raven = entry("raven", "night", 3, "ravenkeeper", "chef", [8], 4);
+  const story = entry("story", "night", 0, "empath", "2", [8, 1], 4);
+  const records = [shot, trigger, dawn, raven, story];
+  for (const token of ["saint", "butler", "mayor", "monk"]) {
+    const a = analyzeNotebook(book(records, token, 9));
+    assert.deepEqual(a.poisonNights[4]?.leaders, [raven.actor], token);
+    assert.deepEqual(
+      a.poisonNights[4]?.candidates.map((c) => [c.actor, c.independent]),
+      [[raven.actor, 1]],
+    );
+    assert.equal(a.poison[story.id], undefined);
+    assert.equal(a.seats[0]!.claimedRole, "empath");
+    assert.deepEqual(a.seats[0]!.clues.find((c) => c.key === "privateAbilityBluff")?.ids, [
+      story.id,
+    ]);
+  }
+  for (const token of ["", "empath"]) {
+    const a = analyzeNotebook(book(records, token, 9));
+    assert.deepEqual(a.poisonNights[4]?.leaders, [story.actor]);
+    assert.deepEqual(
+      a.poisonNights[4]?.candidates.map((c) => [c.actor, c.independent]),
+      [
+        [story.actor, 2],
+        [raven.actor, 1],
+      ],
+    );
+  }
+});
+
+test("A fabricated Undertaker report from the owner cannot implicate its target or the actual execution victim", () => {
+  const death = entry("death", "day", 2, "execution", "died", [], 2, "observed");
+  const story = entry("story", "night", 0, "undertaker", "chef", [1], 3);
+  for (const token of ["soldier", "poisoner"]) {
+    const a = analyzeNotebook(book([death, story], token));
+    assert.deepEqual(
+      a.seats.slice(1, 3).map((seat) => seat.status),
+      ["open", "open"],
+      token,
+    );
+    assert.ok(a.seats.every((seat) => seat.clues.every((c) => c.key !== "executionMismatch")));
+    assert.equal(a.seats[0]!.claimedRole, "undertaker");
+  }
+});
