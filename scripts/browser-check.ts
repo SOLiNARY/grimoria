@@ -7907,7 +7907,7 @@ async function storefrontWelcomeAt390() {
   assert.equal(await page.evaluate(() => document.documentElement.lang), "en");
   assert.equal(
     ((await page.locator("main h1").textContent()) ?? "").trim(),
-    "One session. The whole town.",
+    "The town sleeps. You run it.",
     "the storefront headline follows the language switch",
   );
   await overflow();

@@ -3,9 +3,9 @@
 export default {
   navHome: "Ana səhifə",
   caseFile: "Video mağaza",
-  homeTitle: "Bir oyun. Bütün şəhər.",
+  homeTitle: "Şəhər yatır. Siz idarə edirsiniz.",
   homeLead:
-    "Blood on the Clocktower oyununda rolları hazırlayın, oyunçuları əyləşdirin və gecəni bir cihazdan idarə edin.",
+    "Bir hekayəçi, bir cihaz, masada bütün şəhər. Dəsti yığın, rolları paylayın, gecəni idarə edin.",
   homeResumeSetup: "Hazırlığa davam et",
   homeResources: "Hekayəçi üçün materiallar",
   homeOffline: "Şəbəkəsiz",

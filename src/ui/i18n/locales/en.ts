@@ -4,9 +4,9 @@ export default {
   app: "App",
   navHome: "Home",
   caseFile: "Video store",
-  homeTitle: "One session. The whole town.",
+  homeTitle: "The town sleeps. You run it.",
   homeLead:
-    "Prepare the bag, seat your players and run a night of Blood on the Clocktower from one device.",
+    "One Storyteller, one device, the whole town on the table. Build the bag, deal the roles, run the night.",
   homeResumeSetup: "Resume setup",
   homeResources: "Storyteller resources",
   homeOffline: "No network",
