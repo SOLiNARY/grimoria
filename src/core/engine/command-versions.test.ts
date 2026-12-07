@@ -24,6 +24,7 @@ import {
   MOONCHILD_ANNOUNCEMENT_RULESET_VERSION,
   GODFATHER_RETURN_CARD_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
+  SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   LIBRARIAN_WAKE_ZERO_RULESET_VERSION,
   defersUnpairedTwinWin,
   revalidatesLibrarianZero,
@@ -226,7 +227,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, LATE_TWIN_WIN_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, SEAMSTRESS_REGISTRATION_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -273,7 +274,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, LATE_TWIN_WIN_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, SEAMSTRESS_REGISTRATION_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -314,7 +315,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, LATE_TWIN_WIN_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, SEAMSTRESS_REGISTRATION_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -433,7 +434,8 @@ test("wake-time Librarian validation is new and inherits every previous rule", (
   }
 });
 
-test("only the current identity defers the no-Demon win for an unpaired Evil Twin", () => {
+test("the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin", () => {
   assert.equal(defersUnpairedTwinWin(RULESET_VERSION), true);
+  assert.equal(defersUnpairedTwinWin(LATE_TWIN_WIN_RULESET_VERSION), true);
   assert.equal(defersUnpairedTwinWin(LIBRARIAN_WAKE_ZERO_RULESET_VERSION), false);
 });

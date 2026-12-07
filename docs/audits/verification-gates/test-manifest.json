@@ -1372,6 +1372,11 @@
       "name": "the screen projection equals the engine state after every command"
     },
     {
+      "key": "src/application/read-models/table.test.ts::the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::the setup and secrets projections report a broken bag",
       "file": "src/application/read-models/table.test.ts",
       "name": "the setup and secrets projections report a broken bag"
@@ -3092,11 +3097,6 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::only the current identity defers the no-Demon win for an unpaired Evil Twin",
-      "file": "src/core/engine/command-versions.test.ts",
-      "name": "only the current identity defers the no-Demon win for an unpaired Evil Twin"
-    },
-    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
@@ -3125,6 +3125,11 @@
       "key": "src/core/engine/command-versions.test.ts::the Goon alignment card is enabled from .17, but not .16 or earlier rule identities",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the Goon alignment card is enabled from .17, but not .16 or earlier rule identities"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the Moonchild limit starts at .18 and stays enabled today",
@@ -3557,9 +3562,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .21 without changing the .12 or .16–.20 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .22 without changing the .12 or .16–.21 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .21 without changing the .12 or .16–.20 identities"
+      "name": "a new game uses .22 without changing the .12 or .16–.21 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -5510,6 +5515,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)",

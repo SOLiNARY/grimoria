@@ -23960,6 +23960,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -23999,6 +24003,10 @@
         "SNV-SEAMSTRESS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
@@ -24040,6 +24048,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24079,6 +24091,10 @@
         "SNV-SEAMSTRESS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
@@ -24120,6 +24136,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24159,6 +24179,10 @@
         "SNV-SEAMSTRESS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
@@ -35932,6 +35956,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
         }
       ],
       "source": "registry"

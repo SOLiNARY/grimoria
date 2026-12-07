@@ -82,7 +82,8 @@ export function registrationChoicesProjection(
   state: GameState,
   step: NightStep,
 ): RegistrationChoice[] {
-  const alignment = step.roleId === "chef" || step.roleId === "empath";
+  const alignment =
+    step.roleId === "chef" || step.roleId === "empath" || step.roleId === "seamstress";
   const demon = step.roleId === "fortuneteller";
   if (!alignment && !demon) return [];
   return orderedPlayers(state).flatMap((player) => {

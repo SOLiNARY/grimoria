@@ -34,6 +34,7 @@ import {
   professorSeatDisabled,
   progressProjection,
   resurrectChoices,
+  registrationChoicesProjection,
   savantProjection,
   seatProjection,
   setupProjection,
@@ -972,4 +973,28 @@ test("seatProjection keeps a drunk and a poisoned state apart (UI-074)", () => {
   assert.equal(both.drunk, true);
   assert.equal(both.poisoned, true, "both true states show at once");
   assert.equal(both.impaired, true);
+});
+
+test("the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)", () => {
+  const state = createGame(5);
+  state.players["2"]!.roleId = "recluse";
+  state.players["3"]!.roleId = "spy";
+  state.players["4"]!.roleId = "artist";
+  const step = { roleId: "seamstress" } as NightStep;
+  const choices = () =>
+    registrationChoicesProjection(state, step).map(({ player, value }) => [player.id, value]);
+  assert.deepEqual(choices(), [
+    ["2", "evil"],
+    ["3", "good"],
+  ]);
+  state.effects.push({
+    id: "registration-poison",
+    kind: "poison",
+    sourceId: "5",
+    targetId: "2",
+    active: true,
+    start: { phase: "night", number: 0 },
+    expires: null,
+  });
+  assert.deepEqual(choices(), [["3", "good"]]);
 });

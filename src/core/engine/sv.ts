@@ -1,5 +1,7 @@
 import type { DeadAt, GameState, JugglerGuess, NightStep, Player, RoleId } from "../model/types.ts";
 
+import { comparesSeamstressRegistrations } from "./command-versions.ts";
+
 import type { NightStepSpec, TargetMode } from "../roles/types.ts";
 import type { TransformationCause, TransformationContext } from "../roles/ability.ts";
 
@@ -76,7 +78,7 @@ import {
   resolveInformationCapability,
   resolveTransformationCapability,
 } from "./ability.ts";
-import { informationFacts } from "./information-facts.ts";
+import { alignmentOf, informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
   excludesOnlyOwnMathematicianMark,
@@ -1202,7 +1204,12 @@ export function svInfoForStep(
         text: "Выберите двух игроков.",
       };
     }
-    const same = realTeamOf(a) === realTeamOf(b);
+    // Seamstress r3354 detects alignment, so per-answer Recluse and Spy
+    // registration applies (r3229, r3269). Older journals compared real teams.
+    const registrations = options.registrations || step.registrations || {};
+    const same = comparesSeamstressRegistrations(version)
+      ? alignmentOf(state, a, registrations) === alignmentOf(state, b, registrations)
+      : realTeamOf(a) === realTeamOf(b);
     const vortox = vortoxFalsifies(state, role);
     const falsified = impaired || vortox;
     return {
