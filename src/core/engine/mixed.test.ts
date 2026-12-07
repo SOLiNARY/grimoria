@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { LATE_TWIN_WIN_RULESET_VERSION } from "./command-versions.ts";
+import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
 import { reconcileNoDashiiPoison } from "./sv.ts";
 import {
@@ -12,6 +14,7 @@ import {
   completeStep,
   createRuntime,
   dayAt,
+  infoForStep,
   kill,
   recordSvOutcome,
   replay,
@@ -823,4 +826,69 @@ test("a mixed pool normalizes the reveal rank against the official night order (
     Number(card.order) > Number(step.order),
     "the normalized reveal rank follows the step rank",
   );
+});
+
+// Seamstress r3354 compares alignment; Recluse r3229 and Spy r3269 let
+// the host choose the alignment that an information ability detects.
+test("a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)", () => {
+  for (const { target, registration, same, version } of [
+    { target: "6", registration: undefined, same: true },
+    { target: "6", registration: "evil", same: false },
+    { target: "7", registration: "good", same: true },
+    { target: "6", registration: "evil", same: true, version: LATE_TWIN_WIN_RULESET_VERSION },
+  ]) {
+    const assignment = {
+      1: "seamstress",
+      2: "artist",
+      3: "monk",
+      4: "sailor",
+      5: "soldier",
+      6: "recluse",
+      7: "spy",
+      8: "imp",
+    } as const;
+    const roles = Object.values(assignment);
+    const bluffs = ["savant", "sage", "oracle"] as const;
+    const script: Script = {
+      id: "custom-seamstress-proof",
+      name: "Seamstress registration proof",
+      edition: "custom",
+      source: "file",
+      roles: [...roles, ...bluffs],
+    };
+    const state = createGame(8);
+    const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+      const apply = applyCommand(state, {
+        id: "registrant-" + type,
+        type,
+        payload,
+        at: AT,
+        ...(type === "completeNightStep" && version ? { rulesetVersion: version } : {}),
+      } as Command);
+      assert.equal(apply.status, "allowed", JSON.stringify(apply));
+      return apply;
+    };
+    run("bagUpdate", {
+      patch: { script, count: 8, resetRoster: true, roles, bluffs: [...bluffs] },
+    });
+    run("startGame", { options: { assignment } });
+    assert.equal(state.script.manualOnly, false, "the mixed script uses an automatic queue");
+    const step = state.night.queue.find((entry) => entry.roleId === "seamstress");
+    assert.ok(step);
+    const targetIds = [target, "2"];
+    const registrations = registration ? { [target]: registration } : {};
+    const info = infoForStep(
+      state,
+      step,
+      { targetIds, registrations },
+      { ...systemPorts, rulesetVersion: version },
+    );
+    assert.equal(info.kind, "yes-no");
+    assert.equal(info.value, same);
+    run("completeNightStep", { key: step.key, targetIds, registrations });
+    assert.equal(state.night.queue.find((entry) => entry.key === step.key)?.given?.value, same);
+    const restored = importGame(exportGame(state));
+    if (!restored.ok) assert.fail(restored.error);
+    assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+  }
 });

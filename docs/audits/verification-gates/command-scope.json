@@ -34,7 +34,8 @@
     "setReviewOpen",
     "newGame",
     "importGame",
-    "recordKlutzChoice"
+    "recordKlutzChoice",
+    "recordKlutzHistory"
   ],
   "product": [
     "openNominations",

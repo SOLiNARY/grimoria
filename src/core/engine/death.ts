@@ -29,6 +29,7 @@ import { HOST_CHOICE_REASONS } from "./host-choice.ts";
 
 import { appendConditionalSteps, demonChangePending } from "./night.ts";
 import {
+  defersUnpairedTwinWin,
   recordsAttackSource,
   recordsDemonAttackSource,
   repeatsDemonWake,
@@ -430,7 +431,10 @@ export function evilTwinPartnerMissing(state: GameState): boolean {
 
 export function checkWin(
   state: GameState,
-  { endOfDay = false }: { endOfDay?: boolean } = {},
+  {
+    endOfDay = false,
+    executedNowId = null,
+  }: { endOfDay?: boolean; executedNowId?: string | null } = {},
   ports: CommandExecutionContext = systemPorts,
 ): Winner | null {
   if (state.winner) return state.winner;
@@ -451,7 +455,13 @@ export function checkWin(
           ? death.number === (state.day?.number ?? -1)
           : death.number === state.night.number),
     );
-  const executedId = executionDeath?.playerId ?? state.day?.execution?.playerId ?? null;
+  // A night execution from before the pair was chosen cannot trigger the
+  // new pair's win on a later wake. The execution command supplies its target
+  // directly; replay of older commands keeps the historical lookup.
+  const executedId =
+    state.phase === "night" && defersUnpairedTwinWin(ports.rulesetVersion)
+      ? executedNowId
+      : (executionDeath?.playerId ?? state.day?.execution?.playerId ?? null);
   const twins = evilTwinPair(state, { executingId: executedId });
   if (executedId && twins && realTeamOf(twins.good) === "good" && executedId === twins.good.id) {
     return setWinner(state, "evil", "evil-twin", ports);
@@ -520,6 +530,22 @@ export function checkWin(
 
   const demon = living.find((player) => roleTeam(player.roleId || "") === "demon");
   if (!demon) {
+    // Evil Twin r3323: if the Pit-Hag just created an Evil Twin, the host's
+    // choice can still leave two living twins and block this good win.
+    // Let the existing same-night introductions finish before naming a winner.
+    if (
+      state.phase === "night" &&
+      defersUnpairedTwinWin(ports.rulesetVersion) &&
+      (evilTwinPartnerMissing(state) ||
+        state.night.queue.some(
+          (step) =>
+            !step.done &&
+            !step.skipped &&
+            (step.system === "eviltwin" || step.roleId === "eviltwin"),
+        ))
+    ) {
+      return null;
+    }
     const twins = evilTwinPair(state);
     if (twins && twins.evil.alive && twins.good.alive) {
       // Evil Twin r3101 removes the good win while both twins live; it does

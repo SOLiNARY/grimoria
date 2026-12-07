@@ -19,6 +19,7 @@ import {
   dayHelpFormCount,
   defaultCorrectionValue,
   displayName,
+  grimoirePairs,
   guideForStep,
   previewIdentity,
   rejectionText,
@@ -687,6 +688,7 @@ function GrimoireOverlay({ view }: { view: TableView }) {
           {orderedPlayers(state).map((player) => (
             <article
               key={player.id}
+              data-grimoire-seat={player.id}
               className={`grid grid-cols-[24px_minmax(0,1fr)] gap-2 rounded-sm border border-edge bg-crypt-3 p-2 ${
                 player.alive ? "" : "border-dashed opacity-65"
               }`}
@@ -708,7 +710,28 @@ function GrimoireOverlay({ view }: { view: TableView }) {
             </article>
           ))}
         </div>
+        <GrimoirePairs view={view} />
       </div>
+    </div>
+  );
+}
+
+function GrimoirePairs({ view }: { view: TableView }) {
+  const { state, ports } = view;
+  const t = ports.strings.t;
+  const rows = grimoirePairs(state, ports.roles.byId, t);
+  if (!rows.length) return null;
+  return (
+    <div className="mt-3 grid gap-1 border-t border-edge pt-2" data-grimoire-pairs>
+      <span className="label">{t("ui.grimoirePairs")}</span>
+      <ul className="m-0 grid list-none gap-0.5 p-0 text-[12px]">
+        {rows.map((row) => (
+          <li key={row.roleId}>
+            {roleNameOf(row.roleId, ports.roles.byId)} · {row.holder}: {row.character} ·{" "}
+            {row.names.join(t("ui.or"))}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

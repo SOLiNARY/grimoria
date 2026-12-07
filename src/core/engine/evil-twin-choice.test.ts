@@ -22,7 +22,10 @@ import {
 } from "./index.ts";
 import type { GameState, RoleId } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  ANY_STEP_RESURRECTS_RULESET_VERSION,
+  LIBRARIAN_WAKE_ZERO_RULESET_VERSION,
+} from "./command-versions.ts";
 import { evilTwinHolder, evilTwinPartnerMissing, kill } from "./death.ts";
 
 // The command result is a union; these tests read the rejection fields.
@@ -372,4 +375,112 @@ test("an unchosen pair never awards the Evil Twin win or the good-win block (P0.
   });
   assert.equal(executed.status, "allowed", JSON.stringify(executed));
   assert.equal(state.winner, null, "an unchosen pair has no execution win");
+});
+
+// Evil Twin r3323: in a final night a living pair blocks good's win.
+// The Storyteller is allowed to choose a dead partner instead.
+function lastDemonBecomesTwin(version?: string, executeMutantAtNight = false): GameState {
+  const state = snvGame({
+    1: "clockmaker",
+    2: "artist",
+    3: "juggler",
+    4: executeMutantAtNight ? "mutant" : "klutz",
+    5: "savant",
+    6: "pithag",
+    7: "fanggu",
+  });
+  assert.equal(startNight(state).ok, true);
+  skipAll(state);
+  assert.equal(endNight(state).ok, true);
+  const execute = applyCommand(state, {
+    id: "execute-future-dead-partner",
+    type: "executeByDecision",
+    payload: { playerId: "1" },
+  });
+  assert.equal(execute.status, "allowed", JSON.stringify(execute));
+  const mutantReview = (id: string, penalty: string) =>
+    applyCommand(state, {
+      id,
+      type: "madnessPenalty",
+      payload: { playerId: "4", penalty, reason: "The Storyteller reviewed the Mutant." },
+    });
+  if (executeMutantAtNight) {
+    const review = mutantReview("mutant-day-review", "none");
+    assert.equal(review.status, "allowed", JSON.stringify(review));
+  }
+  const dusk = applyCommand(state, { id: "second-night", type: "endDay", payload: {} });
+  assert.equal(dusk.status, "allowed", JSON.stringify(dusk));
+  if (executeMutantAtNight) {
+    const execution = mutantReview("mutant-night-execution", "execute");
+    assert.equal(execution.status, "allowed", JSON.stringify(execution));
+    assert.equal(state.players["4"]?.alive, false);
+  }
+  const step = state.night.queue.find((candidate) => candidate.roleId === "pithag");
+  assert.ok(step);
+  const changed = applyCommand(state, {
+    id: "pithag-changes-last-demon-into-twin",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["7"], roleId: "eviltwin" },
+    ...(version ? { rulesetVersion: version } : {}),
+  });
+  assert.equal(changed.status, "allowed", JSON.stringify(changed));
+  assert.equal(state.players["7"]?.roleId, "eviltwin");
+  assert.equal(realTeamOf(state.players["7"]!), "evil");
+  return state;
+}
+
+test("the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)", () => {
+  for (const partner of ["2", "1", "4"]) {
+    // Seat 4 was executed by madness earlier in this very night, before the
+    // pair existed. That past execution cannot give the newly assigned pair a win.
+    const state = lastDemonBecomesTwin(undefined, partner === "4");
+    assert.equal(state.phase, "night", "do not end the game mid-step");
+    assert.equal(Boolean(state.winner), false, "the automatic result waits for the pair");
+    assert.equal(evilTwinPartnerMissing(state), true);
+    const blocked = outcome(
+      applyCommand(state, { id: "blocked-dawn", type: "endNight", payload: {} }),
+    );
+    assert.equal(blocked.errorCode, "error.77");
+    const chosen = applyCommand(state, {
+      id: "final-night-twin-pair",
+      type: "manualCorrection",
+      payload: {
+        change: { kind: "twin", playerId: "7", value: partner, reason: "Final-night pair." },
+      },
+    });
+    assert.equal(chosen.status, "allowed", JSON.stringify(chosen));
+    assert.equal(state.setup.evilTwinGoodPlayerId, partner);
+    for (let step = currentStep(state); step; step = currentStep(state)) {
+      const shown = applyCommand(state, {
+        id: "finish-reveal-" + step.key,
+        type: "completeNightStep",
+        payload: { key: step.key, targetIds: [] },
+      });
+      assert.equal(shown.status, "allowed", JSON.stringify(shown));
+    }
+    if (!state.winner) {
+      const dawn = applyCommand(state, { id: "resolved-dawn", type: "endNight", payload: {} });
+      assert.equal(dawn.status, "allowed", JSON.stringify(dawn));
+    }
+    if (partner === "2") {
+      assert.equal(state.phase, "day", "two living twins block good's win");
+      assert.equal(state.winner, null);
+    } else {
+      assert.equal(state.phase, "over", "a dead partner cannot block good's win");
+      assert.equal(state.winner?.team, "good");
+      assert.equal(state.winner?.reason, "demon-dead");
+    }
+    const restored = importGame(exportGame(state));
+    if (!restored.ok) assert.fail(restored.error);
+    assert.deepEqual(canonicalState(restored.state), canonicalState(state));
+  }
+});
+
+test("a pre-fix final-night Evil Twin command replays its original immediate winner (SNV-EVILTWIN-02)", () => {
+  const state = lastDemonBecomesTwin(LIBRARIAN_WAKE_ZERO_RULESET_VERSION);
+  assert.equal(state.phase, "over");
+  assert.equal(state.winner?.reason, "demon-dead");
+  const restored = importGame(exportGame(state));
+  if (!restored.ok) assert.fail(restored.error);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(state));
 });

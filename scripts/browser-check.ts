@@ -170,6 +170,132 @@ async function bluffsCard() {
   await page.locator("[data-bluffs-card]").waitFor({ state: "detached" });
 }
 
+// Issue #675: the Spy's grimoire overlay carries every Storyteller token: the
+// impairment and protection with their source role, a Drunk's mask, madness, a
+// scheduled and a registered death, the red herring and the prepared pairs.
+// Notes and Demon bluffs stay out of it.
+async function spyGrimoireOverlay() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The token labels are asserted in Russian; an earlier case may have switched
+  // the stored language, so boot again under the pinned locale.
+  await page.evaluate(() => localStorage.setItem("pg.lang", "ru"));
+  await page.reload();
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store } = await window.PG_MODULES();
+    const assignment: Record<string, string> = {
+      1: "washerwoman",
+      2: "fortuneteller",
+      3: "monk",
+      4: "empath",
+      5: "undertaker",
+      6: "virgin",
+      7: "drunk",
+      8: "saint",
+      9: "poisoner",
+      10: "spy",
+      11: "imp",
+      12: "slayer",
+    };
+    const game = model.createGame(12);
+    game.order.forEach((id) => {
+      game.players[id].name = "P" + id;
+      game.players[id].claimed = true;
+    });
+    game.setup.count = 12;
+    game.setup.roles = [...new Set(Object.values(assignment))];
+    game.setup.bluffs = ["soldier", "mayor", "ravenkeeper"];
+    game.setup.drunkShownId = "chef";
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.setup.info.washerwoman = { roleId: "slayer", pair: ["12", "2"] };
+    game.setup.herringId = "3";
+    game.phase = "seat";
+    const started = engine.startNight(game);
+    if (!started.ok) return started;
+    const spy = game.night.queue.find((entry) => entry.roleId === "spy");
+    if (!spy) return { ok: false, errors: [{ code: "step", message: "spy" }] };
+    // Fixture setup: the tokens the Storyteller places in play.
+    game.effects.push({
+      id: "check-poison",
+      kind: "poison",
+      sourceId: "9",
+      targetId: "2",
+      start: { phase: "night", number: 1 },
+      expires: { phase: "day", number: 2 },
+      active: true,
+    });
+    game.effects.push({
+      id: "check-protection",
+      kind: "protected",
+      sourceId: "3",
+      targetId: "8",
+      start: { phase: "night", number: 1 },
+      expires: { phase: "day", number: 2 },
+      active: true,
+    });
+    game.effects.push({
+      id: "check-madness",
+      kind: "madness",
+      madness: "mutant",
+      roleId: null,
+      sourceId: "5",
+      targetId: "5",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    });
+    game.effects.push({
+      id: "check-death",
+      kind: "pukka-death",
+      sourceId: "11",
+      targetId: "12",
+      start: { phase: "night", number: 1 },
+      expires: null,
+      active: true,
+    });
+    game.players["6"].registeredDead = true;
+    game.players["1"].notes = "host secret";
+    for (const step of game.night.queue) {
+      if (step === spy) break;
+      step.done = true;
+      step.skipped = true;
+    }
+    if (engine.currentStep(game)?.key !== spy.key) return { ok: false, errors: [spy.key] };
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-grimoire"]').click();
+  await page.waitForSelector("[data-grimoire-seat]");
+  const seatText = async (id: string) =>
+    (await page.locator(`[data-grimoire-seat="${id}"]`).innerText()).replace(/\s+/g, " ").trim();
+  assert.match(await seatText("2"), /Отравлен: Отравитель/, "the poison chip names the Poisoner");
+  assert.match(await seatText("8"), /Защищён: Монах/, "the protection chip names the Monk");
+  assert.match(
+    await seatText("7"),
+    /Пьяница.*Думает, что он Повар/,
+    "the Drunk is marked and the shown role is named",
+  );
+  assert.match(await seatText("5"), /Безумие: Аутсайдер/, "the madness is a token");
+  assert.match(await seatText("12"), /Смерть запланирована/, "the pending death is a token");
+  assert.match(await seatText("6"), /Считается мёртвым/, "the registered death is a token");
+  assert.match(await seatText("3"), /Селёдка/, "the red herring is a token");
+  const pairs = await page.locator("[data-grimoire-pairs]").innerText();
+  assert.match(pairs, /Прачка.*P1.*Истребитель.*P12 или P2/, "the prepared pair is listed");
+  const body = await page.locator('[role="dialog"][aria-label="Гримуар"]').innerText();
+  assert.equal(body.includes("host secret"), false, "a host note stays out of the grimoire");
+  assert.equal(body.includes("ravenkeeper"), false, "a Demon bluff stays out of the grimoire");
+  await page.locator('[data-act="hide-grimoire"]').click();
+  await page.locator("[data-grimoire-seat]").waitFor({ state: "detached" });
+}
+
 // The game-over review shows the whole narrative log, not only the side-panel
 // preview. The chronicle is rebuilt from the saved log and keeps the winner.
 async function gameEndChronicle() {
@@ -434,6 +560,7 @@ export const browserCases: BrowserCase[] = [
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
   { name: "game-end-chronicle", run: gameEndChronicle, focused: true },
   { name: "bluffs-card", run: bluffsCard, focused: true },
+  { name: "spy-grimoire", run: spyGrimoireOverlay, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();

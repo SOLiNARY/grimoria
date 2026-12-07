@@ -6,6 +6,19 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-07
+
+### Changed
+
+- Rebuild `/changelog` as a dated release page: the release index wraps instead of clipping, the date sits in a sticky column, and each entry's issue number is a link to its issue.
+- Show the Spy the full grimoire: the poison and protection with their source role, a Drunk’s shown role, madness, a pending or registered death, the red herring and the prepared one-of-two pairs (#675).
+
+### Fixed
+
+- Let the Storyteller note a previously declared Klutz choice on a later day without changing the game outcome (#663).
+- Let the Storyteller apply the Recluse or Spy’s registered alignment to the Seamstress’s comparison in a supported mixed script (#663).
+- If the Pit-Hag turns the last Demon into the Evil Twin, wait for the Storyteller’s choice of partner before awarding a good win (#663).
+
 ## [0.16.2] - 2026-12-07
 
 ### Fixed

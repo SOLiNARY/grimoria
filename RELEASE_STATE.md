@@ -4,18 +4,18 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-07.
 
 ## Current state
 
-- Live Pages baseline: 0.16.1 from main at 477c270 (PR #660). The dev synchronization is #661. GitHub tags and Releases are separate owner-controlled steps.
-- Candidate 0.16.2: the verified dev tree at 4f1de06 plus release metadata only.
-- Bad Moon Rising: the healthy Godfather sees a private Outsider card after the Shabaloth brings them back (#664).
-- Trouble Brewing: correct an invalid prepared Librarian zero and hide unavailable night registration choices (#666). Audit #217 stays open until the deployed version is verified.
-- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.20; older recorded commands retain their original behavior.
+- Live Pages baseline: 0.16.2 from main at 50172817 (PR #667). The dev synchronization is #668. GitHub tags and Releases are separate owner-controlled steps.
+- Candidate 0.17.0: the verified dev tree at c3ce090a plus release metadata only.
+- The changelog is a dated release page (#673); the table records a late Klutz choice, the Seamstress's registered alignment, the late Evil Twin pair and the Mastermind extra-day vote (#663).
+- Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay (poison and protection with their source role, the Drunk's mask, madness, a pending or registered death, the red herring and the prepared one-of-two pairs). Notes and Demon bluffs stay hidden (#675).
+- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.22; older recorded commands retain their original behavior.
 
 ## Release checklist (owner-controlled)
 
-- [x] Prepare the patch-version metadata from the verified dev tree.
+- [x] Prepare the minor-version metadata from the verified dev tree.
 - [ ] Verify preflight, exact-head GitHub CI and independent review.
 - [ ] Owner authorizes the PR merge into main, which triggers Pages.
-- [ ] Verify Pages, the private Godfather card, both Trouble Brewing fixes and old saves on the deployed version.
+- [ ] Verify Pages, the Spy grimoire tokens and old saves on the deployed version.
 - [ ] Tag, publish GitHub Release and back-merge only as authorized.
 
 ## Historical baselines (do not treat as current)

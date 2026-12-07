@@ -9330,6 +9330,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/evil-twin-choice.test.ts",
+          "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "an Evil Twin that leaves play stops the twin win and the block (SNV-EVILTWIN-02)"
         },
@@ -9461,6 +9465,10 @@
         {
           "file": "src/core/engine/evil-twin-choice.test.ts",
           "name": "an unpaired, dead or impaired holder still gets the missing Evil Twin note (P0.2)"
+        },
+        {
+          "file": "src/core/engine/evil-twin-choice.test.ts",
+          "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -16389,6 +16397,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -16420,6 +16432,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -16451,6 +16467,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -16482,6 +16502,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -16513,6 +16537,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -16544,6 +16572,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -16575,6 +16607,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "engineLevels": [
@@ -23924,6 +23960,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -23963,6 +24003,10 @@
         "SNV-SEAMSTRESS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
@@ -24004,6 +24048,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24043,6 +24091,10 @@
         "SNV-SEAMSTRESS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
@@ -24084,6 +24136,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24123,6 +24179,10 @@
         "SNV-SEAMSTRESS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
@@ -25754,7 +25814,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -25829,7 +25891,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -25904,7 +25968,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -25979,7 +26045,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -26054,7 +26122,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -26129,7 +26199,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -34001,6 +34073,10 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "the Mastermind extends the game by one day after a Demon execution (BMR-MASTERMIND-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
         }
       ],
       "source": "registry"
@@ -35052,6 +35128,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "an Evil Twin that leaves play stops the twin win and the block (SNV-EVILTWIN-02)"
+        },
+        {
+          "file": "src/core/engine/evil-twin-choice.test.ts",
+          "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
         }
       ],
       "source": "registry"
@@ -35888,6 +35968,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
         }
       ],
       "source": "registry"
@@ -39168,18 +39252,20 @@
       "ruleIds": [
         "TB-SPY-01"
       ],
-      "source": "src/ui/screens/table/dialogs.tsx:596-640",
-      "tests": "scripts/browser-check.ts",
+      "source": "src/ui/screens/table/dialogs.tsx GrimoireOverlay; src/ui/screens/table/helpers.ts grimoireBadges",
+      "tests": "scripts/browser-check.ts spy-grimoire; src/ui/screens/table/helpers.test.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The overlay is a host reference; the impaired Spy warning does not replace the real grimoire with a computed false one.",
+      "note": "The overlay is a host reference and shows every Storyteller token: the impairment and protection sources, a Drunk's mask, madness, a scheduled or registered death, the red herring, the host's reminders and the prepared one-of-two pairs. Notes and Demon bluffs stay out; the impaired Spy warning does not replace the real grimoire with a computed false one.",
       "command": "openGrimoire",
       "display": "Full host grimoire.",
       "action": "Show grimoire.",
       "validation": "Host-only overlay.",
       "stateEffect": "None.",
       "testRefs": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ]
     },
     {

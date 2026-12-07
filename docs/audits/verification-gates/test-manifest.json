@@ -1267,6 +1267,11 @@
       "name": "a seat projection exposes a scheduled death, a registered death and an effect source"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a seat projection exposes the active madness and the character it names",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a seat projection exposes the active madness and the character it names"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a seat projection reports a poisoned chef, a soldier and a butler master",
       "file": "src/application/read-models/table.test.ts",
       "name": "a seat projection reports a poisoned chef, a soldier and a butler master"
@@ -1370,6 +1375,11 @@
       "key": "src/application/read-models/table.test.ts::the screen projection equals the engine state after every command",
       "file": "src/application/read-models/table.test.ts",
       "name": "the screen projection equals the engine state after every command"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)"
     },
     {
       "key": "src/application/read-models/table.test.ts::the setup and secrets projections report a broken bag",
@@ -3122,6 +3132,11 @@
       "name": "the Goon alignment card is enabled from .17, but not .16 or earlier rule identities"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the Moonchild limit starts at .18 and stays enabled today",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the Moonchild limit starts at .18 and stays enabled today"
@@ -3532,6 +3547,11 @@
       "name": "a Townsfolk nominator of the Virgin is executed at once and the day closes (TB-VIRGIN-01)"
     },
     {
+      "key": "src/core/engine/crossrole-oracle.test.ts::a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)",
+      "file": "src/core/engine/crossrole-oracle.test.ts",
+      "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+    },
+    {
       "key": "src/core/engine/crossrole-oracle.test.ts::an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)",
       "file": "src/core/engine/crossrole-oracle.test.ts",
       "name": "an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)"
@@ -3547,9 +3567,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .20 without changing the .12 or .16–.19 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .22 without changing the .12 or .16–.21 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .20 without changing the .12 or .16–.19 identities"
+      "name": "a new game uses .22 without changing the .12 or .16–.21 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -4907,6 +4927,11 @@
       "name": "a Pit-Hag-created Evil Twin starts unpaired and blocks the end of the night (P0.2)"
     },
     {
+      "key": "src/core/engine/evil-twin-choice.test.ts::a pre-fix final-night Evil Twin command replays its original immediate winner (SNV-EVILTWIN-02)",
+      "file": "src/core/engine/evil-twin-choice.test.ts",
+      "name": "a pre-fix final-night Evil Twin command replays its original immediate winner (SNV-EVILTWIN-02)"
+    },
+    {
       "key": "src/core/engine/evil-twin-choice.test.ts::a retained dead Evil Twin still requires the partner (P0.2)",
       "file": "src/core/engine/evil-twin-choice.test.ts",
       "name": "a retained dead Evil Twin still requires the partner (P0.2)"
@@ -4925,6 +4950,11 @@
       "key": "src/core/engine/evil-twin-choice.test.ts::an unpaired, dead or impaired holder still gets the missing Evil Twin note (P0.2)",
       "file": "src/core/engine/evil-twin-choice.test.ts",
       "name": "an unpaired, dead or impaired holder still gets the missing Evil Twin note (P0.2)"
+    },
+    {
+      "key": "src/core/engine/evil-twin-choice.test.ts::the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)",
+      "file": "src/core/engine/evil-twin-choice.test.ts",
+      "name": "the last Demon becoming the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
     },
     {
       "key": "src/core/engine/host-choice.test.ts::a Bad Moon Rising step with options rejects an answer outside them",
@@ -5490,6 +5520,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)",
@@ -6087,6 +6122,11 @@
       "name": "a Klutz step recorded under the previous ruleset keeps its night completion (SNV-KLUTZ-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a late Klutz history note records the past choice without resolving the ability (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a late Klutz history note records the past choice without resolving the ability (SNV-KLUTZ-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
@@ -6375,6 +6415,11 @@
       "key": "src/core/engine/snv.test.ts::a role correction that creates the Philosopher's chosen character drunks its holder (SNV-PHILOSOPHER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a role correction that creates the Philosopher's chosen character drunks its holder (SNV-PHILOSOPHER-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a same-day Klutz action names its holder when another holder has a history note (SNV-KLUTZ-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a same-day Klutz action names its holder when another holder has a history note (SNV-KLUTZ-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a save without the game-scoped flag still honours the old Fang Gu marker",
@@ -9687,6 +9732,26 @@
       "name": "a repeated bluff pick leaves the list unchanged"
     },
     {
+      "key": "src/ui/screens/changelog-entries.test.ts::parseChangelog attaches each release link definition to its own version",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "parseChangelog attaches each release link definition to its own version"
+    },
+    {
+      "key": "src/ui/screens/changelog-entries.test.ts::parseChangelog reads versions, dates, sections and items in file order",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "parseChangelog reads versions, dates, sections and items in file order"
+    },
+    {
+      "key": "src/ui/screens/changelog-entries.test.ts::splitIssueRefs keeps a reference that sits inside the sentence",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "splitIssueRefs keeps a reference that sits inside the sentence"
+    },
+    {
+      "key": "src/ui/screens/changelog-entries.test.ts::splitIssueRefs lifts a trailing issue list out of the sentence",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "splitIssueRefs lifts a trailing issue list out of the sentence"
+    },
+    {
       "key": "src/ui/screens/player-projection.test.ts::a private card and its pending claim close when the game, deal, seat or shown assignment changes",
       "file": "src/ui/screens/player-projection.test.ts",
       "name": "a private card and its pending claim close when the game, deal, seat or shown assignment changes"
@@ -9952,6 +10017,16 @@
       "name": "a countdown ticks only while it runs and releases its clock when stopped"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::a drunk seat names the source role and keeps poison apart (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a drunk seat names the source role and keeps poison apart (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::a Drunk's pair is read from the seat that wakes as the mask (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a Drunk's pair is read from the seat that wakes as the mask (TB-SPY-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::a failed undo or redo carries its store reason into the rejection banner",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "a failed undo or redo carries its store reason into the rejection banner"
@@ -10110,6 +10185,21 @@
       "key": "src/ui/screens/table/helpers.test.ts::the execution draft key moves with the day and the phase",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the execution draft key moves with the day and the phase"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire badges name every token and its source (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire badges name every token and its source (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire hides notes and Demon bluffs (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire hides notes and Demon bluffs (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EFFECTS-01)",
@@ -10612,6 +10702,11 @@
       "key": "scripts/browser-check.ts::setup-zero",
       "file": "scripts/browser-check.ts",
       "name": "setup-zero"
+    },
+    {
+      "key": "scripts/browser-check.ts::spy-grimoire",
+      "file": "scripts/browser-check.ts",
+      "name": "spy-grimoire"
     },
     {
       "key": "scripts/browser-check.ts::step-action",

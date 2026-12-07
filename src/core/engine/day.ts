@@ -1240,7 +1240,7 @@ export function executeByDecision(
   }
   const death = executePlayer(state, playerId, cause, at, options, ports);
   if (!nightMadness && state.day.execution) state.day.execution.deathId = death ? death.id : null;
-  checkWin(state, {}, ports);
+  checkWin(state, nightMadness ? { executedNowId: playerId } : {}, ports);
   if (
     !state.winner &&
     state.mastermind?.active &&
