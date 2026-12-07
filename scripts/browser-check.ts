@@ -1781,7 +1781,12 @@ async function tokenRevealThroughTable() {
 // at the end of that step's own form.
 async function godfatherCardThroughTable() {
   await page.setViewportSize({ width: 390, height: 844 });
-  const seeded = await page.evaluate(async () => {
+  await godfatherCardCase(false);
+  await godfatherCardCase(true);
+}
+
+async function godfatherCardCase(returned: boolean) {
+  const seeded = await page.evaluate(async (returned) => {
     const { model, engine, store, rules } = await window.PG_MODULES();
     const roles = [
       "godfather",
@@ -1791,7 +1796,7 @@ async function godfatherCardThroughTable() {
       "courtier",
       "moonchild",
       "tinker",
-      "po",
+      returned ? "shabaloth" : "po",
     ];
     const game = model.createGame(8);
     game.scriptId = "bmr";
@@ -1818,13 +1823,55 @@ async function godfatherCardThroughTable() {
         "5": "courtier",
         "6": "moonchild",
         "7": "tinker",
-        "8": "po",
+        "8": returned ? "shabaloth" : "po",
       },
     });
     if (!dealt.ok) return dealt;
     engine.autoSecrets(game);
     game.phase = "seat";
     if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    if (returned) {
+      const advanceUntil = (role: string | null) => {
+        let current = engine.currentStep(game);
+        for (let n = 0; current && current.roleId !== role && n < 40; n += 1) {
+          window.fixtureSkip(engine, game, current.key, "browser check");
+          current = engine.currentStep(game);
+        }
+        return current;
+      };
+      // Finish all steps, including the initial information cards.
+      const finish = () => {
+        for (let n = 0; engine.currentStep(game) && n < 40; n += 1) {
+          window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+        }
+        return engine.endNight(game).ok;
+      };
+      if (!finish() || !engine.endDay(game).ok)
+        return { ok: false, error: "night 2 did not start" };
+      const first = advanceUntil("shabaloth");
+      if (
+        !first ||
+        !engine.completeStep(game, first.key, { targetIds: ["1", "2"] }).ok ||
+        !engine.recordBmrOutcome(game, first.key, { deathIds: ["1"] }).ok ||
+        !finish()
+      ) {
+        return { ok: false, error: "the first Shabaloth attack failed" };
+      }
+      if (
+        !engine.kill(game, "6", "execution", { phase: "day", number: game.day.number }) ||
+        !engine.endDay(game).ok
+      ) {
+        return { ok: false, error: "the Outsider death was not recorded" };
+      }
+      const second = advanceUntil("shabaloth");
+      if (
+        !second ||
+        !engine.completeStep(game, second.key, { targetIds: ["2", "3"] }).ok ||
+        !engine.recordBmrOutcome(game, second.key, { resurrectId: "1" }).ok
+      ) {
+        return { ok: false, error: "regurgitation failed" };
+      }
+    }
     while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "godfather") {
       window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
     }
@@ -1836,7 +1883,7 @@ async function godfatherCardThroughTable() {
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, returned);
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
   await route("/table");
@@ -1881,9 +1928,17 @@ async function godfatherCardThroughTable() {
     "the Godfather card carries tokens only",
   );
   assert.match(await page.locator("[data-reveal-recipient]").innerText(), /Player 1/);
-  await page.screenshot({ path: join(screenshots, "godfather-card-390.png") });
+  await page.screenshot({
+    path: join(
+      screenshots,
+      returned ? "godfather-returned-card-390.png" : "godfather-card-390.png",
+    ),
+  });
   await page.locator('[data-act="hide-card"]').click();
   await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  if (returned) {
+    assert.ok(tokens.includes("moonchild"), "the dead Outsider remains in play");
+  }
 }
 
 async function evilTwinCardsThroughTable() {

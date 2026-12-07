@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Let a Godfather brought back by the Shabaloth see a private card with the in-play Outsiders, including dead Outsiders. Keep the revenge wake and older journals unchanged (#597).
+
 ## [0.16.1] - 2026-12-06
 
 ### Fixed

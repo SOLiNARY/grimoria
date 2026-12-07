@@ -188,10 +188,16 @@ export const RULE_FOLLOWUPS_RULESET_VERSION = "tb-bmr-snv-2026-12-06.16";
 export const GOON_ALIGNMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-06.17";
 /** The Moonchild's choice closes at the end of its announcement day. */
 export const MOONCHILD_ANNOUNCEMENT_RULESET_VERSION = "tb-bmr-snv-2026-12-06.18";
-export const RULESET_VERSION = MOONCHILD_ANNOUNCEMENT_RULESET_VERSION;
+/** The Godfather relearns the whole in-play list after resurrection. */
+export const GODFATHER_RETURN_CARD_RULESET_VERSION = "tb-bmr-snv-2026-12-06.19";
+export const RULESET_VERSION = GODFATHER_RETURN_CARD_RULESET_VERSION;
+
+export function showsReturnedGodfatherCard(version: string | undefined): boolean {
+  return version == null || version === GODFATHER_RETURN_CARD_RULESET_VERSION;
+}
 
 export function requiresMoonchildAnnouncementDay(version: string | undefined): boolean {
-  return version == null || version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION;
+  return showsReturnedGodfatherCard(version) || version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION;
 }
 
 export function queuesGoonAlignmentReveal(version: string | undefined): boolean {
@@ -206,7 +212,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === MIDGAME_TWIN_REVEALS_RULESET_VERSION ||
     version === RULE_FOLLOWUPS_RULESET_VERSION ||
     version === GOON_ALIGNMENT_RULESET_VERSION ||
-    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION
+    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION ||
+    version === GODFATHER_RETURN_CARD_RULESET_VERSION
   );
 }
 
@@ -216,7 +223,8 @@ export function excludesOnlyOwnMathematicianMark(version: string | undefined): b
     version === MATHEMATICIAN_HOLDERS_RULESET_VERSION ||
     version === RULE_FOLLOWUPS_RULESET_VERSION ||
     version === GOON_ALIGNMENT_RULESET_VERSION ||
-    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION
+    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION ||
+    version === GODFATHER_RETURN_CARD_RULESET_VERSION
   );
 }
 
@@ -226,7 +234,8 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     version === DAY_SWEETHEART_RULESET_VERSION ||
     version === RULE_FOLLOWUPS_RULESET_VERSION ||
     version === GOON_ALIGNMENT_RULESET_VERSION ||
-    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION
+    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION ||
+    version === GODFATHER_RETURN_CARD_RULESET_VERSION
   );
 }
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
@@ -235,7 +244,8 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     version === MIDGAME_TWIN_REVEALS_RULESET_VERSION ||
     version === RULE_FOLLOWUPS_RULESET_VERSION ||
     version === GOON_ALIGNMENT_RULESET_VERSION ||
-    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION
+    version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION ||
+    version === GODFATHER_RETURN_CARD_RULESET_VERSION
   );
 }
 export const SUPPORTED_RULESET_VERSIONS = new Set([
@@ -276,6 +286,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   RULE_FOLLOWUPS_RULESET_VERSION,
   GOON_ALIGNMENT_RULESET_VERSION,
   MOONCHILD_ANNOUNCEMENT_RULESET_VERSION,
+  GODFATHER_RETURN_CARD_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

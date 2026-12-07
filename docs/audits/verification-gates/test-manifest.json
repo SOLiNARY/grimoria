@@ -3092,11 +3092,6 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::only the new identity limits the Moonchild to the announcement day",
-      "file": "src/core/engine/command-versions.test.ts",
-      "name": "only the new identity limits the Moonchild to the announcement day"
-    },
-    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
@@ -3127,9 +3122,19 @@
       "name": "the Goon alignment card is enabled from .17, but not .16 or earlier rule identities"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::the Moonchild limit starts at .18 and stays enabled today",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the Moonchild limit starts at .18 and stays enabled today"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the outcome rule is the only new behavior the reveal identity does not have"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the returned Godfather card is gated to the new identity",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the returned Godfather card is gated to the new identity"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the reveal writer freezes a card only under the identity that introduced the field",
@@ -3537,9 +3542,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .18 without changing the .12, .16 or .17 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .19 without changing the .12 or .16–.18 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .18 without changing the .12, .16 or .17 identities"
+      "name": "a new game uses .19 without changing the .12 or .16–.18 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",

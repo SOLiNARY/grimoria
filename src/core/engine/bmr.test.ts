@@ -5242,6 +5242,63 @@ test("a returned Godfather keeps the Outsiders note beside the day's revenge kil
   assert.equal(revenge!.minTargets, 1);
   assert.equal(revenge!.maxTargets, 1);
   assert.equal(revenge!.canKill, true);
+  const old = structuredClone(state);
+  assert.equal(
+    applyCommand(old, {
+      id: "legacy-returned-godfather-list",
+      type: "completeNightStep",
+      payload: { key: list!.key },
+      rulesetVersion: "tb-bmr-snv-2026-12-06.18",
+    }).status,
+    "allowed",
+  );
+  assert.equal(
+    old.night.queue.some((entry) => entry.system === "godfather"),
+    false,
+  );
+  const restored = replay(old.journal!);
+  assert.ok(restored.ok);
+  assert.deepEqual(canonicalState(restored.state), canonicalState(old));
+  const impaired = structuredClone(state);
+  impaired.effects.push({
+    id: "returned-godfather-drunk",
+    kind: "drunk",
+    sourceId: "4",
+    targetId: "2",
+    start: { phase: "night", number: state.night.number },
+    expires: null,
+    active: true,
+  });
+  assert.equal(completeStep(impaired, list!.key).ok, true);
+  assert.equal(
+    impaired.night.queue.some((entry) => entry.system === "godfather"),
+    false,
+  );
+
+  assert.equal(completeStep(state, list!.key).ok, true);
+  const cards = state.night.queue.filter((step) => step.system === "godfather");
+  assert.equal(cards.length, 1, "only the start-knowing step queues a private card");
+  const card = cards[0]!;
+  assert.ok(card.order! > list!.order! && card.order! < revenge!.order!);
+  const reveal = stepReveal(state, card)!;
+  assert.equal(reveal.recipientId, "2");
+  const inPlay = [
+    ...new Set(
+      state.order.flatMap((id) => {
+        const role = state.players[id].roleId;
+        return role && roleTeam(role) === "outsider" ? [role] : [];
+      }),
+    ),
+  ];
+  assert.ok(inPlay.includes(state.players[outsider].roleId!));
+  assert.deepEqual(
+    reveal.parts,
+    inPlay.map((roleId) => ({ kind: "role", roleId })),
+  );
+  assert.equal(bmrInfoForStep(state, list!).textVars?.outsiders, inPlay.join(", "));
+  assert.equal(completeStep(state, card.key).ok, true);
+  assert.equal(completeStep(state, revenge!.key, { targetIds: ["1"] }).ok, true);
+  assert.equal(state.night.queue.filter((step) => step.system === "godfather").length, 1);
   const chambermaid = state.night.queue.filter((step) => step.roleId === "chambermaid");
   assert.equal(chambermaid.length, 1, "no other role gains a step");
 });
@@ -10038,7 +10095,10 @@ test("a Godfather bag with no Outsider queues no empty card (BMR-GODFATHER-01)",
   const state = godfatherGame();
   startNight(state);
   for (const id of state.order) {
-    if (roleTeam(state.players[id].roleId || "") === "outsider") state.players[id].alive = false;
+    if (roleTeam(state.players[id].roleId || "") === "outsider") {
+      state.players[id].roleId = "fool";
+      state.players[id].shownRoleId = "fool";
+    }
   }
   const step = state.night.queue.find((candidate) => candidate.roleId === "godfather")!;
   assert.equal(completeStep(state, step.key).ok, true);

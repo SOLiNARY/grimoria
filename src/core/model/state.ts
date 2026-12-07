@@ -297,9 +297,9 @@ export function registersAlive(player: Player | null | undefined): boolean {
  * repeats. The Godfather's note and its reveal card read this one function, so
  * the two cannot list different characters (Godfather r2394).
  */
-export function livingCharactersOf(state: GameState, team: string): RoleId[] {
+export function characterTokensOf(state: GameState, team: string, includeDead: boolean): RoleId[] {
   const out: RoleId[] = [];
-  for (const player of livingPlayers(state)) {
+  for (const player of includeDead ? orderedPlayers(state) : livingPlayers(state)) {
     const roleId = player.roleId;
     if (!roleId || roleTeam(roleId) !== team || out.includes(roleId)) continue;
     out.push(roleId);
