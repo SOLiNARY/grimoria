@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Rebuild `/changelog` as a dated release page: the release index wraps instead of clipping, the date sits in a sticky column, and each entry's issue number is a link to its issue.
+
 ### Fixed
 
 - Let the Storyteller note a previously declared Klutz choice on a later day without changing the game outcome (#663).

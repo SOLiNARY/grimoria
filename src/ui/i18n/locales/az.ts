@@ -346,6 +346,13 @@ export default {
   updateActivateFailed:
     "Yeniləmə başlamadı. Səhifəni yeniləyin və yenidən cəhd edin; saxlanılmış oyun dəyişməyib.",
   changelog: "Versiya tarixçəsi",
+  changelogTitle: "Nə yenidir",
+  changelogLead:
+    "Hekayəçi köməkçisinin hər buraxılışı, yenidən köhnəyə. Hər qeyd onu tələb edən tapşırığa bağlanır.",
+  changelogIndex: "Buraxılış göstəricisi",
+  changelogReleases: "Bütün buraxılışlar",
+  changelogReleaseNotes: "Buraxılış qeydləri",
+  changelogIssue: "Tapşırıq #{number}",
   changelogCurrent: "Cari versiya",
   changelogUnreleased: "Hazırlanır",
   changelogAdded: "Əlavə edildi",

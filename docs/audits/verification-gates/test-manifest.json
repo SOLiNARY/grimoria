@@ -9727,6 +9727,26 @@
       "name": "a repeated bluff pick leaves the list unchanged"
     },
     {
+      "key": "src/ui/screens/changelog-entries.test.ts::parseChangelog attaches each release link definition to its own version",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "parseChangelog attaches each release link definition to its own version"
+    },
+    {
+      "key": "src/ui/screens/changelog-entries.test.ts::parseChangelog reads versions, dates, sections and items in file order",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "parseChangelog reads versions, dates, sections and items in file order"
+    },
+    {
+      "key": "src/ui/screens/changelog-entries.test.ts::splitIssueRefs keeps a reference that sits inside the sentence",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "splitIssueRefs keeps a reference that sits inside the sentence"
+    },
+    {
+      "key": "src/ui/screens/changelog-entries.test.ts::splitIssueRefs lifts a trailing issue list out of the sentence",
+      "file": "src/ui/screens/changelog-entries.test.ts",
+      "name": "splitIssueRefs lifts a trailing issue list out of the sentence"
+    },
+    {
       "key": "src/ui/screens/player-projection.test.ts::a private card and its pending claim close when the game, deal, seat or shown assignment changes",
       "file": "src/ui/screens/player-projection.test.ts",
       "name": "a private card and its pending claim close when the game, deal, seat or shown assignment changes"

@@ -348,6 +348,13 @@ export default {
   updateActivateFailed:
     "The update did not start. Reload this page and try again; your saved game is unchanged.",
   changelog: "Version history",
+  changelogTitle: "What's new",
+  changelogLead:
+    "Every release of the Storyteller aid, newest first. Each entry links to the issue that asked for it.",
+  changelogIndex: "Release index",
+  changelogReleases: "All releases",
+  changelogReleaseNotes: "Release notes",
+  changelogIssue: "Issue #{number}",
   changelogCurrent: "Current version",
   changelogUnreleased: "In development",
   changelogAdded: "Added",

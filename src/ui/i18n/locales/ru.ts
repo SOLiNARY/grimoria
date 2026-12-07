@@ -351,6 +351,13 @@ export default {
   updateActivateFailed:
     "Обновление не запустилось. Перезагрузите страницу и повторите; сохранённая игра не изменилась.",
   changelog: "История версий",
+  changelogTitle: "Что нового",
+  changelogLead:
+    "Каждый выпуск помощника ведущего, от нового к старому. Каждая запись ссылается на задачу, которая её запросила.",
+  changelogIndex: "Указатель выпусков",
+  changelogReleases: "Все выпуски",
+  changelogReleaseNotes: "Заметки о выпуске",
+  changelogIssue: "Задача #{number}",
   changelogCurrent: "Текущая версия",
   changelogUnreleased: "В разработке",
   changelogAdded: "Добавлено",
