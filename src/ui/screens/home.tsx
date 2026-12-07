@@ -169,7 +169,7 @@ export function HomeScreen() {
                     <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                       {value}
                     </dd>
-                    <dt className="mt-1 text-[10px] leading-tight tracking-[.12em] uppercase text-muted">
+                    <dt className="mt-1 text-[11px] leading-tight tracking-[.12em] uppercase text-muted">
                       {label}
                     </dt>
                   </div>
@@ -178,7 +178,7 @@ export function HomeScreen() {
                   <dd className="m-0 font-pixel text-[26px] font-bold leading-none tabular-nums text-text">
                     5–15
                   </dd>
-                  <dt className="mt-1 text-[10px] leading-tight tracking-[.12em] uppercase text-muted">
+                  <dt className="mt-1 text-[11px] leading-tight tracking-[.12em] uppercase text-muted">
                     {t("players")}
                   </dt>
                 </div>
@@ -276,7 +276,7 @@ export function HomeScreen() {
                       >
                         {value}
                       </dd>
-                      <dt className="mt-2.5 text-[10.5px] leading-tight tracking-[.14em] uppercase text-muted">
+                      <dt className="mt-2.5 text-[11px] leading-tight tracking-[.14em] uppercase text-muted">
                         {label}
                       </dt>
                     </div>
@@ -298,7 +298,7 @@ export function HomeScreen() {
                           {picked}
                           <span className="ml-1 text-[15px] font-normal text-muted">/{need}</span>
                         </dd>
-                        <dt className="mt-2 text-[10.5px] leading-tight tracking-[.06em] text-muted">
+                        <dt className="mt-2 text-[11px] leading-tight tracking-[.06em] text-muted">
                           {t(team)}
                         </dt>
                       </div>
