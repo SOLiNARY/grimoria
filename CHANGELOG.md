@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-07
+
 ### Changed
 
 - Rebuild `/changelog` as a dated release page: the release index wraps instead of clipping, the date sits in a sticky column, and each entry's issue number is a link to its issue.
