@@ -15485,6 +15485,10 @@
           "name": "the Washerwoman, Librarian and Investigator steps are built on the first night only with the one-of-two shape (TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01, SYS-NIGHT-02)"
         },
         {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
+        },
+        {
           "file": "src/core/roles/librarian/role.test.ts",
           "name": "the Librarian declares that its answer may be a zero (TB-LIBRARIAN-01)"
         },
@@ -15571,6 +15575,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Washerwoman, Librarian and Investigator steps are built on the first night only with the one-of-two shape (TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01, SYS-NIGHT-02)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         },
         {
           "file": "src/core/roles/librarian/role.test.ts",
@@ -15661,6 +15669,10 @@
           "name": "the Washerwoman, Librarian and Investigator steps are built on the first night only with the one-of-two shape (TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01, SYS-NIGHT-02)"
         },
         {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
+        },
+        {
           "file": "src/core/roles/librarian/role.test.ts",
           "name": "the Librarian declares that its answer may be a zero (TB-LIBRARIAN-01)"
         },
@@ -15747,6 +15759,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Washerwoman, Librarian and Investigator steps are built on the first night only with the one-of-two shape (TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01, SYS-NIGHT-02)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         },
         {
           "file": "src/core/roles/librarian/role.test.ts",
@@ -15837,6 +15853,10 @@
           "name": "the Washerwoman, Librarian and Investigator steps are built on the first night only with the one-of-two shape (TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01, SYS-NIGHT-02)"
         },
         {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
+        },
+        {
           "file": "src/core/roles/librarian/role.test.ts",
           "name": "the Librarian declares that its answer may be a zero (TB-LIBRARIAN-01)"
         },
@@ -15923,6 +15943,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the Washerwoman, Librarian and Investigator steps are built on the first night only with the one-of-two shape (TB-WASHERWOMAN-01, TB-LIBRARIAN-01, TB-INVESTIGATOR-01, SYS-NIGHT-02)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         },
         {
           "file": "src/core/roles/librarian/role.test.ts",
@@ -22324,6 +22348,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SYS-EFFECTS-02)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         }
       ],
       "engineLevels": [
@@ -22390,6 +22418,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Spy and Recluse registrations are explicit host choices (TB-RECLUSE-01, SYS-EFFECTS-02)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         }
       ],
       "engineLevels": [
@@ -37563,6 +37595,10 @@
         {
           "file": "src/ui/screens/secrets-options.test.ts",
           "name": "a stored zero is shown as the zero for the Librarian alone (TB-LIBRARIAN-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         }
       ],
       "source": "registry"
@@ -37756,6 +37792,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a drunk or poisoned Spy or Recluse registration never applies to an ability (TB-RECLUSE-01, TB-SPY-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         }
       ],
       "source": "registry"

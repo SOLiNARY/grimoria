@@ -3147,6 +3147,11 @@
       "name": "the split identities compose: a new game gets both fixes, each older journal keeps one"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::wake-time Librarian validation is new and inherits every previous rule",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "wake-time Librarian validation is new and inherits every previous rule"
+    },
+    {
       "key": "src/core/engine/commands.test.ts::a bag update that resizes the roster keeps the journal base and replays",
       "file": "src/core/engine/commands.test.ts",
       "name": "a bag update that resizes the roster keeps the journal base and replays"
@@ -3542,9 +3547,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .19 without changing the .12 or .16–.18 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .20 without changing the .12 or .16–.19 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .19 without changing the .12 or .16–.18 identities"
+      "name": "a new game uses .20 without changing the .12 or .16–.19 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -7422,6 +7427,11 @@
       "name": "a healthy Slayer cannot use the once-per-game ability twice (TB-SLAYER-01)"
     },
     {
+      "key": "src/core/engine/tb-audit.test.ts::a historical journal keeps the Librarian zero it recorded before wake-time validation",
+      "file": "src/core/engine/tb-audit.test.ts",
+      "name": "a historical journal keeps the Librarian zero it recorded before wake-time validation"
+    },
+    {
       "key": "src/core/engine/tb-audit.test.ts::a Librarian learns the Drunk Outsider, never its Townsfolk mask (TB-LIBRARIAN-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "a Librarian learns the Drunk Outsider, never its Townsfolk mask (TB-LIBRARIAN-01)"
@@ -7702,6 +7712,11 @@
       "name": "the Investigator learns a Minion and a Recluse may be the prepared Minion (TB-INVESTIGATOR-01, TB-RECLUSE-02)"
     },
     {
+      "key": "src/core/engine/tb-audit.test.ts::the Librarian keeps a prepared zero if the sole Recluse can register or the Librarian is impaired (TB-LIBRARIAN-01)",
+      "file": "src/core/engine/tb-audit.test.ts",
+      "name": "the Librarian keeps a prepared zero if the sole Recluse can register or the Librarian is impaired (TB-LIBRARIAN-01)"
+    },
+    {
       "key": "src/core/engine/tb-audit.test.ts::the Librarian may learn zero with no Outsider and a pair otherwise (TB-LIBRARIAN-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "the Librarian may learn zero with no Outsider and a pair otherwise (TB-LIBRARIAN-01)"
@@ -7730,6 +7745,11 @@
       "key": "src/core/engine/tb-audit.test.ts::the Ravenkeeper wakes only after a night death, never after an execution (TB-RAVENKEEPER-01)",
       "file": "src/core/engine/tb-audit.test.ts",
       "name": "the Ravenkeeper wakes only after a night death, never after an execution (TB-RAVENKEEPER-01)"
+    },
+    {
+      "key": "src/core/engine/tb-audit.test.ts::the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)",
+      "file": "src/core/engine/tb-audit.test.ts",
+      "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
     },
     {
       "key": "src/core/engine/tb-audit.test.ts::the Soldier can still die by execution (TB-SOLDIER-01)",
@@ -10167,6 +10187,11 @@
       "name": "a healthy information step has no given blocker"
     },
     {
+      "key": "src/ui/screens/table/step-context.verification.test.ts::a stale Recluse registration is ignored by both the Chef preview and completion",
+      "file": "src/ui/screens/table/step-context.verification.test.ts",
+      "name": "a stale Recluse registration is ignored by both the Chef preview and completion"
+    },
+    {
       "key": "src/ui/screens/table/step-context.verification.test.ts::an impaired information step is blocked until a given answer exists",
       "file": "src/ui/screens/table/step-context.verification.test.ts",
       "name": "an impaired information step is blocked until a given answer exists"
@@ -10627,6 +10652,11 @@
       "key": "scripts/browser-check.ts::table-handoff-replacement",
       "file": "scripts/browser-check.ts",
       "name": "table-handoff-replacement"
+    },
+    {
+      "key": "scripts/browser-check.ts::tb-wake-registration",
+      "file": "scripts/browser-check.ts",
+      "name": "tb-wake-registration"
     },
     {
       "key": "scripts/browser-check.ts::tinker-first-night",

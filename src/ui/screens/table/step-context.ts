@@ -4,10 +4,15 @@
 import {
   mayorRedirectNeeded,
   poisonChoicesProjection,
+  registrationChoicesProjection,
   stepProjection,
   targetBounds,
 } from "../../../application/read-models/table.ts";
-import type { InfoResult, StepProjection } from "../../../application/read-models/table.ts";
+import type {
+  InfoResult,
+  RegistrationChoice,
+  StepProjection,
+} from "../../../application/read-models/table.ts";
 import type { CommandPayloads } from "../../../core/commands/contracts.ts";
 import { playerById } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player } from "../../../core/model/types.ts";
@@ -30,6 +35,7 @@ export interface StepDraftSource {
 export interface StepContext {
   draftKey: string;
   registrations: Record<string, string>;
+  registrationChoices: RegistrationChoice[];
   selected: string[];
   given: StepInfo | undefined;
   redirect: string | null | undefined;
@@ -53,7 +59,14 @@ export function stepContext(
   step: NightStep,
 ): StepContext {
   const draftKey = `${state.createdAt}:${state.night.number}:${step.key}`;
-  const registrations = drafts.registrations.get(draftKey) || {};
+  const registrationChoices = registrationChoicesProjection(state, step);
+  const storedRegistrations = drafts.registrations.get(draftKey);
+  // A correction may invalidate a choice made before the current snapshot.
+  const registrations = Object.fromEntries(
+    registrationChoices.flatMap(({ player, value }) =>
+      storedRegistrations?.[player.id] === value ? [[player.id, value]] : [],
+    ),
+  );
   const selected = drafts.targets.get(draftKey) || [];
   const derived = stepProjection(state, step, { targetIds: selected, registrations });
   // A stored death list is stale after the target changes, so it must match
@@ -102,6 +115,7 @@ export function stepContext(
   };
   return {
     draftKey,
+    registrationChoices,
     registrations,
     selected,
     given,

@@ -395,6 +395,7 @@ export const browserCases: BrowserCase[] = [
   { name: "lunatic-setup", run: lunaticSetupControls, focused: true },
   { name: "verification-contracts", run: verificationContracts, focused: true },
   { name: "setup-zero", run: setupZeroIsTheLibrariansAlone, focused: true },
+  { name: "tb-wake-registration", run: tbWakeRegistration, focused: true },
   { name: "washerwoman", run: washerwomanFalseInformationCard, focused: true },
   { name: "demon-wake", run: newDemonWakesOnce, focused: true },
   { name: "pukka-goon", run: pukkaChoosesGoonWhileSelfPoisoned, focused: true },
@@ -4262,6 +4263,101 @@ async function setupZeroIsTheLibrariansAlone() {
     { done: true, roleId: "chef", pair: ["4", "5"], zero: false },
     "the Washerwoman learns the prepared character and players",
   );
+}
+
+async function tbWakeRegistration() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  async function seedFor(actor: "librarian" | "chef", poisoned: string) {
+    const result = await page.evaluate(
+      async ({ actor, poisoned }) => {
+        const { model, engine, store } = await window.PG_MODULES();
+        const assignment = {
+          1: actor,
+          2: "recluse",
+          3: "empath",
+          4: "soldier",
+          5: "poisoner",
+          6: "imp",
+        };
+        const game = model.createGame(6);
+        game.setup.roles = Object.values(assignment);
+        for (const [id, player] of Object.entries(game.players)) {
+          player.name = "P" + id;
+          player.claimed = true;
+        }
+        const dealt = engine.dealGame(game, { assignment });
+        if (!dealt.ok) return dealt;
+        engine.autoSecrets(game);
+        if (actor === "librarian") game.setup.info.librarian = { zero: true, pair: [] };
+        const started = engine.startNight(game);
+        if (!started.ok) return started;
+        const step = engine.currentStep(game);
+        if (step?.roleId !== "poisoner") return { ok: false, step };
+        const completed = engine.completeStep(game, step.key, { targetIds: [poisoned] });
+        if (!completed.ok) return completed;
+        store.replaceState(game);
+        dispatchEvent(new PopStateEvent("popstate"));
+        return { ok: true };
+      },
+      { actor, poisoned },
+    );
+    assert.equal(result.ok, true, JSON.stringify(result));
+    await route("/table");
+  }
+
+  const registration = page.locator('[data-reg-player="2"][data-reg-value="evil"]');
+  for (const poisoned of ["2", "4"]) {
+    await seedFor("chef", poisoned);
+    await page.locator('[data-act="complete"]').click();
+    await page.waitForSelector('[data-act="step-confirm"]');
+    assert.equal(await registration.count(), poisoned === "2" ? 0 : 1);
+    if (poisoned === "4") {
+      await registration.check();
+      await page.locator('[data-act="step-confirm"]').click();
+      await settled();
+      assert.equal(
+        await page.evaluate(async () => {
+          const { store } = await window.PG_MODULES();
+          return store.state.night.queue.find((entry) => entry.roleId === "chef")?.registrations?.[
+            "2"
+          ];
+        }),
+        "evil",
+      );
+    } else {
+      await page.keyboard.press("Escape");
+      await page.waitForSelector('[data-act="step-confirm"]', { state: "hidden" });
+    }
+  }
+
+  await seedFor("librarian", "2");
+  assert.equal(await page.locator('[data-act="open-secrets"]').count(), 1);
+  assert.equal(await page.locator('[data-act="complete"]').count(), 0);
+  await page.locator('[data-act="open-secrets"]').click();
+  await page.waitForFunction(() => document.body.dataset.route === "secrets");
+  await page.locator('[data-obligation="librarian"]').click();
+  await page.locator('[data-info-zero="librarian"]').click();
+  await page.locator('[data-info-role="librarian"]').selectOption("recluse");
+  await page.locator('[data-player="pair-a-librarian"]').selectOption("2");
+  await page.locator('[data-player="pair-b-librarian"]').selectOption("4");
+  await route("/table");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-info"]').click();
+  const card = page.locator("[data-player-card]");
+  await card.waitFor();
+  assert.match(await card.innerText(), /Затворник/);
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="step-confirm"]').click();
+  await settled();
+  assert.equal(
+    await page.evaluate(async () => {
+      const { store } = await window.PG_MODULES();
+      return store.state.night.queue.find((entry) => entry.roleId === "librarian")?.given?.roleId;
+    }),
+    "recluse",
+  );
+  await overflow();
 }
 
 async function washerwomanFalseInformationCard() {

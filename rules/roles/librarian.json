@@ -56,6 +56,10 @@
         {
           "file": "src/ui/screens/secrets-options.test.ts",
           "name": "a stored zero is shown as the zero for the Librarian alone (TB-LIBRARIAN-01)"
+        },
+        {
+          "file": "src/core/engine/tb-audit.test.ts",
+          "name": "the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)"
         }
       ]
     }

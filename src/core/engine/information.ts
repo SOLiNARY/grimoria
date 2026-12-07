@@ -57,7 +57,7 @@ import { resolveInformationCapability } from "./ability.ts";
 import { bmrInfoForStep } from "./bmr.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
-import { answersZeroForAnyRole } from "./command-versions.ts";
+import { answersZeroForAnyRole, revalidatesLibrarianZero } from "./command-versions.ts";
 import { svInfoForStep } from "./sv.ts";
 
 /**
@@ -127,6 +127,7 @@ function preparedInfo(
   impaired: boolean,
   possible: readonly InformationValue[],
   zeroAnswered: boolean,
+  version: string | undefined,
 ): InfoResult {
   const setup = state.setup.info[roleId];
   // The players a false answer points at until the host chooses: the first
@@ -179,6 +180,18 @@ function preparedInfo(
         options: [...options, "zero"],
         text: "Игрок отравлен или пьян: можно показать ложную пару или верный ответ «нет Изгоев».",
       };
+    }
+    // A setup zero may depend on a Recluse registering as a Minion (Librarian
+    // r3256). If that option is gone at the wake, ask the host for a new answer.
+    if (
+      revalidatesLibrarianZero(version) &&
+      orderedPlayers(state).some(
+        (player) =>
+          roleTeam(player.roleId ?? "") === "outsider" &&
+          !characterChoices(state, player.id).some((role) => roleTeam(role) !== "outsider"),
+      )
+    ) {
+      return { kind: "one-of-two", missing: true, needsChoice: true };
     }
     return { kind: "one-of-two", zero: true, text: "В игре нет Изгоев." };
   }
@@ -268,6 +281,7 @@ export function moduleInfoForStep(
       // A command recorded before the zero became the Librarian's alone keeps
       // its answer, so its journal replays as written.
       decision.orZero === true || answersZeroForAnyRole(ports.rulesetVersion),
+      ports.rulesetVersion,
     );
   }
   if (decision?.kind !== "answer") {

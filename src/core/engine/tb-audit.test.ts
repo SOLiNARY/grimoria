@@ -46,7 +46,10 @@ import {
 } from "./index.ts";
 import type { GameState, NightStep, RoleId } from "../model/types.ts";
 import { systemPorts } from "../model/ports.ts";
-import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "./command-versions.ts";
+import {
+  ANY_STEP_RESURRECTS_RULESET_VERSION,
+  GODFATHER_RETURN_CARD_RULESET_VERSION,
+} from "./command-versions.ts";
 
 // Independent Trouble Brewing audit fixtures. These tests derive their
 // expected outcome from the pinned official text, not from the engine's
@@ -1998,4 +2001,63 @@ test("the Washerwoman's second player may be evil or the Demon (TB-WASHERWOMAN-0
   const result = completeStep(state, step.key, {});
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.deepEqual(step.given?.pair, ["2", "5"]);
+});
+
+function librarianWithPreparedZero(poisoned: string) {
+  const state = auditGame({
+    1: "librarian",
+    2: "recluse",
+    3: "chef",
+    4: "soldier",
+    5: "poisoner",
+    6: "imp",
+  });
+  state.setup.info.librarian = { zero: true, pair: [] };
+  beginNight(state);
+  completeRole(state, "poisoner", { targetIds: [poisoned] });
+  return state;
+}
+
+test("the sober Librarian must repair a prepared zero after the sole Outsider loses registration (TB-LIBRARIAN-01, TB-RECLUSE-01)", () => {
+  const state = librarianWithPreparedZero("2");
+  const step = roleStep(state, "librarian");
+  const command = {
+    id: "librarian-zero",
+    type: "completeNightStep",
+    payload: { key: step.key },
+  } as const;
+  assert.equal(infoForStep(state, step).missing, true);
+  const before = structuredClone(state);
+  assert.notEqual(applyCommand(state, command).status, "allowed");
+  assert.deepEqual(state, before);
+  state.setup.info.librarian = { roleId: "recluse", pair: ["2", "4"] };
+  assert.equal(applyCommand(state, command).status, "allowed");
+  assert.equal(state.night.queue.find((entry) => entry.key === step.key)?.given?.roleId, "recluse");
+});
+
+test("the Librarian keeps a prepared zero if the sole Recluse can register or the Librarian is impaired (TB-LIBRARIAN-01)", () => {
+  const healthy = librarianWithPreparedZero("4");
+  const step = roleStep(healthy, "librarian");
+  assert.equal(infoForStep(healthy, step).zero, true);
+  assert.equal(completeStep(healthy, step.key, {}).ok, true);
+  const impaired = librarianWithPreparedZero("1");
+  const info = infoForStep(impaired, roleStep(impaired, "librarian"));
+  assert.equal(info.impaired, true);
+  assert.ok(info.options?.includes("zero"));
+});
+
+test("a historical journal keeps the Librarian zero it recorded before wake-time validation", () => {
+  const state = librarianWithPreparedZero("2");
+  const key = roleStep(state, "librarian").key;
+  const result = applyCommand(state, {
+    id: "old-journal-zero",
+    type: "completeNightStep",
+    rulesetVersion: GODFATHER_RETURN_CARD_RULESET_VERSION,
+    payload: { key },
+  });
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(state.night.queue.find((entry) => entry.key === key)?.given?.zero, true);
+  const replayed = replay(state.journal!);
+  assert.ok(replayed.ok, JSON.stringify(replayed));
+  assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
 });
