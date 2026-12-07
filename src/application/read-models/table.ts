@@ -299,6 +299,12 @@ export function mayorRedirectNeeded(state: GameState, step: NightStep, targetId:
   return attackNeedsRedirect(state, { attackerId: step.actorId || "", targetId });
 }
 
+/** The active madness of one seat: the character claimed, or the Mutant's outsider claim. */
+export interface SeatMadness {
+  roleId: RoleId | null;
+  outsider: boolean;
+}
+
 /** The effect, poison, protection and butler facts of one seat. */
 export interface SeatProjection {
   impaired: boolean;
@@ -312,6 +318,7 @@ export interface SeatProjection {
   drunkSourceRoleId: RoleId | null;
   poisonSourceRoleId: RoleId | null;
   protectionSourceRoleId: RoleId | null;
+  madness: SeatMadness | null;
 }
 
 function sourceRoleOf(state: GameState, sourceId: string | null | undefined): RoleId | null {
@@ -327,6 +334,9 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     (effect) => effect.targetId != null && String(effect.targetId) === playerId,
   );
   const poisonEffect = effects.find((effect) => effect.kind === "poison");
+  const madnessEffect = madnessEffects(state).find(
+    (effect) => effect.targetId != null && String(effect.targetId) === playerId,
+  );
   const player = playerById(state, playerId);
   return {
     impaired: isImpaired(state, playerId),
@@ -340,6 +350,13 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     drunkSourceRoleId: sourceRoleOf(state, drunkEffect && drunkEffect.sourceId),
     poisonSourceRoleId: sourceRoleOf(state, poisonEffect && poisonEffect.sourceId),
     protectionSourceRoleId: sourceRoleOf(state, protection && protection.sourceId),
+    madness: madnessEffect
+      ? {
+          roleId:
+            typeof madnessEffect.roleId === "string" ? (madnessEffect.roleId as RoleId) : null,
+          outsider: madnessEffect.madness === "mutant",
+        }
+      : null,
   };
 }
 

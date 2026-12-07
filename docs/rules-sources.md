@@ -169,9 +169,12 @@ automatic role or win resolution.
     mid-night, their old role step (for example, the Spy's grimoire step) is
     skipped.
 19. **Spy grimoire.** The host console has a separate full-screen grimoire
-    view for the Spy. It shows real roles, reminders and effects, but no notes
-    or Demon bluffs. If the Spy is impaired, the host may show a false picture;
-    the app does not pretend to generate one.
+    view for the Spy. It shows real roles, every Storyteller token (impairment
+    and protection with their source role, a Drunk's shown role, madness, a
+    scheduled or registered death, the red herring, the host's reminders) and
+    the prepared one-of-two pairs, but no notes or Demon bluffs (Spy r3269,
+    Tips). If the Spy is impaired, the host may show a false picture; the app
+    does not pretend to generate one.
 20. **Win order.** The app applies the official end conditions and the ability
     conditions in this order:
     1. A pending Demon change and an active Mastermind extra day suspend the

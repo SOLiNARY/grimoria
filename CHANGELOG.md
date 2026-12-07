@@ -9,6 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Changed
 
 - Rebuild `/changelog` as a dated release page: the release index wraps instead of clipping, the date sits in a sticky column, and each entry's issue number is a link to its issue.
+- Show the Spy the full grimoire: the poison and protection with their source role, a Drunk’s shown role, madness, a pending or registered death, the red herring and the prepared one-of-two pairs (#675).
 
 ### Fixed
 

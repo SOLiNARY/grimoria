@@ -31,6 +31,8 @@ import {
   displayName,
   executionDraftKey,
   givenLabelKey,
+  grimoireBadges,
+  grimoirePairs,
   historyReasonKey,
   infoText,
   jugglerGuessingDay,
@@ -700,6 +702,168 @@ test("the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EF
     givenLabelKey({ kind: "yes-no", impaired: false, needsChoice: true, hostAnswer: true }),
     "ui.hostAnswer",
   );
+});
+
+test("the grimoire badges name every token and its source (TB-SPY-01)", () => {
+  const game = createGame(7);
+  const rolesById: Record<string, string> = {
+    "1": "drunk",
+    "2": "chef",
+    "3": "monk",
+    "4": "cerenovus",
+    "5": "poisoner",
+    "6": "imp",
+    "7": "soldier",
+  };
+  for (const seat of Object.values(game.players)) {
+    seat.claimed = true;
+    seat.name = "Player " + seat.seat;
+    seat.roleId = rolesById[seat.id]!;
+    seat.shownRoleId = seat.id === "1" ? "chef" : seat.roleId;
+  }
+  game.phase = "day";
+  game.day.number = 1;
+  game.setup.herringId = "7";
+  game.effects.push({
+    id: "grimoire-poison",
+    kind: "poison",
+    sourceId: "5",
+    targetId: "2",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "day", number: 2 },
+    active: true,
+  });
+  game.effects.push({
+    id: "grimoire-protection",
+    kind: "protected",
+    sourceId: "3",
+    targetId: "7",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "day", number: 2 },
+    active: true,
+  });
+  game.effects.push({
+    id: "grimoire-madness",
+    kind: "madness",
+    madness: "cerenovus",
+    roleId: "soldier",
+    sourceId: "4",
+    targetId: "6",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "day", number: 2 },
+    active: true,
+  });
+  game.effects.push({
+    id: "grimoire-pending-death",
+    kind: "pukka-death",
+    sourceId: "6",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  game.players["1"]!.registeredDead = true;
+  game.players["4"]!.reminders = ["NO ABILITY"];
+
+  const names: Record<string, string> = {
+    chef: "Chef",
+    monk: "Monk",
+    poisoner: "Poisoner",
+    soldier: "Soldier",
+    cerenovus: "Cerenovus",
+  };
+  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  const badge = (id: string) => grimoireBadges(game, game.players[id]!, roles, t);
+
+  assert.deepEqual(badge("1"), [
+    "ui.drunk",
+    "ui.grimoireDrunkThinks:Chef",
+    "ui.consequence.scheduled",
+    "ui.registeredDead",
+  ]);
+  assert.deepEqual(badge("2"), ["ui.grimoirePoisonedBy:Poisoner"]);
+  assert.deepEqual(badge("6"), ["ui.grimoireMadness:Soldier"]);
+  assert.deepEqual(badge("7"), ["ui.grimoireProtectedBy:Monk", "ui.herring"]);
+  assert.deepEqual(badge("4"), ["NO ABILITY"], "the host's own reminder token is shown");
+  assert.deepEqual(badge("3"), []);
+});
+
+test("a drunk seat names the source role and keeps poison apart (TB-SPY-01)", () => {
+  const game = createGame(6);
+  for (const seat of Object.values(game.players)) {
+    seat.claimed = true;
+    seat.name = "Player " + seat.seat;
+    seat.roleId = seat.id === "1" ? "sailor" : "chef";
+  }
+  game.phase = "day";
+  game.day.number = 1;
+  game.effects.push({
+    id: "sailor-drunk",
+    kind: "drunk",
+    sourceId: "1",
+    targetId: "4",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "day", number: 2 },
+    active: true,
+  });
+  const names: Record<string, string> = { chef: "Chef", sailor: "Sailor" };
+  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  assert.deepEqual(grimoireBadges(game, game.players["4"]!, roles, t), [
+    "ui.grimoireDrunkBy:Sailor",
+  ]);
+});
+
+test("the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)", () => {
+  const game = chefBesideSpy().game;
+  game.setup.info.washerwoman = { roleId: "chef", pair: ["1", "2"] };
+  const names: Record<string, string> = { washerwoman: "Washerwoman", chef: "Chef" };
+  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  // The fixer deals a five-player game without a Washerwoman, so no seat wakes
+  // for it and the pair is not a grimoire token.
+  assert.deepEqual(grimoirePairs(game, roles, t), []);
+  game.players["3"].roleId = "washerwoman";
+  game.players["3"].shownRoleId = "washerwoman";
+  assert.deepEqual(grimoirePairs(game, roles, t), [
+    {
+      roleId: "washerwoman",
+      holder: "Player 3",
+      character: "Chef",
+      names: ["Player 1", "Player 2"],
+    },
+  ]);
+});
+
+test("a Drunk's pair is read from the seat that wakes as the mask (TB-SPY-01)", () => {
+  const game = createGame(5);
+  for (const seat of Object.values(game.players)) {
+    seat.claimed = true;
+    seat.name = "Player " + seat.seat;
+    seat.roleId = seat.id === "4" ? "drunk" : seat.id === "1" ? "chef" : "empath";
+    seat.shownRoleId = seat.id === "4" ? "washerwoman" : seat.roleId;
+  }
+  game.setup.info.washerwoman = { roleId: "soldier", pair: ["1", "2"], forDrunk: true };
+  const names: Record<string, string> = { washerwoman: "Washerwoman", soldier: "Soldier" };
+  const roles = (id: string) => (names[id] ? ({ id, name: names[id] } as Role) : null);
+  assert.deepEqual(grimoirePairs(game, roles, t), [
+    {
+      roleId: "washerwoman",
+      holder: "Player 4",
+      character: "Soldier",
+      names: ["Player 1", "Player 2"],
+    },
+  ]);
+});
+
+test("the grimoire hides notes and Demon bluffs (TB-SPY-01)", () => {
+  const game = chefBesideSpy().game;
+  game.setup.bluffs = ["washerwoman", "librarian", "monk"];
+  game.players["1"].notes = "secret host note";
+  const roles = (id: string) => ({ id, name: id }) as Role;
+  for (const seat of Object.values(game.players)) {
+    const text = grimoireBadges(game, seat, roles, t).join(" | ");
+    assert.equal(text.includes("secret host note"), false, "a note never reaches the grimoire");
+    assert.equal(text.includes("librarian"), false, "a Demon bluff never reaches the grimoire");
+  }
 });
 
 test("an Imp attack on a healthy Soldier previews a prevented death", () => {

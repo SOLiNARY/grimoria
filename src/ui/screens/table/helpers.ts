@@ -14,7 +14,7 @@ import {
   roleLabel,
   roleTeam,
 } from "../../../core/model/rules.ts";
-import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
+import type { GameState, NightStep, Player, Role, RoleId } from "../../../core/model/types.ts";
 import {
   abnormalLedgerConsumer,
   artistProjection,
@@ -23,6 +23,7 @@ import {
   madnessReviewProjection,
   moonchildProjection,
   savantProjection,
+  seatProjection,
 } from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
 
@@ -546,6 +547,102 @@ export function displayName(player: Player | null | undefined, t: Translate): st
 export function roleNameOf(id: string | null | undefined, roles: RoleLookup): string {
   const role = roles(id || "");
   return role ? role.name : roleLabel(id || "");
+}
+
+/**
+ * The tokens one seat carries in the Spy's grimoire: the impairment and its
+ * source, a protection and its source, the mask a Drunk believes, madness, a
+ * pending or registered death, the Butler's master, the red herring and the
+ * host's own reminders (Spy r3269: the Spy sees the Storyteller reminder
+ * tokens). No note or Demon bluff is a grimoire token, so neither is here.
+ */
+export function grimoireBadges(
+  state: GameState,
+  player: Player,
+  roles: RoleLookup,
+  t: Translate,
+): string[] {
+  const seat = seatProjection(state, player.id);
+  const badges: string[] = [];
+  if (player.roleId === "drunk") {
+    badges.push(t("ui.drunk"));
+    if (player.shownRoleId) {
+      badges.push(t("ui.grimoireDrunkThinks", { role: roleNameOf(player.shownRoleId, roles) }));
+    }
+  }
+  if (seat.drunk && player.roleId !== "drunk") {
+    badges.push(
+      seat.drunkSourceRoleId
+        ? t("ui.grimoireDrunkBy", { role: roleNameOf(seat.drunkSourceRoleId, roles) })
+        : t("ui.drunk"),
+    );
+  }
+  if (seat.poisoned) {
+    badges.push(
+      seat.poisonSourceRoleId
+        ? t("ui.grimoirePoisonedBy", { role: roleNameOf(seat.poisonSourceRoleId, roles) })
+        : t("ui.poisoned"),
+    );
+  }
+  if (seat.protected) {
+    badges.push(
+      seat.protectionSourceRoleId
+        ? t("ui.grimoireProtectedBy", { role: roleNameOf(seat.protectionSourceRoleId, roles) })
+        : t("ui.protected"),
+    );
+  }
+  if (seat.madness) {
+    badges.push(
+      seat.madness.roleId && !seat.madness.outsider
+        ? t("ui.grimoireMadness", { role: roleNameOf(seat.madness.roleId, roles) })
+        : t("ui.grimoireMadnessOutsider"),
+    );
+  }
+  if (seat.scheduledDeath) badges.push(t("ui.consequence.scheduled"));
+  if (seat.registeredDead) badges.push(t("ui.registeredDead"));
+  if (seat.butlerMasterId) {
+    badges.push(t("ui.master") + displayName(state.players[seat.butlerMasterId], t));
+  }
+  if (state.setup.herringId === player.id || state.herringId === player.id) {
+    badges.push(t("ui.herring"));
+  }
+  for (const reminder of player.reminders || []) badges.push(reminder);
+  const used = Object.keys(player.used || {});
+  if (used.length) badges.push(t("ui.used") + used.join(", "));
+  return badges;
+}
+
+/** The roles whose "one of two" answer the grimoire carries as reminder tokens. */
+const INFO_PAIR_ROLES: RoleId[] = ["washerwoman", "librarian", "investigator"];
+
+export interface GrimoirePair {
+  roleId: RoleId;
+  holder: string;
+  character: string;
+  names: string[];
+}
+
+/**
+ * The prepared one-of-two answers, as the Spy reads them off the grimoire: the
+ * information role, the seat that wakes for it (a Drunk wakes as their mask),
+ * the character and the two named players.
+ */
+export function grimoirePairs(state: GameState, roles: RoleLookup, t: Translate): GrimoirePair[] {
+  const rows: GrimoirePair[] = [];
+  for (const roleId of INFO_PAIR_ROLES) {
+    const holder = orderedPlayers(state).find((player) => cardRoleId(player) === roleId);
+    const info = state.setup.info[roleId];
+    if (!holder || !info || !("roleId" in info) || !info.roleId) continue;
+    const seated = info.pair.map((id) => playerById(state, id)).filter((p) => p !== null);
+    if (seated.length !== 2) continue;
+    rows.push({
+      roleId,
+      holder: displayName(holder, t),
+      character: roleNameOf(info.roleId, roles),
+      names: seated.map((player) => displayName(player, t)),
+    });
+  }
+  return rows;
 }
 
 // The engine hands over role ids for these variables; everything else is text.

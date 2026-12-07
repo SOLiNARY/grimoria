@@ -25814,7 +25814,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -25889,7 +25891,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -25964,7 +25968,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -26039,7 +26045,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -26114,7 +26122,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -26189,7 +26199,9 @@
         "UI-042"
       ],
       "uiTests": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_VERIFIED",
@@ -39240,18 +39252,20 @@
       "ruleIds": [
         "TB-SPY-01"
       ],
-      "source": "src/ui/screens/table/dialogs.tsx:596-640",
-      "tests": "scripts/browser-check.ts",
+      "source": "src/ui/screens/table/dialogs.tsx GrimoireOverlay; src/ui/screens/table/helpers.ts grimoireBadges",
+      "tests": "scripts/browser-check.ts spy-grimoire; src/ui/screens/table/helpers.test.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The overlay is a host reference; the impaired Spy warning does not replace the real grimoire with a computed false one.",
+      "note": "The overlay is a host reference and shows every Storyteller token: the impairment and protection sources, a Drunk's mask, madness, a scheduled or registered death, the red herring, the host's reminders and the prepared one-of-two pairs. Notes and Demon bluffs stay out; the impaired Spy warning does not replace the real grimoire with a computed false one.",
       "command": "openGrimoire",
       "display": "Full host grimoire.",
       "action": "Show grimoire.",
       "validation": "Host-only overlay.",
       "stateEffect": "None.",
       "testRefs": [
-        "scripts/browser-check.ts"
+        "scripts/browser-check.ts",
+        "src/ui/screens/table/helpers.test.ts",
+        "src/ui/screens/table/helpers.ts"
       ]
     },
     {

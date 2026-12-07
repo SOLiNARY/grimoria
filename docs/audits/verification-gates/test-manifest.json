@@ -1267,6 +1267,11 @@
       "name": "a seat projection exposes a scheduled death, a registered death and an effect source"
     },
     {
+      "key": "src/application/read-models/table.test.ts::a seat projection exposes the active madness and the character it names",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "a seat projection exposes the active madness and the character it names"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::a seat projection reports a poisoned chef, a soldier and a butler master",
       "file": "src/application/read-models/table.test.ts",
       "name": "a seat projection reports a poisoned chef, a soldier and a butler master"
@@ -10012,6 +10017,16 @@
       "name": "a countdown ticks only while it runs and releases its clock when stopped"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::a drunk seat names the source role and keeps poison apart (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a drunk seat names the source role and keeps poison apart (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::a Drunk's pair is read from the seat that wakes as the mask (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "a Drunk's pair is read from the seat that wakes as the mask (TB-SPY-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::a failed undo or redo carries its store reason into the rejection banner",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "a failed undo or redo carries its store reason into the rejection banner"
@@ -10170,6 +10185,21 @@
       "key": "src/ui/screens/table/helpers.test.ts::the execution draft key moves with the day and the phase",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "the execution draft key moves with the day and the phase"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire badges name every token and its source (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire badges name every token and its source (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire hides notes and Demon bluffs (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire hides notes and Demon bluffs (TB-SPY-01)"
+    },
+    {
+      "key": "src/ui/screens/table/helpers.test.ts::the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "the grimoire pairs list the information role, its seat and the two named players (TB-SPY-01)"
     },
     {
       "key": "src/ui/screens/table/helpers.test.ts::the host's answer is labelled by why the host gives it (TB-CHEF-02, SYS-EFFECTS-01)",
@@ -10672,6 +10702,11 @@
       "key": "scripts/browser-check.ts::setup-zero",
       "file": "scripts/browser-check.ts",
       "name": "setup-zero"
+    },
+    {
+      "key": "scripts/browser-check.ts::spy-grimoire",
+      "file": "scripts/browser-check.ts",
+      "name": "spy-grimoire"
     },
     {
       "key": "scripts/browser-check.ts::step-action",

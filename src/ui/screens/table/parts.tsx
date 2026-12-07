@@ -2,10 +2,15 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { GameState, Player } from "../../../core/model/types.ts";
-import { seatProjection } from "../../../application/read-models/table.ts";
 import type { PreviewOutcome } from "../../ports.ts";
 import type { ShellPorts } from "../../ports.ts";
-import { consequencesOf, displayName, rejectionOf, rejectionText, targetNames } from "./helpers.ts";
+import {
+  consequencesOf,
+  grimoireBadges,
+  rejectionOf,
+  rejectionText,
+  targetNames,
+} from "./helpers.ts";
 import {
   ALERT,
   ALERT_BAD,
@@ -168,24 +173,12 @@ export function EffectBadges({
   ports: ViewPorts;
 }) {
   const t = ports.strings.t;
-  const seat = seatProjection(state, player.id);
-  const badges: string[] = [];
-  if (player.roleId === "drunk") badges.push(t("ui.drunk"));
-  if (player.roleId !== "drunk" && seat.impaired) badges.push(t("ui.poisoned"));
-  if (seat.protected) badges.push(t("ui.protected"));
-  const master = seat.butlerMasterId;
-  if (master) badges.push(t("ui.master") + displayName(state.players[master], t));
-  if (state.setup.herringId === player.id || state.herringId === player.id) {
-    badges.push(t("ui.herring"));
-  }
-  for (const reminder of player.reminders || []) badges.push(reminder);
-  const used = Object.keys(player.used || {});
-  if (used.length) badges.push(t("ui.used") + used.join(", "));
+  const badges = grimoireBadges(state, player, ports.roles.byId, t);
   if (!badges.length) return null;
   return (
     <span className={CHIPS}>
       {badges.map((badge) => (
-        <span key={badge} className={CHIP}>
+        <span key={badge} className={CHIP} data-grimoire-badge>
           {badge}
         </span>
       ))}
