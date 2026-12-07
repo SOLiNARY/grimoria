@@ -10,6 +10,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Rebuild the welcome page against the approved poster reference: a full-bleed hero with the script emblem behind the display headline, the primary action in the hero column, a status board (living, dead, threshold and night progress, or the bag team counts and setup progress), the three script plates, the first-night order, a short how-it-works block and a footer closed by the wordmark. Tokens, the steel-blue primary and the `ru`, `en` and `az` key sets stay unchanged (#681).
 
+### Fixed
+
+- Raise `/changelog` text to the legibility floor and cap the entry measure: section headings, issue links and the current-version badge at 11px, the source note at 12px, entries held to 64 characters and balanced so no word hangs alone, and the label above the title removed so the heading opens the page (#673).
+
 ## [0.17.0] - 2026-12-07
 
 ### Changed

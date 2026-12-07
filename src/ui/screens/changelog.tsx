@@ -94,7 +94,7 @@ function Section({
 }) {
   return (
     <section className="mt-7 first:mt-0">
-      <h3 className="mb-3 flex items-center gap-2 font-mono text-[10px] tracking-[.14em] uppercase text-brass">
+      <h3 className="mb-3 flex items-center gap-2 font-mono text-[11px] tracking-[.14em] uppercase text-brass">
         <span aria-hidden="true" className="h-px w-5 bg-edge-2" />
         {label}
       </h3>
@@ -102,7 +102,7 @@ function Section({
         {section.items.map((item) => {
           const entry = splitIssueRefs(item);
           return (
-            <li key={item} className="text-[14.5px] leading-[1.62] text-muted">
+            <li key={item} className="text-[14.5px] leading-[1.62] text-pretty text-muted">
               <Inline text={entry.text} />
               {entry.issues.length ? (
                 <span className="ml-1.5 inline-flex flex-wrap gap-1.5 align-baseline">
@@ -110,7 +110,7 @@ function Section({
                     <a
                       key={issue}
                       aria-label={issueLabel(issue)}
-                      className="inline-flex min-h-[22px] items-center rounded-[3px] border border-edge px-1.5 font-mono text-[10.5px] tabular-nums text-muted transition-colors hover:border-edge-2 hover:text-text"
+                      className="inline-flex min-h-[24px] items-center rounded-[3px] border border-edge px-1.5 font-mono text-[11px] tabular-nums text-muted transition-colors hover:border-edge-2 hover:text-text"
                       href={`${ISSUE_URL}${issue}`}
                       target="_blank"
                       rel="noreferrer"
@@ -148,10 +148,7 @@ export function ChangelogScreen() {
             className="px-dots pointer-events-none absolute inset-x-0 top-0 h-64 text-amber opacity-30 [mask-image:linear-gradient(150deg,#000,transparent_75%)]"
           />
           <div className="relative mx-auto max-w-[1120px] px-5 pt-10 pb-8 min-[780px]:px-10 min-[780px]:pt-16 min-[780px]:pb-12">
-            <p className="font-mono text-[11px] tracking-[.22em] uppercase text-brass">
-              {t("changelog")}
-            </p>
-            <h1 className="mt-4 max-w-[18ch] font-pixel text-[clamp(44px,7vw,84px)] leading-[.9] font-bold uppercase text-balance">
+            <h1 className="max-w-[18ch] font-pixel text-[clamp(44px,7vw,84px)] leading-[.9] font-bold uppercase text-balance">
               {t("changelogTitle")}
             </h1>
             <p className="mt-5 max-w-[58ch] text-[15px] leading-relaxed text-muted">
@@ -224,13 +221,13 @@ export function ChangelogScreen() {
                       ? t("changelogUnreleased")
                       : `v${release.version}`}
                     {release.version === APP_VERSION ? (
-                      <span className="rounded-[3px] border border-amber-dim bg-accent-dim px-1.5 py-0.5 font-mono text-[10px] font-normal tracking-[.08em] text-amber-ink">
+                      <span className="rounded-[3px] border border-amber-dim bg-accent-dim px-1.5 py-0.5 font-mono text-[11px] font-normal tracking-[.08em] text-amber-ink">
                         {t("changelogCurrent")}
                       </span>
                     ) : null}
                   </h2>
 
-                  <div className="mt-5">
+                  <div className="mt-5 max-w-[64ch]">
                     {release.sections.map((section) => {
                       const key = SECTION_KEYS[section.title];
                       return (
@@ -248,7 +245,7 @@ export function ChangelogScreen() {
             ))}
           </div>
 
-          <p className="border-t border-edge pt-5 font-mono text-[11px] leading-[1.6] text-muted">
+          <p className="border-t border-edge pt-5 font-mono text-[12px] leading-[1.6] text-muted">
             {t("changelogSourceNote")}
           </p>
         </div>
