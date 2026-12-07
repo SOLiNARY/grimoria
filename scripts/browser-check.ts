@@ -353,7 +353,53 @@ export interface BrowserCase {
 }
 
 /** One canonical registry. Focused execution, the full run and the manifest all read it. */
+async function checkIntelNotebook() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7);
+  await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
+  const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+  await route("/intel");
+  await page.locator("[data-intel-roster]").fill("Ada\nBen\nCaro\nDia\nEli\nFinn\nGia");
+  await page.locator("[data-intel-token]").selectOption("fortuneteller");
+  await page.locator("[data-intel-create]").click();
+  await page.waitForSelector("[data-intel-dossier]");
+  await page.locator('[data-intel-seat="2"]').click();
+  await page.locator("[data-intel-add]").click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="round"]').fill("6");
+  await page.locator('[name="role"]').selectOption("slayer");
+  await page.locator('[name="targetA"]').selectOption("1");
+  await page.locator('[name="result"]').selectOption("died");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
+  assert.equal(await page.locator("#intel-round").inputValue(), "6");
+  assert.equal(await page.locator('[data-intel-seat="1"]').getAttribute("data-verdict"), "open");
+  await page.reload();
+  await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
+  await page.locator('[data-intel-seat="2"]').click();
+  assert.ok((await page.locator("[data-intel-dossier]").innerText()).includes("Caro"));
+  await page.locator('[data-intel-seat="4"]').click();
+  await page.locator("[data-intel-add]").click();
+  await page.locator('[name="kind"]').selectOption("night");
+  await page.locator('[name="round"]').fill("5");
+  await page.locator('[name="role"]').selectOption("ravenkeeper");
+  await page.locator('[name="targetA"]').selectOption("2");
+  await page.locator('[name="result"]').selectOption("chef");
+  await page.locator('main form button[type="submit"]').click();
+  await page.waitForSelector('[data-intel-seat="4"][data-verdict="conflict"]');
+  await page.waitForSelector('[data-intel-poison="5"]');
+  assert.ok((await page.locator("[data-intel-dossier]").innerText()).includes("Caro"));
+  await page.locator("#intel-round").fill("5");
+  await page.locator("#intel-round").evaluate((element) => element.blur());
+  await page.waitForSelector('[data-intel-seat="4"][data-verdict="open"]');
+  assert.equal(await page.locator("[data-intel-poison]").count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+  await overflow();
+}
+
 export const browserCases: BrowserCase[] = [
+  { name: "intel-notebook", run: checkIntelNotebook, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },

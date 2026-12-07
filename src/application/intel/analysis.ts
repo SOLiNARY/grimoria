@@ -1,0 +1,589 @@
+import { compositionFor, isEvilRole, roleTeam } from "../../core/model/rules.ts";
+import type { IntelEntry, Notebook } from "./model.ts";
+
+export type IntelClue = { key: string; ids: string[] };
+type Status = "good" | "evil" | "conflict" | "open";
+type SeatEvidence = { status: Status; clues: IntelClue[] };
+type PoisonLead = { round: number; actor: number; clueIds: string[]; independent: number };
+type Evidence = { seats: SeatEvidence[]; poison: Record<string, PoisonLead[]> };
+type Claim = { role: string; ids: string[] };
+
+const pairReads = new Set(["washerwoman", "librarian", "investigator"]);
+const directReads = new Set(["undertaker", "ravenkeeper"]);
+const infoRoles = new Set([...pairReads, ...directReads, "empath", "chef", "fortuneteller"]);
+
+function registersAs(claimed: string, seen: string): boolean {
+  if (claimed === seen) return true;
+  if (claimed === "spy") return !isEvilRole(seen);
+  if (claimed === "recluse") return isEvilRole(seen);
+  return seen === "drunk" && roleTeam(claimed) === "townsfolk";
+}
+
+function comparisonClaim(book: Notebook, seat: number, round: number, exclude = ""): Claim {
+  if (seat === book.self && book.token && (!isEvilRole(book.token) || round === 1))
+    return { role: book.token, ids: [] };
+  // A later good-character claim can describe an earlier reading. An Imp or Minion
+  // claim from another round cannot pin a character across Demon succession.
+  const claims = book.entries.filter(
+    (e) =>
+      (e.kind === "claim" || e.kind === "night") && e.actor === seat && e.role && e.id !== exclude,
+  );
+  const ordered = claims.toSorted((a, b) => a.round - b.round);
+  const candidate = ordered.findLast((e) => e.round <= round) ?? ordered[0];
+  if (!candidate || (candidate.round !== round && isEvilRole(candidate.role)))
+    return { role: "", ids: [] };
+  return { role: candidate.role, ids: [candidate.id] };
+}
+
+function evilRange(claim: Claim): [number, number] {
+  if (!claim.role || claim.role === "spy" || claim.role === "recluse") return [0, 1];
+  return isEvilRole(claim.role) ? [1, 1] : [0, 0];
+}
+
+function victimOfExecution(e: IntelEntry): number | undefined {
+  if (e.kind !== "day" || e.source !== "observed") return;
+  if (e.role === "execution" && ["died", "goodWin"].includes(e.result)) return e.actor;
+  if (e.role === "virgin" && e.result === "executed") return e.targets[0];
+}
+
+function publicDeath(e: IntelEntry): number | undefined {
+  if (e.kind !== "day" || e.source !== "observed") return;
+  if (e.role === "dawn" && e.result === "died") return e.actor;
+  if (e.role === "slayer" && e.result === "died") return e.targets[0];
+  if (e.role === "saint") return e.actor;
+  return victimOfExecution(e);
+}
+
+function success(e: IntelEntry): boolean {
+  return (
+    (e.role === "virgin" && e.result === "executed") || (e.role === "slayer" && e.result === "died")
+  );
+}
+
+function conflictingDeaths(e: IntelEntry, day: IntelEntry[]): IntelEntry[] {
+  const requiredAlive =
+    e.role === "virgin"
+      ? [...e.targets, ...(success(e) ? [e.actor] : [])]
+      : success(e)
+        ? [e.actor, ...e.targets]
+        : e.role === "execution" && e.result === "goodWin"
+          ? [e.actor]
+          : [];
+  if (!requiredAlive.length) return [];
+  return day.filter((other) => {
+    if (other.id === e.id) return false;
+    const dead = publicDeath(other);
+    if (dead === undefined || !requiredAlive.includes(dead)) return false;
+    if (other.round < e.round) return true;
+    if (other.round !== e.round) return false;
+    if (other.role === "dawn") return true;
+    // An execution log can describe the same death as the Virgin's trigger.
+    // An execution and a Slayer hit cannot describe the same death.
+    return dead === publicDeath(e) && (e.role === "slayer") !== (other.role === "slayer");
+  });
+}
+
+function fiveSeatProof(book: Notebook, day: IntelEntry[]): "yes" | "inconsistent" | "open" {
+  const virgin = day.find((e) => e.source === "observed" && e.role === "virgin" && success(e));
+  const slayer = day.find((e) => e.source === "observed" && e.role === "slayer" && success(e));
+  if (
+    book.seats.length !== 5 ||
+    !virgin ||
+    !slayer ||
+    [virgin.actor, slayer.actor].includes(book.self)
+  )
+    return "open";
+  const good = [book.self, virgin.actor, slayer.actor];
+  // Two real Townsfolk rule out the five-player Baron setup. There is no
+  // Recluse or Drunk, so the third good seat is another distinct Townsfolk.
+  if (
+    roleTeam(book.token) !== "townsfolk" ||
+    ["virgin", "slayer"].includes(book.token) ||
+    good.includes(slayer.targets[0]!)
+  )
+    return "inconsistent";
+  if (slayer.round <= virgin.round) {
+    // A Virgin execution ends the day. If the Slayer hit first, the Demon
+    // must have passed to the Scarlet Woman at five alive for play to continue.
+    if (
+      !good.includes(virgin.targets[0]!) ||
+      (slayer.round > 1 && !["monk", "soldier"].includes(book.token))
+    )
+      return "inconsistent";
+  }
+  // Additional firsthand information may constrain registration, poison or
+  // succession. Withhold the count proof unless the two public events and
+  // shown token alone are the complete set of hard observations.
+  if (
+    book.entries.some(
+      (e) =>
+        e.source === "observed" &&
+        (e.kind === "day" || e.kind === "night") &&
+        e.id !== virgin.id &&
+        e.id !== slayer.id,
+    )
+  )
+    return "open";
+  return "yes";
+}
+
+function sameWake(a: IntelEntry, b: IntelEntry): boolean {
+  return a.actor === b.actor && a.role === b.role && a.round === b.round;
+}
+
+function ownPoisonChoice(book: Notebook, round: number): IntelEntry | undefined {
+  if (book.token !== "poisoner") return;
+  const choices = book.entries.filter(
+    (e) =>
+      e.kind === "night" &&
+      e.role === "poisoner" &&
+      e.round === round &&
+      e.actor === book.self &&
+      e.source === "observed",
+  );
+  const targets = new Set(choices.map((e) => e.targets[0]));
+  return targets.size === 1 ? choices[0] : undefined;
+}
+
+export function analyzeNotebook(book: Notebook): Evidence {
+  const seats: SeatEvidence[] = book.seats.map(() => ({ status: "open", clues: [] }));
+  const conflict = new Set<number>();
+  const day = book.entries.filter((e) => e.kind === "day");
+  const night = book.entries.filter((e) => e.kind === "night");
+  const claims = book.entries.filter(
+    (e) => (e.kind === "claim" || e.kind === "night") && e.role !== "imp",
+  );
+  const config = compositionFor(book.seats.length);
+  const soleOtherMinion =
+    config?.minion === 1 &&
+    ((roleTeam(book.token) === "minion" && book.token !== "poisoner") ||
+      (config.outsider === 0 && roleTeam(book.token) === "outsider"));
+  const leads = new Map<string, Set<string>>();
+  const independent = new Map<string, number>();
+  const ineffectiveRead = new Set<string>();
+  const competingProofs = new Set<number>();
+  const hardConflicts = new Set<string>();
+
+  function clue(key: string, people: number[], ids: string[], contested = false) {
+    const distinct = [...new Set(ids)];
+    for (const id of new Set(people)) {
+      const seat = seats[id];
+      if (!seat) continue;
+      if (!seat.clues.some((c) => c.key === key && c.ids.join("|") === distinct.join("|")))
+        seat.clues.push({ key, ids: distinct });
+      if (contested) conflict.add(id);
+    }
+  }
+  function poisonIfPossible(e: IntelEntry, ids: string[]) {
+    const choice = ownPoisonChoice(book, e.round);
+    if (soleOtherMinion || ineffectiveRead.has(e.id) || (choice && choice.targets[0] !== e.actor))
+      return;
+    if (
+      book.token === "poisoner" &&
+      (day.some(
+        (d) =>
+          publicDeath(d) === book.self &&
+          (d.round < e.round || (d.round === e.round && d.role === "dawn")),
+      ) ||
+        night.some(
+          (n) =>
+            n.source === "observed" &&
+            n.actor === book.self &&
+            n.role === "imp" &&
+            n.round <= e.round,
+        ))
+    )
+      return;
+    const evidence = leads.get(e.id) ?? new Set<string>([e.id]);
+    for (const id of ids) evidence.add(id);
+    if (choice) evidence.add(choice.id);
+    leads.set(e.id, evidence);
+  }
+  function contrast(e: IntelEntry, key: string, people: number[], claims: Claim[]) {
+    const ids = [e.id, ...claims.flatMap((c) => c.ids)];
+    clue(key, [e.actor, ...people], ids, true);
+    poisonIfPossible(e, ids);
+  }
+  if (book.token && seats[book.self]) {
+    seats[book.self]!.status = isEvilRole(book.token) ? "evil" : "good";
+    clue("token", [book.self], []);
+  }
+  // A discrepancy between two retellings is not two independent ability results.
+  for (const [index, e] of night.entries()) {
+    for (const other of night.slice(0, index)) {
+      if (!sameWake(e, other)) continue;
+      const targets = (r: IntelEntry) => r.targets.toSorted((a, b) => a - b).join(",");
+      if (e.result === other.result && targets(e) === targets(other)) continue;
+      clue("retold", [e.actor], [other.id, e.id], true);
+      ineffectiveRead.add(e.id);
+      ineffectiveRead.add(other.id);
+    }
+  }
+  for (const [index, e] of claims.entries()) {
+    for (const other of claims.slice(0, index)) {
+      if (other.actor === e.actor || other.role !== e.role || other.round !== e.round) continue;
+      clue("doubleClaim", [other.actor, e.actor], [other.id, e.id], true);
+    }
+  }
+  for (const e of day) {
+    const people = [e.actor, ...e.targets];
+    const dead = e.source === "observed" ? conflictingDeaths(e, day) : [];
+    if (dead.length) {
+      const ids = [e.id, ...dead.map((d) => d.id)];
+      for (const id of ids) hardConflicts.add(id);
+      for (const id of people) competingProofs.add(id);
+      clue("inconsistentObservation", people, ids, true);
+      continue;
+    }
+    if (
+      e.role === "execution" &&
+      e.result === "goodWin" &&
+      e.round === 1 &&
+      e.source === "observed"
+    ) {
+      const incompatible = book.entries.filter(
+        (o) =>
+          o.id !== e.id &&
+          o.source === "observed" &&
+          (o.kind === "night" || o.kind === "day") &&
+          (o.round > 1 ||
+            (victimOfExecution(o) !== undefined && victimOfExecution(o) !== e.actor) ||
+            (o.role === "execution" && (o.actor !== e.actor || o.result === "survived")) ||
+            (o.role === "virgin" && success(o)) ||
+            o.role === "mayor" ||
+            o.role === "saint"),
+      );
+      if (
+        incompatible.length ||
+        (e.actor === book.self && book.token && !["imp", "scarletwoman"].includes(book.token))
+      ) {
+        competingProofs.add(e.actor);
+        for (const id of [e.id, ...incompatible.map((o) => o.id)]) hardConflicts.add(id);
+        clue("inconsistentObservation", people, [e.id, ...incompatible.map((o) => o.id)], true);
+      } else {
+        if (seats[e.actor]) seats[e.actor]!.status = "evil";
+        clue("dayOneDemon", people, [e.id]);
+      }
+      continue;
+    }
+    if (e.role !== "virgin" && e.role !== "slayer") {
+      const actorClaim = comparisonClaim(book, e.actor, e.round);
+      const winCondition = e.role === "saint" || e.role === "mayor";
+      const previouslyDead = day.some(
+        (other) =>
+          publicDeath(other) === e.actor &&
+          (other.round < e.round ||
+            (other.round === e.round &&
+              (e.role === "mayor" || other.role === "dawn" || other.role === "slayer"))),
+      );
+      const mayorDayHadExecution =
+        e.role === "mayor" &&
+        day.some(
+          (other) =>
+            other.round === e.round &&
+            other.source === "observed" &&
+            (other.role === "execution" || victimOfExecution(other) !== undefined),
+        );
+      if (
+        winCondition &&
+        actorClaim.role === e.role &&
+        e.source === "observed" &&
+        e.result === "continued" &&
+        !previouslyDead &&
+        !mayorDayHadExecution
+      ) {
+        contrast(
+          e,
+          e.role === "saint" ? "saintContinued" : "mayorContinued",
+          [e.actor],
+          [actorClaim],
+        );
+      } else clue(e.source === "observed" ? "dayRecord" : "reportedDay", people, [e.id]);
+      continue;
+    }
+    if (e.source !== "observed") {
+      clue("reportedDay", people, [e.id]);
+      continue;
+    }
+    if (success(e)) {
+      const opposing = day.filter(
+        (other) =>
+          other.id !== e.id &&
+          other.source === "observed" &&
+          ((success(other) &&
+            ((other.role === e.role &&
+              (other.actor !== e.actor ||
+                other.round !== e.round ||
+                other.targets[0] !== e.targets[0])) ||
+              (other.actor === e.actor && other.role !== e.role))) ||
+            (other.actor === e.actor &&
+              other.role === "execution" &&
+              other.result === "goodWin" &&
+              other.round === 1) ||
+            (other.actor === e.actor &&
+              other.role === e.role &&
+              (other.round < e.round ||
+                (e.role === "virgin" &&
+                  (other.result !== e.result || other.targets[0] !== e.targets[0]))))),
+      );
+      const ownTarget = e.targets[0] === book.self && !!book.token;
+      const impossibleOwnTarget =
+        ownTarget &&
+        (e.role === "slayer"
+          ? roleTeam(book.token) === "townsfolk" ||
+            (roleTeam(book.token) === "outsider" && book.token !== "recluse")
+          : roleTeam(book.token) !== "townsfolk" && book.token !== "spy");
+      if (
+        opposing.length ||
+        impossibleOwnTarget ||
+        (e.actor === book.self && book.token && book.token !== e.role)
+      ) {
+        for (const seat of [e.actor, ...opposing.map((o) => o.actor)]) competingProofs.add(seat);
+        for (const id of [e.id, ...opposing.map((o) => o.id)]) hardConflicts.add(id);
+        clue(
+          "inconsistentObservation",
+          [e.actor, ...opposing.map((o) => o.actor)],
+          [e.id, ...opposing.map((o) => o.id)],
+          true,
+        );
+      } else if (seats[e.actor]) {
+        seats[e.actor]!.status = "good";
+        const claim = comparisonClaim(book, e.actor, e.round);
+        if (claim.role && claim.role !== e.role && claim.ids.length)
+          clue("actorRoleMismatch", [e.actor], [e.id, ...claim.ids], true);
+      }
+      clue(e.role === "virgin" ? "virginTrigger" : "slayerHit", people, [e.id]);
+    } else {
+      clue(e.role === "virgin" ? "virginMiss" : "slayerMiss", people, [e.id]);
+    }
+    const target = e.targets[0];
+    if (target === undefined) continue;
+    const claim = comparisonClaim(book, target, e.round);
+    const prior = day.some(
+      (o) =>
+        o !== e &&
+        o.actor === e.actor &&
+        o.role === e.role &&
+        o.source === "observed" &&
+        o.round < e.round,
+    );
+    const alreadyDead = day.some((o) => publicDeath(o) === target && o.round < e.round);
+    if (
+      e.role === "virgin" &&
+      success(e) &&
+      claim.role &&
+      roleTeam(claim.role) !== "townsfolk" &&
+      claim.role !== "spy"
+    ) {
+      clue("nominatorMismatch", people, [e.id, ...claim.ids], true);
+    }
+    if (
+      e.role === "slayer" &&
+      success(e) &&
+      claim.role &&
+      !["imp", "recluse"].includes(claim.role)
+    ) {
+      clue("slayerTargetMismatch", people, [e.id, ...claim.ids], true);
+    }
+    if (e.result === "nothing" && !prior && !alreadyDead) {
+      const expected =
+        e.role === "virgin" ? roleTeam(claim.role) === "townsfolk" : claim.role === "imp";
+      if (expected) contrast(e, "dayMismatch", [target], [claim]);
+    }
+  }
+  for (const e of night) {
+    if (!infoRoles.has(e.role)) {
+      clue("nightRecord", [e.actor, ...e.targets], [e.id]);
+      continue;
+    }
+    if (e.role === "undertaker") {
+      const other = day.find(
+        (o) =>
+          o.round === e.round - 1 &&
+          victimOfExecution(o) !== undefined &&
+          victimOfExecution(o) !== e.targets[0],
+      );
+      if (other) {
+        ineffectiveRead.add(e.id);
+        clue(
+          "executionMismatch",
+          [e.actor, ...e.targets, victimOfExecution(other)!],
+          [e.id, other.id],
+          true,
+        );
+      }
+    }
+    if (ineffectiveRead.has(e.id)) continue;
+    const people = e.targets;
+    const referred = people.map((id) => comparisonClaim(book, id, e.round, e.id));
+    if ((pairReads.has(e.role) || directReads.has(e.role)) && people.length) {
+      const required = pairReads.has(e.role) ? 2 : 1;
+      // A firsthand public trigger identifies the ability holder. A second
+      // player's role read can independently support the same comparison.
+      // Two retellings of the same source's clue count as one source.
+      if (directReads.has(e.role)) {
+        const target = people[0]!;
+        const witnessed = day.find(
+          (d) =>
+            d.actor === target &&
+            d.source === "observed" &&
+            success(d) &&
+            !competingProofs.has(target),
+        );
+        const claimed = referred[0]!;
+        const expected = witnessed?.role || claimed.role;
+        if (expected && !registersAs(expected, e.result)) {
+          const support = new Map<string, string>();
+          if (claimed.role === expected && claimed.ids.length)
+            support.set("claim", claimed.ids[0]!);
+          if (witnessed) support.set("event", witnessed.id);
+          for (const r of night) {
+            if (
+              r.actor === e.actor ||
+              r.actor === target ||
+              !directReads.has(r.role) ||
+              r.targets[0] !== target ||
+              r.result !== expected ||
+              ineffectiveRead.has(r.id)
+            )
+              continue;
+            if (r.round !== e.round && isEvilRole(expected)) continue;
+            support.set("reader-" + r.actor, r.id);
+          }
+          const otherIds = [...support.values()];
+          contrast(e, "roleMismatch", [target], [{ role: expected, ids: otherIds }]);
+          independent.set(e.id, Math.max(1, support.size));
+          continue;
+        }
+      }
+      const ids = [e.id, ...referred.flatMap((c) => c.ids)];
+      const match = referred.some((c) => c.role === e.result);
+      if (match) clue("roleMatch", [e.actor, ...people], ids);
+      else if (
+        people.length === required &&
+        referred.every((c) => c.role && !registersAs(c.role, e.result))
+      )
+        contrast(e, "roleMismatch", people, referred);
+      else clue("roleOpen", [e.actor, ...people], ids);
+    } else if (e.role === "fortuneteller") {
+      if (e.result === "no" && referred.some((c) => c.role === "imp")) {
+        const idx = referred.findIndex((c) => c.role === "imp");
+        contrast(e, "demonMismatch", [people[idx]!], [referred[idx]!]);
+      } else clue("fortunePair", [e.actor, ...people], [e.id, ...referred.flatMap((c) => c.ids)]);
+    } else if (e.role === "chef" || e.role === "empath") {
+      const chef = e.role === "chef";
+      const audience = chef ? book.seats.map((_, id) => id) : people;
+      const evidence = audience.map((id) => comparisonClaim(book, id, e.round, e.id));
+      const values = evidence.map(evilRange);
+      const sums = [0, 0];
+      for (const [i, value] of values.entries()) {
+        const next = values[(i + 1) % values.length]!;
+        sums[0]! += chef ? value[0] * next[0] : value[0];
+        sums[1]! += chef ? value[1] * next[1] : value[1];
+      }
+      const result = Number(e.result);
+      if ((chef || people.length === 2) && (result < sums[0]! || result > sums[1]!)) {
+        const known = audience.filter((_, i) => evidence[i]!.role !== "");
+        contrast(e, chef ? "chefMismatch" : "empathMismatch", known, evidence);
+      } else
+        clue(chef ? "chefCount" : "empathCount", chef ? [e.actor] : [e.actor, ...people], [e.id]);
+    } else if (e.role === "librarian" && e.result === "zero") {
+      const others = book.seats.map((_, id) => comparisonClaim(book, id, e.round, e.id));
+      const outsider = others.findIndex(
+        (c) => roleTeam(c.role) === "outsider" && c.role !== "recluse",
+      );
+      if (outsider >= 0) contrast(e, "outsiderMismatch", [outsider], [others[outsider]!]);
+      else clue("nightRecord", [e.actor], [e.id]);
+    } else clue("nightRecord", [e.actor, ...people], [e.id]);
+  }
+  for (const [index, e] of night.entries()) {
+    if (!directReads.has(e.role) || ineffectiveRead.has(e.id)) continue;
+    const seat = e.targets[0];
+    if (seat === undefined) continue;
+    for (const other of night.slice(0, index)) {
+      if (
+        !directReads.has(other.role) ||
+        ineffectiveRead.has(other.id) ||
+        other.actor === e.actor ||
+        other.round !== e.round ||
+        other.targets[0] !== seat ||
+        other.result === e.result
+      )
+        continue;
+      const ids = [other.id, e.id];
+      const spy = [other.result, e.result].every((role) => role === "spy" || !isEvilRole(role));
+      const recluse = [other.result, e.result].every(
+        (role) => role === "recluse" || isEvilRole(role),
+      );
+      clue(
+        spy || recluse ? "registrationDifference" : "readDifference",
+        [other.actor, e.actor, seat],
+        ids,
+      );
+      if (!spy && !recluse && !comparisonClaim(book, seat, e.round).role) {
+        for (const read of [other, e]) {
+          conflict.add(read.actor);
+          poisonIfPossible(read, ids);
+        }
+      }
+    }
+  }
+  for (const id of competingProofs) conflict.add(id);
+  if (config && hardConflicts.size === 0) {
+    const evilCount = config.minion + config.demon;
+    const knownGood = seats.filter((s) => s.status === "good");
+    const knownEvil = seats.filter((s) => s.status === "evil");
+    if (knownGood.length > seats.length - evilCount || knownEvil.length > evilCount) {
+      for (const seat of [...knownGood, ...knownEvil])
+        for (const c of seat.clues) for (const id of c.ids) hardConflicts.add(id);
+    } else if (knownGood.length === seats.length - evilCount) {
+      const ids = knownGood.flatMap((s) =>
+        s.clues.filter((c) => ["virginTrigger", "slayerHit"].includes(c.key)).flatMap((c) => c.ids),
+      );
+      const proof = fiveSeatProof(book, day);
+      if (proof === "inconsistent") for (const id of ids) hardConflicts.add(id);
+      if (proof === "yes") {
+        for (const [id, seat] of seats.entries()) {
+          if (seat.status === "open") {
+            seat.status = "evil";
+            clue("remainingEvil", [id], ids);
+          }
+        }
+      }
+    }
+  }
+  if (hardConflicts.size) {
+    const disputed = seats.flatMap((seat, id) =>
+      seat.status === "good" || seat.status === "evil" || competingProofs.has(id) ? [id] : [],
+    );
+    for (const id of disputed) {
+      seats[id]!.status = "conflict";
+      clue("inconsistentObservation", [id], [...hardConflicts], true);
+    }
+  }
+  for (const id of conflict)
+    if (seats[id]!.status === "open" || competingProofs.has(id)) seats[id]!.status = "conflict";
+  const poison: Evidence["poison"] = Object.create(null);
+  for (const e of book.entries) {
+    const choice = ownPoisonChoice(book, e.round);
+    const affectedAbility =
+      e.kind === "night"
+        ? infoRoles.has(e.role)
+        : e.kind === "day" && ["virgin", "slayer", "mayor", "saint", "butler"].includes(e.role);
+    if (affectedAbility && choice?.targets[0] === e.actor && !success(e)) {
+      poisonIfPossible(e, [choice.id]);
+      if (leads.has(e.id)) clue("myPoisonChoice", [e.actor, book.self], [e.id, choice.id]);
+    }
+    const ids = leads.get(e.id);
+    if (ids)
+      poison[e.id] = [
+        {
+          round: e.round,
+          actor: e.actor,
+          clueIds: [...ids],
+          independent: independent.get(e.id) ?? 1,
+        },
+      ];
+  }
+  return { seats, poison };
+}

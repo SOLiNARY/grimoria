@@ -1212,6 +1212,141 @@
       "name": "the adapter preserves the identity a legacy caller supplied"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::A claimed Recluse or Spy can register differently and a Townsfolk token can belong to the Drunk",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A claimed Recluse or Spy can register differently and a Townsfolk token can belong to the Drunk"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A continued game under the claimed Saint or Mayor's day condition links the claim to that round's possible poison",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A continued game under the claimed Saint or Mayor's day condition links the claim to that round's possible poison"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A contradictory public death, an impossible role or an unavailable successor suspends certainty in a five-seat notebook",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A contradictory public death, an impossible role or an unavailable successor suspends certainty in a five-seat notebook"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A first-day good win cannot prove evil through an impossible execution death",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A first-day good win cannot prove evil through an impossible execution death"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Fortune Teller yes can come from a good red herring and never proves evil",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Fortune Teller yes can come from a good red herring and never proves evil"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A known Poisoner's earlier death excludes poisoning on subsequent rounds",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A known Poisoner's earlier death excludes poisoning on subsequent rounds"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A player's own attributed night ability supplies a claim for another reader and never supports itself",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A player's own attributed night ability supplies a claim for another reader and never supports itself"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A role read on Night 12 conflicts with the target's claim and links both original entries to both seats",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A role read on Night 12 conflicts with the target's claim and links both original entries to both seats"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A witnessed first nomination that executes and a failed Slayer shot on another day remain distinct",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A witnessed first nomination that executes and a failed Slayer shot on another day remain distinct"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An Empath result uses the recorded living neighbours of its own night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An Empath result uses the recorded living neighbours of its own night"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An observed later round contradicts a supposed first-day game ending and suspends its proof",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An observed later round contradicts a supposed first-day game ending and suspends its proof"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An open half of a Washerwoman pair cannot conflict and a matching claim cannot establish good alignment",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An open half of a Washerwoman pair cannot conflict and a matching claim cannot establish good alignment"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Changed accounts and role guesses are never evidence of poisoning",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Changed accounts and role guesses are never evidence of poisoning"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Corroboration is counted by independent sources and stays beside the affected night's report",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Corroboration is counted by independent sources and stays beside the affected night's report"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Independent incompatible reads on the same night identify two alternative receivers without accusing an unclaimed target",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Independent incompatible reads on the same night identify two alternative receivers without accusing an unclaimed target"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::One privately known non-Poisoner Minion excludes poison only when the setup has one Minion",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "One privately known non-Poisoner Minion excludes poison only when the setup has one Minion"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Only a witnessed immediate good win by execution on day one proves an evil player by the first-day rule",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only a witnessed immediate good win by execution on day one proves an evil player by the first-day rule"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Only directly witnessed successful Virgin and Slayer actions confirm the ability holder and neither establishes the target's alignment",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only directly witnessed successful Virgin and Slayer actions confirm the ability holder and neither establishes the target's alignment"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::The remaining two seats in a five-player town are evil when all three good seats have direct evidence",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "The remaining two seats in a five-player town are evil when all three good seats have direct evidence"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::a late report preserves the original ability round and the later round it was received",
+      "file": "src/application/intel/model.test.ts",
+      "name": "a late report preserves the original ability round and the later round it was received"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::ability entries reject impossible phases and retain valid public outcomes with their participants",
+      "file": "src/application/intel/model.test.ts",
+      "name": "ability entries reject impossible phases and retain valid public outcomes with their participants"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::only the notebook owner can record firsthand night information and the Drunk token cannot be drawn",
+      "file": "src/application/intel/model.test.ts",
+      "name": "only the notebook owner can record firsthand night information and the Drunk token cannot be drawn"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::the notebook accepts an Empath observation on a later night and preserves its source and neighbours",
+      "file": "src/application/intel/model.test.ts",
+      "name": "the notebook accepts an Empath observation on a later night and preserves its source and neighbours"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::the notebook rejects damaged seats and duplicate entry identities at its local storage boundary",
+      "file": "src/application/intel/model.test.ts",
+      "name": "the notebook rejects damaged seats and duplicate entry identities at its local storage boundary"
+    },
+    {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",
       "file": "src/application/read-models/read-models.test.ts",
       "name": "the player snapshot exposes only the shown role of one seat"
@@ -9557,6 +9692,26 @@
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
     },
     {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::a notebook reload restores the written revision and stale writers preserve the saved clues and host game",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "a notebook reload restores the written revision and stale writers preserve the saved clues and host game"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::a storage failure or damaged notebook is visible and keeps the previous data intact",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "a storage failure or damaged notebook is visible and keeps the previous data intact"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::confirmed recovery backs up the exact damaged bytes and starts a fresh writable notebook",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "confirmed recovery backs up the exact damaged bytes and starts a fresh writable notebook"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups"
+    },
+    {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the audited role abilities keep their mechanical terms (SYS-I18N-02)"
@@ -10422,6 +10577,11 @@
       "key": "scripts/browser-check.ts::heir-sheet",
       "file": "scripts/browser-check.ts",
       "name": "heir-sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::intel-notebook",
+      "file": "scripts/browser-check.ts",
+      "name": "intel-notebook"
     },
     {
       "key": "scripts/browser-check.ts::journal-pairs",
