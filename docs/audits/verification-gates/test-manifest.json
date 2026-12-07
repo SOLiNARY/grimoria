@@ -1212,6 +1212,391 @@
       "name": "the adapter preserves the identity a legacy caller supplied"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::A claimed Recluse or Spy can register differently and a Townsfolk token can belong to the Drunk",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A claimed Recluse or Spy can register differently and a Townsfolk token can belong to the Drunk"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A confirmed Virgin who nominates another player links the prior trigger and excludes poison as an explanation for the second seat's failed Virgin ability",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A confirmed Virgin who nominates another player links the prior trigger and excludes poison as an explanation for the second seat's failed Virgin ability"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A continued game under the claimed Saint or Mayor's day condition links the claim to that round's possible poison",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A continued game under the claimed Saint or Mayor's day condition links the claim to that round's possible poison"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A contradictory public death, an impossible role or an unavailable successor suspends certainty in a five-seat notebook",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A contradictory public death, an impossible role or an unavailable successor suspends certainty in a five-seat notebook"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk nominates them",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk nominates them"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A fabricated Undertaker report from the owner cannot implicate its target or the actual execution victim",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A fabricated Undertaker report from the owner cannot implicate its target or the actual execution victim"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A first-day good win cannot prove evil through an impossible execution death",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A first-day good win cannot prove evil through an impossible execution death"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Fortune Teller yes can come from a good red herring and never proves evil",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Fortune Teller yes can come from a good red herring and never proves evil"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A good owner's fabricated Empath count leaves the Ravenkeeper as the only poison lead that night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A good owner's fabricated Empath count leaves the Ravenkeeper as the only poison lead that night"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A known Poisoner's earlier death excludes poisoning on subsequent rounds",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A known Poisoner's earlier death excludes poisoning on subsequent rounds"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A missed Virgin nomination of an owner with another token preserves the public bluff and gives neither player poison or Drunk evidence",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A missed Virgin nomination of an owner with another token preserves the public bluff and gives neither player poison or Drunk evidence"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A player's own attributed night ability supplies a claim for another reader and never supports itself",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A player's own attributed night ability supplies a claim for another reader and never supports itself"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner recording a fabricated night result keeps the public role claim without using the bluff as a real ability result",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner recording a fabricated night result keeps the public role claim without using the bluff as a real ability result"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner who acted and died the same night cannot be read as the Imp on a later night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner who acted and died the same night cannot be read as the Imp on a later night"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner who has inherited the Imp loses the earlier poison effect before subsequent reads"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner's own target choice can explain a Virgin claimant's missed nomination only when the claimant could have the ability",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner's own target choice can explain a Virgin claimant's missed nomination only when the claimant could have the ability"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A Poisoner's public Chef bluff cannot implicate the Virgin they nominate or a Ravenkeeper who reads their token in later rounds",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A Poisoner's public Chef bluff cannot implicate the Virgin they nominate or a Ravenkeeper who reads their token in later rounds"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A private Minion or Demon token rules out a Townsfolk role read even after a matching public bluff while a Spy may register as Townsfolk",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A private Minion or Demon token rules out a Townsfolk role read even after a matching public bluff while a Spy may register as Townsfolk"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A privately recorded Poisoner target is linked to a matching result only during the chosen night and following day"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A proven public ability can disagree with the demonstrator's own claim while keeping the demonstrator good"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A role read on Night 12 conflicts with the target's claim and links both original entries to both seats",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A role read on Night 12 conflicts with the target's claim and links both original entries to both seats"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A true Empath or Chef number can disagree with ordinary good-role bluffs without creating any poisoned or suspicious seat",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A true Empath or Chef number can disagree with ordinary good-role bluffs without creating any poisoned or suspicious seat"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A witnessed first nomination that executes and a failed Slayer shot on another day remain distinct",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A witnessed first nomination that executes and a failed Slayer shot on another day remain distinct"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A witnessed Slayer shot establishes a Townsfolk nominator while the failed Virgin nomination still depends on the nominee's claim",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A witnessed Slayer shot establishes a Townsfolk nominator while the failed Virgin nomination still depends on the nominee's claim"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An already dead Virgin nominee explains the miss with the dated death regardless of the nominator's token",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An already dead Virgin nominee explains the miss with the dated death regardless of the nominator's token"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An Empath result uses the recorded living neighbours of its own night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An Empath result uses the recorded living neighbours of its own night"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An observed later round contradicts a supposed first-day game ending and suspends its proof",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An observed later round contradicts a supposed first-day game ending and suspends its proof"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An observed Saint execution supplies the public victim to the Undertaker and excludes a Mayor no-execution comparison that day",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An observed Saint execution supplies the public victim to the Undertaker and excludes a Mayor no-execution comparison that day"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An open half of a Washerwoman pair cannot conflict and a matching claim cannot establish good alignment",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An open half of a Washerwoman pair cannot conflict and a matching claim cannot establish good alignment"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An Undertaker report naming the wrong execution victim cannot corroborate another read in either entry order",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An Undertaker report naming the wrong execution victim cannot corroborate another read in either entry order"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Changed accounts and role guesses are never evidence of poisoning",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Changed accounts and role guesses are never evidence of poisoning"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Conflicting Slayer demonstrations cannot certify a failed Virgin nomination",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Conflicting Slayer demonstrations cannot certify a failed Virgin nomination"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Corroboration is counted by independent sources and stays beside the affected night's report",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Corroboration is counted by independent sources and stays beside the affected night's report"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Hard numeric discrepancies cite the observed registration evidence and keep ordinary claimants unresolved",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Hard numeric discrepancies cite the observed registration evidence and keep ordinary claimants unresolved"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Independent incompatible reads on the same night identify two alternative receivers without accusing an unclaimed target",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Independent incompatible reads on the same night identify two alternative receivers without accusing an unclaimed target"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::One privately known non-Poisoner Minion excludes poison only when the setup has one Minion",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "One privately known non-Poisoner Minion excludes poison only when the setup has one Minion"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Only a firsthand Imp action settles a Minion's later character and the owner's public bluff stays on the table",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only a firsthand Imp action settles a Minion's later character and the owner's public bluff stays on the table"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Only a witnessed immediate good win by execution on day one proves an evil player by the first-day rule",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only a witnessed immediate good win by execution on day one proves an evil player by the first-day rule"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Only directly witnessed successful Virgin and Slayer actions confirm the ability holder and neither establishes the target's alignment",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only directly witnessed successful Virgin and Slayer actions confirm the ability holder and neither establishes the target's alignment"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Only the latest effective claim of each player is compared with still-current claims from other rounds",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Only the latest effective claim of each player is compared with still-current claims from other rounds"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Repeating a corroborating reading and role claim preserves the originals while a retraction starts a new claim",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Repeating a corroborating reading and role claim preserves the originals while a retraction starts a new claim"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Retelling an already disclosed wake preserves a later retraction while an explicit new declaration can reassert the role",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Retelling an already disclosed wake preserves a later retraction while an explicit new declaration can reassert the role"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::The Drunk is compatible with a claimed Townsfolk token but incompatible with a witnessed successful Townsfolk ability",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "The Drunk is compatible with a claimed Townsfolk token but incompatible with a witnessed successful Townsfolk ability"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::The remaining two seats in a five-player town are evil when all three good seats have direct evidence",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "The remaining two seats in a five-player town are evil when all three good seats have direct evidence"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Two same-night reports about the owner must fit one registration-capable character",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Two same-night reports about the owner must fit one registration-capable character"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::a corrected token preserves the exact record and demotes only incompatible firsthand night entries",
+      "file": "src/application/intel/model.test.ts",
+      "name": "a corrected token preserves the exact record and demotes only incompatible firsthand night entries"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::a late report preserves the original ability round and the later round it was received",
+      "file": "src/application/intel/model.test.ts",
+      "name": "a late report preserves the original ability round and the later round it was received"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::ability entries reject impossible phases and retain valid public outcomes with their participants",
+      "file": "src/application/intel/model.test.ts",
+      "name": "ability entries reject impossible phases and retain valid public outcomes with their participants"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::base Trouble Brewing rejects new first-night Ravenkeeper readings but allows them on later nights",
+      "file": "src/application/intel/model.test.ts",
+      "name": "base Trouble Brewing rejects new first-night Ravenkeeper readings but allows them on later nights"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::only the notebook owner can record firsthand night information and the Drunk token cannot be drawn",
+      "file": "src/application/intel/model.test.ts",
+      "name": "only the notebook owner can record firsthand night information and the Drunk token cannot be drawn"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::the notebook accepts an Empath observation on a later night and preserves its source and neighbours",
+      "file": "src/application/intel/model.test.ts",
+      "name": "the notebook accepts an Empath observation on a later night and preserves its source and neighbours"
+    },
+    {
+      "key": "src/application/intel/model.test.ts::the notebook rejects damaged seats and duplicate entry identities at its local storage boundary",
+      "file": "src/application/intel/model.test.ts",
+      "name": "the notebook rejects damaged seats and duplicate entry identities at its local storage boundary"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::A future private Poisoner action establishes the earlier role and can precede a star-pass later in its own night",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "A future private Poisoner action establishes the earlier role and can precede a star-pass later in its own night"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "A privately known Imp persists while public bluffs, reported attacks and impossible first attacks cannot establish an inheritance"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "A recorded ordinary Minion attack confirms the Imp by the previous night's handoff while a Scarlet Woman may have inherited the following day"
+    },
+    {
+      "key": "src/application/intel/owner-role.test.ts::Death before any possible handoff fixes the starting role and a later death alone never establishes a transfer",
+      "file": "src/application/intel/owner-role.test.ts",
+      "name": "Death before any possible handoff fixes the starting role and a later death alone never establishes a transfer"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A Chef report that exceeds the setup limit keeps the setup as its explicit source",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A Chef report that exceeds the setup limit keeps the setup as its explicit source"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A one-of-two comparison still depends on a claim when only one of its two seats has a known token",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A one-of-two comparison still depends on a claim when only one of its two seats has a known token"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A private token that contradicts a Fortune Teller or Librarian result keeps its weight in either seat order",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A private token that contradicts a Fortune Teller or Librarian result keeps its weight in either seat order"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A reader reporting their own character is a claim when another player's discrepancy relies on that claimed role",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A reader reporting their own character is a claim when another player's discrepancy relies on that claimed role"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A separate reader supporting the owner's starting role cannot downgrade an existing token contradiction",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A separate reader supporting the owner's starting role cannot downgrade an existing token contradiction"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A separate Undertaker reading of the executed Virgin breaks the tie once even when heard again later",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A separate Undertaker reading of the executed Virgin breaks the tie once even when heard again later"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A Spy's Day 1 execution supplies one private role constraint however that execution is recorded",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A Spy's Day 1 execution supplies one private role constraint however that execution is recorded"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::A witnessed trigger separates two previously tied readings of the player executed the day before",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A witnessed trigger separates two previously tied readings of the player executed the day before"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::An Empath count requiring both the owner's fixed registration and a witnessed Virgin trigger retains both supporting facts",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "An Empath count requiring both the owner's fixed registration and a witnessed Virgin trigger retains both supporting facts"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::An independently reported reading outranks a bare claim and repeated clues from the same reader count once",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "An independently reported reading outranks a bare claim and repeated clues from the same reader count once"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Another report by the affected person cannot increase a candidate's independent support",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Another report by the affected person cannot increase a candidate's independent support"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Context for the private half of a pair comparison cannot upgrade its unverified second premise",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Context for the private half of a pair comparison cannot upgrade its unverified second premise"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Only an eligible private Poisoner choice outranks a witnessed discrepancy and no earlier-night lead carries forward",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Only an eligible private Poisoner choice outranks a witnessed discrepancy and no earlier-night lead carries forward"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Overlapping pairs of known registrations cannot count twice against the same Chef result",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Overlapping pairs of known registrations cannot count twice against the same Chef result"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Repeated statements and reports of the same wake never break a same-night tie",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Repeated statements and reports of the same wake never break a same-night tie"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible"
+    },
+    {
       "key": "src/application/read-models/read-models.test.ts::the player snapshot exposes only the shown role of one seat",
       "file": "src/application/read-models/read-models.test.ts",
       "name": "the player snapshot exposes only the shown role of one seat"
@@ -9557,6 +9942,31 @@
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
     },
     {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::a notebook reload restores the written revision and stale writers preserve the saved clues and host game",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "a notebook reload restores the written revision and stale writers preserve the saved clues and host game"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::a storage failure or damaged notebook is visible and keeps the previous data intact",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "a storage failure or damaged notebook is visible and keeps the previous data intact"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::confirmed recovery backs up the exact damaged bytes and starts a fresh writable notebook",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "confirmed recovery backs up the exact damaged bytes and starts a fresh writable notebook"
+    },
+    {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "recovery preserves concurrent repairs and declines changed corrupt bytes and failed backups"
+    },
+    {
       "key": "src/ui/i18n/role-catalog.test.ts::the audited role abilities keep their mechanical terms (SYS-I18N-02)",
       "file": "src/ui/i18n/role-catalog.test.ts",
       "name": "the audited role abilities keep their mechanical terms (SYS-I18N-02)"
@@ -10422,6 +10832,11 @@
       "key": "scripts/browser-check.ts::heir-sheet",
       "file": "scripts/browser-check.ts",
       "name": "heir-sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::intel-notebook",
+      "file": "scripts/browser-check.ts",
+      "name": "intel-notebook"
     },
     {
       "key": "scripts/browser-check.ts::journal-pairs",

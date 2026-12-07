@@ -14,6 +14,7 @@ export type ArcaneScreen =
   | "bag"
   | "seat"
   | "secrets"
+  | "intel"
   | "player"
   | "sheet"
   | "reference"
@@ -38,6 +39,7 @@ export const APP_BAR_NAV: readonly AppBarNavGroup[] = [
     items: [
       { id: "home", route: "", label: "navHome" },
       { id: "table", route: "table", label: "table" },
+      { id: "intel", route: "intel", label: "intelNav" },
       { id: "player", route: "player", label: "navPlayer" },
     ],
   },

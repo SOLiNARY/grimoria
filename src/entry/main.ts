@@ -1,5 +1,7 @@
 // Composition root. It is the only module that imports the remaining DOM
 // screens and wires them into the UI shell; `src/ui` sees ports only.
+import { createIntelNotebookStorage } from "../infrastructure/storage/intel-notebook.ts";
+import { createSystemPorts } from "../infrastructure/platform/system-ports.ts";
 import * as store from "./store.ts";
 import { previewOnState } from "../application/dispatch/preview.ts";
 import {
@@ -128,7 +130,9 @@ async function boot(): Promise<void> {
     },
   });
 
+  const notebookIds = createSystemPorts().ids;
   const ports: ShellPorts = {
+    intel: { storage: createIntelNotebookStorage(), newId: () => notebookIds.next("intel") },
     notes: store.notes,
     router: { current, path, go },
     game: {
