@@ -28,7 +28,7 @@ const c = entry("c", "claim", 3, "chef", "", []);
 const d = entry("d", "claim", 4, "virgin", "", []);
 const v = entry("v", "day", 4, "virgin", "executed", [5], 2, "observed");
 function lead(e: IntelEntry, ...ids: string[]) {
-  return [{ round: e.round, actor: e.actor, clueIds: [e.id, ...ids], independent: 1 }];
+  return [{ round: e.round, actor: e.actor, clueIds: [e.id, ...ids] }];
 }
 
 test("The same night's public ability demonstration outranks an unsupported claim and keeps the alternative visible", () => {
@@ -148,7 +148,8 @@ test("An Empath count requiring both the owner's fixed registration and a witnes
   const result = entry("count", "night", 1, "empath", "1", [0, 2]);
   const n = analyzeNotebook(book([trigger, result])).poisonNights[4]!;
   assert.deepEqual(n.candidates[0]!.evidenceIds, [result.id, trigger.id]);
-  assert.equal(n.candidates[0]!.independent, 2);
+  assert.equal(n.candidates[0]!.independent, 1);
+  assert.deepEqual(n.candidates[0]!.jointSources, [[0, 2]]);
 });
 
 test("A reader reporting their own character is a claim when another player's discrepancy relies on that claimed role", () => {
@@ -189,4 +190,78 @@ test("A private token that contradicts a Fortune Teller or Librarian result keep
     const town = { ...book([{ ...bluff, role: "butler" }, zero], "saint"), self };
     assert.equal(analyzeNotebook(town).poisonNights[1]!.candidates[0]!.basis, "constraint");
   }
+});
+
+const shot = entry("shot", "day", 1, "slayer", "died", [5], 1, "observed");
+const trigger = entry("trigger", "day", 3, "virgin", "executed", [0], 2, "observed");
+const empath = entry("empath", "night", 2, "empath", "1", [1, 3]);
+const raven = entry("raven", "night", 4, "ravenkeeper", "chef", [3]);
+const dawn = entry("dawn", "day", 4, "dawn", "died", [], 4, "observed");
+const table = (entries: IntelEntry[]): Notebook => ({
+  ...book(entries),
+  seats: [...book([]).seats, "H", "I", "J"],
+});
+
+test("Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction", () => {
+  const n = analyzeNotebook(table([shot, trigger, empath, raven, dawn])).poisonNights[4]!;
+  assert.deepEqual(n.leaders, [2, 4]);
+  assert.deepEqual(
+    n.candidates.map((c) => c.independent),
+    [1, 1],
+  );
+  assert.deepEqual(n.candidates[0]!.jointSources, [[1, 3]]);
+  assert.deepEqual(
+    new Set(n.candidates[0]!.evidenceIds),
+    new Set([empath.id, shot.id, trigger.id]),
+  );
+});
+
+test("Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals", () => {
+  const two = { ...empath, result: "2" };
+  const repeat = (e: IntelEntry) => ({ ...e, id: e.id + "-copy", recordedRound: 6 });
+  const n = analyzeNotebook(table([shot, trigger, two, raven, dawn, repeat(shot), repeat(two)]))
+    .poisonNights[4]!;
+  assert.deepEqual(n.leaders, [2]);
+  assert.deepEqual(
+    n.candidates.map((c) => c.independent),
+    [2, 1],
+  );
+  assert.deepEqual(n.candidates[0]!.jointSources, []);
+  assert.deepEqual(new Set(n.candidates[0]!.evidenceIds), new Set([two.id, shot.id, trigger.id]));
+});
+
+test("A separate Undertaker reading of the executed Virgin breaks the tie once even when heard again later", () => {
+  const execution = entry("execution", "day", 3, "execution", "died", [], 4, "observed");
+  const corroborates = entry("support", "night", 6, "undertaker", "virgin", [3], 5);
+  const copy = { ...corroborates, id: "copy", recordedRound: 6 };
+  const n = analyzeNotebook(
+    table([shot, trigger, empath, raven, dawn, execution, corroborates, copy]),
+  ).poisonNights[4]!;
+  assert.deepEqual(n.leaders, [4]);
+  assert.deepEqual(
+    n.candidates.map((c) => c.independent),
+    [2, 1],
+  );
+  assert.deepEqual(
+    new Set(n.candidates[0]!.evidenceIds),
+    new Set([raven.id, trigger.id, corroborates.id]),
+  );
+  const disputed = { ...copy, result: "slayer" };
+  const contested = analyzeNotebook(
+    table([shot, trigger, empath, raven, dawn, execution, corroborates, disputed]),
+  ).poisonNights[4]!;
+  assert.deepEqual(contested.leaders, [2, 4]);
+});
+
+test("Overlapping pairs of known registrations cannot count twice against the same Chef result", () => {
+  // At eight seats, one known good player leaves six possible adjacent evil
+  // pairs. Any two of these three good seats rule out six on their own.
+  const chef = entry("chef-six", "night", 6, "chef", "6", [], 1);
+  const n = analyzeNotebook(book([shot, trigger, chef], "monk")).poisonNights[1]!;
+  const candidate = n.candidates[0]!;
+  // The setup supplies one additional check independent of the seat facts.
+  assert.equal(candidate.independent, 2);
+  assert.equal(candidate.jointSources.length, 1);
+  assert.equal(candidate.jointSources[0]!.length, 2);
+  assert.deepEqual(new Set(candidate.evidenceIds), new Set([chef.id, shot.id, trigger.id]));
 });

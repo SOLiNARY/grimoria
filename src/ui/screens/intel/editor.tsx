@@ -3,7 +3,6 @@ import {
   DAY_INTEL,
   INTEL_NOTE_LIMIT,
   NIGHT_INTEL,
-  isLegacyRavenkeeperRead,
   type IntelEntry,
   type Notebook,
 } from "../../../application/intel/model.ts";
@@ -287,9 +286,6 @@ export function IntelEditor({ book, seat, round, entry, onSave, onCancel }: Edit
       <h2 className="m-0 font-role text-[23px] text-text">
         {t(entry ? "intelEditEntry" : "intelNewEntry")}
       </h2>
-      {entry && isLegacyRavenkeeperRead(entry) && (
-        <p className="text-sm text-intel-caution">{t("intelClue_legacyRavenkeeper")}</p>
-      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Choice
           label={t("intelEntryType")}

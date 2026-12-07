@@ -9,8 +9,6 @@ export default {
     "Saving this correction changes the listed night entries from firsthand observations to player reports.",
   intelCorrectionReview: "Review affected entries ({count})",
   intelNightReportHint: "This entry is treated as a report about the named player's ability.",
-  intelClue_legacyRavenkeeper:
-    "This reading requires a night death. In Trouble Brewing everyone survives Night 1. Correct the night to use the reading as evidence.",
   intelPoisonOverview: "Possible poison targets",
   intelLeadingTarget: "Night {round} · strongest lead",
   intelTiedTargets: "Night {round} · equally supported",
@@ -42,6 +40,16 @@ export default {
     "The death establishes the Slayer. The target could be the Demon or a Recluse.",
   intelClue_virginMiss:
     "The first nomination caused no execution. The nominee's ability and the nominator's registration both matter.",
+  intelClue_virginNominatorDrunk:
+    "A player shown a Townsfolk token could be the Drunk. A healthy Virgin would let that nominator survive. The nominee could also be bluffing about being the Virgin.",
+  intelClue_virginTownsfolkNominator:
+    "The nominator demonstrated a working Townsfolk ability. A healthy Virgin would have executed them. The nominee may be bluffing or their ability may have been impaired.",
+  intelClue_virginNomineeDead:
+    "The nominee had already died and lost their ability before this nomination.",
+  intelClue_virginElsewhere:
+    "A different player demonstrated the Virgin ability, which explains why this nomination caused no execution.",
+  intelClue_virginNomineeOtherRole:
+    "The nominee demonstrated a different Townsfolk ability, which explains why this nomination caused no execution.",
   intelClue_slayerMiss:
     "The shot caused no death. A bluff, an impaired or spent ability, or the target can explain that.",
   intelClue_nominatorMismatch:
@@ -127,14 +135,14 @@ export default {
   intelPoisonCompareEvidence: "Compare the dated clues",
   intelPoisonShowEvidence: "See the dated clues",
   intelPoisonBasis_choice: "Your private target choice names this player for this night.",
-  intelPoisonBasis_witness: "The result conflicts with an event you witnessed at the table.",
-  intelPoisonBasis_constraint:
-    "The result conflicts with the known setup or your own starting token.",
+  intelPoisonBasis_witness: "This comparison uses events you witnessed at the table.",
+  intelPoisonBasis_constraint: "This comparison uses the known setup or your own starting token.",
   intelPoisonBasis_read: "A different player gave a conflicting reading of the same seat.",
   intelPoisonBasis_claim: "The discrepancy depends on someone’s role claim.",
-  intelPoisonIndependent: "{count} distinct observations or readers support this comparison.",
+  intelPoisonIndependent: "Independent checks supporting this lead · {count}",
+  intelPoisonJoint:
+    "Taken together, the clues about {names} rule out this number. They establish one discrepancy.",
   intelPoisonLead: "Possible poison · {who}, Night {round}",
-  intelStrongerLead: "Multiple clues point to possible poison · {who}, Night {round}",
   intelPoisonReason:
     "One player can be targeted each night. Drunkenness, different registration, a bluff or a mistaken report can also explain a discrepancy.",
   intelHeardOn: "Entered in round {round}",

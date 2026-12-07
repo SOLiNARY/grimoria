@@ -10,8 +10,6 @@ export default {
     "Düzəliş saxlananda siyahıdakı gecə qeydləri şəxsi müşahidədən oyunçu məlumatına çevriləcək.",
   intelCorrectionReview: "Təsirlənən qeydlərə bax ({count})",
   intelNightReportHint: "Bu qeyd seçilmiş oyunçunun bacarığı haqqında məlumat kimi nəzərə alınır.",
-  intelClue_legacyRavenkeeper:
-    "Bu məlumatı almaq üçün oyunçu gecə ölməlidir. Trouble Brewing ssenarisində hamı ilk gecəni sağ keçirir. Qeydi dəlil kimi istifadə etmək üçün gecənin nömrəsini düzəldin.",
   intelPoisonOverview: "Ehtimal olunan zəhər hədəfləri",
   intelLeadingTarget: "Gecə {round} · ən güclü ehtimal",
   intelTiedTargets: "Gecə {round} · eyni dərəcədə əsaslı ehtimallar",
@@ -43,6 +41,15 @@ export default {
     "Hədəfin ölümü Qatilin kimliyini təsdiqləyir. Hədəf İblis və ya Münzəvi ola bilər.",
   intelClue_virginMiss:
     "İlk namizədlik edama səbəb olmadı. Namizədin bacarığı və onu irəli sürən oyunçunun necə tanınması önəmlidir.",
+  intelClue_virginNominatorDrunk:
+    "Şəhər sakini jetonunu görən oyunçu Sərxoş ola bilər. Sərxoş sağlam Bakirənin namizədliyini irəli sürərsə, edam baş verməz. Namizəd də Bakirə olduğunu deyərək blef edə bilər.",
+  intelClue_virginTownsfolkNominator:
+    "Namizəd göstərən oyunçunun şəhər sakini bacarığının işlədiyi müşahidə olunub. Sağlam Bakirə onu edam etdirərdi. Namizəd öz rolu barədə blef edə bilərdi və ya bacarığı işləməyə bilərdi.",
+  intelClue_virginNomineeDead: "Namizəd bu irəli sürülmədən əvvəl ölmüş və bacarığını itirmişdi.",
+  intelClue_virginElsewhere:
+    "Başqa bir oyunçunun Bakirə bacarığından istifadə etdiyi müşahidə olunub. Bu, namizədliyin niyə edamla nəticələnmədiyini izah edir.",
+  intelClue_virginNomineeOtherRole:
+    "Namizədin başqa bir şəhər sakininin bacarığından istifadə etdiyi müşahidə olunub. Bu, namizədliyin niyə edamla nəticələnmədiyini izah edir.",
   intelClue_slayerMiss:
     "Atəşdən heç kim ölmədi. Səbəb blef, işləməyən və ya artıq istifadə edilmiş bacarıq, yaxud seçilmiş hədəf ola bilər.",
   intelClue_nominatorMismatch:
@@ -125,14 +132,15 @@ export default {
   intelPoisonCompareEvidence: "Tarixli ipuclarını müqayisə et",
   intelPoisonShowEvidence: "Tarixli ipuclarını göstər",
   intelPoisonBasis_choice: "Həmin gecə bu oyunçunu şəxsən hədəf seçmisiniz.",
-  intelPoisonBasis_witness: "Nəticə masa arxasında gördüyünüz hadisə ilə ziddiyyət təşkil edir.",
+  intelPoisonBasis_witness: "Bu müqayisədə masa arxasında gördüyünüz hadisələr nəzərə alınır.",
   intelPoisonBasis_constraint:
-    "Nəticə məlum oyun tərkibi və ya başlanğıc jetonunuzla ziddiyyət təşkil edir.",
+    "Bu müqayisədə məlum oyun tərkibi və ya başlanğıc jetonunuz nəzərə alınır.",
   intelPoisonBasis_read: "Başqa oyunçunun eyni yer haqqında bildirdiyi nəticə fərqlidir.",
   intelPoisonBasis_claim: "Ziddiyyət oyunçunun rol iddiasına əsaslanır.",
-  intelPoisonIndependent: "Bu müqayisəni {count} ayrı müşahidə və ya məlumat verən dəstəkləyir.",
+  intelPoisonIndependent: "Bu ehtimalı dəstəkləyən müstəqil yoxlamaların sayı · {count}",
+  intelPoisonJoint:
+    "{names} haqqında ipucları birlikdə bu nəticəni istisna edir. Bu, bir uyğunsuzluqdur.",
   intelPoisonLead: "Zəhərlənmə ehtimalı · {who}, gecə {round}",
-  intelStrongerLead: "Bir neçə ipucu zəhərlənmə ehtimalını göstərir · {who}, gecə {round}",
   intelPoisonReason:
     "Hər gecə bir oyunçu hədəf seçilə bilər. Sərxoşluq, fərqli tanınma, blef və ya səhv çatdırılmış məlumat da ziddiyyəti izah edə bilər.",
   intelHeardOn: "{round}-ci raundda qeydə alındı",

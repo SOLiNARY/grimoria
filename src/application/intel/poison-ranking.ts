@@ -1,11 +1,20 @@
 import type { IntelEntry, Notebook } from "./model.ts";
 
-export type PoisonConstraint = "setup" | "token" | "tokenWithClaim";
 export type PoisonBasis = "choice" | "witness" | "constraint" | "read" | "claim";
+type Source = number | "setup";
+interface Proof {
+  sources: Source[];
+  basis: PoisonBasis;
+}
+export interface NumericProof extends Proof {
+  basis: "constraint" | "witness";
+  ids: string[];
+}
 export interface PoisonCandidate {
   actor: number;
   basis: PoisonBasis;
   independent: number;
+  jointSources: number[][];
   evidenceIds: string[];
 }
 export interface PoisonNight {
@@ -14,7 +23,7 @@ export interface PoisonNight {
   candidates: PoisonCandidate[];
 }
 
-interface Lead {
+export interface PoisonLead {
   round: number;
   actor: number;
   clueIds: string[];
@@ -47,6 +56,10 @@ function supportBasis(book: Notebook, affected: IntelEntry, supporting: IntelEnt
     supporting.targets[0] === affected.actor
   )
     return "choice";
+  // Confirming the nominator is a Townsfolk still leaves the nominee's
+  // Virgin identity unconfirmed. The witness is context for this claim.
+  if (affected.kind === "day" && affected.role === "virgin" && affected.result === "nothing")
+    return "claim";
   if (supporting.kind === "day" && supporting.source === "observed") return "witness";
   // Another player's night result can be used simply as their role claim.
   // Count it as a corroborating read only when it actually reads the same seat.
@@ -67,7 +80,7 @@ function supportBasis(book: Notebook, affected: IntelEntry, supporting: IntelEnt
 interface Support {
   actor: number;
   records: Map<string, IntelEntry>;
-  sources: Map<number | "setup", PoisonBasis>;
+  proofs: Map<string, Proof>;
 }
 
 function remember(support: Support, e: IntelEntry) {
@@ -82,28 +95,61 @@ function remember(support: Support, e: IntelEntry) {
     support.records.set(key, e);
 }
 
-function addBasis(s: Support, source: number | "setup", basis: PoisonBasis) {
-  const previous = s.sources.get(source);
-  if (!previous || priority[basis] > priority[previous]) s.sources.set(source, basis);
+function addProof(s: Support, proof: Proof) {
+  if (proof.basis === "claim") return;
+  const key = JSON.stringify(proof.sources.toSorted());
+  const previous = s.proofs.get(key);
+  if (!previous || priority[proof.basis] > priority[previous.basis]) s.proofs.set(key, proof);
+}
+
+function score(proofs: Proof[]): number[] {
+  return [
+    proofs.filter((p) => p.basis === "choice").length,
+    proofs.filter((p) => p.basis === "witness" || p.basis === "constraint").length,
+    proofs.filter((p) => p.basis === "read").length,
+  ];
+}
+
+function strongestDisjoint(proofs: Proof[]): Proof[] {
+  // Only hard numeric comparisons can have several premises. These draw
+  // from at most four seats in Trouble Brewing. Readers stay singletons.
+  const joint = proofs.filter((p) => p.sources.length > 1);
+  const singles = proofs.filter((p) => p.sources.length === 1);
+  let best = singles;
+  let bestScore = score(best);
+  function search(start: number, chosen: Proof[], used: Set<Source>) {
+    for (let i = start; i < joint.length; i++) {
+      const proof = joint[i]!;
+      if (proof.sources.some((s) => used.has(s))) continue;
+      const next = [...chosen, proof];
+      const taken = new Set([...used, ...proof.sources]);
+      const available = [...next, ...singles.filter((p) => !taken.has(p.sources[0]!))];
+      const value = score(available);
+      if (compare(value, bestScore) < 0) {
+        best = available;
+        bestScore = value;
+      }
+      search(i + 1, next, taken);
+    }
+  }
+  search(0, [], new Set());
+  return best;
 }
 
 function summarize(s: Support) {
-  const evidence = [...s.sources.values()];
-  // Required role claims may be joint premises for a single contradiction.
-  // Extra unchecked declarations alone never break a tie.
-  const score = [
-    evidence.filter((b) => b === "choice").length,
-    evidence.filter((b) => b === "witness" || b === "constraint").length,
-    evidence.filter((b) => b === "read").length,
-  ];
-  const basis = evidence.toSorted((a, b) => priority[b] - priority[a])[0] ?? "claim";
+  const independent = strongestDisjoint([...s.proofs.values()]);
+  const basis =
+    independent.toSorted((a, b) => priority[b.basis] - priority[a.basis])[0]?.basis ?? "claim";
   const candidate: PoisonCandidate = {
     actor: s.actor,
     basis,
-    independent: evidence.filter((b) => b !== "claim").length,
+    independent: independent.length,
+    jointSources: independent
+      .filter((p) => p.sources.length > 1)
+      .map((p) => p.sources.filter((s) => typeof s === "number")),
     evidenceIds: [...s.records.values()].map((e) => e.id),
   };
-  return { candidate, score };
+  return { candidate, score: score(independent) };
 }
 
 function compare(left: number[], right: number[]): number {
@@ -116,8 +162,9 @@ function compare(left: number[], right: number[]): number {
 
 export function rankPoison(
   book: Notebook,
-  leads: Record<string, Lead[]>,
-  constraints: ReadonlyMap<string, PoisonConstraint> = new Map(),
+  leads: Record<string, PoisonLead[]>,
+  tokenContradictions: ReadonlySet<string> = new Set(),
+  numericProofs: ReadonlyMap<string, NumericProof[]> = new Map(),
 ): Record<number, PoisonNight> {
   const byId = new Map(book.entries.map((e) => [e.id, e]));
   const nights = new Map<number, Map<number, Support>>();
@@ -131,24 +178,25 @@ export function rankPoison(
       const s = seats.get(lead.actor) ?? {
         actor: lead.actor,
         records: new Map(),
-        sources: new Map(),
+        proofs: new Map(),
       };
       seats.set(lead.actor, s);
       remember(s, affected);
-      const constraint = constraints.get(id);
-      if (constraint === "setup") addBasis(s, "setup", "constraint");
-      if (constraint === "token") addBasis(s, book.self, "constraint");
-      if (constraint === "tokenWithClaim") addBasis(s, book.self, "claim");
+      if (tokenContradictions.has(id)) addProof(s, { sources: [book.self], basis: "constraint" });
+      const groups = numericProofs.get(id) ?? [];
+      for (const group of groups) addProof(s, group);
+      const groupedIds = new Set(groups.flatMap((g) => g.ids));
       for (const ref of lead.clueIds) {
         if (ref === id) continue;
         const other = byId.get(ref);
         if (!other || other.kind === "note" || other.kind === "guess") continue;
         remember(s, other);
+        if (groupedIds.has(ref)) continue;
         const basis = supportBasis(book, affected, other);
         // A person repeating a claim or giving a second reading cannot
         // independently corroborate their own disputed result.
         if (other.actor !== lead.actor || basis === "witness" || basis === "choice")
-          addBasis(s, other.actor, basis);
+          addProof(s, { sources: [other.actor], basis });
       }
     }
   }

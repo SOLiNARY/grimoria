@@ -1217,6 +1217,11 @@
       "name": "A claimed Recluse or Spy can register differently and a Townsfolk token can belong to the Drunk"
     },
     {
+      "key": "src/application/intel/analysis.test.ts::A confirmed Virgin who nominates another player links the prior trigger and excludes poison as an explanation for the second seat's failed Virgin ability",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A confirmed Virgin who nominates another player links the prior trigger and excludes poison as an explanation for the second seat's failed Virgin ability"
+    },
+    {
       "key": "src/application/intel/analysis.test.ts::A continued game under the claimed Saint or Mayor's day condition links the claim to that round's possible poison",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A continued game under the claimed Saint or Mayor's day condition links the claim to that round's possible poison"
@@ -1225,6 +1230,16 @@
       "key": "src/application/intel/analysis.test.ts::A contradictory public death, an impossible role or an unavailable successor suspends certainty in a five-seat notebook",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A contradictory public death, an impossible role or an unavailable successor suspends certainty in a five-seat notebook"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk nominates them",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk nominates them"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength"
     },
     {
       "key": "src/application/intel/analysis.test.ts::A first-day good win cannot prove evil through an impossible execution death",
@@ -1240,6 +1255,11 @@
       "key": "src/application/intel/analysis.test.ts::A known Poisoner's earlier death excludes poisoning on subsequent rounds",
       "file": "src/application/intel/analysis.test.ts",
       "name": "A known Poisoner's earlier death excludes poisoning on subsequent rounds"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night"
     },
     {
       "key": "src/application/intel/analysis.test.ts::A player's own attributed night ability supplies a claim for another reader and never supports itself",
@@ -1272,9 +1292,14 @@
       "name": "A witnessed first nomination that executes and a failed Slayer shot on another day remain distinct"
     },
     {
-      "key": "src/application/intel/analysis.test.ts::An archived first-night Ravenkeeper report stays linked as an old entry and contributes no conflict, role claim, or poisoning evidence",
+      "key": "src/application/intel/analysis.test.ts::A witnessed Slayer shot establishes a Townsfolk nominator while the failed Virgin nomination still depends on the nominee's claim",
       "file": "src/application/intel/analysis.test.ts",
-      "name": "An archived first-night Ravenkeeper report stays linked as an old entry and contributes no conflict, role claim, or poisoning evidence"
+      "name": "A witnessed Slayer shot establishes a Townsfolk nominator while the failed Virgin nomination still depends on the nominee's claim"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::An already dead Virgin nominee explains the miss with the dated death regardless of the nominator's token",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "An already dead Virgin nominee explains the miss with the dated death regardless of the nominator's token"
     },
     {
       "key": "src/application/intel/analysis.test.ts::An Empath result uses the recorded living neighbours of its own night",
@@ -1305,6 +1330,11 @@
       "key": "src/application/intel/analysis.test.ts::Changed accounts and role guesses are never evidence of poisoning",
       "file": "src/application/intel/analysis.test.ts",
       "name": "Changed accounts and role guesses are never evidence of poisoning"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Conflicting Slayer demonstrations cannot certify a failed Virgin nomination",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Conflicting Slayer demonstrations cannot certify a failed Virgin nomination"
     },
     {
       "key": "src/application/intel/analysis.test.ts::Corroboration is counted by independent sources and stays beside the affected night's report",
@@ -1345,6 +1375,11 @@
       "key": "src/application/intel/analysis.test.ts::Repeating a corroborating reading and role claim preserves the originals while a retraction starts a new claim",
       "file": "src/application/intel/analysis.test.ts",
       "name": "Repeating a corroborating reading and role claim preserves the originals while a retraction starts a new claim"
+    },
+    {
+      "key": "src/application/intel/analysis.test.ts::Retelling an already disclosed wake preserves a later retraction while an explicit new declaration can reassert the role",
+      "file": "src/application/intel/analysis.test.ts",
+      "name": "Retelling an already disclosed wake preserves a later retraction while an explicit new declaration can reassert the role"
     },
     {
       "key": "src/application/intel/analysis.test.ts::The Drunk is compatible with a claimed Townsfolk token but incompatible with a witnessed successful Townsfolk ability",
@@ -1422,6 +1457,11 @@
       "name": "A separate reader supporting the owner's starting role cannot downgrade an existing token contradiction"
     },
     {
+      "key": "src/application/intel/poison-ranking.test.ts::A separate Undertaker reading of the executed Virgin breaks the tie once even when heard again later",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "A separate Undertaker reading of the executed Virgin breaks the tie once even when heard again later"
+    },
+    {
       "key": "src/application/intel/poison-ranking.test.ts::A witnessed trigger separates two previously tied readings of the player executed the day before",
       "file": "src/application/intel/poison-ranking.test.ts",
       "name": "A witnessed trigger separates two previously tied readings of the player executed the day before"
@@ -1442,9 +1482,24 @@
       "name": "Another report by the affected person cannot increase a candidate's independent support"
     },
     {
+      "key": "src/application/intel/poison-ranking.test.ts::Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Both witnessed good neighbours are jointly sufficient to challenge an Empath one and tie a Ravenkeeper's single witnessed contradiction"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Either witnessed good neighbour refutes an Empath two on its own and repeating those notes preserves the originals"
+    },
+    {
       "key": "src/application/intel/poison-ranking.test.ts::Only an eligible private Poisoner choice outranks a witnessed discrepancy and no earlier-night lead carries forward",
       "file": "src/application/intel/poison-ranking.test.ts",
       "name": "Only an eligible private Poisoner choice outranks a witnessed discrepancy and no earlier-night lead carries forward"
+    },
+    {
+      "key": "src/application/intel/poison-ranking.test.ts::Overlapping pairs of known registrations cannot count twice against the same Chef result",
+      "file": "src/application/intel/poison-ranking.test.ts",
+      "name": "Overlapping pairs of known registrations cannot count twice against the same Chef result"
     },
     {
       "key": "src/application/intel/poison-ranking.test.ts::Repeated statements and reports of the same wake never break a same-night tie",
@@ -9802,6 +9857,11 @@
       "name": "release shortcuts use native fragment navigation and Pages restores the fragment on direct visits"
     },
     {
+      "key": "src/infrastructure/storage/intel-notebook.test.ts::a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery",
+      "file": "src/infrastructure/storage/intel-notebook.test.ts",
+      "name": "a first-night Ravenkeeper reading is rejected on write and a stored copy requires backed-up recovery"
+    },
+    {
       "key": "src/infrastructure/storage/intel-notebook.test.ts::a notebook reload restores the written revision and stale writers preserve the saved clues and host game",
       "file": "src/infrastructure/storage/intel-notebook.test.ts",
       "name": "a notebook reload restores the written revision and stale writers preserve the saved clues and host game"
@@ -9810,11 +9870,6 @@
       "key": "src/infrastructure/storage/intel-notebook.test.ts::a storage failure or damaged notebook is visible and keeps the previous data intact",
       "file": "src/infrastructure/storage/intel-notebook.test.ts",
       "name": "a storage failure or damaged notebook is visible and keeps the previous data intact"
-    },
-    {
-      "key": "src/infrastructure/storage/intel-notebook.test.ts::an old first-night Ravenkeeper entry survives reload and unrelated saves without admitting new invalid reads",
-      "file": "src/infrastructure/storage/intel-notebook.test.ts",
-      "name": "an old first-night Ravenkeeper entry survives reload and unrelated saves without admitting new invalid reads"
     },
     {
       "key": "src/infrastructure/storage/intel-notebook.test.ts::confirmed recovery backs up the exact damaged bytes and starts a fresh writable notebook",

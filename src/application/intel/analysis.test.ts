@@ -157,22 +157,6 @@ test("An observed Saint execution supplies the public victim to the Undertaker a
   assert.ok(!uncertain.seats[2]!.clues.some((c) => c.key === "executionMismatch"));
 });
 
-test("An archived first-night Ravenkeeper report stays linked as an old entry and contributes no conflict, role claim, or poisoning evidence", () => {
-  const legacy = entry("legacy", "night", 1, "ravenkeeper", "mayor", [2], 1);
-  const normal = entry("current", "claim", 3, "ravenkeeper", "", [], 4);
-  const a = analyzeNotebook(book([legacy, normal, entry("target", "claim", 2, "monk")], "chef"));
-  assert.equal(a.poison.legacy, undefined);
-  assert.ok(a.seats.every((seat) => seat.status !== "conflict"));
-  assert.ok(
-    a.seats[2]!.clues.some((c) => c.key === "legacyRavenkeeper" && c.ids.includes("legacy")),
-  );
-  assert.ok(
-    a.seats.every((s) =>
-      s.clues.every((c) => !c.ids.includes("legacy") || c.key === "legacyRavenkeeper"),
-    ),
-  );
-});
-
 test("Two distinct players claiming the same role through a declaration or a night report have linked discrepancies without poisoning", () => {
   const result = entry("woke", "night", 2, "fortuneteller", "yes", [3, 4], 7);
   for (const first of [
@@ -198,9 +182,7 @@ test("A continued game under the claimed Saint or Mayor's day condition links th
     const outcome = entry("event", "day", 2, role, "continued", [], 7, "observed");
     const a = analyzeNotebook(book([claim, outcome]));
     assert.equal(a.seats[2]!.status, "conflict");
-    assert.deepEqual(a.poison.event, [
-      { actor: 2, round: 7, clueIds: ["event", "claim"], independent: 1 },
-    ]);
+    assert.deepEqual(a.poison.event, [{ actor: 2, round: 7, clueIds: ["event", "claim"] }]);
     for (const entries of [
       [outcome],
       [claim, { ...outcome, source: "reported" as const }],
@@ -284,9 +266,7 @@ test("A role read on Night 12 conflicts with the target's claim and links both o
       ),
     );
   }
-  assert.deepEqual(analysis.poison.read, [
-    { actor: 1, round: 12, clueIds: ["read", "claim"], independent: 1 },
-  ]);
+  assert.deepEqual(analysis.poison.read, [{ actor: 1, round: 12, clueIds: ["read", "claim"] }]);
   assert.equal(analysis.poison.claim, undefined);
 });
 
@@ -393,6 +373,24 @@ test("A Fortune Teller yes can come from a good red herring and never proves evi
   assert.equal(analysis.poison.n, undefined);
 });
 
+test("A failed first nomination by someone shown a Townsfolk token leaves the claimed Virgin open and links the Drunk explanation at claim strength", () => {
+  const claim = entry("claimed-virgin", "claim", 2, "virgin");
+  const miss = entry("miss", "day", 2, "virgin", "nothing", [0], 3, "observed");
+  const analysis = analyzeNotebook(book([claim, miss], "chef", 9));
+  const virgin = analysis.seats[2]!;
+  assert.equal(virgin.status, "open");
+  assert.equal(analysis.seats[0]!.status, "good");
+  assert.deepEqual(virgin.clues.find((c) => c.key === "virginNominatorDrunk")?.ids, [
+    miss.id,
+    claim.id,
+  ]);
+  const candidate = analysis.poisonNights[3]!.candidates[0]!;
+  assert.equal(candidate.actor, 2);
+  assert.equal(candidate.basis, "claim");
+  assert.equal(candidate.independent, 0);
+  assert.deepEqual(candidate.evidenceIds, [miss.id, claim.id]);
+});
+
 test("A witnessed first nomination that executes and a failed Slayer shot on another day remain distinct", () => {
   const analysis = analyzeNotebook(
     book([
@@ -413,10 +411,10 @@ test("Corroboration is counted by independent sources and stays beside the affec
   const repeat = entry("repeat", "night", 3, "ravenkeeper", "virgin", [2], 3);
   const a = analyzeNotebook(book([claim, observedVirgin, r, previous, repeat]));
   assert.equal(a.seats[2]!.status, "good");
-  assert.ok(a.poison.read?.[0]?.independent && a.poison.read[0].independent >= 2);
+  assert.equal(a.poisonNights[8]?.candidates.find((c) => c.actor === r.actor)?.independent, 2);
   assert.equal(a.poison.repeat, undefined);
   assert.equal(a.poison.p, undefined);
-  assert.ok(a.poison.read[0].clueIds.includes("v"));
+  assert.ok(a.poison.read?.[0]?.clueIds.includes("v"));
 });
 
 test("The remaining two seats in a five-player town are evil when all three good seats have direct evidence", () => {
@@ -522,7 +520,7 @@ test("Independent incompatible reads on the same night identify two alternative 
   );
   assert.equal(a.poison.a?.[0]?.actor, 1);
   assert.equal(a.poison.b?.[0]?.actor, 2);
-  assert.equal(a.poison.a?.[0]?.independent, 1);
+  assert.equal(a.poisonNights[8]?.candidates.find((c) => c.actor === 1)?.independent, 1);
   assert.ok(a.seats[4]!.clues.some((c) => c.ids.includes("a") && c.ids.includes("b")));
 });
 
@@ -534,4 +532,157 @@ test("A player's own attributed night ability supplies a claim for another reade
   const a = analyzeNotebook(book(entries));
   assert.deepEqual(a.poison.read?.[0]?.clueIds, ["read", "claim"]);
   assert.equal(a.poison.claim, undefined);
+});
+
+test("A newly disclosed night report changes current role claims and double claims in its disclosure round while the reading still refers to its ability night", () => {
+  const chef = entry("chef", "claim", 1, "chef", "", [], 2);
+  const otherChef = entry("other-chef", "claim", 2, "chef");
+  const otherWasherwoman = entry("other-washerwoman", "claim", 3, "washerwoman");
+  const heard = {
+    ...entry("late-result", "night", 1, "washerwoman", "slayer", [4, 5]),
+    recordedRound: 5,
+  };
+  const reading = entry("night-three", "night", 6, "ravenkeeper", "washerwoman", [1], 3);
+  const entries = [chef, otherChef, otherWasherwoman, heard, reading];
+  for (const records of [entries, entries.toReversed()]) {
+    const through = (round: number) =>
+      analyzeNotebook(
+        book(
+          records.filter((e) => (e.recordedRound ?? e.round) <= round),
+          "soldier",
+        ),
+      );
+    const links = (round: number) =>
+      through(round).seats[1]!.clues.find((c) => c.key === "doubleClaim")!.ids;
+    assert.equal(through(4).seats[1]!.claimedRole, "chef");
+    assert.deepEqual(new Set(links(4)), new Set([chef.id, otherChef.id]));
+    const later = through(5);
+    assert.equal(later.seats[1]!.claimedRole, "washerwoman");
+    assert.deepEqual(new Set(links(5)), new Set([heard.id, otherWasherwoman.id]));
+    assert.ok(
+      later.seats[6]!.clues.some(
+        (c) => c.key === "roleMismatch" && c.ids.includes(chef.id) && c.ids.includes(reading.id),
+      ),
+    );
+  }
+});
+
+test("Retelling an already disclosed wake preserves a later retraction while an explicit new declaration can reassert the role", () => {
+  const first = {
+    ...entry("first", "night", 1, "washerwoman", "slayer", [3, 4]),
+    recordedRound: 3,
+  };
+  const retract = entry("retraction", "claim", 1, "monk", "", [], 4);
+  const repeat = {
+    ...first,
+    id: "repeat",
+    targets: [4, 3],
+    note: "Retold later",
+    recordedRound: 7,
+  };
+  const other = entry("other", "claim", 2, "washerwoman", "", [], 2);
+  const reclaim = entry("reasserted", "claim", 1, "washerwoman", "", [], 8);
+  const records = [repeat, retract, other, first];
+  const before = analyzeNotebook(book(records, "soldier"));
+  assert.equal(before.seats[1]!.claimedRole, "monk");
+  assert.ok(before.seats[2]!.clues.every((c) => c.key !== "doubleClaim"));
+  const after = analyzeNotebook(book([reclaim, ...records], "soldier"));
+  assert.equal(after.seats[1]!.claimedRole, "washerwoman");
+  assert.deepEqual(
+    new Set(after.seats[2]!.clues.find((c) => c.key === "doubleClaim")!.ids),
+    new Set([other.id, reclaim.id]),
+  );
+});
+
+test("A witnessed Slayer shot establishes a Townsfolk nominator while the failed Virgin nomination still depends on the nominee's claim", () => {
+  const nominee = entry("claim", "claim", 2, "virgin");
+  for (const nominator of [0, 1]) {
+    const shot = entry("shot", "day", nominator, "slayer", "died", [5], 1, "observed");
+    const miss = entry("miss", "day", 2, "virgin", "nothing", [nominator], 3, "observed");
+    const token = nominator === 0 ? "slayer" : "chef";
+    for (const records of [
+      [nominee, miss, shot],
+      [shot, nominee, miss],
+    ]) {
+      const a = analyzeNotebook(book(records, token, 9));
+      const evidence = new Set([miss.id, shot.id, nominee.id]);
+      const clue = a.seats[2]!.clues.find((c) => c.key === "virginTownsfolkNominator");
+      assert.deepEqual(new Set(clue?.ids), evidence);
+      assert.ok(!a.seats[2]!.clues.some((c) => c.key === "virginNominatorDrunk"));
+      const lead = a.poisonNights[3]!.candidates[0]!;
+      assert.deepEqual([lead.actor, lead.basis, lead.independent], [2, "claim", 0]);
+      assert.deepEqual(new Set(lead.evidenceIds), evidence);
+    }
+  }
+});
+
+test("A confirmed Virgin who nominates another player links the prior trigger and excludes poison as an explanation for the second seat's failed Virgin ability", () => {
+  const claimant = entry("claim", "claim", 2, "virgin");
+  const virgin = entry("trigger", "day", 1, "virgin", "executed", [6], 1, "observed");
+  const miss = entry("miss", "day", 2, "virgin", "nothing", [1], 3, "observed");
+  const a = analyzeNotebook(book([miss, claimant, virgin], "chef", 9));
+  const clue = a.seats[2]!.clues.find((c) => c.key === "virginElsewhere");
+  assert.deepEqual(new Set(clue?.ids), new Set([miss.id, claimant.id, virgin.id]));
+  assert.equal(a.poison[miss.id], undefined);
+  assert.equal(a.seats[2]!.status, "conflict");
+  assert.equal(a.seats[1]!.status, "good");
+
+  const ordinaryNomination = { ...miss, targets: [4] };
+  const retraction = entry("retracted", "claim", 2, "monk", "", [], 4);
+  const reassertion = entry("reasserted", "claim", 2, "virgin", "", [], 5);
+  for (const [claims, status] of [
+    [[], "open"],
+    [[claimant, retraction], "open"],
+    [[claimant, retraction, reassertion], "conflict"],
+  ] as const) {
+    const result = analyzeNotebook(book([ordinaryNomination, virgin, ...claims], "chef", 9));
+    assert.equal(result.seats[2]!.status, status);
+    assert.equal(result.seats[1]!.status, "good");
+    assert.equal(result.seats[4]!.status, "open");
+    if (status === "conflict")
+      assert.ok(
+        result.seats[2]!.clues.some(
+          (c) => c.key === "virginElsewhere" && c.ids.includes(reassertion.id),
+        ),
+      );
+  }
+});
+
+test("An already dead Virgin nominee explains the miss with the dated death regardless of the nominator's token", () => {
+  const claimant = entry("claim", "claim", 2, "virgin");
+  const miss = entry("miss", "day", 2, "virgin", "nothing", [0], 3, "observed");
+  for (const token of ["chef", "saint"]) {
+    for (const death of [
+      entry("death", "day", 2, "execution", "died", [], 2, "observed"),
+      entry("death", "day", 2, "dawn", "died", [], 3, "observed"),
+    ]) {
+      const a = analyzeNotebook(book([miss, claimant, death], token, 9));
+      const clue = a.seats[2]!.clues.find((c) => c.key === "virginNomineeDead");
+      assert.deepEqual(new Set(clue?.ids), new Set([miss.id, death.id]));
+      assert.equal(a.poison[miss.id], undefined);
+      assert.ok(!a.seats[2]!.clues.some((c) => c.key === "virginNominatorDrunk"));
+    }
+  }
+  const later = entry("death", "day", 2, "execution", "died", [], 3, "observed");
+  const a = analyzeNotebook(book([miss, claimant, later], "chef", 9));
+  assert.ok(a.poison[miss.id]);
+});
+
+test("Conflicting Slayer demonstrations cannot certify a failed Virgin nomination", () => {
+  const shot = entry("shot", "day", 0, "slayer", "died", [5], 1, "observed");
+  const other = entry("other", "day", 4, "slayer", "died", [6], 2, "observed");
+  const miss = entry("miss", "day", 2, "virgin", "nothing", [0], 3, "observed");
+  const a = analyzeNotebook(book([miss, other, shot], "slayer", 9));
+  assert.ok(!a.seats[2]!.clues.some((c) => c.key === "virginTownsfolkNominator"));
+  assert.equal(a.poison[miss.id], undefined);
+});
+
+test("A demonstrated Slayer cannot be the Virgin nominee even when a Townsfolk nominates them", () => {
+  const shot = entry("shot", "day", 2, "slayer", "died", [5], 1, "observed");
+  const claim = entry("claim", "claim", 2, "virgin");
+  const miss = entry("miss", "day", 2, "virgin", "nothing", [0], 3, "observed");
+  const a = analyzeNotebook(book([claim, miss, shot], "chef", 9));
+  const clue = a.seats[2]!.clues.find((c) => c.key === "virginNomineeOtherRole");
+  assert.deepEqual(new Set(clue?.ids), new Set([shot.id, claim.id, miss.id]));
+  assert.equal(a.poison[miss.id], undefined);
 });

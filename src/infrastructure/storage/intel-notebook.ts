@@ -1,5 +1,4 @@
 import {
-  preservesHistoricalReads,
   validatedNotebook,
   type NotebookRead,
   type NotebookStorage,
@@ -27,7 +26,7 @@ function decode(raw: string | null): NotebookRead {
       return invalid;
     if (data.notebook === null && "recovered" in data && data.recovered === true)
       return { ok: true, notebook: null, revision: data.revision };
-    const notebook = validatedNotebook(data.notebook, "stored");
+    const notebook = validatedNotebook(data.notebook);
     return notebook ? { ok: true, notebook, revision: data.revision } : invalid;
   } catch {
     return invalid;
@@ -127,7 +126,7 @@ export function createIntelNotebookStorage(target?: Disk): NotebookStorage {
       }, unavailable);
     },
     async write(expectedRevision, proposed) {
-      const notebook = validatedNotebook(proposed, "stored");
+      const notebook = validatedNotebook(proposed);
       if (
         !notebook ||
         !Number.isSafeInteger(expectedRevision) ||
@@ -139,7 +138,6 @@ export function createIntelNotebookStorage(target?: Disk): NotebookStorage {
         const prior = read();
         if (!prior.ok) return prior;
         if (prior.revision !== expectedRevision) return stale;
-        if (!preservesHistoricalReads(prior.notebook, notebook)) return invalid;
         const revision = prior.revision + 1;
         storage().setItem(INTEL_NOTEBOOK_KEY, JSON.stringify({ revision, notebook }));
         return { ok: true, revision };

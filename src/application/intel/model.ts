@@ -137,17 +137,7 @@ const entryKeys = new Set([
 ]);
 const notebookKeys = new Set(["seats", "self", "token", "entries"]);
 
-export function isLegacyRavenkeeperRead(
-  entry: Pick<IntelEntry, "kind" | "role" | "round">,
-): boolean {
-  return entry.kind === "night" && entry.role === "ravenkeeper" && entry.round === 1;
-}
-
-export function validEntry(
-  value: unknown,
-  count: number,
-  mode: "current" | "stored" = "current",
-): value is IntelEntry {
+export function validEntry(value: unknown, count: number): value is IntelEntry {
   if (!record(value) || !Object.keys(value).every((key) => entryKeys.has(key))) return false;
   if (!text(value.id, 160) || !seat(value.actor, count)) return false;
   if (typeof value.round !== "number" || !Number.isSafeInteger(value.round) || value.round < 1)
@@ -178,7 +168,6 @@ export function validEntry(
     new Set(value.targets).size !== value.targets.length
   )
     return false;
-  // The field types were checked above; each mode has its own semantic checks.
   const entry: IntelEntry = {
     id: value.id,
     actor: value.actor,
@@ -190,10 +179,6 @@ export function validEntry(
     targets: value.targets,
     kind: value.kind as IntelEntry["kind"],
   };
-  // Old releases accepted this single timing error. Validate every other
-  // field normally and retain the recorded round in the notebook.
-  if (mode === "stored" && isLegacyRavenkeeperRead(entry))
-    return validNight({ ...entry, round: 2 }, count);
   return validContent(entry, count);
 }
 
@@ -228,28 +213,7 @@ export function correctNotebookSetup(
   return { notebook: { seats, self, token, entries }, reclassified };
 }
 
-/** Only an original historical entry can be retained, including a source
- * demotion caused by correcting the player's identity. */
-export function preservesHistoricalReads(prior: Notebook | null, next: Notebook): boolean {
-  return next.entries.filter(isLegacyRavenkeeperRead).every((entry) => {
-    const old = prior?.entries.find((previous) => previous.id === entry.id);
-    if (!old || !isLegacyRavenkeeperRead(old)) return false;
-    const source = ownResultMatches(old, next.self, next.token) ? old.source : "reported";
-    return (
-      entry.source === source &&
-      entry.actor === old.actor &&
-      entry.targets[0] === old.targets[0] &&
-      entry.result === old.result &&
-      entry.note === old.note &&
-      entry.recordedRound === old.recordedRound
-    );
-  });
-}
-
-export function validatedNotebook(
-  value: unknown,
-  mode: "current" | "stored" = "current",
-): Notebook | null {
+export function validatedNotebook(value: unknown): Notebook | null {
   if (!record(value) || !Object.keys(value).every((key) => notebookKeys.has(key))) return null;
   const { seats, self, token, entries } = value;
   if (
@@ -270,7 +234,7 @@ export function validatedNotebook(
   const ids = new Set<string>();
   for (const entry of entries) {
     if (
-      !validEntry(entry, seats.length, mode) ||
+      !validEntry(entry, seats.length) ||
       ids.has(entry.id) ||
       !ownResultMatches(entry, self, token)
     )

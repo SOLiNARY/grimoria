@@ -20,6 +20,7 @@ import type { AddressInfo } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
+import { setUiLang, t } from "../src/ui/i18n/strings.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
@@ -488,6 +489,34 @@ async function checkIntelNotebook() {
   await expectPlayer("Eli");
   assert.equal(await page.locator("[data-intel-poison]:visible").count(), 0);
   await overflow();
+
+  // Ada saw the Fortune Teller token. Her nomination can miss a healthy Virgin if Ada is the Drunk.
+  await showSquare();
+  await page.locator('[data-intel-seat="5"]').click();
+  await expectPlayer("Finn");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("claim");
+  await page.locator('[name="round"]').fill("2");
+  await page.locator('[name="recordedRound"]').fill("2");
+  await page.locator('[name="role"]').selectOption("virgin");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Finn");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="round"]').fill("2");
+  await page.locator('[name="role"]').selectOption("virgin");
+  await page.locator('[name="targetA"]').selectOption("0");
+  await page.locator('[name="result"]').selectOption("nothing");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Finn");
+  setUiLang((await page.locator("html").getAttribute("lang")) ?? "ru");
+  const explanations = await dossier.locator("li > p:visible").allTextContents();
+  assert.ok(explanations.includes(t("intelClue_virginNominatorDrunk")), explanations.join("\n"));
+  const lead = dossier.locator('[data-intel-poison="2"][data-poison-actor="5"]');
+  assert.equal(await lead.locator(":scope > p:visible").innerText(), t("intelPoisonBasis_claim"));
+  await showSquare();
+  assert.equal(await page.locator('[data-intel-seat="5"]').getAttribute("data-verdict"), "open");
 
   await page.setViewportSize({ width: 320, height: 568 });
   await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));

@@ -1,4 +1,4 @@
-import type { PoisonNight } from "../../../application/intel/poison-ranking.ts";
+import type { PoisonCandidate, PoisonNight } from "../../../application/intel/poison-ranking.ts";
 import type { IntelEntry, Notebook } from "../../../application/intel/model.ts";
 import { useShellPorts } from "../../ports.ts";
 
@@ -19,6 +19,11 @@ export function PoisonComparison({ book, night, actor, date, title, onEdit }: Co
   if (!current) return null;
   const list = new Intl.ListFormat(uiLang(), { type: "conjunction" });
   const names = (actors: number[]) => list.format(actors.map((id) => book.seats[id]!));
+  const reason = (candidate: PoisonCandidate) =>
+    [
+      t("intelPoisonBasis_" + candidate.basis),
+      ...candidate.jointSources.map((group) => t("intelPoisonJoint", { names: names(group) })),
+    ].join(" ");
   const alternatives = night.candidates
     .filter((c) => !night.leaders.includes(c.actor))
     .map((c) => c.actor);
@@ -42,7 +47,7 @@ export function PoisonComparison({ book, night, actor, date, title, onEdit }: Co
             " " + t("intelPoisonAlternatives", { names: names(alternatives) })}
         </p>
       )}
-      <p className="mt-1 text-xs text-muted">{t("intelPoisonBasis_" + current.basis)}</p>
+      <p className="mt-1 text-xs text-muted">{reason(current)}</p>
       <details>
         <summary className="min-h-11 cursor-pointer py-3 text-xs text-accent-text underline">
           {t(
@@ -55,9 +60,9 @@ export function PoisonComparison({ book, night, actor, date, title, onEdit }: Co
               <p className="text-sm">
                 <b>{book.seats[candidate.actor]}</b>
                 {" · "}
-                {t("intelPoisonBasis_" + candidate.basis)}
+                {reason(candidate)}
               </p>
-              {candidate.independent > 1 && (
+              {candidate.independent > 0 && (
                 <p className="text-xs text-muted">
                   {t("intelPoisonIndependent", { count: candidate.independent })}
                 </p>

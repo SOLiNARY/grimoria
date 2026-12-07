@@ -1,11 +1,15 @@
 import { compositionFor, isEvilRole, roleTeam } from "../../core/model/rules.ts";
-import { rankPoison, type PoisonConstraint, type PoisonNight } from "./poison-ranking.ts";
-import { isLegacyRavenkeeperRead, type IntelEntry, type Notebook } from "./model.ts";
+import {
+  rankPoison,
+  type NumericProof,
+  type PoisonLead,
+  type PoisonNight,
+} from "./poison-ranking.ts";
+import type { IntelEntry, Notebook } from "./model.ts";
 
 export type IntelClue = { key: string; ids: string[] };
 type Status = "good" | "evil" | "conflict" | "open";
 type SeatEvidence = { status: Status; clues: IntelClue[]; claimedRole?: string };
-type PoisonLead = { round: number; actor: number; clueIds: string[]; independent: number };
 type Evidence = {
   seats: SeatEvidence[];
   poison: Record<string, PoisonLead[]>;
@@ -24,7 +28,7 @@ function registersAs(claimed: string, seen: string): boolean {
   return seen === "drunk" && roleTeam(claimed) === "townsfolk";
 }
 
-function byClaimDate(a: IntelEntry, b: IntelEntry): number {
+function byAbilityRound(a: IntelEntry, b: IntelEntry): number {
   return a.round - b.round || (a.recordedRound ?? a.round) - (b.recordedRound ?? b.round);
 }
 
@@ -37,7 +41,7 @@ function comparisonClaim(book: Notebook, seat: number, round: number, exclude = 
     (e) =>
       (e.kind === "claim" || e.kind === "night") && e.actor === seat && e.role && e.id !== exclude,
   );
-  const ordered = claims.toSorted(byClaimDate);
+  const ordered = claims.toSorted(byAbilityRound);
   const atRound = ordered.filter((e) => e.round <= round);
   const candidate = atRound.at(-1) ?? ordered[0];
   if (!candidate || (candidate.round !== round && isEvilRole(candidate.role)))
@@ -69,6 +73,40 @@ function outsideCount(result: number, registrations: Claim[], chef: boolean): bo
     max += chef ? hi * next[1] : hi;
   }
   return result < min || result > max;
+}
+
+function numericProofsFor(
+  result: number,
+  fixed: Claim[],
+  audience: number[],
+  chef: boolean,
+  beyondSetup: boolean,
+): NumericProof[] {
+  const proofs: NumericProof[] = beyondSetup
+    ? [{ sources: ["setup"], basis: "constraint", ids: [] }]
+    : [];
+  if (!outsideCount(result, fixed, chef)) return proofs;
+  // The shown token, a witnessed Virgin, Slayer and day-one Demon are the
+  // only fixed registrations. Find every minimal sufficient subset of them.
+  const facts = fixed.flatMap((fact, i) => {
+    const [lo, hi] = evilRange(fact);
+    return lo === hi ? [{ fact, i }] : [];
+  });
+  const sufficient: number[] = [];
+  for (let mask = 1; mask < 2 ** facts.length; mask++) {
+    if (sufficient.some((other) => (other & mask) === other)) continue;
+    const group = facts.filter((_, i) => (mask & (1 << i)) !== 0);
+    const registrations = fixed.map((): Claim => ({ role: "", ids: [] }));
+    for (const { fact, i } of group) registrations[i] = fact;
+    if (!outsideCount(result, registrations, chef)) continue;
+    sufficient.push(mask);
+    proofs.push({
+      sources: group.map(({ i }) => audience[i]!),
+      basis: group.some(({ fact }) => fact.privateToken) ? "constraint" : "witness",
+      ids: group.flatMap(({ fact }) => fact.ids),
+    });
+  }
+  return proofs;
 }
 
 function victimOfExecution(e: IntelEntry): number | undefined {
@@ -176,11 +214,7 @@ function ownPoisonChoice(book: Notebook, round: number): IntelEntry | undefined 
   return targets.size === 1 ? choices[0] : undefined;
 }
 
-export function analyzeNotebook(notebook: Notebook): Evidence {
-  const legacy = notebook.entries.filter(isLegacyRavenkeeperRead);
-  const book = legacy.length
-    ? { ...notebook, entries: notebook.entries.filter((e) => !isLegacyRavenkeeperRead(e)) }
-    : notebook;
+export function analyzeNotebook(book: Notebook): Evidence {
   const seats: SeatEvidence[] = book.seats.map(() => ({ status: "open", clues: [] }));
   const conflict = new Set<number>();
   const day = book.entries.filter((e) => e.kind === "day");
@@ -191,11 +225,12 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
     ((roleTeam(book.token) === "minion" && book.token !== "poisoner") ||
       (config.outsider === 0 && roleTeam(book.token) === "outsider"));
   const leads = new Map<string, Set<string>>();
-  const independent = new Map<string, number>();
-  const constraints = new Map<string, PoisonConstraint>();
+  const tokenContradictions = new Set<string>();
+  const numericProofs = new Map<string, NumericProof[]>();
   const ineffectiveRead = new Set<string>();
   const competingProofs = new Set<number>();
   const hardConflicts = new Set<string>();
+  const virginMisses: IntelEntry[] = [];
 
   function clue(key: string, people: number[], ids: string[], contested = false) {
     const distinct = [...new Set(ids)];
@@ -207,7 +242,7 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
       if (contested) conflict.add(id);
     }
   }
-  function poisonIfPossible(e: IntelEntry, ids: string[], constraint?: PoisonConstraint) {
+  function poisonIfPossible(e: IntelEntry, ids: string[]) {
     const choice = ownPoisonChoice(book, e.round);
     if (soleOtherMinion || ineffectiveRead.has(e.id) || (choice && choice.targets[0] !== e.actor))
       return;
@@ -231,22 +266,15 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
     for (const id of ids) evidence.add(id);
     if (choice) evidence.add(choice.id);
     leads.set(e.id, evidence);
-    if (constraint) constraints.set(e.id, constraint);
   }
   function contrast(e: IntelEntry, key: string, people: number[], claims: Claim[]) {
     const ids = [e.id, ...claims.flatMap((c) => c.ids)];
     clue(key, [e.actor, ...people], ids, true);
-    const usesToken = claims.some((c) => c.privateToken);
-    // A pair read can require an unverified claim about the second seat
-    // as well as the owner's token. The token alone cannot contradict it.
-    const constraint = usesToken
-      ? claims.every((c) => c.privateToken)
-        ? "token"
-        : "tokenWithClaim"
-      : undefined;
-    poisonIfPossible(e, ids, constraint);
+    // An unverified claim about a second seat keeps a pair comparison at
+    // claim strength. Only a sufficient private token earns its own check.
+    if (claims.length && claims.every((c) => c.privateToken)) tokenContradictions.add(e.id);
+    poisonIfPossible(e, ids);
   }
-  for (const e of legacy) clue("legacyRavenkeeper", [e.actor, ...e.targets], [e.id]);
   if (book.token && seats[book.self]) {
     seats[book.self]!.status = isEvilRole(book.token) ? "evil" : "good";
     clue("token", [book.self], []);
@@ -262,11 +290,18 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
       ineffectiveRead.add(other.id);
     }
   }
-  // A report describes the round of the ability even if it was heard much later.
-  // The latest effective role per seat supersedes earlier public claims.
+  // A newly disclosed wake implies a role claim when the listener hears it.
+  // Details of an already stated role for that wake do not undo a retraction.
   const active = new Map<number, IntelEntry>();
-  for (const e of book.entries.toSorted(byClaimDate)) {
+  const disclosedRoles = new Set<string>();
+  const byDisclosure = book.entries.toSorted(
+    (a, b) => (a.recordedRound ?? a.round) - (b.recordedRound ?? b.round),
+  );
+  for (const e of byDisclosure) {
     if (e.kind !== "claim" && e.kind !== "night") continue;
+    const wake = [e.actor, e.role, e.round].join("/");
+    if (e.kind === "night" && disclosedRoles.has(wake)) continue;
+    disclosedRoles.add(wake);
     if (active.get(e.actor)?.role !== e.role) active.set(e.actor, e);
   }
   for (const [actor, entry] of active) seats[actor]!.claimedRole = entry.role;
@@ -413,8 +448,8 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
           clue("actorRoleMismatch", [e.actor], [e.id, ...claim.ids], true);
       }
       clue(e.role === "virgin" ? "virginTrigger" : "slayerHit", people, [e.id]);
-    } else {
-      clue(e.role === "virgin" ? "virginMiss" : "slayerMiss", people, [e.id]);
+    } else if (e.role === "slayer") {
+      clue("slayerMiss", people, [e.id]);
     }
     const target = e.targets[0];
     if (target === undefined) continue;
@@ -445,14 +480,17 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
     ) {
       clue("slayerTargetMismatch", people, [e.id, ...claim.ids], true);
     }
-    if (e.result === "nothing" && !prior && !alreadyDead) {
-      const expected =
-        e.role === "virgin" ? roleTeam(claim.role) === "townsfolk" : claim.role === "imp";
-      if (expected) contrast(e, "dayMismatch", [target], [claim]);
+    if (e.result === "nothing") {
+      if (e.role === "virgin") {
+        if (!prior && !alreadyDead) virginMisses.push(e);
+        else clue("virginMiss", people, [e.id]);
+      } else if (!prior && !alreadyDead && claim.role === "imp") {
+        contrast(e, "dayMismatch", [target], [claim]);
+      }
     }
   }
   const witnessedRoles = new Map<number, IntelEntry>();
-  for (const d of day.toSorted(byClaimDate)) {
+  for (const d of day.toSorted(byAbilityRound)) {
     if (
       d.source === "observed" &&
       success(d) &&
@@ -539,7 +577,6 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
               },
             ],
           );
-          independent.set(e.id, Math.max(1, support.size));
           continue;
         }
       }
@@ -567,10 +604,7 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
         if (hardConflicts.size) return { role: "", ids: [] };
         if (id === book.self && book.token)
           return { role: book.token, ids: [], privateToken: true };
-        const proof = day.find(
-          (d) =>
-            d.source === "observed" && d.actor === id && success(d) && !competingProofs.has(id),
-        );
+        const proof = witnessedRoles.get(id);
         if (proof) return { role: proof.role, ids: [proof.id] };
         const dayOne =
           e.round === 1 ? seats[id]?.clues.find((c) => c.key === "dayOneDemon") : undefined;
@@ -579,23 +613,17 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
       // The Recluse can add one registering evil seat. Even in a single
       // contiguous block, k registering evil seats create at most k - 1 pairs.
       const beyondSetup = chef && !!config && result > config.minion + config.demon;
-      if ((chef || people.length === 2) && (beyondSetup || outsideCount(result, fixed, chef))) {
-        // Drop registration facts the discrepancy does not require. This also
-        // keeps unrelated seats and entries out of the poison explanation.
-        for (const [i, fact] of fixed.entries()) {
-          fixed[i] = { role: "", ids: [] };
-          if (!beyondSetup && !outsideCount(result, fixed, chef)) fixed[i] = fact;
-        }
-        const hardIds = [e.id, ...fixed.flatMap((c) => c.ids)];
-        const known = audience.filter((_, i) => fixed[i]!.role !== "");
+      const groups =
+        chef || people.length === 2
+          ? numericProofsFor(result, fixed, audience, chef, beyondSetup)
+          : [];
+      if (groups.length) {
+        const hardIds = [e.id, ...new Set(groups.flatMap((g) => g.ids))];
+        const known = groups.flatMap((g) => g.sources).filter((seat) => typeof seat === "number");
         clue(chef ? "chefMismatch" : "empathMismatch", [e.actor, ...known], hardIds);
         conflict.add(e.actor);
-        const constraint = beyondSetup
-          ? "setup"
-          : fixed.some((c) => c.privateToken)
-            ? "token"
-            : undefined;
-        poisonIfPossible(e, hardIds, constraint);
+        numericProofs.set(e.id, groups);
+        poisonIfPossible(e, hardIds);
       } else if ((chef || people.length === 2) && outsideCount(result, evidence, chef)) {
         const withClaims = audience.filter((_, i) => evidence[i]!.role !== "");
         clue(
@@ -681,6 +709,51 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
       clue("inconsistentObservation", [id], [...hardConflicts], true);
     }
   }
+  // A public ability can only establish the nominator after conflicting
+  // observations have been checked, including those entered after the miss.
+  const actualVirgin = [...witnessedRoles.values()].find((d) => d.role === "virgin");
+  for (const e of virginMisses) {
+    const target = e.targets[0]!;
+    const people = [e.actor, target];
+    const death = day.find(
+      (d) =>
+        publicDeath(d) === e.actor &&
+        !hardConflicts.has(d.id) &&
+        (d.round < e.round || (d.round === e.round && d.role === "dawn")),
+    );
+    if (death) {
+      clue("virginNomineeDead", people, [e.id, death.id]);
+      continue;
+    }
+    if (hardConflicts.size) {
+      clue("virginMiss", people, [e.id]);
+      continue;
+    }
+    const nominee = comparisonClaim(book, e.actor, e.round);
+    const nomineeIds = nominee.role === "virgin" ? nominee.ids : [];
+    if (actualVirgin && actualVirgin.actor !== e.actor) {
+      const ids = [e.id, actualVirgin.id, ...nomineeIds];
+      const currentClaim = active.get(e.actor);
+      if (currentClaim?.role === "virgin") {
+        conflict.add(e.actor);
+        ids.push(currentClaim.id);
+      }
+      clue("virginElsewhere", [...people, actualVirgin.actor], ids);
+      continue;
+    }
+    const knownNominee = witnessedRoles.get(e.actor);
+    if (knownNominee && knownNominee.role !== "virgin") {
+      clue("virginNomineeOtherRole", people, [e.id, knownNominee.id, ...nomineeIds]);
+      continue;
+    }
+    const proof = witnessedRoles.get(target);
+    const claim = comparisonClaim(book, target, e.round);
+    if (proof || roleTeam(claim.role) === "townsfolk") {
+      const ids = [e.id, ...(proof ? [proof.id] : claim.ids), ...nomineeIds];
+      clue(proof ? "virginTownsfolkNominator" : "virginNominatorDrunk", people, ids);
+      poisonIfPossible(e, ids);
+    } else clue("virginMiss", people, [e.id]);
+  }
   for (const id of conflict)
     if (seats[id]!.status === "open" || competingProofs.has(id)) seats[id]!.status = "conflict";
   const poison: Evidence["poison"] = Object.create(null);
@@ -701,9 +774,12 @@ export function analyzeNotebook(notebook: Notebook): Evidence {
           round: e.round,
           actor: e.actor,
           clueIds: [...ids],
-          independent: independent.get(e.id) ?? 1,
         },
       ];
   }
-  return { seats, poison, poisonNights: rankPoison(book, poison, constraints) };
+  return {
+    seats,
+    poison,
+    poisonNights: rankPoison(book, poison, tokenContradictions, numericProofs),
+  };
 }
