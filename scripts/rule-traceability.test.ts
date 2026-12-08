@@ -41,15 +41,18 @@ function failures({
   rows,
   docs = [],
   shared = [],
+  sharedDoc = [],
 }: {
   docs?: { edition: string | null; role: string; rules: RuleRow[] }[];
   rows: string[][];
   shared?: RuleRow[];
+  sharedDoc?: RuleRow[];
 }) {
   return traceabilityFailures({
     matrixRows: rows,
     docs,
     shared,
+    sharedDoc,
     editionOf: (role) => (role === "washerwoman" || role === "empath" ? "tb" : "snv"),
   });
 }
@@ -140,4 +143,34 @@ test("a shared rule with a different level than its matrix row fails", () => {
     shared: [rule("SYS-EFFECTS-01", "verified", "r1039", ["effect rules (SYS-EFFECTS-01)"])],
   });
   assert.match(out.join("\n"), /SYS-EFFECTS-01 is host-choice in the matrix and verified/);
+});
+
+test("a shared rule whose document revision differs from the registry fails", () => {
+  const out = failures({
+    rows: [sharedRow("SYS-EFFECTS-01", "verified", ["effect rules (SYS-EFFECTS-01)"])],
+    shared: [rule("SYS-EFFECTS-01", "verified", "r1039", ["effect rules (SYS-EFFECTS-01)"])],
+    sharedDoc: [rule("SYS-EFFECTS-01", "verified", "r3168", ["effect rules (SYS-EFFECTS-01)"])],
+  });
+  assert.deepEqual(out, [
+    "SYS-EFFECTS-01 references r3168 in docs/rules-shared.md, but rules/shared.json names r1039",
+  ]);
+});
+
+test("a shared data-snapshot revision compared literally still fails on a mismatch", () => {
+  const out = failures({
+    rows: [sharedRow("SYS-SCRIPTS-01", "verified", ["script rules (SYS-SCRIPTS-01)"])],
+    shared: [
+      rule("SYS-SCRIPTS-01", "verified", "docs/official/*.json (2026-11-03)", [
+        "script rules (SYS-SCRIPTS-01)",
+      ]),
+    ],
+    sharedDoc: [
+      rule("SYS-SCRIPTS-01", "verified", "docs/official/roles.json (2026-11-03)", [
+        "script rules (SYS-SCRIPTS-01)",
+      ]),
+    ],
+  });
+  assert.deepEqual(out, [
+    "SYS-SCRIPTS-01 references docs/official/roles.json (2026-11-03) in docs/rules-shared.md, but rules/shared.json names docs/official/*.json (2026-11-03)",
+  ]);
 });

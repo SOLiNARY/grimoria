@@ -151,6 +151,7 @@ export function traceabilityFailures({
   matrixRows,
   docs,
   shared = [],
+  sharedDoc = [],
   editionOf,
   aliases = new Map(),
 }: {
@@ -159,6 +160,7 @@ export function traceabilityFailures({
   editionOf: (role: string) => string | null;
   matrixRows: string[][];
   shared?: RuleRow[];
+  sharedDoc?: RuleRow[];
 }): string[] {
   const failures: string[] = [];
   const rows = matrixRuleRows(matrixRows);
@@ -200,6 +202,17 @@ export function traceabilityFailures({
     }
   }
   for (const rule of shared) declare("docs/rules-shared.md", rule);
+
+  for (const rule of sharedDoc) {
+    const declared = declarations.get(rule.id);
+    if (!declared || declared.source !== "docs/rules-shared.md") {
+      failures.push(`${rule.id} is declared in docs/rules-shared.md but not in rules/shared.json`);
+    } else if (rule.revision !== declared.revision) {
+      failures.push(
+        `${rule.id} references ${rule.revision} in docs/rules-shared.md, but rules/shared.json names ${declared.revision}`,
+      );
+    }
+  }
 
   for (const role of new Set(rows.map((row) => row.role))) {
     if (role !== null && !docs.some((doc) => doc.role === role)) {

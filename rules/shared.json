@@ -110,7 +110,7 @@
       "id": "SYS-NIGHT-01",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "docs/official/nightsheet.json (2026-11-03)",
       "requirement": "Official night order",
       "assertingTests": [
         {
@@ -131,7 +131,7 @@
       "id": "SYS-NIGHT-02",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "r3258/r3202/r3326",
       "requirement": "Conditional wakes",
       "assertingTests": [
         {
@@ -156,7 +156,7 @@
       "id": "SYS-NIGHT-03",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "r3403",
       "requirement": "Dead actors do not wake",
       "assertingTests": [
         {
@@ -186,7 +186,7 @@
       "id": "SYS-EFFECTS-02",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3118/r3007",
+      "revision": "r3269/r3229",
       "requirement": "Spy/Recluse registration",
       "assertingTests": [
         {
@@ -211,8 +211,8 @@
       "id": "SYS-EFFECTS-03",
       "edition": "shared",
       "level": "verified",
-      "revision": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
-      "requirement": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
+      "revision": "r1039/r3403/r3338",
+      "requirement": "Effect lifetime and sources",
       "assertingTests": [
         {
           "file": "scripts/verification/findings.test.ts",
@@ -237,7 +237,7 @@
       "edition": "shared",
       "level": "verified",
       "revision": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
-      "requirement": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
+      "requirement": "Poison and drunk cycles",
       "assertingTests": [
         {
           "file": "src/core/engine/commands.test.ts",
@@ -347,7 +347,7 @@
       "id": "SYS-VOTES-04",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3168/r1310",
+      "revision": "r3403/r1310",
       "requirement": "Execution leader",
       "assertingTests": [
         {
@@ -609,7 +609,7 @@
       "id": "SYS-SCRIPTS-04",
       "edition": "shared",
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "r3254/r3255/r3315",
       "requirement": "Same-edition custom script",
       "assertingTests": [
         {

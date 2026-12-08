@@ -917,6 +917,11 @@
       "name": "a matrix row without an identifier fails"
     },
     {
+      "key": "scripts/rule-traceability.test.ts::a shared data-snapshot revision compared literally still fails on a mismatch",
+      "file": "scripts/rule-traceability.test.ts",
+      "name": "a shared data-snapshot revision compared literally still fails on a mismatch"
+    },
+    {
       "key": "scripts/rule-traceability.test.ts::a shared row that keeps a role identifier fails",
       "file": "scripts/rule-traceability.test.ts",
       "name": "a shared row that keeps a role identifier fails"
@@ -925,6 +930,11 @@
       "key": "scripts/rule-traceability.test.ts::a shared row without a SYS identifier fails",
       "file": "scripts/rule-traceability.test.ts",
       "name": "a shared row without a SYS identifier fails"
+    },
+    {
+      "key": "scripts/rule-traceability.test.ts::a shared rule whose document revision differs from the registry fails",
+      "file": "scripts/rule-traceability.test.ts",
+      "name": "a shared rule whose document revision differs from the registry fails"
     },
     {
       "key": "scripts/rule-traceability.test.ts::a shared rule with a different level than its matrix row fails",

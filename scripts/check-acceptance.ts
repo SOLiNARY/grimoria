@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { traceabilityFailures } from "./rule-traceability.ts";
+import { parseRuleDoc, traceabilityFailures } from "./rule-traceability.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const moduleUrl = (path: string): string => pathToFileURL(join(ROOT, path)).href;
@@ -131,6 +131,7 @@ for (const role of SUPPORTED_ROLES) {
   if (!documented.has(role)) fail(`${role} has no registry rules`);
 }
 const shared = registryDoc(join(ROOT, "rules", "shared.json")).rules;
+const sharedDoc = parseRuleDoc(read(join(ROOT, "docs", "rules-shared.md"))).rules;
 for (const rule of shared) {
   for (const citation of rule.citations) {
     const names = passingTests(citation.file);
@@ -176,6 +177,7 @@ for (const failure of traceabilityFailures({
   matrixRows,
   docs,
   shared,
+  sharedDoc,
   editionOf: roleEdition,
   aliases,
 })) {
