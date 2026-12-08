@@ -94,6 +94,31 @@ issues are the source of truth.
   with the Cerenovus.
 - **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
   attack; the host corrects it manually until the redirect decision exists.
+- **#665 / #574** — Courtier r3299 How to Run: "In other editions, there can be
+  multiple copies of the same character in play. The Courtier only makes one of
+  them drunk." Reproduced on `3119eae1`: `validateState` reports no problem and
+  `importGame` accepts a save where two seats hold one character, or where
+  `setup.roles` lists it twice, and the Courtier's completion
+  (`src/core/engine/bmr.ts`, the `role === "courtier"` branch) loops over every
+  holder, so both copies become drunk. Expected: one copy drunk. Actual: every
+  copy drunk. Measured with a real fixture: seats 1 and 2 both hold `courtier`,
+  `completeNightStep` choosing the character `courtier` pushes two `drunk`
+  effects, `["1","2"]`. The edge is deferred with #574: duplicate characters are
+  a multi-edition composition decision, and a red entry in
+  `scripts/verification/findings.test.ts` cannot ship today because
+  `scripts/check-acceptance.ts` runs that file whole (it is cited by
+  `rules/shared.json` F-010) and throws on its non-zero exit, so a red entry
+  fails `npm run verify`. Reproduce the divergence from this record, then add
+  the asserting test when duplicates reach scope.
+- **#665 / #574** — Minstrel r3295 Summary: "all other players (except
+  Travellers) are drunk". The exclusion has no reachable state: no Traveller is
+  supported (`isSupportedRole("scapegoat")` is false, `roleTeam("scapegoat")` is
+  null), no script lists one, and `setup-commands.ts` rejects the traveller team,
+  so a Traveller can never hold a seat for the Minstrel to spare. The Minstrel's
+  asserting test "a Minion execution makes everyone except the Minstrel drunk"
+  covers only the Minstrel's own exemption. The Traveller half stays a blocked
+  edge until #574 seats Travellers; no test is added here because a test would
+  assert a state the engine cannot reach.
 
 ### Observed flake
 

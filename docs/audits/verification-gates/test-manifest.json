@@ -3577,6 +3577,11 @@
       "name": "an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)"
     },
     {
+      "key": "src/core/engine/crossrole-oracle.test.ts::an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)",
+      "file": "src/core/engine/crossrole-oracle.test.ts",
+      "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
+    },
+    {
       "key": "src/core/engine/crossrole-oracle.test.ts::the Mastermind's intervening night lets the Assassin kill, and the extra-day execution decides the game (BMR-MASTERMIND-01)",
       "file": "src/core/engine/crossrole-oracle.test.ts",
       "name": "the Mastermind's intervening night lets the Assassin kill, and the extra-day execution decides the game (BMR-MASTERMIND-01)"

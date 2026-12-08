@@ -16401,6 +16401,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16436,6 +16440,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16471,6 +16479,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16506,6 +16518,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16541,6 +16557,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16576,6 +16596,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16611,6 +16635,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -34101,6 +34129,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "source": "registry"
