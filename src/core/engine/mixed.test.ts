@@ -830,6 +830,99 @@ test("a mixed pool normalizes the reveal rank against the official night order (
 
 // Seamstress r3354 compares alignment; Recluse r3229 and Spy r3269 let
 // the host choose the alignment that an information ability detects.
+// Seamstress r3354 and the Spy r3269 / Recluse r3229 registrations: a
+// registration is the host's statement about what an ability detects. An
+// impaired registrant has no ability, so its registration cannot decide the
+// answer, and the Seamstress is told the printed alignment.
+test("a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)", () => {
+  const assignment = {
+    1: "seamstress",
+    2: "artist",
+    3: "monk",
+    4: "sailor",
+    5: "soldier",
+    6: "recluse",
+    7: "spy",
+    8: "imp",
+  } as const;
+  const roles = Object.values(assignment);
+  const bluffs = ["savant", "sage", "oracle"] as const;
+  const script: Script = {
+    id: "custom-seamstress-impaired-proof",
+    name: "Seamstress impaired registration proof",
+    edition: "custom",
+    source: "file",
+    roles: [...roles, ...bluffs],
+  };
+  const build = (poisonRecluse: boolean): GameState => {
+    const state = createGame(8);
+    let sent = 0;
+    const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
+      const apply = applyCommand(state, {
+        id: "impaired-" + ++sent,
+        type,
+        payload,
+        at: AT,
+      } as Command);
+      assert.equal(apply.status, "allowed", JSON.stringify(apply));
+    };
+    run("bagUpdate", {
+      patch: { script, count: 8, resetRoster: true, roles, bluffs: [...bluffs] },
+    });
+    run("startGame", { options: { assignment } });
+    if (poisonRecluse) {
+      state.effects.push({
+        id: "recluse-poison",
+        kind: "poison",
+        sourceId: "8",
+        targetId: "6",
+        start: { phase: "night", number: 1 },
+        expires: null,
+        active: true,
+      });
+    }
+    return state;
+  };
+  const stepOf = (state: GameState) => {
+    const step = state.night.queue.find((entry) => entry.roleId === "seamstress");
+    assert.ok(step);
+    return step;
+  };
+
+  const healthy = build(false);
+  const healthyInfo = infoForStep(healthy, stepOf(healthy), {
+    targetIds: ["6", "2"],
+    registrations: { 6: "evil" },
+  });
+  assert.equal(healthyInfo.value, false, "a healthy Recluse registers as evil");
+
+  const impaired = build(true);
+  const impairedStep = stepOf(impaired);
+  assert.equal(isImpaired(impaired, "6"), true);
+  const impairedInfo = infoForStep(impaired, impairedStep, {
+    targetIds: ["6", "2"],
+    registrations: { 6: "evil" },
+  });
+  assert.equal(impairedInfo.value, true, "the impaired Recluse keeps its printed good alignment");
+  const rejected = applyCommand(impaired, {
+    id: "impaired-registration",
+    type: "completeNightStep",
+    payload: { key: impairedStep.key, targetIds: ["6", "2"], registrations: { 6: "evil" } },
+  } as Command);
+  assert.equal(rejected.status, "rejected");
+  assert.equal(rejected.status === "rejected" ? rejected.errorCode : null, "error.67");
+  const accepted = applyCommand(impaired, {
+    id: "impaired-no-registration",
+    type: "completeNightStep",
+    payload: { key: impairedStep.key, targetIds: ["6", "2"] },
+  } as Command);
+  assert.equal(accepted.status, "allowed", JSON.stringify(accepted));
+  assert.equal(
+    impaired.night.queue.find((entry) => entry.key === impairedStep.key)?.given?.value,
+    true,
+  );
+});
+
 test("a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)", () => {
   for (const { target, registration, same, version } of [
     { target: "6", registration: undefined, same: true },
