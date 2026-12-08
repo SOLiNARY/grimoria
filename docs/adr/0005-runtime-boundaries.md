@@ -299,8 +299,8 @@ unchanged; the store and the model own them.
   or when a `var(--…)` reference resolves to nothing.
 - Converted elements keep legacy class names as inert hooks for
   `scripts/browser-check.ts`; the classes carry no declarations.
-- Runtime dependencies are `react`, `react-dom`, `@radix-ui/react-dialog` and
-  `@radix-ui/react-label`; build dependencies add `vite`, `typescript`,
+- Runtime dependencies are `react`, `react-dom` and `@radix-ui/react-dialog`;
+  build dependencies add `vite`, `typescript`,
   `tailwindcss`, `@tailwindcss/vite`, `@types/react`, `@types/react-dom`,
   `@types/node`, `oxlint` and `oxfmt`.
 

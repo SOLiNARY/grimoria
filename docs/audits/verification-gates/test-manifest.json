@@ -292,6 +292,16 @@
       "name": "a scoped formatter plugin is reported"
     },
     {
+      "key": "scripts/check-toolchain.test.ts::a scripts test named by a package script or a workflow passes",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "a scripts test named by a package script or a workflow passes"
+    },
+    {
+      "key": "scripts/check-toolchain.test.ts::a scripts test named by no runner is reported",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "a scripts test named by no runner is reported"
+    },
+    {
       "key": "scripts/check-toolchain.test.ts::a workflow with both gates is accepted",
       "file": "scripts/check-toolchain.test.ts",
       "name": "a workflow with both gates is accepted"
@@ -300,6 +310,11 @@
       "key": "scripts/check-toolchain.test.ts::a workflow without the pull request gates is reported",
       "file": "scripts/check-toolchain.test.ts",
       "name": "a workflow without the pull request gates is reported"
+    },
+    {
+      "key": "scripts/check-toolchain.test.ts::an allowlisted findings test passes only while a gate still names it",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "an allowlisted findings test passes only while a gate still names it"
     },
     {
       "key": "scripts/check-toolchain.test.ts::the toolchain check accepts the oxlint and oxfmt tree",
@@ -315,6 +330,11 @@
       "key": "scripts/check-toolchain.test.ts::the toolchain check keeps TypeScript scripts and their declaration files",
       "file": "scripts/check-toolchain.test.ts",
       "name": "the toolchain check keeps TypeScript scripts and their declaration files"
+    },
+    {
+      "key": "scripts/check-toolchain.test.ts::this repository names a runner for every test file under scripts",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "this repository names a runner for every test file under scripts"
     },
     {
       "key": "scripts/check-types-policy.test.ts::a :root declaration beside the theme is reported",
@@ -917,6 +937,11 @@
       "name": "a matrix row without an identifier fails"
     },
     {
+      "key": "scripts/rule-traceability.test.ts::a shared data-snapshot revision compared literally still fails on a mismatch",
+      "file": "scripts/rule-traceability.test.ts",
+      "name": "a shared data-snapshot revision compared literally still fails on a mismatch"
+    },
+    {
       "key": "scripts/rule-traceability.test.ts::a shared row that keeps a role identifier fails",
       "file": "scripts/rule-traceability.test.ts",
       "name": "a shared row that keeps a role identifier fails"
@@ -925,6 +950,11 @@
       "key": "scripts/rule-traceability.test.ts::a shared row without a SYS identifier fails",
       "file": "scripts/rule-traceability.test.ts",
       "name": "a shared row without a SYS identifier fails"
+    },
+    {
+      "key": "scripts/rule-traceability.test.ts::a shared rule whose document revision differs from the registry fails",
+      "file": "scripts/rule-traceability.test.ts",
+      "name": "a shared rule whose document revision differs from the registry fails"
     },
     {
       "key": "scripts/rule-traceability.test.ts::a shared rule with a different level than its matrix row fails",
@@ -1730,6 +1760,11 @@
       "key": "src/application/read-models/table.test.ts::the Artist projection sees a Drunk who is shown the Artist",
       "file": "src/application/read-models/table.test.ts",
       "name": "the Artist projection sees a Drunk who is shown the Artist"
+    },
+    {
+      "key": "src/application/read-models/table.test.ts::the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)"
     },
     {
       "key": "src/application/read-models/table.test.ts::the day projection exposes pending and reviewed madness to the Storyteller",
@@ -3947,6 +3982,11 @@
       "name": "an Assassin kills the Tea Lady's protected Goon, and the Goon still turns evil (BMR-TEALADY-01, BMR-ASSASSIN-01, BMR-GOON-01)"
     },
     {
+      "key": "src/core/engine/crossrole-oracle.test.ts::an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)",
+      "file": "src/core/engine/crossrole-oracle.test.ts",
+      "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
+    },
+    {
       "key": "src/core/engine/crossrole-oracle.test.ts::the Mastermind's intervening night lets the Assassin kill, and the extra-day execution decides the game (BMR-MASTERMIND-01)",
       "file": "src/core/engine/crossrole-oracle.test.ts",
       "name": "the Mastermind's intervening night lets the Assassin kill, and the extra-day execution decides the game (BMR-MASTERMIND-01)"
@@ -5915,6 +5955,11 @@
       "key": "src/core/engine/mixed.test.ts::a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)",
@@ -9957,6 +10002,11 @@
       "name": "the asset list keeps every reachable catalog and drops the rest"
     },
     {
+      "key": "src/infrastructure/offline/offline-worker.test.ts::the cache version is a pure function of the hashed inputs",
+      "file": "src/infrastructure/offline/offline-worker.test.ts",
+      "name": "the cache version is a pure function of the hashed inputs"
+    },
+    {
       "key": "src/infrastructure/offline/offline-worker.test.ts::the generated worker precaches one versioned asset set",
       "file": "src/infrastructure/offline/offline-worker.test.ts",
       "name": "the generated worker precaches one versioned asset set"
@@ -10417,6 +10467,11 @@
       "name": "both night handoffs lose their context when the wake or the game changes"
     },
     {
+      "key": "src/ui/screens/table/handoff.test.ts::the Barber invitation stays open through unrelated saves and closes with its swap (SNV-BARBER-01)",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "the Barber invitation stays open through unrelated saves and closes with its swap (SNV-BARBER-01)"
+    },
+    {
       "key": "src/ui/screens/table/handoff.test.ts::the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it",
       "file": "src/ui/screens/table/handoff.test.ts",
       "name": "the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it"
@@ -10832,6 +10887,11 @@
       "key": "scripts/browser-check.ts::bag-edit-races",
       "file": "scripts/browser-check.ts",
       "name": "bag-edit-races"
+    },
+    {
+      "key": "scripts/browser-check.ts::barber-prompt",
+      "file": "scripts/browser-check.ts",
+      "name": "barber-prompt"
     },
     {
       "key": "scripts/browser-check.ts::bluffs-card",

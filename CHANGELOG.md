@@ -8,12 +8,18 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Added
 
+- Offer the acting Demon a private Barber invitation from the table: while the dead Barber's swap is pending, one host action shows the pinned placard and Barber token, lets the Demon decline as a first-class answer or point at two players itself included, never offers a second Demon, and leaves the change cards after a real swap as they are (#662).
 - Add a private Trouble Brewing Town Square notebook with dated claims, cross-player clues, daytime abilities and nightly poison comparisons that explain the strongest candidates and show ties (#702).
+
+### Fixed
+
+- Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
 
 ## [0.18.0] - 2026-12-07
 
 ### Changed
 
+- Compare each shared rule's pinned revision in `docs/rules-shared.md` with `rules/shared.json` in the acceptance check, and repin the six rules that drifted, plus a real requirement and pin for `SYS-EFFECTS-03` (#699).
 - Rebuild the welcome page against the approved poster reference: a full-bleed hero with the script emblem behind the display headline, the primary action in the hero column, a status board (living, dead, threshold and night progress, or the bag team counts and setup progress), the three script plates, the first-night order, a short how-it-works block and a footer closed by the wordmark. Tokens, the steel-blue primary and the `ru`, `en` and `az` key sets stay unchanged (#681).
 - Raise the home readout labels to the 11px legibility floor (#681).
 

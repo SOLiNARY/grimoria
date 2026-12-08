@@ -28,6 +28,7 @@ import { previewOnState } from "../dispatch/preview.ts";
 import {
   abnormalLedgerConsumer,
   artistProjection,
+  barberPromptProjection,
   mayorRedirectNeeded,
   madnessReviewProjection,
   nominatorChoices,
@@ -1033,6 +1034,66 @@ test("seatProjection keeps a drunk and a poisoned state apart (UI-074)", () => {
   assert.equal(both.drunk, true);
   assert.equal(both.poisoned, true, "both true states show at once");
   assert.equal(both.impaired, true);
+});
+
+test("the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)", () => {
+  const state = createGame(6);
+  for (const player of Object.values(state.players)) {
+    player.claimed = true;
+    player.name = "Player " + player.seat;
+  }
+  const roles: Record<string, string> = {
+    "1": "clockmaker",
+    "2": "barber",
+    "3": "vortox",
+    "4": "oracle",
+    "5": "fanggu",
+    "6": "klutz",
+  };
+  state.order.forEach((id) => {
+    state.players[id]!.roleId = roles[id]!;
+    state.players[id]!.shownRoleId = roles[id]!;
+  });
+  state.phase = "night";
+  state.night.number = 2;
+  state.night.queue = [
+    {
+      key: "n2-barber",
+      kind: "role",
+      roleId: "barber",
+      actorId: "2",
+      targetMode: "two",
+      minTargets: 2,
+      maxTargets: 2,
+      targetIds: [],
+      done: false,
+      skipped: false,
+    } as NightStep,
+  ];
+  state.players["2"]!.alive = false;
+
+  const prompt = barberPromptProjection(state);
+  assert.equal(prompt?.stepKey, "n2-barber");
+  assert.equal(prompt?.demonId, "3", "the first living Demon in seat order acts");
+  assert.deepEqual(
+    prompt?.seats.map((player) => player.id),
+    ["1", "2", "3", "4", "6"],
+    "the acting Demon is selectable and the second Demon is not",
+  );
+
+  state.players["3"]!.alive = false;
+  assert.equal(
+    barberPromptProjection(state)?.demonId,
+    "5",
+    "the invitation follows the only living Demon",
+  );
+
+  state.players["5"]!.alive = false;
+  assert.equal(barberPromptProjection(state), null, "no living Demon means no invitation");
+
+  state.players["5"]!.alive = true;
+  state.night.queue[0]!.done = true;
+  assert.equal(barberPromptProjection(state), null, "a declared swap closes the invitation");
 });
 
 test("the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)", () => {

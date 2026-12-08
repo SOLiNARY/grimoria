@@ -4,7 +4,11 @@
 // table: the app bar, a scrollable stage and a fixed action dock.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DispatchResult } from "../../../core/commands/result.ts";
-import { tableProjection, targetBounds } from "../../../application/read-models/table.ts";
+import {
+  barberPromptProjection,
+  tableProjection,
+  targetBounds,
+} from "../../../application/read-models/table.ts";
 import { playerById } from "../../../core/model/state.ts";
 import { useShellPorts } from "../../ports.ts";
 import type { PreviewOutcome, ShellPorts } from "../../ports.ts";
@@ -74,7 +78,8 @@ export function TableScreen() {
     overlay === "info" ||
     overlay === "grimoire" ||
     overlay === "reveal" ||
-    overlay === "bluffs";
+    overlay === "bluffs" ||
+    overlay === "barberPrompt";
   // Replace the private view before React commits replacement content. Once
   // covered, even restoring the original game cannot reopen it on the device.
   if (
@@ -262,6 +267,11 @@ export function TableScreen() {
     openReveal: () => {
       captureFocus();
       drafts.setOverlay("revealPick");
+    },
+    openBarberPrompt: () => {
+      const prompt = barberPromptProjection(state);
+      if (!prompt) return;
+      openHandoff("barberPrompt", prompt.stepKey);
     },
     showReveal: (reveal) => {
       drafts.setReveal(reveal);

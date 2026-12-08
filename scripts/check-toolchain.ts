@@ -33,13 +33,19 @@ const FORBIDDEN_SCRIPT_EXTENSION = /\.(?:c|m)?jsx?$/;
 
 const CI_COMMANDS = ["npm run lint", "npm run format:check"];
 
+// Test files a gate runs on the repository's behalf, so no package script or
+// workflow has to name them. The gate must still name each entry.
+const INDIRECT_TEST_RUNNERS = ["scripts/verification/findings.test.ts"];
+
 interface ToolchainInput {
   ciWorkflow?: string;
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   entries?: string[];
+  gatesSource?: string;
   scriptFiles?: string[];
   scripts?: Record<string, string>;
+  workflows?: string[];
 }
 
 export function checkForbiddenPackages({
@@ -88,6 +94,32 @@ export function checkCiWorkflow(text = ""): string[] {
   );
 }
 
+/**
+ * Every test under scripts/ must be executed by a package script, a workflow
+ * or an allowlisted gate. A committed test named by no runner proves nothing.
+ */
+export function checkTestWiring({
+  testFiles = [],
+  runners = [],
+  gateRunner = "",
+}: {
+  gateRunner?: string;
+  runners?: string[];
+  testFiles?: string[];
+} = {}): string[] {
+  const problems: string[] = [];
+  for (const file of testFiles) {
+    if (runners.some((text) => text.includes(file))) continue;
+    if (!INDIRECT_TEST_RUNNERS.includes(file)) {
+      problems.push(`${file} is not run by any package script or workflow`);
+      continue;
+    }
+    if (!gateRunner.includes(file))
+      problems.push(`${file} is allowlisted as an indirect gate test but no gate names it`);
+  }
+  return problems;
+}
+
 export function checkToolchain(input: ToolchainInput = {}): string[] {
   return [
     ...checkForbiddenPackages(input),
@@ -95,7 +127,22 @@ export function checkToolchain(input: ToolchainInput = {}): string[] {
     ...checkForbiddenCommands(input.scripts),
     ...checkScriptExtensions(input.scriptFiles),
     ...checkCiWorkflow(input.ciWorkflow),
+    ...checkTestWiring({
+      testFiles: (input.scriptFiles ?? [])
+        .filter((name) => name.endsWith(".test.ts"))
+        .map((name) => `scripts/${name}`),
+      runners: [...Object.values(input.scripts ?? {}).map(String), ...(input.workflows ?? [])],
+      gateRunner: input.gatesSource ?? "",
+    }),
   ];
+}
+
+/** Every .yml workflow body under .github/workflows, sorted by file name. */
+function workflowTexts(directory: string): string[] {
+  return readdirSync(directory)
+    .filter((name) => name.endsWith(".yml") || name.endsWith(".yaml"))
+    .sort()
+    .map((name) => readFileSync(join(directory, name), "utf8"));
 }
 
 /** Repository-relative names of every file under a directory, recursively. */
@@ -116,6 +163,8 @@ function main() {
     entries: readdirSync(ROOT),
     scriptFiles: filesUnder(SCRIPTS),
     ciWorkflow: readFileSync(CI_WORKFLOW, "utf8"),
+    workflows: workflowTexts(join(ROOT, ".github", "workflows")),
+    gatesSource: readFileSync(join(SCRIPTS, "verification", "gates.ts"), "utf8"),
   });
   if (problems.length) {
     console.error(`Toolchain check failed with ${problems.length} problem(s):`);
@@ -123,7 +172,9 @@ function main() {
     process.exitCode = 1;
     return;
   }
-  console.log("Toolchain check passed: oxlint and oxfmt are the only lint and format tools.");
+  console.log(
+    "Toolchain check passed: oxlint and oxfmt are the only lint and format tools, and every scripts test has a runner.",
+  );
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];

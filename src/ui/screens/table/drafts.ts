@@ -25,6 +25,7 @@ export type Overlay =
   | "bluffs"
   | "revealPick"
   | "reveal"
+  | "barberPrompt"
   | null;
 
 export type Panel = "play" | "roster" | "tools";

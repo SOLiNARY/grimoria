@@ -94,6 +94,31 @@ issues are the source of truth.
   with the Cerenovus.
 - **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
   attack; the host corrects it manually until the redirect decision exists.
+- **#665 / #574** — Courtier r3299 How to Run: "In other editions, there can be
+  multiple copies of the same character in play. The Courtier only makes one of
+  them drunk." Reproduced on `3119eae1`: `validateState` reports no problem and
+  `importGame` accepts a save where two seats hold one character, or where
+  `setup.roles` lists it twice, and the Courtier's completion
+  (`src/core/engine/bmr.ts`, the `role === "courtier"` branch) loops over every
+  holder, so both copies become drunk. Expected: one copy drunk. Actual: every
+  copy drunk. Measured with a real fixture: seats 1 and 2 both hold `courtier`,
+  `completeNightStep` choosing the character `courtier` pushes two `drunk`
+  effects, `["1","2"]`. The edge is deferred with #574: duplicate characters are
+  a multi-edition composition decision, and a red entry in
+  `scripts/verification/findings.test.ts` cannot ship today because
+  `scripts/check-acceptance.ts` runs that file whole (it is cited by
+  `rules/shared.json` F-010) and throws on its non-zero exit, so a red entry
+  fails `npm run verify`. Reproduce the divergence from this record, then add
+  the asserting test when duplicates reach scope.
+- **#665 / #574** — Minstrel r3295 Summary: "all other players (except
+  Travellers) are drunk". The exclusion has no reachable state: no Traveller is
+  supported (`isSupportedRole("scapegoat")` is false, `roleTeam("scapegoat")` is
+  null), no script lists one, and `setup-commands.ts` rejects the traveller team,
+  so a Traveller can never hold a seat for the Minstrel to spare. The Minstrel's
+  asserting test "a Minion execution makes everyone except the Minstrel drunk"
+  covers only the Minstrel's own exemption. The Traveller half stays a blocked
+  edge until #574 seats Travellers; no test is added here because a test would
+  assert a state the engine cannot reach.
 
 ### Observed flake
 
@@ -109,6 +134,59 @@ behavior text; the page keys on rule ids, status, timing, pinned source and
 interactions, and `scripts/build-reference.test.ts` pins that contract. Filling
 the remaining translated examples is ordinary localization work, not a
 retirement gap.
+
+### Sects & Violets deferred edges (#663)
+
+Verification only. Each of the five deferred edges from #663 is accounted for
+below: one gained new coverage, two are structural scope boundaries with no
+reachable composition in this build, one is already covered by a shipped test,
+and one needs an owner decision on the record shape. No game behavior changed.
+
+- **#663, Seamstress, mixed-script registration** — Seamstress r3354 compares
+  "the same alignment"; the Spy r3269 and Recluse r3229 registrations change what
+  an information ability detects. New coverage:
+  `src/core/engine/mixed.test.ts` "a mixed-script Seamstress ignores the
+  registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)".
+  A healthy Recluse registered as evil gives "different"; a poisoned Recluse has
+  no ability, so its registration is refused with `error.67` and the answer stays
+  "same". The test is new coverage of existing behavior, not a defect fix.
+- **#663, Clockmaker + Summoner** — the pinned jinx snapshot records
+  `summoner/clockmaker`: "The Summoner registers as the Demon to the Clockmaker."
+  The Summoner is a carousel Minion (`docs/official/roles.json`, edition
+  `carousel`), outside Trouble Brewing, Bad Moon Rising and Sects & Violets.
+  `roleSupport("summoner")` is `known-unsupported`, no role module exists, the
+  pool has no seat for it, and `JINX_PAIRS` carries no pair, which is correct.
+  No composition in this build reaches the jinx, so there is no behavior to
+  assert; the pair becomes testable only when the Summoner exists (#481). The
+  snapshot reason stays committed and pinned by `src/core/model/support.test.ts`
+  "the jinx table is versioned and every applicable pair has a source and a
+  reason (SYS-SCRIPTS-08)". Edition-scope boundary, not a defect.
+- **#663, Dreamer + Travellers** — Dreamer r3368 says "not yourself or
+  Travellers". Grimoria models no Traveller (#574), and the script parser
+  collects a Traveller while keeping it out of the pool
+  (`src/core/model/scripts.test.ts` "rejects unknown, unsupported and
+  traveller-only additions and accepts a mixed pool (SYS-SCRIPTS-02,
+  SYS-SCRIPTS-03)"). The printed Traveller exclusion has no target to refuse;
+  the self-exclusion is asserted by `src/core/engine/snv.test.ts` "the Dreamer
+  cannot choose themself (SNV-DREAMER-01)". No test seats a Traveller; blocked
+  on #574.
+- **#663, Evil Twin pair before game end** — shipped by #670 and already
+  covered: `src/core/engine/evil-twin-choice.test.ts` "the last Demon becoming
+  the Evil Twin waits for the host to choose the partner (SNV-EVILTWIN-02)"
+  asserts the night stays open, no winner is declared mid-step, the Dawn is
+  refused until the pair exists, a living partner blocks the good win, and a dead
+  partner lets good win. The same-night introduction is covered by "a newly
+  paired Evil Twin queues reciprocal private introductions that night
+  (SNV-EVILTWIN-03)". Cited, not duplicated.
+- **#663, Klutz late public choice** — the issue's fifth item is Растяпа (the
+  Klutz); the Lunatic has no public choice, so there is nothing to record for it.
+  Shipped by #672 and covered: "a late Klutz history note records the past choice
+  without resolving the ability (SNV-KLUTZ-01)" asserts the note is journaled,
+  writes no outcome, leaves `used.klutz` unspent, refuses a duplicate and
+  survives replay and export. The open part is the product surface for that
+  record beyond `recordKlutzHistory`: a different command shape is an owner
+  decision, not an engine gap.
+
 
 ### Capability exceptions carried from #211
 

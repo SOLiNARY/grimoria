@@ -62,6 +62,20 @@ const cacheName = cacheMatch[1]!;
 const assets: string[] = JSON.parse(assetsMatch[1]!);
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
+/** The cache version the generator emits for one artifact root. */
+async function emittedCacheName(buildRoot: string): Promise<string> {
+  await run(process.execPath, [
+    join(root, "scripts/build-offline.ts"),
+    "--root",
+    buildRoot,
+    "--out",
+    join(buildRoot, "sw.js"),
+  ]);
+  const emitted = /const CACHE = "([^"]+)";/.exec(await readFile(join(buildRoot, "sw.js"), "utf8"));
+  assert.ok(emitted, "the generated worker declares a cache name");
+  return emitted[1]!;
+}
+
 /** One message the worker posts back to a page or to itself. */
 interface Reply {
   version?: string;
@@ -256,6 +270,25 @@ test("the generated worker precaches one versioned asset set", async () => {
     calls.added,
     assets.map((path) => new URL(path, scope).href),
   );
+});
+
+test("the cache version is a pure function of the hashed inputs", async () => {
+  const buildRoot = await mkdtemp(join(tmpdir(), "pg-offline-hash-"));
+  try {
+    await writeFile(join(buildRoot, "index.html"), "<!doctype html>");
+    const first = await emittedCacheName(buildRoot);
+    const second = await emittedCacheName(buildRoot);
+    assert.match(first, /^pg-static-[0-9a-f]{16}$/);
+    assert.equal(second, first, "the same inputs must derive the same cache version");
+    await writeFile(join(buildRoot, "index.html"), "<!doctype html><title>release</title>");
+    assert.notEqual(
+      await emittedCacheName(buildRoot),
+      first,
+      "a changed hashed input must derive a different cache version",
+    );
+  } finally {
+    await rm(buildRoot, { recursive: true, force: true });
+  }
 });
 
 test("an install revalidates the earlier release's fresh shell and catalog before serving them offline", async () => {

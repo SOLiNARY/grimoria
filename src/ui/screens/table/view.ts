@@ -34,6 +34,8 @@ export interface TableActions {
   openBluffs(): void;
   /** Opens the manual reveal picker without touching game state. */
   openReveal(): void;
+  /** Opens the private Barber invitation for the acting Demon. */
+  openBarberPrompt(): void;
   /** Freezes one reveal and shows it on the private handoff surface. */
   showReveal(reveal: PrivateReveal): void;
   openExport(): void;
