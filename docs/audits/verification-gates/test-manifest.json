@@ -292,6 +292,16 @@
       "name": "a scoped formatter plugin is reported"
     },
     {
+      "key": "scripts/check-toolchain.test.ts::a scripts test named by a package script or a workflow passes",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "a scripts test named by a package script or a workflow passes"
+    },
+    {
+      "key": "scripts/check-toolchain.test.ts::a scripts test named by no runner is reported",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "a scripts test named by no runner is reported"
+    },
+    {
       "key": "scripts/check-toolchain.test.ts::a workflow with both gates is accepted",
       "file": "scripts/check-toolchain.test.ts",
       "name": "a workflow with both gates is accepted"
@@ -300,6 +310,11 @@
       "key": "scripts/check-toolchain.test.ts::a workflow without the pull request gates is reported",
       "file": "scripts/check-toolchain.test.ts",
       "name": "a workflow without the pull request gates is reported"
+    },
+    {
+      "key": "scripts/check-toolchain.test.ts::an allowlisted findings test passes only while a gate still names it",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "an allowlisted findings test passes only while a gate still names it"
     },
     {
       "key": "scripts/check-toolchain.test.ts::the toolchain check accepts the oxlint and oxfmt tree",
@@ -315,6 +330,11 @@
       "key": "scripts/check-toolchain.test.ts::the toolchain check keeps TypeScript scripts and their declaration files",
       "file": "scripts/check-toolchain.test.ts",
       "name": "the toolchain check keeps TypeScript scripts and their declaration files"
+    },
+    {
+      "key": "scripts/check-toolchain.test.ts::this repository names a runner for every test file under scripts",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "this repository names a runner for every test file under scripts"
     },
     {
       "key": "scripts/check-types-policy.test.ts::a :root declaration beside the theme is reported",
