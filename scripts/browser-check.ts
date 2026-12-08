@@ -20,6 +20,7 @@ import type { AddressInfo } from "node:net";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createDistServer } from "./serve-dist.ts";
 import { timed } from "./harness.ts";
+import { setUiLang, t } from "../src/ui/i18n/strings.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const BASE = "/pocket/";
@@ -483,7 +484,320 @@ export interface BrowserCase {
 }
 
 /** One canonical registry. Focused execution, the full run and the manifest all read it. */
+async function checkIntelNotebook() {
+  const squareButton = page.locator('[data-intel-pane="square"]:visible');
+  const playerButton = page.locator('[data-intel-pane="player"]:visible');
+  const addButton = page.locator("[data-intel-add]:visible");
+  const dossier = page.locator("[data-intel-dossier]:visible");
+  const seats = page.locator("[data-intel-seat]:visible");
+  async function expectSquare(count = 7) {
+    await seats.first().waitFor();
+    assert.equal(await seats.count(), count);
+    assert.equal(await dossier.count(), 0, "the phone square displays only the town");
+  }
+  async function expectPlayer(name: string) {
+    await dossier.waitFor();
+    assert.equal(await dossier.locator("h2").innerText(), name);
+    assert.equal(await seats.count(), 0, "the phone player pane displays only the dossier");
+  }
+  async function showSquare(count = 7) {
+    await squareButton.click();
+    await expectSquare(count);
+  }
+  async function expectBottomActions() {
+    const actions = page.locator("[data-intel-pane]:visible, [data-intel-add]:visible");
+    const controls = await actions.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const rect = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        );
+        return {
+          control: node.getAttribute("data-intel-pane") ?? "add",
+          usable:
+            rect.width >= 44 &&
+            rect.height >= 44 &&
+            rect.top >= innerHeight / 2 &&
+            rect.bottom <= innerHeight + 1 &&
+            rect.left >= 0 &&
+            rect.right <= innerWidth + 1 &&
+            hit !== null &&
+            node.contains(hit),
+        };
+      }),
+    );
+    assert.deepEqual(controls.map((c) => c.control).sort(), ["add", "player", "square"]);
+    assert.ok(
+      controls.every((c) => c.usable),
+      JSON.stringify(controls),
+    );
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(7);
+  await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
+  const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
+  await route("/intel");
+  await page.locator("[data-intel-roster]").fill("Ada\nBen\nCaro\nDia\nEli\nFinn\nGia");
+  await page.locator("[data-intel-token]").selectOption("fortuneteller");
+  await page.locator("[data-intel-create]").click();
+  await expectSquare();
+  await expectBottomActions();
+  await playerButton.click();
+  await expectPlayer("Ada");
+  setUiLang((await page.locator("html").getAttribute("lang")) ?? "ru");
+  // Ada's Fortune Teller token rules out her public Chef story as a real Chef result.
+  await addButton.click();
+  await page.locator('[name="source"]').selectOption("reported");
+  await page.locator('[name="role"]').selectOption("chef");
+  await page.locator('[name="result"]').selectOption("7");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Ada");
+  assert.ok(
+    (await dossier.locator("li > p:visible").allTextContents()).includes(
+      t("intelClue_privateAbilityBluff"),
+    ),
+  );
+  assert.equal(await dossier.locator("[data-intel-poison]:visible").count(), 0);
+  await showSquare();
+  await page.locator('[data-intel-seat="6"]').click();
+  await expectPlayer("Gia");
+  await addButton.click();
+  await page.locator('[name="role"]').selectOption("chef");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Gia");
+  assert.ok(
+    (await dossier.locator("li > p:visible").allTextContents()).includes(
+      t("intelClue_doubleClaim"),
+    ),
+  );
+  await showSquare();
+  await page.locator('[data-intel-seat="2"]:visible').click();
+  await expectPlayer("Caro");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="round"]').fill("4");
+  await page.locator('[name="role"]').selectOption("slayer");
+  await page.locator('[name="targetA"]').selectOption("1");
+  await page.locator('[name="result"]').selectOption("died");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Caro");
+  await showSquare();
+  await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
+  assert.equal(await page.locator("#intel-round").inputValue(), "4");
+  assert.equal(await page.locator('[data-intel-seat="1"]').getAttribute("data-verdict"), "open");
+  // The Slayer can be executed after shooting. Both readers learn about that
+  // executed seat on Night 5 and disclose their results in Round 6.
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="role"]').selectOption("execution");
+  await page.locator('[name="result"]').selectOption("died");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Caro");
+  await page.reload();
+  await expectSquare();
+  await page.waitForSelector('[data-intel-seat="2"][data-verdict="good"]');
+  await page.locator('[data-intel-seat="2"]').click();
+  await expectPlayer("Caro");
+  await showSquare();
+  await page.locator("#intel-round").fill("6");
+  await page.locator("#intel-round").evaluate((element) => element.blur());
+  await page.locator('[data-intel-seat="4"]').click();
+  await expectPlayer("Eli");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("night");
+  await page.locator('[name="round"]').fill("5");
+  await page.locator('[name="role"]').selectOption("ravenkeeper");
+  await page.locator('[name="targetA"]').selectOption("2");
+  await page.locator('[name="result"]').selectOption("chef");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Eli");
+  await page.waitForSelector('[data-intel-poison="5"]');
+  assert.ok((await dossier.innerText()).includes("Caro"));
+  await showSquare();
+  await page.waitForSelector('[data-intel-seat="4"][data-verdict="conflict"]');
+  await page.locator('[data-intel-seat="3"]').click();
+  await expectPlayer("Dia");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("night");
+  await page.locator('[name="round"]').fill("5");
+  await page.locator('[name="role"]').selectOption("undertaker");
+  await page.locator('[name="targetA"]').selectOption("2");
+  await page.locator('[name="result"]').selectOption("mayor");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Dia");
+  const tied = page.locator('[data-intel-poison="5"][data-poison-leaders="3,4"]');
+  await tied.first().waitFor();
+  assert.match(await tied.first().innerText(), /Dia/);
+  assert.match(await tied.first().innerText(), /Eli/);
+  await showSquare();
+  await page.locator('[data-intel-night-leaders="5"] button[data-leader-seat="4"]').click();
+  await expectPlayer("Eli");
+  await showSquare();
+  await page.locator("#intel-round").fill("5");
+  await page.locator("#intel-round").evaluate((element) => element.blur());
+  await page.waitForSelector('[data-intel-seat="4"][data-verdict="open"]');
+  assert.equal(await page.locator("[data-intel-night-leaders]:visible").count(), 0);
+  await page.locator('[data-intel-seat="4"]').click();
+  await expectPlayer("Eli");
+  assert.equal(await page.locator("[data-intel-poison]:visible").count(), 0);
+  await overflow();
+
+  // Ada saw the Fortune Teller token. Her nomination can miss a healthy Virgin if Ada is the Drunk.
+  await showSquare();
+  await page.locator('[data-intel-seat="5"]').click();
+  await expectPlayer("Finn");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("claim");
+  await page.locator('[name="round"]').fill("2");
+  await page.locator('[name="recordedRound"]').fill("2");
+  await page.locator('[name="role"]').selectOption("virgin");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Finn");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="round"]').fill("2");
+  await page.locator('[name="role"]').selectOption("virgin");
+  await page.locator('[name="targetA"]').selectOption("0");
+  await page.locator('[name="result"]').selectOption("nothing");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Finn");
+  const explanations = await dossier.locator("li > p:visible").allTextContents();
+  assert.ok(explanations.includes(t("intelClue_virginNominatorDrunk")), explanations.join("\n"));
+  const lead = dossier.locator('[data-intel-poison="2"][data-poison-actor="5"]');
+  assert.equal(await lead.locator(":scope > p:visible").innerText(), t("intelPoisonBasis_claim"));
+  await showSquare();
+  assert.equal(await page.locator('[data-intel-seat="5"]').getAttribute("data-verdict"), "open");
+
+  // Ada publicly claims Virgin. Gia's Chef claim cannot turn Ada's missed nomination into a poison clue.
+  await page.locator('[data-intel-seat="0"]').click();
+  await expectPlayer("Ada");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("claim");
+  await page.locator('[name="round"]').fill("7");
+  await page.locator('[name="role"]').selectOption("virgin");
+  const virgin = await page.locator('[name="role"] option:checked').innerText();
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Ada");
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("day");
+  await page.locator('[name="role"]').selectOption("virgin");
+  await page.locator('[name="targetA"]').selectOption("6");
+  await page.locator('[name="result"]').selectOption("nothing");
+  await page.locator('[name="source"]').selectOption("observed");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer("Ada");
+  const claims = await dossier.locator('li[id^="intel-e-"] p:visible').allTextContents();
+  assert.ok(claims.includes(t("intelClaimsRole", { who: "Ada", role: virgin })));
+  assert.equal(await dossier.locator('[data-intel-poison="7"]').count(), 0);
+  await showSquare();
+  await page.locator('[data-intel-seat="6"]').click();
+  await expectPlayer("Gia");
+  const nominatorClues = await dossier.locator("li > p:visible").allTextContents();
+  assert.ok(nominatorClues.includes(t("intelClue_virginNomineePrivateRole")));
+  assert.ok(!nominatorClues.includes(t("intelClue_virginNominatorDrunk")));
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
+  await page.reload();
+  const names = Array.from(
+    { length: 15 },
+    (_, i) => `AlexandrovnaKonstantinopoulouGulnarHasanli${i + 1}`,
+  );
+  await page.locator("[data-intel-roster]").fill(names.join("\n"));
+  await page.locator("[data-intel-token]").selectOption("poisoner");
+  await overflow();
+  await page.locator("[data-intel-create]").click();
+  await expectSquare(15);
+  await overflow();
+  const buttons = await seats.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      return {
+        label: node.getAttribute("aria-label"),
+        width: rect.width,
+        height: rect.height,
+        inside: rect.left >= 0 && rect.right <= innerWidth + 1,
+      };
+    }),
+  );
+  for (const [i, button] of buttons.entries()) {
+    assert.ok(button.label?.includes(names[i]!), "each seat retains its full accessible name");
+    assert.ok(button.width >= 44 && button.height >= 44 && button.inside, JSON.stringify(button));
+  }
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expectBottomActions();
+  await page.locator('[data-intel-seat="14"]:visible').click();
+  await expectPlayer(names[14]!);
+  await overflow();
+  await expectBottomActions();
+  await addButton.click();
+  await page.locator('[name="kind"]').selectOption("note");
+  await page.locator('[name="actor"]').selectOption("13");
+  await page.locator('[name="note"]').fill("Recorded for the adjacent seat");
+  await page.locator('main form button[type="submit"]').click();
+  await expectPlayer(names[13]!);
+  assert.ok((await dossier.innerText()).includes("Recorded for the adjacent seat"));
+  await showSquare(15);
+  await page.locator('[data-intel-seat="14"]:visible').click();
+  await expectPlayer(names[14]!);
+  assert.ok(!(await dossier.innerText()).includes("Recorded for the adjacent seat"));
+
+  // The owner's public Chef bluff remains in the notebook after another player reads their role.
+  const editor = page.locator("[data-intel-editor]:visible");
+  const field = (name: string) => editor.locator('[name="' + name + '"]');
+  async function logEntry(
+    actor: number,
+    round: number,
+    kind: "claim" | "day" | "night",
+    role: string,
+    details: Record<string, string> = {},
+  ) {
+    await addButton.click();
+    await field("kind").selectOption(kind);
+    await field("actor").selectOption(String(actor));
+    await field("round").fill(String(round));
+    await field("role").selectOption(role);
+    const roleName = await field("role").locator("option:checked").innerText();
+    for (const [control, value] of Object.entries(details))
+      await field(control).selectOption(value);
+    await editor.locator('button[type="submit"]').click();
+    await expectPlayer(names[actor]!);
+    return roleName;
+  }
+  const chef = await logEntry(0, 1, "claim", "chef");
+  await logEntry(1, 2, "day", "virgin", { targetA: "0", result: "nothing", source: "observed" });
+  assert.ok(
+    (await dossier.locator("li > p:visible").allTextContents()).includes(t("intelClue_virginMiss")),
+  );
+  assert.equal(await dossier.locator("[data-intel-poison]:visible").count(), 0);
+
+  await logEntry(2, 3, "day", "dawn", { result: "died", source: "observed" });
+  await logEntry(2, 3, "night", "ravenkeeper", { targetA: "0", result: "poisoner" });
+  assert.equal(await dossier.locator("[data-intel-poison]:visible").count(), 0);
+
+  await page.reload();
+  await expectSquare(15);
+  for (const seat of [1, 2])
+    assert.equal(
+      await page.locator('[data-intel-seat="' + seat + '"]').getAttribute("data-verdict"),
+      "open",
+    );
+  await page.locator('[data-intel-seat="0"][data-verdict="evil"]').click();
+  await expectPlayer(names[0]!);
+  const history = await dossier.locator('li[id^="intel-e-"] p:visible').allTextContents();
+  assert.ok(history.includes(t("intelClaimsRole", { who: names[0], role: chef })));
+
+  assert.equal(await page.evaluate(() => localStorage.getItem("pg.game.v4")), before);
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 export const browserCases: BrowserCase[] = [
+  { name: "intel-notebook", run: checkIntelNotebook, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },

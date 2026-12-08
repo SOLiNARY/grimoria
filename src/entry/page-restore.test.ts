@@ -4,6 +4,7 @@ import { needsRestoredHandoff } from "./page-restore.ts";
 
 test("restoring a reading page keeps its history entry while a restored host screen returns to handoff", () => {
   for (const path of [
+    "/intel",
     "/reference",
     "/reference/chef",
     "/reference/missing",

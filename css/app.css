@@ -141,6 +141,7 @@ html {
 }
 
 @theme {
+  --color-intel-caution: #f4cb69;
   /* Document and shared semantics; the values alias the store materials. */
   --color-panel-2: var(--color-crypt-3);
   --color-line-2: var(--color-edge-2);
