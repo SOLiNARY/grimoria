@@ -475,6 +475,243 @@ async function svDemonOutcomePrefill() {
   await page.screenshot({ path: join(screenshots, "sv-demon-prefill-390.png") });
 }
 
+// Issue #662: the Barber's swap belongs to the Demon, so the host needs an
+// explicit private invitation. The card must name no other role, no other
+// player and no pair before the Demon points; another Demon is never offered;
+// a decline is a first-class answer; and the change cards after a real swap
+// stay exactly one per swapped player.
+async function seedBarberPrompt() {
+  const seeded = await page.evaluate(async () => {
+    const { model, engine, store, rules } = await window.PG_MODULES();
+    const assignment = {
+      1: "clockmaker",
+      2: "barber",
+      3: "oracle",
+      4: "klutz",
+      5: "flowergirl",
+      6: "pithag",
+      7: "savant",
+      8: "fanggu",
+    };
+    const game = model.createGame(Object.keys(assignment).length);
+    game.scriptId = "snv";
+    game.script = {
+      ...game.script,
+      id: "snv",
+      name: "Sects & Violets",
+      edition: "snv",
+      source: "official",
+      roles: rules.SNV_ALL.slice(),
+    };
+    game.setup.count = Object.keys(assignment).length;
+    game.setup.roles = Object.values(assignment);
+    game.setup.bluffs = ["sage", "mathematician", "seamstress"];
+    game.order.forEach((id) => {
+      game.players[id].name = "Player " + id;
+      game.players[id].claimed = true;
+    });
+    const dealt = engine.dealGame(game, { assignment });
+    if (!dealt.ok) return dealt;
+    engine.autoSecrets(game);
+    game.phase = "seat";
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 1 did not start" };
+    while (engine.currentStep(game)) {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (!engine.endNight(game).ok) return { ok: false, error: "night 1 did not end" };
+    if (!engine.endDay(game).ok) return { ok: false, error: "day 1 did not end" };
+    if (!engine.startNight(game).ok) return { ok: false, error: "night 2 did not start" };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "pithag") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    const pithag = engine.currentStep(game);
+    if (pithag?.roleId !== "pithag") return { ok: false, error: "the Pit-Hag does not wake" };
+    // The Pit-Hag makes a second living Demon and kills the Barber in the same
+    // step, so both the invitation and the "no other Demon" rule are real.
+    const created = engine.applyCommand(game, {
+      id: "browser-barber-pithag",
+      type: "completeNightStep",
+      payload: { key: pithag.key, targetIds: ["3"], roleId: "vortox", deathIds: ["2"] },
+    });
+    if (created.status !== "allowed") return { ok: false, created };
+    while (engine.currentStep(game) && engine.currentStep(game)!.roleId !== "barber") {
+      window.fixtureSkip(engine, game, engine.currentStep(game)!.key, "browser check");
+    }
+    if (engine.currentStep(game)?.roleId !== "barber") {
+      return {
+        ok: false,
+        error: "the Barber swap does not wake",
+        queue: game.night.queue.map((step) => step.roleId),
+      };
+    }
+    const errors = model.validateState(game);
+    if (errors.length) return { ok: false, errors };
+    store.replaceState(game);
+    dispatchEvent(new PopStateEvent("popstate"));
+    return { ok: true };
+  });
+  assert.equal(seeded.ok, true, JSON.stringify(seeded));
+  await settled();
+  await route("/table");
+}
+
+async function barberPromptRevealsToTheActingDemon() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedBarberPrompt();
+
+  // The host action exists only while the swap is pending.
+  assert.equal(
+    await page.locator('[data-act="barber-prompt"]').count(),
+    1,
+    "the pending Barber swap offers one host action",
+  );
+  await page.locator('[data-act="barber-prompt"]').click();
+  await page.locator("[data-player-card]").waitFor();
+  assert.equal(
+    await page.locator("[data-table-stage]").isVisible(),
+    false,
+    "the invitation covers the console before the Demon reads it",
+  );
+  assert.equal(
+    await page.locator("[data-barber-invite]").count(),
+    1,
+    "the card states the Demon's decision",
+  );
+  assert.equal(
+    await page.locator('[data-reveal-placard="selected-you"]').count(),
+    1,
+    "the pinned THIS CHARACTER SELECTED YOU placard opens the card",
+  );
+  assert.equal(
+    await page.locator('[data-role-token="barber"]').count(),
+    1,
+    "the pinned Barber token follows the placard",
+  );
+  assert.equal(
+    await page.locator("[data-player-card] [data-role-token]").count(),
+    1,
+    "the invitation names no other role",
+  );
+  assert.equal(
+    await page.locator("[data-reveal-recipient]").count(),
+    0,
+    "the invitation names no player",
+  );
+  assert.equal(
+    await page.locator("[data-barber-seat]").count(),
+    0,
+    "the pair is not chosen before the Demon points",
+  );
+  await overflow();
+  await page.screenshot({ path: join(screenshots, "barber-prompt-390.png") });
+
+  // Refusal is a first-class answer: the step is skipped and nothing changes.
+  const before = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return JSON.stringify({
+      players: store.state.players,
+      cards: store.state.night.queue
+        .filter((candidate) => candidate.system === "rolechange")
+        .map((candidate) => candidate.key),
+    });
+  });
+  await page.locator('[data-act="barber-decline"]').click();
+  await page.locator("[data-handoff-covered]").waitFor();
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  const declined = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    const step = store.state.night.queue.find((candidate) => candidate.roleId === "barber");
+    return {
+      skipped: step?.skipped === true,
+      after: JSON.stringify({
+        players: store.state.players,
+        cards: store.state.night.queue
+          .filter((candidate) => candidate.system === "rolechange")
+          .map((candidate) => candidate.key),
+      }),
+    };
+  });
+  assert.equal(declined.skipped, true, "a refusal closes the pending swap");
+  assert.equal(declined.after, before, "a refusal moves no character and queues no card");
+  assert.equal(
+    await page.locator('[data-act="barber-prompt"]').count(),
+    0,
+    "the host action disappears once the swap is answered",
+  );
+
+  // Desktop: the same card, then a real swap with the acting Demon selectable
+  // and the second living Demon never offered.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await seedBarberPrompt();
+  await overflow();
+  await page.locator('[data-act="barber-prompt"]').click();
+  await page.locator("[data-player-card]").waitFor();
+  await overflow();
+  await page.screenshot({ path: join(screenshots, "barber-prompt-1280.png") });
+  await page.locator('[data-act="barber-choose"]').click();
+  await page.locator("[data-barber-pick]").waitFor();
+  assert.equal(
+    await page.locator('[data-barber-seat="3"]').count(),
+    1,
+    "the acting Demon may point at itself",
+  );
+  assert.equal(
+    await page.locator('[data-barber-seat="8"]').count(),
+    0,
+    "the second living Demon is never selectable",
+  );
+  const leak = await page.evaluate(async () => {
+    const { model, store } = await window.PG_MODULES();
+    return JSON.stringify(model.publicGameView(store.state));
+  });
+  for (const secret of ["barber", "vortox", "fanggu", "swap", "token"]) {
+    assert.equal(leak.includes(secret), false, "the public view exposes no " + secret);
+  }
+  await page.locator('[data-barber-seat="3"]').click();
+  await page.locator('[data-barber-seat="4"]').click();
+  await settled();
+  const cardsBefore = await page.evaluate(async () => {
+    const { store } = await window.PG_MODULES();
+    return store.state.night.queue
+      .filter((candidate) => candidate.system === "rolechange")
+      .map((candidate) => candidate.key);
+  });
+  await page.locator('[data-act="barber-apply"]').click();
+  await page.locator("[data-handoff-covered]").waitFor();
+  await page.locator('[data-act="hide-card"]').click();
+  await page.locator("[data-player-card]").waitFor({ state: "detached" });
+  const swapped = await page.evaluate(async (before: string[]) => {
+    const { store } = await window.PG_MODULES();
+    const queue = store.state.night.queue;
+    const cards = queue.filter((candidate) => candidate.system === "rolechange");
+    return {
+      three: store.state.players["3"].roleId,
+      four: store.state.players["4"].roleId,
+      added: cards
+        .filter((candidate) => !before.includes(candidate.key))
+        .map((candidate) => String(candidate.actorId))
+        .sort(),
+      unique: new Set(cards.map((candidate) => candidate.key)).size === cards.length,
+    };
+  }, cardsBefore);
+  assert.equal(swapped.three, "klutz", "the acting Demon took the swapped character");
+  assert.equal(swapped.four, "vortox", "the partner took the Demon's character");
+  assert.deepEqual(
+    swapped.added.sort(),
+    ["3", "4"],
+    "a real swap adds exactly one change card per swapped player",
+  );
+  assert.equal(swapped.unique, true, "no change card is duplicated");
+  assert.equal(
+    await page.locator('[data-act="barber-prompt"]').count(),
+    0,
+    "the invitation cannot reopen over the change cards",
+  );
+  await page.setViewportSize({ width: 390, height: 844 });
+  await overflow();
+}
+
 export interface BrowserCase {
   name: string;
   run: () => Promise<void>;
@@ -565,6 +802,7 @@ export const browserCases: BrowserCase[] = [
   { name: "game-end-chronicle", run: gameEndChronicle, focused: true },
   { name: "bluffs-card", run: bluffsCard, focused: true },
   { name: "spy-grimoire", run: spyGrimoireOverlay, focused: true },
+  { name: "barber-prompt", run: barberPromptRevealsToTheActingDemon, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();

@@ -1357,6 +1357,11 @@
       "name": "the Artist projection sees a Drunk who is shown the Artist"
     },
     {
+      "key": "src/application/read-models/table.test.ts::the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::the day projection exposes pending and reviewed madness to the Storyteller",
       "file": "src/application/read-models/table.test.ts",
       "name": "the day projection exposes pending and reviewed madness to the Storyteller"
@@ -10027,6 +10032,11 @@
       "name": "both night handoffs lose their context when the wake or the game changes"
     },
     {
+      "key": "src/ui/screens/table/handoff.test.ts::the Barber invitation stays open through unrelated saves and closes with its swap (SNV-BARBER-01)",
+      "file": "src/ui/screens/table/handoff.test.ts",
+      "name": "the Barber invitation stays open through unrelated saves and closes with its swap (SNV-BARBER-01)"
+    },
+    {
       "key": "src/ui/screens/table/handoff.test.ts::the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it",
       "file": "src/ui/screens/table/handoff.test.ts",
       "name": "the bluffs card freezes the dealt list and only another list, phase, winner or game replaces it"
@@ -10442,6 +10452,11 @@
       "key": "scripts/browser-check.ts::bag-edit-races",
       "file": "scripts/browser-check.ts",
       "name": "bag-edit-races"
+    },
+    {
+      "key": "scripts/browser-check.ts::barber-prompt",
+      "file": "scripts/browser-check.ts",
+      "name": "barber-prompt"
     },
     {
       "key": "scripts/browser-check.ts::bluffs-card",

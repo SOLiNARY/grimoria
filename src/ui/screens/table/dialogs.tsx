@@ -32,7 +32,7 @@ import type { StepInfo } from "./helpers.ts";
 import { EffectBadges, ConsequenceList, PanelHead, PlayerCardShell, RoleToken } from "./parts.tsx";
 import { DayActionsPanel, DayCard, NightCard, SlayerPanel } from "./cards.tsx";
 import { DayPanel, QueuePanel, SidePanel } from "./frame.tsx";
-import { RevealCard, RevealPicker } from "./reveal.tsx";
+import { BarberPromptCard, RevealCard, RevealPicker } from "./reveal.tsx";
 import { stepContext } from "./step-context.ts";
 import { writeStepDraft } from "./step-draft.ts";
 import { correctionContext } from "./handoff.ts";
@@ -95,6 +95,8 @@ export function Overlays({ view }: { view: TableView }) {
       return <RevealPicker view={view} />;
     case "reveal":
       return <RevealCard view={view} />;
+    case "barberPrompt":
+      return <BarberPromptCard view={view} />;
     case "export":
       return <ExportDialog view={view} />;
     case "import":

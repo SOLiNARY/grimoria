@@ -1,9 +1,9 @@
-import { tableProjection } from "../../../application/read-models/table.ts";
+import { barberPromptProjection, tableProjection } from "../../../application/read-models/table.ts";
 import type { GameState } from "../../../core/model/types.ts";
 import { handoffSession } from "../player-projection.ts";
 import { cardRoleId } from "./helpers.ts";
 
-export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal" | "bluffs";
+export type PrivateOverlay = "player" | "info" | "grimoire" | "reveal" | "bluffs" | "barberPrompt";
 
 export function correctionContext(state: GameState): string {
   return JSON.stringify([
@@ -31,6 +31,22 @@ export function privateContext(
   if (kind === "bluffs") {
     const bluffs = state.bluffs?.length ? state.bluffs : state.setup.bluffs;
     return JSON.stringify([session, state.phase, Boolean(state.winner), bluffs]);
+  }
+  // The Barber invitation belongs to the pending swap: a declared swap, a
+  // decline or any change of the acting Demon closes it, so the change cards
+  // that follow a real swap are never replaced or duplicated.
+  if (kind === "barberPrompt") {
+    const prompt = barberPromptProjection(state);
+    return prompt && prompt.stepKey === key
+      ? JSON.stringify([
+          session,
+          state.phase,
+          Boolean(state.winner),
+          prompt.stepKey,
+          prompt.demonId,
+          prompt.seats.map((player) => player.id),
+        ])
+      : null;
   }
   if (kind === "player") {
     const player = key ? state.players[key] : null;
