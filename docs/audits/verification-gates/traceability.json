@@ -40119,7 +40119,7 @@
       "ruleIds": [
         "SYS-STATE-01"
       ],
-      "source": "src/ui/components/save-status.tsx; src/ui/screens/table/frame.tsx SidePanel",
+      "source": "src/ui/screens/table/frame.tsx SidePanel",
       "tests": "src/application/store/create-game-store.test.ts; src/entry/store.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
