@@ -535,6 +535,8 @@ async function checkIntelNotebook() {
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url);
+  await route("/table");
   await seed(7);
   await page.evaluate(() => localStorage.removeItem("pg.intel.tb.v1"));
   const before = await page.evaluate(() => localStorage.getItem("pg.game.v4"));
@@ -797,7 +799,6 @@ async function checkIntelNotebook() {
 }
 
 export const browserCases: BrowserCase[] = [
-  { name: "intel-notebook", run: checkIntelNotebook, focused: true },
   { name: "load and identity", run: legacyLoadAndIdentity, focused: false },
   { name: "fallback matrix", run: legacyFallbackMatrix, focused: false },
   { name: "demo isolation", run: legacyDemoIsolation, focused: false },
@@ -879,6 +880,7 @@ export const browserCases: BrowserCase[] = [
   { name: "game-end-chronicle", run: gameEndChronicle, focused: true },
   { name: "bluffs-card", run: bluffsCard, focused: true },
   { name: "spy-grimoire", run: spyGrimoireOverlay, focused: true },
+  { name: "intel-notebook", run: checkIntelNotebook, focused: true },
 ];
 
 const browserCaseByName = new Map<string, BrowserCase>();
