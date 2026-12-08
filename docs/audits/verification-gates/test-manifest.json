@@ -9587,6 +9587,11 @@
       "name": "the asset list keeps every reachable catalog and drops the rest"
     },
     {
+      "key": "src/infrastructure/offline/offline-worker.test.ts::the cache version is a pure function of the hashed inputs",
+      "file": "src/infrastructure/offline/offline-worker.test.ts",
+      "name": "the cache version is a pure function of the hashed inputs"
+    },
+    {
       "key": "src/infrastructure/offline/offline-worker.test.ts::the generated worker precaches one versioned asset set",
       "file": "src/infrastructure/offline/offline-worker.test.ts",
       "name": "the generated worker precaches one versioned asset set"
