@@ -15,6 +15,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
 
+### Removed
+
+- Drop the unused `src/ui/components` barrel and the four components nothing imported (#687, #688).
+
 ## [0.18.0] - 2026-12-07
 
 ### Changed

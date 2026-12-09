@@ -1,23 +1,27 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-07.
+Canonical handoff for the owner-controlled release. Updated 2026-12-08.
 
 ## Current state
 
-- Live Pages baseline: 0.17.0 from main at fa0e7392 (PR #677). The dev synchronization is #678. GitHub tags and Releases are separate owner-controlled steps.
-- Candidate 0.18.0: the verified dev tree at 7a4d4551 plus release metadata only. It carries the welcome page rebuild (#681) and the two legibility fixes (#683, #684), which is why the version is a minor, not the 0.17.1 patch that was prepared from fd9cca96 and then closed as superseded (PR #680).
+- Release 0.18.0 is on `main` at `c675c5d9` (PR #685), with tag `v0.18.0` on that commit, the GitHub Release "Grimoria 0.18.0" published and latest, and a successful Pages deploy from that SHA (`https://hose1021.github.io/grimoria/`).
+- `dev` is synced at `3119eae1` (back-merge PR #689); `main` is an ancestor of `dev`. `VERSION` is `0.18.0` on both refs.
+- `CHANGELOG.md` carries `## [0.18.0] - 2026-12-07` as the newest released section; `VERSION` matches it.
+- Tags `v0.16.0`, `v0.16.1`, `v0.16.2` and `v0.18.0` were created on 2026-12-08, each with a matching GitHub Release.
+- 0.18.0 carries the welcome page rebuild (#681) and the two legibility fixes (#683, #684) — a minor, not the 0.17.1 patch that was prepared from `fd9cca96` and closed as superseded (PR #680).
 - The welcome page follows the approved poster reference: hero, status board, three scripts, first night, how it works, wordmark footer (#681); every readout label sits at or above 11px.
-- The changelog is a dated release page (#673); the table records a late Klutz choice, the Seamstress's registered alignment, the late Evil Twin pair and the Mastermind extra-day vote (#663).
+- The changelog is a dated release page (#673); its 0.17.0 entries record the late Klutz choice, the Seamstress's registered alignment and the late Evil Twin pair (#663).
 - Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay (poison and protection with their source role, the Drunk's mask, madness, a pending or registered death, the red herring and the prepared one-of-two pairs). Notes and Demon bluffs stay hidden (#675).
 - Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.22; older recorded commands retain their original behavior.
 
-## Release checklist (owner-controlled)
+## Release outcome 0.18.0
 
 - [x] Prepare the minor-version metadata from the verified dev tree.
-- [ ] Verify preflight, exact-head GitHub CI and independent review.
-- [ ] Owner authorizes the PR merge into main, which triggers Pages.
-- [ ] Verify Pages, the Spy grimoire tokens and old saves on the deployed version.
-- [ ] Tag, publish GitHub Release and back-merge only as authorized.
+- [x] Merge into `main` (PR #685, `c675c5d9`).
+- [x] Deploy Pages from `c675c5d9`; the deployment reports success.
+- [x] Tag `v0.18.0` and publish the GitHub Release "Grimoria 0.18.0" (latest).
+- [x] Back-merge into `dev` (PR #689, `3119eae1`).
+- [ ] Owner-only: final integrated acceptance report in #223 (open).
 
 ## Historical baselines (do not treat as current)
 
@@ -31,7 +35,7 @@ The sections below describe the 0.6.0 baseline and earlier evidence. They are hi
 
 ## Earlier `dev` evidence (`47f9d38`)
 
-This section is historical evidence from an earlier dev tree. The 0.8.0 audits and the current release PR CI are the current record.
+This section is historical evidence from an earlier dev tree. The 0.18.0 release is the current record.
 
 | Check | Result |
 | --- | --- |
@@ -145,13 +149,13 @@ These results were collected on `dev` `40f6830` and are still the baseline for t
 | --- | --- |
 | #211 capability migration | Information: Clockmaker, Oracle, Mathematician, Flowergirl, Town Crier (#427, #431, #437). Night-step wake: Juggler, Philosopher, Seamstress, Witch (#440, #441). Death-step: Klutz, Barber, Sage, Sweetheart (#443, #444). Remaining: Dreamer/Evil Twin answer ownership. Shared coordinator references stay central. |
 | #216 Storyteller adjudication and privacy | All eight mechanical choices have a production path, and each has replay/undo evidence; the four residual choices (#424) and the Tinker (#430) have browser apply → replay → undo/redo → reload → replay. The legal-option matrix is recorded above. |
-| #217 TB acceptance | Independent report merged (#426); final `main` acceptance remains owner-controlled. |
-| #218 BMR acceptance | Tinker first-night and the independent report merged; final `main` acceptance remains owner-controlled. |
-| #219 S&V acceptance | Pit-Hag reachability, journal pairs and the independent report merged; final `main` acceptance remains owner-controlled. |
-| #220 cross-role and model-based verification | The independent audit mapped the named high-risk matrix; five missing replay/undo paths are now covered (#433). A fully independent source-derived oracle remains open. |
-| #221/#332 atomic traceability | 260 verified, 12 partial, 251 role-level of 523; 272 atomic entries. 41 new mappings have named test evidence (35 role proposals + 6 shared); 225 assigned role sentences remain role-level with recorded reasons. |
+| #217 TB acceptance | Independent report merged (#426); the issue is closed. |
+| #218 BMR acceptance | Tinker first-night and the independent report merged; the issue is closed. |
+| #219 S&V acceptance | Pit-Hag reachability, journal pairs and the independent report merged; the issue is closed. |
+| #220 cross-role and model-based verification | The independent audit mapped the named high-risk matrix; five missing replay/undo paths are now covered (#433). The issue remains open for a fully independent source-derived oracle. |
+| #221/#332 atomic traceability | 392 `ENGINE_VERIFIED`, 24 `ENGINE_PARTIAL` (host-choice) and 107 `ROLE_LEVEL_ONLY` of 523 official rules; 156 verified and 20 host-choice of 176 engine rules; 416 atomic entries; 87 UI contracts, all `COMPLIANT`. 41 mappings carried named test evidence (35 role proposals + 6 shared); the remaining assigned role sentences stay role-level with recorded reasons. |
 | #222 persistence, replay and rollback | Adjudication persistence (#424), Tinker first-night (#430) and five cross-role replay/undo paths (#433) merged; legacy journals and store suites pass. |
-| #223 final integrated acceptance | 0.6.0 merged on `main` `f7aba4f`; #200/#223 remain open for the post-0.6.0 capability, atomic and independent-acceptance work. |
+| #223 final integrated acceptance | 0.18.0 released on `main` `c675c5d9`; #200 is closed and #223 stays open for the final independent acceptance report. |
 
 ## Remaining #211 inventory
 
@@ -166,7 +170,7 @@ The five migrated information roles have byte-identical stored records and pass 
 
 ## Owner decisions
 
-1. 0.6.0 is merged; tag `v0.6.0` and Pages smoke are owner operations.
-2. Decide whether the remaining 251 role-level rules and 12 partial rows are acceptable for #200 closure, or require further sentence mapping.
+1. 0.18.0 is released on `main`; tag `v0.18.0` and the Pages deploy from `c675c5d9` are done.
+2. Decide whether the remaining 107 `ROLE_LEVEL_ONLY` rules and 24 `ENGINE_PARTIAL` rows are acceptable for #223 acceptance, or require further sentence mapping.
 3. Preserve the Pukka self-target source ambiguity (#313/#218/#219); do not invent a ruling.
 4. Dreamer/Evil Twin remain the only #211 contract decision; approve or defer their decision-shape extension.
