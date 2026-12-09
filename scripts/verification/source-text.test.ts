@@ -1,3 +1,4 @@
+// verify-exempt: run by the verification workflow
 // The gate can only trust a declaration it can see execute. These tests pin the
 // three scanners that decision rests on: comment stripping, skip detection and
 // command reachability.

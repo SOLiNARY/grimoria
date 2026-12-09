@@ -42,6 +42,7 @@ import { appendConditionalSteps, buildNightQueue } from "./night.ts";
 import {
   enforcesSvCommandContracts,
   rejectsRegisteredDeadChoice,
+  refusesRegisteredDeadNominator,
   repeatsDemonWake,
   requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
@@ -298,8 +299,15 @@ export function recordVirginNomination(
     return { ok: false, errorCode: "error.15", error: "Virgin ability is unavailable." };
   }
   const nominator = playerById(state, nominatorId);
-  if (!nominator || !nominator.alive)
-    return { ok: false, errorCode: "error.11", error: "Номинировать может только живой." };
+  // Zombuul r3263: a first-dead Zombuul registers dead and "cannot nominate",
+  // so the Virgin's first nomination is no nomination at all (Virgin r3211).
+  // An older journal recorded the nomination, so it keeps the physical check.
+  const notLiving = { ok: false, errorCode: "error.11", error: "Номинировать может только живой." };
+  if (!nominator) return notLiving;
+  const nominatorAlive = refusesRegisteredDeadNominator(ports.rulesetVersion)
+    ? registersAlive(nominator)
+    : nominator.alive;
+  if (!nominatorAlive) return notLiving;
   // Virgin r3211: the first nomination spends the ability even when it does not
   // trigger or the Virgin is impaired. When the day already recorded an
   // execution the vote ledger cannot open, so the table records the first

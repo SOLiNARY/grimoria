@@ -1,5 +1,6 @@
 // The UI layer talks to the application through ports. The composition root
 // (`src/entry`) wires the concrete modules here; `src/ui` imports ports only.
+import type { NotebookStorage } from "../application/intel/model.ts";
 import { createContext, useContext } from "react";
 import type { NotesDraft } from "./notes-draft.ts";
 import type { GameSnapshot } from "../application/store/create-game-store.ts";
@@ -205,6 +206,7 @@ export type HistoryOutcome =
     };
 
 export interface ShellPorts {
+  readonly intel: { storage: NotebookStorage; newId(): string };
   readonly notes: NotesDraft;
   readonly router: RouterPort;
   readonly game: GameSource;

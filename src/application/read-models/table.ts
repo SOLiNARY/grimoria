@@ -39,6 +39,7 @@ import {
   playerById,
   registersAlive,
 } from "../../core/model/state.ts";
+import { roleTeam } from "../../core/model/rules.ts";
 import type {
   Effect,
   GameState,
@@ -411,4 +412,35 @@ export function daySweetheartProjection(state: GameState) {
 
 export function moonchildProjection(state: GameState): Player | null {
   return pendingMoonchild(state);
+}
+
+/**
+ * The host-only invitation owed to the acting Demon while the Barber's swap is
+ * pending. The step exists only after the Barber's own sober death, so a drunk
+ * Barber, or one who became the Barber after dying, has no prompt. The pair
+ * may hold the acting Demon and any other player, never a second Demon
+ * (Barber r3341).
+ */
+export interface BarberPromptProjection {
+  stepKey: string;
+  /** The living Demon the host hands the invitation to, in seat order. */
+  demonId: string;
+  /** The players a legal pair may name. */
+  seats: Player[];
+}
+
+export function barberPromptProjection(state: GameState): BarberPromptProjection | null {
+  if (state.phase !== "night" || state.winner) return null;
+  const step = currentStep(state);
+  if (!step || step.roleId !== "barber" || step.done || step.skipped) return null;
+  const demons = livingPlayers(state).filter((player) => roleTeam(player.roleId || "") === "demon");
+  const demon = demons[0];
+  if (!demon) return null;
+  return {
+    stepKey: step.key,
+    demonId: demon.id,
+    seats: orderedPlayers(state).filter(
+      (player) => player.id === demon.id || roleTeam(player.roleId || "") !== "demon",
+    ),
+  };
 }

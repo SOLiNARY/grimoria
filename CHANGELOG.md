@@ -6,6 +6,31 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-09
+
+### Changed
+
+- Correct the release-state atomic coverage figures to the committed traceability data, and replace the placeholder `SYS-EFFECTS-04` owner-decision revision with the documented `app contract` marker for an application-owned rule (#704).
+- Resolve the verify gate test files from per-file `// verify-gate` markers instead of enumerating them in `package.json` and the CI workflow, so a new test no longer edits a shared line; a `scripts` test file with neither marker fails the gate, and `npm run verify` and CI run the same resolved set (#713).
+- Run the findings gate from `npm run verify`, so a red finding fails the local PR gate instead of surfacing only in CI; the base ref defaults to the `origin/dev` merge base, then `origin/main`, and an unresolvable base fails the step (#709).
+- Compare each shared rule's pinned revision in `docs/rules-shared.md` with `rules/shared.json` in the acceptance check, and repin the six rules that drifted, plus a real requirement and pin for `SYS-EFFECTS-03` (#704).
+
+### Added
+
+- Offer the acting Demon a private Barber invitation from the table: while the dead Barber's swap is pending, one host action shows the pinned placard and Barber token, lets the Demon decline as a first-class answer or point at two players itself included, never offers a second Demon, and leaves the change cards after a real swap as they are (#662).
+- Add a private Trouble Brewing Town Square notebook with dated claims, cross-player clues, daytime abilities and nightly poison comparisons that explain the strongest candidates and show ties (#702).
+
+### Fixed
+
+- Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
+- Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
+- Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
+- State the mixed-script behavior honestly: a certified pool of supported characters composes one official night order and runs automatically, the manual-only warning now names the uncertified fallback instead of claiming mixed editions have no engine, and a mixed pool applies the shared Demon-dead and two-alive win checks (#574).
+
+### Removed
+
+- Drop the unused `src/ui/components` barrel and the four components nothing imported (#687, #688).
+
 ## [0.18.0] - 2026-12-07
 
 ### Changed

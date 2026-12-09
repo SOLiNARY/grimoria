@@ -885,6 +885,89 @@ test("a vote-led execution on the Mastermind extra day loses for the executed te
   }
 });
 
+// Mastermind r3253 Examples: "The Po dies. The next day, the Godfather is
+// executed but remains alive because they were protected by the Devil's
+// Advocate. However, since an evil player was executed, good wins." The
+// verdict reads the side of the executed player, not whether the execution
+// killed them, so the last quadrant is an evil player who survives.
+/** The extra day with a Devil's Advocate protection on the Mastermind itself. */
+function mastermindExtraDayWithAdvocate(): GameState {
+  const state = make(
+    "bmr",
+    {
+      1: "pacifist",
+      2: "fool",
+      3: "tealady",
+      4: "professor",
+      5: "sailor",
+      6: "gossip",
+      7: "courtier",
+      8: "mastermind",
+      9: "devilsadvocate",
+      10: "po",
+    },
+    10,
+  );
+  startNight(state);
+  finishNight(state);
+  assert.equal(endNight(state).ok, true);
+  command(state, "executeByDecision", { playerId: "10" });
+  assert.equal(Boolean(state.winner), false, "the Demon's execution does not end the game");
+  assert.equal(state.mastermind?.active, true, "the Mastermind arms the extra day");
+  command(state, "endDay");
+  assert.equal(state.night.number, 2, "the intervening night is played");
+  command(state, "completeNightStep", {
+    key: stepFor(state, "devilsadvocate").key,
+    targetIds: ["8"],
+  });
+  playNight(state);
+  command(state, "endNight");
+  assert.equal(state.day.number, 2, "the extra day follows the intervening night");
+  assert.equal(state.mastermind?.extraDay, true, "the extra day is active");
+  assert.equal(
+    state.effects.some(
+      (effect) =>
+        effect.kind === "devilsadvocate" && effect.targetId === "8" && effect.active === true,
+    ),
+    true,
+    "the Advocate protects the Mastermind from today's execution",
+  );
+  return state;
+}
+
+test("an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)", () => {
+  const state = mastermindExtraDayWithAdvocate();
+  command(state, "openNominations");
+  command(state, "nominate", { nominatorId: "2", nomineeId: "8" });
+  const nomination = state.day.nominations[0];
+  assert.ok(nomination);
+  assert.equal(nomination.threshold, 5, "nine living players need five votes");
+  command(state, "recordVotes", {
+    nominationId: nomination.id,
+    voterIds: ["1", "2", "3", "4", "5", "6", "7"],
+  });
+  assert.equal(Boolean(state.day.execution), false, "counting votes does not execute the leader");
+  assert.equal(Boolean(state.winner), false, "counting votes does not end the game");
+
+  const before = canonicalState(state);
+  const deathsBefore = state.deaths.length;
+  command(state, "execute", { nominationId: nomination.id });
+  assert.equal(state.day.execution?.playerId, "8", "the vote records the executed Mastermind");
+  assert.equal(state.day.execution?.deathId ?? null, null, "the Advocate prevented the death");
+  assert.equal(state.players["8"].alive, true, "the executed evil player survives");
+  assert.equal(state.deaths.length, deathsBefore, "no death is recorded");
+  assert.equal(Boolean(state.winner), false, "the execution alone does not announce the verdict");
+  assertJournalRoundTrip(state, before);
+
+  const beforeEndDay = canonicalState(state);
+  command(state, "endDay");
+  assertJournalRoundTrip(state, beforeEndDay);
+  assert.equal(state.phase, "over");
+  assert.equal(state.winner?.team, "good", "an executed evil player loses even though they lived");
+  assert.equal(state.winner?.reason, "mastermind");
+  assert.equal(publicGameView(state).winner?.team, "good");
+});
+
 // Zombuul r3263: "The 1st time you die, you live but register as dead." Summary:
 // "The seemingly dead Zombuul counts as a dead player in almost every way...
 // They cannot nominate... The next time they vote, they lose their vote token.

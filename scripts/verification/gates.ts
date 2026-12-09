@@ -10,7 +10,12 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { commandReferences, stripComments } from "./source-text.ts";
-import { coveragePinFailures, downgradeFailures, verifiedCitationFailure } from "./gate-rules.ts";
+import {
+  contractSourceFailures,
+  coveragePinFailures,
+  downgradeFailures,
+  verifiedCitationFailure,
+} from "./gate-rules.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const DIR = join(ROOT, "docs", "audits", "verification-gates");
@@ -202,6 +207,12 @@ function checkTrace(): void {
     for (const file of contract.testRefs) {
       if (!existsSync(join(ROOT, file))) fail(`${contract.id} lists missing test ${file}`);
     }
+    for (const failure of contractSourceFailures({
+      contractId: contract.id,
+      source: contract.source ?? "",
+      exists: (path) => existsSync(join(ROOT, path)),
+    }))
+      fail(failure);
     if (
       contract.evidence === "BROWSER_VERIFIED" &&
       !contract.testRefs.includes("scripts/browser-check.ts")

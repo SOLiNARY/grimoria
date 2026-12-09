@@ -1,3 +1,4 @@
+// verify-exempt: run by the CI lint job
 import test from "node:test";
 import assert from "node:assert/strict";
 

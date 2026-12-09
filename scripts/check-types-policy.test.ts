@@ -1,3 +1,4 @@
+// verify-exempt: run by the CI typecheck job
 import test, { type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";

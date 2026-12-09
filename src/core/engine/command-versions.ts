@@ -193,10 +193,27 @@ export const GODFATHER_RETURN_CARD_RULESET_VERSION = "tb-bmr-snv-2026-12-06.19";
 export const LIBRARIAN_WAKE_ZERO_RULESET_VERSION = "tb-bmr-snv-2026-12-06.20";
 export const LATE_TWIN_WIN_RULESET_VERSION = "tb-bmr-snv-2026-12-06.21";
 export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22";
-export const RULESET_VERSION = SEAMSTRESS_REGISTRATION_RULESET_VERSION;
+/**
+ * The first version whose Virgin nomination refuses a nominator who registers
+ * dead, also while that player is still physically alive (Zombuul r3263: a
+ * first-dead Zombuul "cannot nominate"; Virgin r3211 keeps the ability when
+ * the nomination does not count). A journal recorded before it may hold the
+ * recorded nomination, so it keeps the physically-alive check and replays.
+ */
+export const REGISTERED_DEAD_NOMINATOR_RULESET_VERSION = "tb-bmr-snv-2026-12-06.23";
+export const RULESET_VERSION = REGISTERED_DEAD_NOMINATOR_RULESET_VERSION;
 
 export function comparesSeamstressRegistrations(version: string | undefined): boolean {
-  return version == null || version === SEAMSTRESS_REGISTRATION_RULESET_VERSION;
+  return (
+    version == null ||
+    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
+  );
+}
+
+/** Whether a Virgin nomination refuses a nominator who registers dead. */
+export function refusesRegisteredDeadNominator(version: string | undefined): boolean {
+  return version == null || version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION;
 }
 
 /** Older journals awarded the no-Demon win immediately, before pairing. */
@@ -232,7 +249,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION
+    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
   );
 }
 
@@ -246,7 +264,8 @@ export function excludesOnlyOwnMathematicianMark(version: string | undefined): b
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION
+    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
   );
 }
 
@@ -260,7 +279,8 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION
+    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
   );
 }
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
@@ -273,7 +293,8 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION
+    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
   );
 }
 export const SUPPORTED_RULESET_VERSIONS = new Set([
@@ -318,6 +339,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   LIBRARIAN_WAKE_ZERO_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
+  REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

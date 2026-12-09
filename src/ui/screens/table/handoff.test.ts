@@ -107,3 +107,24 @@ test("an older save with no dealt bluffs uses the setup list and still invalidat
   game.setup.bluffs = ["soldier", "monk", "butler"];
   assert.notEqual(privateContext(game, "bluffs", null), original);
 });
+
+test("the Barber invitation stays open through unrelated saves and closes with its swap (SNV-BARBER-01)", () => {
+  const game = fixture();
+  Object.assign(game.players["2"]!, { roleId: "barber", shownRoleId: "barber", alive: false });
+  Object.assign(game.players["3"]!, { roleId: "fanggu", shownRoleId: "fanggu" });
+  game.night.queue.push({
+    key: "barber-wake",
+    kind: "role",
+    roleId: "barber",
+    actorId: "2",
+    targetMode: "two",
+  });
+  game.night.queue.shift();
+  const opened = privateContext(game, "barberPrompt", "barber-wake");
+  assert.ok(opened);
+  game.notes = "private notes";
+  assert.equal(privateContext(game, "barberPrompt", "barber-wake"), opened);
+  assert.equal(privateContext(game, "barberPrompt", "another-wake"), null);
+  game.night.queue[0]!.done = true;
+  assert.equal(privateContext(game, "barberPrompt", "barber-wake"), null);
+});

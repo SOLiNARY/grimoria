@@ -16401,6 +16401,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16436,6 +16440,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16471,6 +16479,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16506,6 +16518,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16541,6 +16557,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16576,6 +16596,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -16611,6 +16635,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "engineLevels": [
@@ -23964,6 +23992,10 @@
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
         },
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24006,6 +24038,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24052,6 +24088,10 @@
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
         },
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24094,6 +24134,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -24140,6 +24184,10 @@
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
         },
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Seamstress learns whether two players share an alignment once per game (SNV-SEAMSTRESS-01)"
         }
@@ -24182,6 +24230,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -28386,6 +28438,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
         }
       ],
       "engineLevels": [
@@ -28432,6 +28492,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
         }
       ],
       "engineLevels": [
@@ -28478,6 +28546,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
         }
       ],
       "engineLevels": [
@@ -28524,6 +28600,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
         }
       ],
       "engineLevels": [
@@ -28570,6 +28654,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
         }
       ],
       "engineLevels": [
@@ -34077,6 +34169,10 @@
         {
           "file": "src/core/engine/crossrole-oracle.test.ts",
           "name": "a vote-led execution on the Mastermind extra day loses for the executed team even without a death (BMR-MASTERMIND-01, BMR-PACIFIST-01)"
+        },
+        {
+          "file": "src/core/engine/crossrole-oracle.test.ts",
+          "name": "an evil player who survives the Mastermind extra-day execution still loses for evil (BMR-MASTERMIND-01)"
         }
       ],
       "source": "registry"
@@ -35972,6 +36068,10 @@
         {
           "file": "src/core/engine/mixed.test.ts",
           "name": "a mixed-script Seamstress compares registered alignments for this answer (SNV-SEAMSTRESS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a mixed-script Seamstress ignores the registration of an impaired registrant (SNV-SEAMSTRESS-01, TB-RECLUSE-02)"
         }
       ],
       "source": "registry"
@@ -36398,7 +36498,7 @@
       "id": "SYS-EFFECTS-02",
       "role": null,
       "level": "verified",
-      "revision": "r3118/r3007",
+      "revision": "r3269/r3229",
       "citations": [
         {
           "file": "src/core/engine/engine.test.ts",
@@ -36423,7 +36523,7 @@
       "id": "SYS-EFFECTS-03",
       "role": null,
       "level": "verified",
-      "revision": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
+      "revision": "r1039/r3403/r3338",
       "citations": [
         {
           "file": "scripts/verification/findings.test.ts",
@@ -36448,7 +36548,7 @@
       "id": "SYS-EFFECTS-04",
       "role": null,
       "level": "verified",
-      "revision": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
+      "revision": "app contract",
       "citations": [
         {
           "file": "src/core/engine/commands.test.ts",
@@ -36588,7 +36688,7 @@
       "id": "SYS-NIGHT-01",
       "role": null,
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "docs/official/nightsheet.json (2026-11-03)",
       "citations": [
         {
           "file": "src/core/engine/bmr.test.ts",
@@ -36609,7 +36709,7 @@
       "id": "SYS-NIGHT-02",
       "role": null,
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "r3258/r3202/r3326",
       "citations": [
         {
           "file": "src/core/engine/engine.test.ts",
@@ -36634,7 +36734,7 @@
       "id": "SYS-NIGHT-03",
       "role": null,
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "r3403",
       "citations": [
         {
           "file": "src/core/engine/engine.test.ts",
@@ -36711,7 +36811,7 @@
       "id": "SYS-SCRIPTS-04",
       "role": null,
       "level": "verified",
-      "revision": "r3128/r2871/r3127",
+      "revision": "r3254/r3255/r3315",
       "citations": [
         {
           "file": "src/core/engine/manual.test.ts",
@@ -37056,7 +37156,7 @@
       "id": "SYS-VOTES-04",
       "role": null,
       "level": "verified",
-      "revision": "r3168/r1310",
+      "revision": "r3403/r1310",
       "citations": [
         {
           "file": "src/core/engine/engine.test.ts",
@@ -38138,6 +38238,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
         }
       ],
       "source": "registry"
@@ -39947,14 +40055,14 @@
       "ruleIds": [
         "SYS-PRIVACY-01"
       ],
-      "source": "src/ui/screens/public.tsx; src/core/model/state.ts publicGameView",
+      "source": "src/core/model/state.ts:367-393 publicGameView",
       "tests": "src/application/read-models/read-models.test.ts; src/core/engine/engine.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
-      "note": "Phase, day/night, living/total, public deaths, winner team. No role, bluff, note, effect or choice. The object carries winner.reason but the screen does not render it.",
+      "note": "publicGameView returns phase, day/night, living/total, public deaths and the winner team. No role, bluff, note, effect or choice. The object carries winner.reason but no screen renders it. The `/public` screen was removed in #384; the projection is the one reachable privacy surface and its assertions in read-models.test.ts, engine.test.ts and browser-check.ts cover it.",
       "command": "",
-      "display": "Public line.",
-      "action": "Back to table.",
+      "display": "Phase, day/night, counts, deaths, winner team.",
+      "action": "None; the projection is read-only.",
       "validation": "publicGameView filter.",
       "stateEffect": "None.",
       "testRefs": [
@@ -40096,7 +40204,7 @@
       "ruleIds": [
         "SYS-UI-SHELL"
       ],
-      "source": "src/ui/components/arcane/app-bar-parts.ts; app-bar.tsx",
+      "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
       "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
@@ -40119,7 +40227,7 @@
       "ruleIds": [
         "SYS-STATE-01"
       ],
-      "source": "src/ui/components/save-status.tsx; src/ui/screens/table/frame.tsx SidePanel",
+      "source": "src/ui/screens/table/frame.tsx SidePanel",
       "tests": "src/application/store/create-game-store.test.ts; src/entry/store.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
