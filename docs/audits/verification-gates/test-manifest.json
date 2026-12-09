@@ -87,6 +87,21 @@
       "name": "the shipped reference dataset keeps the machine contract of a fresh build"
     },
     {
+      "key": "scripts/check-acceptance.test.ts::a cited test that did not run is reported by rule and name",
+      "file": "scripts/check-acceptance.test.ts",
+      "name": "a cited test that did not run is reported by rule and name"
+    },
+    {
+      "key": "scripts/check-acceptance.test.ts::a cited test that fails is reported by rule and name",
+      "file": "scripts/check-acceptance.test.ts",
+      "name": "a cited test that fails is reported by rule and name"
+    },
+    {
+      "key": "scripts/check-acceptance.test.ts::a red finding in a cited file does not fail a cited test that passed",
+      "file": "scripts/check-acceptance.test.ts",
+      "name": "a red finding in a cited file does not fail a cited test that passed"
+    },
+    {
       "key": "scripts/check-acceptance.test.ts::a reviewed legacy identifier alias is accepted, an unreviewed one is not",
       "file": "scripts/check-acceptance.test.ts",
       "name": "a reviewed legacy identifier alias is accepted, an unreviewed one is not"

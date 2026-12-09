@@ -25,9 +25,14 @@ A finding is one of:
   mapping without an entry in `removed-verification.json`.
 
 A regression test starts as a failing source or behaviour assertion, names its
-issue, and becomes behavioural before it can stand as evidence. A fixed row is
-moved to the fixed state and the test becomes a contract; the finding is then
-deleted from the register rather than skipped.
+issue, and becomes behavioural before it can stand as evidence. While it is red
+it keeps the findings gate red. That gate is a separate mechanism from
+`scripts/check-acceptance.ts`: the acceptance check proves each `verified` rule
+by the TAP entry for its cited **test name**, not by the cited file's exit
+status. So `SYS-EFFECTS-03` still needs `F-010` to pass, while an uncited red
+case in `scripts/verification/findings.test.ts` does not break that citation. A
+fixed row is moved to the fixed state and the test becomes a contract; the
+finding is then deleted from the register rather than skipped.
 
 ## History
 
@@ -104,11 +109,11 @@ issues are the source of truth.
   copy drunk. Measured with a real fixture: seats 1 and 2 both hold `courtier`,
   `completeNightStep` choosing the character `courtier` pushes two `drunk`
   effects, `["1","2"]`. The edge is deferred with #574: duplicate characters are
-  a multi-edition composition decision, and a red entry in
-  `scripts/verification/findings.test.ts` cannot ship today because
-  `scripts/check-acceptance.ts` runs that file whole (it is cited by
-  `rules/shared.json` F-010) and throws on its non-zero exit, so a red entry
-  fails `npm run verify`. Reproduce the divergence from this record, then add
+  a multi-edition composition decision. The file is cited by `rules/shared.json`
+  for `SYS-EFFECTS-03`, but `scripts/check-acceptance.ts` proves that rule
+  through the TAP entry for `F-010`, not the file's exit status, so a red case
+  for this divergence can sit beside it; the findings gate stays red until the
+  behaviour is fixed (#710). Reproduce the divergence from this record, then add
   the asserting test when duplicates reach scope.
 - **#665 / #574** — Minstrel r3295 Summary: "all other players (except
   Travellers) are drunk". The exclusion has no reachable state: no Traveller is

@@ -3,15 +3,18 @@
 // documentation must agree with the engine tests. No dependencies.
 //
 // A `verified` row must cite at least one existing test by file and name, and
-// that test must pass. The support table in README and the secrets screen must
-// report the same levels as the matrix. Every character gets a support entry,
-// so a manual fallback can never happen silently.
-import { execFileSync } from "node:child_process";
+// that named test must pass when its file runs. The cited file may also hold
+// red findings, so its exit status decides nothing; only the TAP entry for the
+// cited name stands as evidence. The support table in README and the secrets
+// screen must report the same levels as the matrix. Every character gets a
+// support entry, so a manual fallback can never happen silently.
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { parseRuleDoc, traceabilityFailures } from "./rule-traceability.ts";
+import { citationFailure, parseTapOutcomes } from "./test-citations.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const moduleUrl = (path: string): string => pathToFileURL(join(ROOT, path)).href;
@@ -41,29 +44,36 @@ function cellsOf(line: string): string[] | null {
 }
 
 // 1. Every verified row cites at least one test that exists and passes.
-const passing = new Map<string, Set<string> | null>();
-function passingTests(file: string): Set<string> | null {
-  if (passing.has(file)) return passing.get(file) ?? null;
+const outcomes = new Map<string, Map<string, boolean> | null>();
+const cited = new Set<string>();
+function passOutcomes(file: string): Map<string, boolean> | null {
+  if (outcomes.has(file)) return outcomes.get(file) ?? null;
   if (!file.includes("/")) {
-    passing.set(file, null);
+    outcomes.set(file, null);
     return null;
   }
   const path = join(ROOT, file);
   if (!existsSync(path)) {
-    passing.set(file, null);
+    outcomes.set(file, null);
     return null;
   }
-  const output = execFileSync(process.execPath, ["--test", "--test-reporter=tap", path], {
+  const { stdout } = spawnSync(process.execPath, ["--test", "--test-reporter=tap", path], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
-  const names = new Set<string>();
-  for (const line of output.split("\n")) {
-    const match = /^ok \d+ - (.*)$/.exec(line);
-    if (match) names.add(match[1]);
+  const parsed = parseTapOutcomes(stdout ?? "");
+  outcomes.set(file, parsed);
+  return parsed;
+}
+function checkCitation(ruleId: string, citation: { file: string; name: string }): void {
+  const names = passOutcomes(citation.file);
+  if (!names) {
+    fail(`${ruleId} cites missing test file ${citation.file}`);
+    return;
   }
-  passing.set(file, names);
-  return names;
+  const message = citationFailure(ruleId, citation, names);
+  if (message) fail(message);
+  else cited.add(`${citation.file} "${citation.name}"`);
 }
 
 // Any line-number citation anywhere in the matrix rots as tests move.
@@ -133,14 +143,7 @@ for (const role of SUPPORTED_ROLES) {
 const shared = registryDoc(join(ROOT, "rules", "shared.json")).rules;
 const sharedDoc = parseRuleDoc(read(join(ROOT, "docs", "rules-shared.md"))).rules;
 for (const rule of shared) {
-  for (const citation of rule.citations) {
-    const names = passingTests(citation.file);
-    if (!names) {
-      fail(`${rule.id} cites missing test file ${citation.file}`);
-    } else if (!names.has(citation.name)) {
-      fail(`${rule.id} cites ${citation.file} "${citation.name}", which does not pass`);
-    }
-  }
+  for (const citation of rule.citations) checkCitation(rule.id, citation);
 }
 const roleLevels = new Map<string, string[]>();
 for (const doc of docs) {
@@ -154,12 +157,7 @@ for (const doc of docs) {
       fail(`${rule.id} is verified without a named test citation`);
       continue;
     }
-    for (const citation of rule.citations) {
-      const names = passingTests(citation.file);
-      if (!names) fail(`${rule.id} cites missing test file ${citation.file}`);
-      else if (!names.has(citation.name))
-        fail(`${rule.id} cites ${citation.file} "${citation.name}", which does not pass`);
-    }
+    for (const citation of rule.citations) checkCitation(rule.id, citation);
   }
 }
 
@@ -294,5 +292,6 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `Acceptance check passed: ${roleLevels.size} matrix roles, ${passing.size} test files.`,
+  `Acceptance check passed: ${roleLevels.size} matrix roles, ${outcomes.size} test files, ` +
+    `${cited.size} cited tests.`,
 );

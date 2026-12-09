@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 
 import { parseRuleDoc, traceabilityFailures } from "./rule-traceability.ts";
 import type { RuleRow } from "./rule-traceability.ts";
+import { citationFailure, parseTapOutcomes } from "./test-citations.ts";
 
 const FILE = "src/core/engine/engine.test.ts";
 
@@ -246,4 +247,56 @@ test("a reviewed legacy identifier alias is accepted, an unreviewed one is not",
     failures({ rows, docs, aliases: new Map([["TB-CHEF-01", "TB-WASHERWOMAN-01"]]) }),
     [],
   );
+});
+
+const TAP = [
+  "TAP version 13",
+  "# Subtest: F-010 both drunk and poisoned are true display states",
+  "ok 1 - F-010 both drunk and poisoned are true display states",
+  "# Subtest: F-999 an open finding",
+  "not ok 2 - F-999 an open finding",
+  "  ---",
+  "  error: 'deliberately red'",
+  "  ...",
+  "1..2",
+  "# pass 1",
+  "# fail 1",
+].join(String.fromCharCode(10));
+
+test("a red finding in a cited file does not fail a cited test that passed", () => {
+  const outcomes = parseTapOutcomes(TAP);
+  assert.equal(outcomes.get("F-010 both drunk and poisoned are true display states"), true);
+  assert.equal(outcomes.get("F-999 an open finding"), false);
+  assert.equal(
+    citationFailure(
+      "SYS-EFFECTS-03",
+      {
+        file: "scripts/verification/findings.test.ts",
+        name: "F-010 both drunk and poisoned are true display states",
+      },
+      outcomes,
+    ),
+    null,
+  );
+});
+
+test("a cited test that fails is reported by rule and name", () => {
+  const failure = citationFailure(
+    "SYS-EFFECTS-03",
+    { file: "scripts/verification/findings.test.ts", name: "F-999 an open finding" },
+    parseTapOutcomes(TAP),
+  );
+  assert.match(
+    failure ?? "",
+    /SYS-EFFECTS-03 cites .* "F-999 an open finding", which does not pass/,
+  );
+});
+
+test("a cited test that did not run is reported by rule and name", () => {
+  const failure = citationFailure(
+    "SYS-EFFECTS-03",
+    { file: "scripts/verification/findings.test.ts", name: "F-404 absent" },
+    parseTapOutcomes(TAP),
+  );
+  assert.match(failure ?? "", /SYS-EFFECTS-03 cites .* "F-404 absent", which did not run/);
 });

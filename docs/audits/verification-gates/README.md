@@ -18,7 +18,7 @@ that evidence is read below, not assumed.
 | Test identity | Indexed node tests and browser cases, with skip state | `test-index.ts` |
 | Uncovered register | every rule and contract without executable evidence | `build-uncovered.ts` |
 | Trace matrices | `reports/traceability-matrix.md`, `reports/ui-contract-test-matrix.md` | `render-matrix.ts` |
-| Verified gate | trace current, cited verified test files executed, UI test refs, command scope, coverage pinning, architecture | `gates.ts --scope=verified` |
+| Verified gate | trace current, cited verified tests executed, UI test refs, command scope, coverage pinning, architecture | `gates.ts --scope=verified` |
 | Findings gate | non-compliant UI contracts, weak engine rules, missing UI actions, stale citations, regression suite | `gates.ts --scope=findings` |
 | Mutation | Critical projections/gates, each with a green baseline | `mutation.ts` |
 
@@ -32,6 +32,15 @@ that evidence is read below, not assumed.
 - An engine rule is `verified` only when a current test whose name carries the
   rule ID exists **and executes**. A skipped or todo declaration is not evidence,
   and becoming skipped counts as removed coverage.
+- `check-acceptance.ts` proves a `verified` row through the cited test **name**:
+  it reads the TAP entries of the cited file and requires that name to be among
+  the passing entries, not that the whole file exit zero. A cited file may hold
+  red cases for open findings, so one red test does not invalidate another
+  rule's citation; a cited name that fails or did not run still fails.
+- The findings gate is a different mechanism: `gates.ts --scope=findings` fails
+  while the register has open entries, and the register includes a red case in
+  `scripts/verification/findings.test.ts`. A red finding keeps that gate red
+  until it is fixed (#710).
 - A `ui` command needs a dispatch site outside comments. A contract marked
   `BROWSER_VERIFIED` needs `scripts/browser-check.ts`; `CONTRACT_TESTED` and
   `COMPONENT_TESTED` need a node test file.
@@ -92,7 +101,10 @@ disappear silently.
    `/seat`, `/player`, `/reference`, night/day, privacy, reload and languages.
    No TSX test transformer is added; the browser is the component oracle.
 5. **Findings** (each PR, red): `gates.ts --scope=findings` plus
-   `scripts/verification/findings.test.ts`.
+   `scripts/verification/findings.test.ts`. The gate is red while the register
+   holds an open entry, a red regression case included. The acceptance check
+   separately cites single test names, so it does not turn that red case into a
+   failure of an unrelated verified rule.
 6. **Mutation** (weekly/dispatch): probes on critical selectors and gates; see
    `scripts/verification/mutation.ts` for the current inventory.
 
