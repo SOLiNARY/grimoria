@@ -6,6 +6,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-09
+
 ### Changed
 
 - Correct the release-state atomic coverage figures to the committed traceability data, and replace the placeholder `SYS-EFFECTS-04` owner-decision revision with the documented `app contract` marker for an application-owned rule (#704).
