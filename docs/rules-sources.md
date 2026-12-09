@@ -85,9 +85,10 @@ Base counts are the official table:
 Baron changes the bag by two: two Townsfolk become two Outsiders. The app
 supports the resulting low-Townsfolk compositions, including 1 Townsfolk and
 2 Outsiders at five players, but labels random bags as "legal", not "balanced".
-Godfather, Fang Gu and Vigormortis shifts are applied the same way. A manual
-pool may mix editions; mixed games run in manual-only Storyteller mode, without
-automatic role or win resolution.
+Godfather, Fang Gu and Vigormortis shifts are applied the same way. A pool may
+mix characters from all three editions: a certified pool composes their role
+steps into one official night order and runs automatically, while an uncertified
+pool keeps the explicit manual-only fallback.
 
 ## Interpretations that matter in code
 
@@ -230,7 +231,7 @@ automatic role or win resolution.
   in the versioned table taken from `docs/official/jinxes.json` (committed
   2026-11-11). The table stores the official reason and a snapshot source; the
   engine lists the pair and leaves the interaction to the Storyteller. All
-  seven pairs cross editions, so they can appear only in a mixed manual pool.
+  seven pairs cross editions, so they can appear only in a mixed pool.
 - Known implementation defects are recorded in
   [rules-matrix.md](rules-matrix.md). A role is not automated merely because
   its name appears in a script.
@@ -372,9 +373,10 @@ deaths and resurrections in the night card's outcome panel.
   engine effects stored by the role step and expire at their printed time.
 - The Zombuul's registered-dead state is shown on the table and public screen,
   but the app does not hide its role from Storyteller-only projections.
-- An imported custom script uses a single edition; a mixed manual pool runs
-  only in explicit manual-only mode. There is no Bad Moon Rising demo or
-  teaching set yet.
+- An imported custom script may use characters from one edition or several; a
+  certified mixed pool runs automatically and an uncertified one keeps the
+  explicit manual-only fallback. There is no Bad Moon Rising demo or teaching
+  set yet.
 
 ## Sects & Violets
 

@@ -1363,7 +1363,7 @@ export default {
   "bag.fact.complex": "Many interacting abilities make this bag harder to teach.",
   manualOnlyTitle: "Manual-only game",
   manualOnlyWarning:
-    "Mixed editions have no automatic rules engine. The host resolves every ability, death and victory. Use manual corrections and the winner control.",
+    "Manual mode turns off automatic abilities, deaths and the win check; the host resolves them at the table. Use it only for a pool this build cannot certify.",
   manualOnlyToggle: "Manual-only mode",
   manualWinner: "Declare winner",
   manualWinnerHint: "The host decides when the game ends; no automatic win check runs.",

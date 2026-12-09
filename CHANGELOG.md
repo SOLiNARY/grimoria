@@ -22,6 +22,7 @@ All notable changes to Grimoria are recorded here. The format follows
 - Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
 - Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
 - Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
+- State the mixed-script behavior honestly: a certified pool of supported characters composes one official night order and runs automatically, the manual-only warning now names the uncertified fallback instead of claiming mixed editions have no engine, and a mixed pool applies the shared Demon-dead and two-alive win checks (#574).
 
 ### Removed
 

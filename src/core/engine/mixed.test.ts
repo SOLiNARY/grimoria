@@ -587,6 +587,23 @@ test("a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY
   assert.equal(winner?.reason, "demon-dead", "no removed gate opens a Vortox or Evil Twin win");
 });
 
+test("a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)", () => {
+  const deadDemon = startMixedGame().state;
+  assert.ok(
+    kill(deadDemon, "7", "ability", { phase: "night", number: 1 }, {}),
+    "the mixed pool records the Demon's death",
+  );
+  const good = checkWin(deadDemon);
+  assert.equal(good?.team, "good");
+  assert.equal(good?.reason, "demon-dead");
+
+  const twoAlive = startMixedGame().state;
+  for (const id of ["1", "2", "3", "4", "5"]) twoAlive.players[id].alive = false;
+  const evil = checkWin(twoAlive);
+  assert.equal(evil?.team, "evil");
+  assert.equal(evil?.reason, "two-alive");
+});
+
 test("a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)", () => {
   const roles: RoleId[] = ["chef", "barber", "clockmaker", "monk", "soldier", "imp", "poisoner"];
   const assignment: Record<string, RoleId> = {

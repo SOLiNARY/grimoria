@@ -5992,6 +5992,11 @@
       "name": "a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a mixed pool applies the shared Demon-dead and two-alive win checks (MIXED-VICTORY-04)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a mixed pool normalizes the reveal rank against the official night order (MIXED-REVEAL-02)"

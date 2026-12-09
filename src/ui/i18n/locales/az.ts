@@ -1350,7 +1350,7 @@ export default {
   "bag.fact.complex": "Çoxsaylı qarşılıqlı qabiliyyətlər bu dəsti izah etməyi çətinləşdirir.",
   manualOnlyTitle: "Yalnız aparıcı rejimi",
   manualOnlyWarning:
-    "Qarışıq nəşrlər üçün avtomatik qayda mühərriki yoxdur. Aparıcı bütün qabiliyyətləri, ölümləri və qələbəni özü həll edir. Əl düzəlişlərindən və qalib seçimindən istifadə edin.",
+    "Əl rejimi avtomatik qabiliyyətləri, ölümləri və qələbə yoxlamasını söndürür; aparıcı onları özü həll edir. Bu rejim yalnız bu buildin təsdiqləyə bilmədiyi dəst üçündür.",
   manualOnlyToggle: "Yalnız aparıcı rejimi",
   manualWinner: "Qalibi elan et",
   manualWinnerHint: "Oyunun bitdiyini aparıcı müəyyən edir; avtomatik qələbə yoxlaması işləmir.",
