@@ -1,26 +1,22 @@
 # Release state
 
-Canonical handoff for the owner-controlled release. Updated 2026-12-08.
+Canonical handoff for the owner-controlled release. Updated 2026-12-09.
 
 ## Current state
 
-- Release 0.18.0 is on `main` at `c675c5d9` (PR #685), with tag `v0.18.0` on that commit, the GitHub Release "Grimoria 0.18.0" published and latest, and a successful Pages deploy from that SHA (`https://hose1021.github.io/grimoria/`).
-- `dev` is synced at `3119eae1` (back-merge PR #689); `main` is an ancestor of `dev`. `VERSION` is `0.18.0` on both refs.
-- `CHANGELOG.md` carries `## [0.18.0] - 2026-12-07` as the newest released section; `VERSION` matches it.
-- Tags `v0.16.0`, `v0.16.1`, `v0.16.2` and `v0.18.0` were created on 2026-12-08, each with a matching GitHub Release.
-- 0.18.0 carries the welcome page rebuild (#681) and the two legibility fixes (#683, #684) — a minor, not the 0.17.1 patch that was prepared from `fd9cca96` and closed as superseded (PR #680).
-- The welcome page follows the approved poster reference: hero, status board, three scripts, first night, how it works, wordmark footer (#681); every readout label sits at or above 11px.
-- The changelog is a dated release page (#673); its 0.17.0 entries record the late Klutz choice, the Seamstress's registered alignment and the late Evil Twin pair (#663).
-- Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay (poison and protection with their source role, the Drunk's mask, madness, a pending or registered death, the red herring and the prepared one-of-two pairs). Notes and Demon bluffs stay hidden (#675).
-- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.23; older recorded commands retain their original behavior.
+- Release 0.18.0 is on `main` at `c675c5d9` (PR #685), with tag `v0.18.0` on that commit, the GitHub Release "Grimoria 0.18.0" published and latest, and Pages served from `https://hose1021.github.io/grimoria/`. The back-merge into `dev` was PR #689.
+- `dev` is at `fd88fbf8`, 121 commits ahead of `main`; `main` is an ancestor of `dev`.
+- Candidate 0.19.0: branch `release-0.19.0` cut from `dev` `fd88fbf8` plus release metadata only. It carries two capabilities (#662 private Barber invitation for the acting Demon, #702 private Trouble Brewing Town Square notebook), the mixed-script honesty and win-check fix (#574), the rules-gate fixes (#704, #709, #713), the Virgin registered-dead nominator refusal (#706), the orphaned gate test run (#692), the contract source-file check (#697) and the dead components removal (#687, #688). Two capabilities make this a minor.
+- `VERSION` is `0.19.0` on the candidate and `CHANGELOG.md` carries `## [0.19.0] - 2026-12-09` as the newest section.
+- No owner step for 0.19.0 has happened: nothing is merged, tagged or published.
 
-## Release outcome 0.18.0
+## Release checklist 0.19.0 (owner-controlled)
 
-- [x] Prepare the minor-version metadata from the verified dev tree.
-- [x] Merge into `main` (PR #685, `c675c5d9`).
-- [x] Deploy Pages from `c675c5d9`; the deployment reports success.
-- [x] Tag `v0.18.0` and publish the GitHub Release "Grimoria 0.18.0" (latest).
-- [x] Back-merge into `dev` (PR #689, `3119eae1`).
+- [x] Prepare the 0.19.0 metadata from the `dev` tree at `fd88fbf8`.
+- [ ] Verify preflight, exact-head GitHub CI and independent review.
+- [ ] Owner authorizes the PR merge into `main`, which triggers Pages.
+- [ ] Verify the deployed Pages version.
+- [ ] Tag `v0.19.0`, publish the GitHub Release and back-merge `main` into `dev` only as authorized.
 - [ ] Owner-only: final integrated acceptance report in #223 (open).
 
 ## Historical baselines (do not treat as current)
