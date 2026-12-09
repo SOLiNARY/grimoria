@@ -2,6 +2,7 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/draft-saves.test.ts::a new game uses .22 without changing the .12 or .16–.21 identities": "#706: renamed to 'a new game uses .23 without changing the .12 or .16–.22 identities'; the new identity asserts .23 for a new game and keeps the .22 Seamstress registration and its predecessors asserted.",
     "src/core/engine/draft-saves.test.ts::a new game uses .21 without changing the .12 or .16–.20 identities": "#663: renamed for .22; the Evil Twin .21 identity and its predecessors remain asserted.",
     "src/core/engine/command-versions.test.ts::only the current identity defers the no-Demon win for an unpaired Evil Twin": "#663: the explicit .21 and inherited .22 Twin behavior stay asserted.",
     "src/core/engine/draft-saves.test.ts::a new game uses .20 without changing the .12 or .16–.19 identities": "#663: renamed for .21; the Librarian .20 identity and earlier identities remain asserted.",

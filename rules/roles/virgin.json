@@ -20,6 +20,14 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "Virgin executes only the first eligible Townsfolk nominator (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
+        },
+        {
+          "file": "src/core/engine/virgin-nomination.test.ts",
+          "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
         }
       ]
     }

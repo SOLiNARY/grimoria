@@ -12,7 +12,7 @@ Canonical handoff for the owner-controlled release. Updated 2026-12-08.
 - The welcome page follows the approved poster reference: hero, status board, three scripts, first night, how it works, wordmark footer (#681); every readout label sits at or above 11px.
 - The changelog is a dated release page (#673); its 0.17.0 entries record the late Klutz choice, the Seamstress's registered alignment and the late Evil Twin pair (#663).
 - Trouble Brewing: the Spy sees every Storyteller token in the grimoire overlay (poison and protection with their source role, the Drunk's mask, madness, a pending or registered death, the red herring and the prepared one-of-two pairs). Notes and Demon bluffs stay hidden (#675).
-- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.22; older recorded commands retain their original behavior.
+- Saved-game format stays pg.game.v4. New commands use ruleset tb-bmr-snv-2026-12-06.23; older recorded commands retain their original behavior.
 
 ## Release outcome 0.18.0
 

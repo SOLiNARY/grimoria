@@ -3547,6 +3547,11 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the registered-dead nominator identity refuses a registered-dead Virgin nominator",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the registered-dead nominator identity refuses a registered-dead Virgin nominator"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "standalone rule identities never acquire another follow-up, while .16 enables all three"
@@ -4017,9 +4022,9 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .22 without changing the .12 or .16–.21 identities",
+      "key": "src/core/engine/draft-saves.test.ts::a new game uses .23 without changing the .12 or .16–.22 identities",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .22 without changing the .12 or .16–.21 identities"
+      "name": "a new game uses .23 without changing the .12 or .16–.22 identities"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
@@ -8335,6 +8340,16 @@
       "key": "src/core/engine/twin-correction.test.ts::the twin correction runs through the command path and records the entry",
       "file": "src/core/engine/twin-correction.test.ts",
       "name": "the twin correction runs through the command path and records the entry"
+    },
+    {
+      "key": "src/core/engine/virgin-nomination.test.ts::a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)",
+      "file": "src/core/engine/virgin-nomination.test.ts",
+      "name": "a living nominator still records the Virgin's first nomination after a day execution (TB-VIRGIN-01)"
+    },
+    {
+      "key": "src/core/engine/virgin-nomination.test.ts::a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)",
+      "file": "src/core/engine/virgin-nomination.test.ts",
+      "name": "a registered-dead Zombuul cannot be the Virgin's first nominator after a day execution (TB-VIRGIN-01)"
     },
     {
       "key": "src/core/model/bag-swap.test.ts::a rolled role is offered only same-type roles that keep the composition",
