@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Prove each `verified` rule in the acceptance check by the TAP entry for its cited test name instead of the cited file's exit status, so an uncited red regression case in `scripts/verification/findings.test.ts` no longer blocks the `SYS-EFFECTS-03` citation; a cited test that fails or did not run still fails (#719).
+
 ## [0.19.0] - 2026-12-09
 
 ### Changed
@@ -22,7 +26,6 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
-- Prove each `verified` rule in the acceptance check by the TAP entry for its cited test name instead of the cited file's exit status, so an uncited red regression case in `scripts/verification/findings.test.ts` no longer blocks the `SYS-EFFECTS-03` citation; a cited test that fails or did not run still fails (#719).
 - Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
 - Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
 - Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
