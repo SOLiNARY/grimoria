@@ -9,6 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Changed
 
 - Run the findings gate from `npm run verify`, so a red finding fails the local PR gate instead of surfacing only in CI; the base ref defaults to the `origin/dev` merge base, then `origin/main`, and an unresolvable base fails the step (#709).
+- Compare each shared rule's pinned revision in `docs/rules-shared.md` with `rules/shared.json` in the acceptance check, and repin the six rules that drifted, plus a real requirement and pin for `SYS-EFFECTS-03` (#704).
 
 ### Added
 
@@ -18,24 +19,17 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Fixed
 
 - Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
+- Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
+- Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
 
 ### Removed
 
 - Drop the unused `src/ui/components` barrel and the four components nothing imported (#687, #688).
 
-### Fixed
-
-- Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
-
-### Fixed
-
-- Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
-
 ## [0.18.0] - 2026-12-07
 
 ### Changed
 
-- Compare each shared rule's pinned revision in `docs/rules-shared.md` with `rules/shared.json` in the acceptance check, and repin the six rules that drifted, plus a real requirement and pin for `SYS-EFFECTS-03` (#699).
 - Rebuild the welcome page against the approved poster reference: a full-bleed hero with the script emblem behind the display headline, the primary action in the hero column, a status board (living, dead, threshold and night progress, or the bag team counts and setup progress), the three script plates, the first-night order, a short how-it-works block and a footer closed by the wordmark. Tokens, the steel-blue primary and the `ru`, `en` and `az` key sets stay unchanged (#681).
 - Raise the home readout labels to the 11px legibility floor (#681).
 
