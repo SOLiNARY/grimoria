@@ -10,6 +10,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { resolveGateTests } from "./run-gate-tests.ts";
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CI_WORKFLOW = join(ROOT, ".github", "workflows", "ci.yml");
 const SCRIPTS = join(ROOT, "scripts");
@@ -42,6 +44,7 @@ interface ToolchainInput {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   entries?: string[];
+  gateTests?: string[];
   gatesSource?: string;
   scriptFiles?: string[];
   scripts?: Record<string, string>;
@@ -131,7 +134,11 @@ export function checkToolchain(input: ToolchainInput = {}): string[] {
       testFiles: (input.scriptFiles ?? [])
         .filter((name) => name.endsWith(".test.ts"))
         .map((name) => `scripts/${name}`),
-      runners: [...Object.values(input.scripts ?? {}).map(String), ...(input.workflows ?? [])],
+      runners: [
+        ...Object.values(input.scripts ?? {}).map(String),
+        ...(input.workflows ?? []),
+        ...(input.gateTests ?? []),
+      ],
       gateRunner: input.gatesSource ?? "",
     }),
   ];
@@ -165,6 +172,7 @@ function main() {
     ciWorkflow: readFileSync(CI_WORKFLOW, "utf8"),
     workflows: workflowTexts(join(ROOT, ".github", "workflows")),
     gatesSource: readFileSync(join(SCRIPTS, "verification", "gates.ts"), "utf8"),
+    gateTests: resolveGateTests().gate,
   });
   if (problems.length) {
     console.error(`Toolchain check failed with ${problems.length} problem(s):`);

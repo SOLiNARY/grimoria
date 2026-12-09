@@ -1,3 +1,4 @@
+// verify-exempt: run by the verification workflow
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

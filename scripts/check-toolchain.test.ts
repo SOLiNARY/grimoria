@@ -1,3 +1,4 @@
+// verify-exempt: run by the CI lint job
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -12,6 +13,7 @@ import {
   checkTestWiring,
   checkToolchain,
 } from "./check-toolchain.ts";
+import { resolveGateTests } from "./run-gate-tests.ts";
 
 /** Repository-relative test paths under scripts/, for the wiring guard. */
 function scriptTestFiles(directory: string, prefix = "scripts"): string[] {
@@ -178,9 +180,20 @@ test("this repository names a runner for every test file under scripts", () => {
       runners: [
         ...Object.values(pkg.scripts),
         ...readdirSync(workflowDir).map((name) => readFileSync(join(workflowDir, name), "utf8")),
+        ...resolveGateTests().gate,
       ],
       gateRunner: readFileSync(join(root, "scripts", "verification", "gates.ts"), "utf8"),
     }),
     [],
   );
+});
+
+test("a gate test resolved by the marker runner counts as wired", () => {
+  const problems = checkToolchain({
+    ...CLEAN,
+    ciWorkflow: CI_WORKFLOW,
+    scriptFiles: ["marker.test.ts"],
+    gateTests: ["scripts/marker.test.ts"],
+  });
+  assert.deepEqual(problems, []);
 });

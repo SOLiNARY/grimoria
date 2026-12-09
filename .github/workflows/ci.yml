@@ -31,7 +31,9 @@ jobs:
       - run: git fetch origin ${{ github.base_ref }}
         if: github.event_name == 'pull_request'
       - run: npm run typecheck
-      - run: node --test scripts/check-types-policy.test.ts scripts/serve-dist.test.ts scripts/role-ownership.test.ts scripts/rule-registry.test.ts scripts/engine-boundary.test.ts scripts/check-risk-tier.test.ts scripts/conformance-fixture.test.ts scripts/check-acceptance.test.ts scripts/rules-for.test.ts scripts/release-metadata.test.ts scripts/archive-freeze.test.ts scripts/build-reference.test.ts scripts/run-scenarios.test.ts scripts/harness.test.ts scripts/rule-traceability.test.ts scripts/verification/browser-registry.test.ts
+      - run: node --test scripts/gate-tests.test.ts
+      - run: npm run test:gates
+      - run: node --test scripts/check-types-policy.test.ts
       - run: npm run release:preflight
       - run: npm run rules:check
       - run: npm run rules:check -- --against origin/${{ github.base_ref }}

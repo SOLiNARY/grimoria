@@ -1,3 +1,4 @@
+// verify-gate: run by npm run verify
 import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import type { AddressInfo } from "node:net";

@@ -9,6 +9,7 @@ All notable changes to Grimoria are recorded here. The format follows
 ### Changed
 
 - Correct the release-state atomic coverage figures to the committed traceability data, and replace the placeholder `SYS-EFFECTS-04` owner-decision revision with the documented `app contract` marker for an application-owned rule (#704).
+- Resolve the verify gate test files from per-file `// verify-gate` markers instead of enumerating them in `package.json` and the CI workflow, so a new test no longer edits a shared line; a `scripts` test file with neither marker fails the gate, and `npm run verify` and CI run the same resolved set (#713).
 - Run the findings gate from `npm run verify`, so a red finding fails the local PR gate instead of surfacing only in CI; the base ref defaults to the `origin/dev` merge base, then `origin/main`, and an unresolvable base fails the step (#709).
 - Compare each shared rule's pinned revision in `docs/rules-shared.md` with `rules/shared.json` in the acceptance check, and repin the six rules that drifted, plus a real requirement and pin for `SYS-EFFECTS-03` (#704).
 

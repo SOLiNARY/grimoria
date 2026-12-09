@@ -1,3 +1,4 @@
+// verify-gate: run by npm run verify
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { join } from "node:path";

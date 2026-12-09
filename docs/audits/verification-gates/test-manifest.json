@@ -277,6 +277,11 @@
       "name": "a formatter in dependencies is reported"
     },
     {
+      "key": "scripts/check-toolchain.test.ts::a gate test resolved by the marker runner counts as wired",
+      "file": "scripts/check-toolchain.test.ts",
+      "name": "a gate test resolved by the marker runner counts as wired"
+    },
+    {
       "key": "scripts/check-toolchain.test.ts::a lint script that still calls eslint is reported",
       "file": "scripts/check-toolchain.test.ts",
       "name": "a lint script that still calls eslint is reported"
@@ -645,6 +650,31 @@
       "key": "scripts/fetch-official.test.ts::the real matrix yields every pinned revision",
       "file": "scripts/fetch-official.test.ts",
       "name": "the real matrix yields every pinned revision"
+    },
+    {
+      "key": "scripts/gate-tests.test.ts::a marked gate test and a nested marked test are resolved as gate files",
+      "file": "scripts/gate-tests.test.ts",
+      "name": "a marked gate test and a nested marked test are resolved as gate files"
+    },
+    {
+      "key": "scripts/gate-tests.test.ts::a test file with both markers fails the gate resolution",
+      "file": "scripts/gate-tests.test.ts",
+      "name": "a test file with both markers fails the gate resolution"
+    },
+    {
+      "key": "scripts/gate-tests.test.ts::a test file without a marker fails the gate resolution",
+      "file": "scripts/gate-tests.test.ts",
+      "name": "a test file without a marker fails the gate resolution"
+    },
+    {
+      "key": "scripts/gate-tests.test.ts::an exempt test file records its reason and is not run as a gate test",
+      "file": "scripts/gate-tests.test.ts",
+      "name": "an exempt test file records its reason and is not run as a gate test"
+    },
+    {
+      "key": "scripts/gate-tests.test.ts::every script test file is a gate test or explicitly exempt",
+      "file": "scripts/gate-tests.test.ts",
+      "name": "every script test file is a gate test or explicitly exempt"
     },
     {
       "key": "scripts/harness.test.ts::mapLimit propagates a worker failure",
