@@ -35,6 +35,10 @@ that evidence is read below, not assumed.
 - A `ui` command needs a dispatch site outside comments. A contract marked
   `BROWSER_VERIFIED` needs `scripts/browser-check.ts`; `CONTRACT_TESTED` and
   `COMPONENT_TESTED` need a node test file.
+- A UI contract `source` is existence-checked: every token that names a file
+  path (a separator or a source extension) must resolve, and a brace list is
+  expanded. A note such as `publicGameView` names a symbol, not a file, and is
+  skipped.
 - A verified official rule cannot be downgraded silently: losing its
   `atomic-map.json` entry fails unless `removed-verification.json` records it.
 - `test-manifest.json` is a no-silent-deletion pin. With

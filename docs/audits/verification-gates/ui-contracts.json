@@ -1383,14 +1383,14 @@
       "ruleIds": [
         "SYS-PRIVACY-01"
       ],
-      "source": "src/ui/screens/public.tsx; src/core/model/state.ts publicGameView",
+      "source": "src/core/model/state.ts:367-393 publicGameView",
       "tests": "src/application/read-models/read-models.test.ts; src/core/engine/engine.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
-      "note": "Phase, day/night, living/total, public deaths, winner team. No role, bluff, note, effect or choice. The object carries winner.reason but the screen does not render it.",
+      "note": "publicGameView returns phase, day/night, living/total, public deaths and the winner team. No role, bluff, note, effect or choice. The object carries winner.reason but no screen renders it. The `/public` screen was removed in #384; the projection is the one reachable privacy surface and its assertions in read-models.test.ts, engine.test.ts and browser-check.ts cover it.",
       "command": "",
-      "display": "Public line.",
-      "action": "Back to table.",
+      "display": "Phase, day/night, counts, deaths, winner team.",
+      "action": "None; the projection is read-only.",
       "validation": "publicGameView filter.",
       "stateEffect": "None."
     },
@@ -1500,7 +1500,7 @@
       "ruleIds": [
         "SYS-UI-SHELL"
       ],
-      "source": "src/ui/components/arcane/app-bar-parts.ts; app-bar.tsx",
+      "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
       "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",

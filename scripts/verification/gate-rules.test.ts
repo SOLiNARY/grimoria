@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  contractSourceFailures,
   coveragePinFailures,
   downgradeFailures,
   officialRuleStatus,
@@ -136,5 +137,60 @@ test("an allowlisted downgrade passes, and a stale allowlist entry fails", () =>
   assert.deepEqual(
     downgradeFailures({ before: ["WIN-001"], after: ["WIN-001"], allow: { "WIN-001": "kept" } }),
     ["removed-verification.json lists WIN-001, which is still mapped"],
+  );
+});
+
+test("a contract that cites a missing source file fails and names the contract", () => {
+  assert.deepEqual(
+    contractSourceFailures({
+      contractId: "UI-070",
+      source: "src/ui/screens/public.tsx; src/core/model/state.ts publicGameView",
+      exists: (path) => path === "src/core/model/state.ts",
+    }),
+    ["UI-070 cites missing source src/ui/screens/public.tsx"],
+  );
+});
+
+test("a contract source check skips symbols and free-text notes", () => {
+  assert.deepEqual(
+    contractSourceFailures({
+      contractId: "UI-070",
+      source: "src/core/model/state.ts publicGameView; src/application/... ports.commands.dealGame",
+      exists: (path) => path === "src/core/model/state.ts",
+    }),
+    [],
+  );
+});
+
+test("a contract source check resolves a line range and a brace list", () => {
+  const seen: string[] = [];
+  assert.deepEqual(
+    contractSourceFailures({
+      contractId: "UI-080",
+      source: "src/ui/i18n/locales/{ru,en,az}.ts:12-40; public/assets/data/{ru_RU,az_AZ}.js",
+      exists: (path) => {
+        seen.push(path);
+        return true;
+      },
+    }),
+    [],
+  );
+  assert.deepEqual(seen, [
+    "src/ui/i18n/locales/ru.ts",
+    "src/ui/i18n/locales/en.ts",
+    "src/ui/i18n/locales/az.ts",
+    "public/assets/data/ru_RU.js",
+    "public/assets/data/az_AZ.js",
+  ]);
+});
+
+test("a contract source check reports every missing path", () => {
+  assert.deepEqual(
+    contractSourceFailures({
+      contractId: "UI-076",
+      source: "src/ui/a.ts; src/ui/b.ts",
+      exists: () => false,
+    }),
+    ["UI-076 cites missing source src/ui/a.ts", "UI-076 cites missing source src/ui/b.ts"],
   );
 });

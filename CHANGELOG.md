@@ -19,6 +19,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Drop the unused `src/ui/components` barrel and the four components nothing imported (#687, #688).
 
+### Fixed
+
+- Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
+
 ## [0.18.0] - 2026-12-07
 
 ### Changed

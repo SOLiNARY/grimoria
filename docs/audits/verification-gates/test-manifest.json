@@ -1107,6 +1107,26 @@
       "name": "F-021 the step given gate has a unit oracle"
     },
     {
+      "key": "scripts/verification/gate-rules.test.ts::a contract source check reports every missing path",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract source check reports every missing path"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract source check resolves a line range and a brace list",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract source check resolves a line range and a brace list"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract source check skips symbols and free-text notes",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract source check skips symbols and free-text notes"
+    },
+    {
+      "key": "scripts/verification/gate-rules.test.ts::a contract that cites a missing source file fails and names the contract",
+      "file": "scripts/verification/gate-rules.test.ts",
+      "name": "a contract that cites a missing source file fails and names the contract"
+    },
+    {
       "key": "scripts/verification/gate-rules.test.ts::a missing citing test fails a verified rule",
       "file": "scripts/verification/gate-rules.test.ts",
       "name": "a missing citing test fails a verified rule"

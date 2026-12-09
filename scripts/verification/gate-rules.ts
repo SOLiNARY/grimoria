@@ -102,6 +102,48 @@ export function verifiedCitationFailure(input: {
 }
 
 /**
+ * @param input.contractId the contract whose cited source is checked
+ * @param input.source its `source` note, semicolon-separated
+ * @param input.exists proves whether a repository-relative path exists
+ * @returns failures naming the contract and each missing file, empty when every path resolves
+ */
+export function contractSourceFailures(input: {
+  contractId: string;
+  source: string;
+  exists: (path: string) => boolean;
+}): string[] {
+  const failures: string[] = [];
+  const extension = /\.(?:ts|tsx|js|jsx|css|json|md)$/;
+  const expand = (path: string): string[] => {
+    const brace = /\{([^{}]+)\}/.exec(path);
+    if (!brace) return [path];
+    return brace[1]!
+      .split(",")
+      .flatMap((alternative) =>
+        expand(
+          path.slice(0, brace.index) +
+            alternative.trim() +
+            path.slice(brace.index + brace[0].length),
+        ),
+      );
+  };
+  for (const entry of input.source.split(";")) {
+    const token = entry.trim().split(/\s+/)[0] ?? "";
+    // Drop a line range; an ellipsis or a wildcard names no file.
+    const path = token.replace(/:\d[\d,-]*$/, "");
+    if (!path || path.includes("...") || path.includes("*")) continue;
+    // A path is explicit: it contains a separator or ends in a source extension.
+    // Free-text notes such as `publicGameView` name a symbol, not a file.
+    if (!path.includes("/") && !extension.test(path)) continue;
+    for (const candidate of expand(path)) {
+      if (!input.exists(candidate))
+        failures.push(`${input.contractId} cites missing source ${candidate}`);
+    }
+  }
+  return failures;
+}
+
+/**
  * @param input.before the mapped official rule ids on the base branch
  * @param input.after the mapped official rule ids now
  * @param input.allow the allowlist keyed by official rule id
