@@ -36548,7 +36548,7 @@
       "id": "SYS-EFFECTS-04",
       "role": null,
       "level": "verified",
-      "revision": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
+      "revision": "app contract",
       "citations": [
         {
           "file": "src/core/engine/commands.test.ts",

@@ -236,7 +236,7 @@
       "id": "SYS-EFFECTS-04",
       "edition": "shared",
       "level": "verified",
-      "revision": "[Owner decision](https://github.com/hose1021/pocket-grimoire-go/pull/24#issuecomment-6764787575)",
+      "revision": "app contract",
       "requirement": "Poison and drunk cycles",
       "assertingTests": [
         {

@@ -43,7 +43,7 @@ This section is historical evidence from an earlier dev tree. The 0.18.0 release
 | `npm run verify` | pass (typecheck, lint, format, tests, build, fallback, offline, source policy, provenance 82, acceptance 72 roles / 52 files, version, ownership) |
 | `npm run verification:mutation` | 10/10 critical mutations detected |
 | `VERIFICATION_BASE_REF=origin/dev gates --scope=all` | pass, 0 findings; 172 engine rules |
-| Atomic coverage | 260 verified, 12 partial (host-choice), 251 `ROLE_LEVEL_ONLY` of 523; 272 atomic entries |
+| Atomic coverage | 392 `ENGINE_VERIFIED`, 24 `ENGINE_PARTIAL` (host-choice), 107 `ROLE_LEVEL_ONLY` of 523 official rules; 416 atomic entries (`traceability.json` summary for the level counts and `officialRules`; the `rules` array length in `atomic-map.json` for the entry count) |
 | Browser suite | 51 cases, full pass on `1ed5568`, including `adjudication-persistence`, `pithag-deaths`, `tinker-first-night`, `journal-pairs` |
 | Ownership ledger | 44 capability + engine reference, 22 engine branch, 5 capability-only, 1 shared |
 
