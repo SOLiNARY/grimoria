@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Run the findings gate from `npm run verify`, so a red finding fails the local PR gate instead of surfacing only in CI; the base ref defaults to the `origin/dev` merge base, then `origin/main`, and an unresolvable base fails the step (#709).
+
 ### Added
 
 - Offer the acting Demon a private Barber invitation from the table: while the dead Barber's swap is pending, one host action shows the pinned placard and Barber token, lets the Demon decline as a first-class answer or point at two players itself included, never offers a second Demon, and leaves the change cards after a real swap as they are (#662).

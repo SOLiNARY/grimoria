@@ -1022,6 +1022,36 @@
       "name": "the manifest indexes exactly the executable browser cases"
     },
     {
+      "key": "scripts/verification/findings-gate.test.ts::a local run defaults to the merge base against origin/dev",
+      "file": "scripts/verification/findings-gate.test.ts",
+      "name": "a local run defaults to the merge base against origin/dev"
+    },
+    {
+      "key": "scripts/verification/findings-gate.test.ts::a local run without origin/dev falls back to origin/main",
+      "file": "scripts/verification/findings-gate.test.ts",
+      "name": "a local run without origin/dev falls back to origin/main"
+    },
+    {
+      "key": "scripts/verification/findings-gate.test.ts::an explicit VERIFICATION_BASE_REF wins over the branch default",
+      "file": "scripts/verification/findings-gate.test.ts",
+      "name": "an explicit VERIFICATION_BASE_REF wins over the branch default"
+    },
+    {
+      "key": "scripts/verification/findings-gate.test.ts::no resolvable base fails instead of running the gate without one",
+      "file": "scripts/verification/findings-gate.test.ts",
+      "name": "no resolvable base fails instead of running the gate without one"
+    },
+    {
+      "key": "scripts/verification/findings-gate.test.ts::npm run verify runs the findings gate, so a red finding fails the local gate",
+      "file": "scripts/verification/findings-gate.test.ts",
+      "name": "npm run verify runs the findings gate, so a red finding fails the local gate"
+    },
+    {
+      "key": "scripts/verification/findings-gate.test.ts::verify leaves the browser suite, the scenarios and the mutation probes to CI",
+      "file": "scripts/verification/findings-gate.test.ts",
+      "name": "verify leaves the browser suite, the scenarios and the mutation probes to CI"
+    },
+    {
       "key": "scripts/verification/findings.test.ts::F-001 the UI does not offer survives from a broad role list",
       "file": "scripts/verification/findings.test.ts",
       "name": "F-001 the UI does not offer survives from a broad role list"

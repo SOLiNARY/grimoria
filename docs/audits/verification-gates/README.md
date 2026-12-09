@@ -69,7 +69,7 @@ node scripts/verification/build-trace.ts
 node scripts/verification/build-uncovered.ts
 node scripts/verification/render-matrix.ts
 node scripts/verification/gates.ts --scope=verified
-VERIFICATION_BASE_REF=origin/dev node scripts/verification/gates.ts --scope=findings
+node scripts/verification/findings-gate.ts
 node scripts/verification/mutation.ts
 node --test scripts/verification/source-text.test.ts scripts/verification/gate-rules.test.ts
 ```
