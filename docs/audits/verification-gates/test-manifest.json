@@ -2462,6 +2462,11 @@
       "name": "a seeded sample of malformed commands never mutates the state"
     },
     {
+      "key": "src/core/engine/acceptance.test.ts::seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)",
+      "file": "src/core/engine/acceptance.test.ts",
+      "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+    },
+    {
       "key": "src/core/engine/bmr.test.ts::a Bad Moon Rising game deals, validates and starts a night",
       "file": "src/core/engine/bmr.test.ts",
       "name": "a Bad Moon Rising game deals, validates and starts a night"
