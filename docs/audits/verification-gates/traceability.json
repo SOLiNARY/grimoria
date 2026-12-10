@@ -17489,6 +17489,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17520,6 +17536,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17551,6 +17583,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17582,6 +17630,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17613,6 +17677,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17644,6 +17724,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17675,6 +17771,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -20022,6 +20134,18 @@
         "SNV-PHILOSOPHER-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed day ability acts and a Drunk's shown one does not (SNV-PHILOSOPHER-02)"
@@ -34278,6 +34402,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "source": "registry"
@@ -35981,6 +36121,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed day ability acts and a Drunk's shown one does not (SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "source": "registry"

@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Apply Minstrel drunkenness when a healthy Philosopher holds the ability and a Minion dies by execution in a mixed game (#574).
 - Let the Storyteller redirect a Sects & Violets Demon's lethal attack on the Mayor in a mixed script, including to a protected or already dead player (#574).
 
 ## [0.19.0] - 2026-12-09

@@ -203,10 +203,20 @@ export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22
 export const REGISTERED_DEAD_NOMINATOR_RULESET_VERSION = "tb-bmr-snv-2026-12-06.23";
 /** Earlier S&V Demon outcomes did not offer the Mayor a redirection. */
 export const SV_MAYOR_REDIRECT_RULESET_VERSION = "tb-bmr-snv-2026-12-10";
-export const RULESET_VERSION = SV_MAYOR_REDIRECT_RULESET_VERSION;
+/** Earlier executions looked only for a native Minstrel (Minstrel r3295, Philosopher r3351). */
+export const BORROWED_MINSTREL_RULESET_VERSION = "tb-bmr-snv-2026-12-11.1";
+export const RULESET_VERSION = BORROWED_MINSTREL_RULESET_VERSION;
+
+export function triggersBorrowedMinstrel(version: string | undefined): boolean {
+  return version == null || version === BORROWED_MINSTREL_RULESET_VERSION;
+}
 
 export function resolvesSvMayorRedirect(version: string | undefined): boolean {
-  return version == null || version === SV_MAYOR_REDIRECT_RULESET_VERSION;
+  return (
+    version == null ||
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
+    version === BORROWED_MINSTREL_RULESET_VERSION
+  );
 }
 
 export function comparesSeamstressRegistrations(version: string | undefined): boolean {
@@ -214,7 +224,8 @@ export function comparesSeamstressRegistrations(version: string | undefined): bo
     version == null ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
+    version === BORROWED_MINSTREL_RULESET_VERSION
   );
 }
 
@@ -258,7 +269,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
+    version === BORROWED_MINSTREL_RULESET_VERSION
   );
 }
 
@@ -274,7 +286,8 @@ export function excludesOnlyOwnMathematicianMark(version: string | undefined): b
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
+    version === BORROWED_MINSTREL_RULESET_VERSION
   );
 }
 
@@ -290,7 +303,8 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
+    version === BORROWED_MINSTREL_RULESET_VERSION
   );
 }
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
@@ -305,7 +319,8 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
+    version === BORROWED_MINSTREL_RULESET_VERSION
   );
 }
 export const SUPPORTED_RULESET_VERSIONS = new Set([
@@ -352,6 +367,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
+  BORROWED_MINSTREL_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

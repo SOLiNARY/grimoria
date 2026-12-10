@@ -21,6 +21,7 @@ import {
   LATE_TWIN_WIN_RULESET_VERSION,
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
+  SV_MAYOR_REDIRECT_RULESET_VERSION,
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
@@ -48,8 +49,9 @@ function load(entry: { path: string }) {
   return { text, state: imported.state };
 }
 
-test("new games use the mixed Mayor ruleset and earlier recorded identities keep their values", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-10");
+test("new games use the borrowed Minstrel ruleset and earlier recorded identities keep their values", () => {
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
+  assert.equal(SV_MAYOR_REDIRECT_RULESET_VERSION, "tb-bmr-snv-2026-12-10");
   assert.equal(REGISTERED_DEAD_NOMINATOR_RULESET_VERSION, "tb-bmr-snv-2026-12-06.23");
   assert.equal(SEAMSTRESS_REGISTRATION_RULESET_VERSION, "tb-bmr-snv-2026-12-06.22");
   assert.equal(LATE_TWIN_WIN_RULESET_VERSION, "tb-bmr-snv-2026-12-06.21");

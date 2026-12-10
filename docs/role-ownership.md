@@ -67,14 +67,14 @@ generator, then review the diff. `--check` fails on a stale ledger.
 | `mastermind` | bmr | — | death.ts×2, night.ts×1, day.ts×4 | BMR-MASTERMIND-01 (verified, r3253) | engine branch |
 | `mathematician` | snv | capability:night-step, capability:information | night.ts×3, information-facts.ts×1, sv.ts×7 | SNV-MATHEMATICIAN-01 (verified, r3365)<br>SNV-MATHEMATICIAN-02 (host-choice, r3365)<br>SNV-MATHEMATICIAN-03 (host-choice, r3365)<br>SNV-MATHEMATICIAN-04 (verified, r3365) | capability + engine reference |
 | `mayor` | tb | — | effects.ts×1, death.ts×1, night.ts×1 | TB-MAYOR-01 (verified, r3261) | engine branch |
-| `minstrel` | bmr | — | day.ts×1 | BMR-MINSTREL-01 (verified, r3295) | engine branch |
+| `minstrel` | bmr | — | day.ts×2 | BMR-MINSTREL-01 (verified, r3295) | engine branch |
 | `monk` | tb | capability:night-step | — | TB-MONK-01 (verified, r3257) | capability |
 | `moonchild` | bmr | capability:night-step | night.ts×1, day.ts×1, bmr.ts×5 | BMR-MOONCHILD-01 (verified, r3281)<br>BMR-MOONCHILD-02 (verified, r3281)<br>BMR-MOONCHILD-03 (verified, r3281) | capability + engine reference |
 | `mutant` | snv | — | sv.ts×4 | SNV-MUTANT-01 (host-choice, r3344) | engine branch |
 | `nodashii` | snv | capability:night-step | sv.ts×3 | SNV-NODASHII-01 (verified, r3317)<br>SNV-NODASHII-02 (verified, r3317)<br>SNV-NODASHII-03 (verified, r3317) | capability + engine reference |
 | `oracle` | snv | capability:night-step, capability:information | sv.ts×2 | SNV-ORACLE-01 (verified, r3358) | capability + engine reference |
 | `pacifist` | bmr | capability:execution | day.ts×1 | BMR-PACIFIST-01 (host-choice, r3290) | capability + engine reference |
-| `philosopher` | snv | capability:night-step | sv.ts×10 | SNV-PHILOSOPHER-01 (verified, r3351)<br>SNV-PHILOSOPHER-02 (verified, r3351) | capability + engine reference |
+| `philosopher` | snv | capability:night-step | day.ts×1, sv.ts×10 | SNV-PHILOSOPHER-01 (verified, r3351)<br>SNV-PHILOSOPHER-02 (verified, r3351) | capability + engine reference |
 | `pithag` | snv | capability:night-step, capability:transformation | sv.ts×9 | SNV-PITHAG-01 (verified, r3326) | capability + engine reference |
 | `po` | bmr | capability:night-step | bmr.ts×6 | BMR-PO-01 (verified, r3266) | capability + engine reference |
 | `poisoner` | tb | capability:night-step | — | TB-POISONER-01 (verified, r3234) | capability |

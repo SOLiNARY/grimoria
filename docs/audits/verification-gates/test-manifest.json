@@ -3632,9 +3632,9 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::only the new ruleset asks about a Mayor attacked by a Sects & Violets Demon",
+      "key": "src/core/engine/command-versions.test.ts::only the borrowed Minstrel ruleset triggers the ability held by a Philosopher",
       "file": "src/core/engine/command-versions.test.ts",
-      "name": "only the new ruleset asks about a Mayor attacked by a Sects & Violets Demon"
+      "name": "only the borrowed Minstrel ruleset triggers the ability held by a Philosopher"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::only the registered-dead nominator identity refuses a registered-dead Virgin nominator",
@@ -3675,6 +3675,11 @@
       "key": "src/core/engine/command-versions.test.ts::the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the late-twin ruleset and its successors defer the no-Demon win for an unpaired Evil Twin"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the mixed Mayor ruleset and its successors offer the redirection",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the mixed Mayor ruleset and its successors offer the redirection"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the Moonchild limit starts at .18 and stays enabled today",
@@ -4127,9 +4132,9 @@
       "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::new games use the mixed Mayor ruleset and earlier recorded identities keep their values",
+      "key": "src/core/engine/draft-saves.test.ts::new games use the borrowed Minstrel ruleset and earlier recorded identities keep their values",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "new games use the mixed Mayor ruleset and earlier recorded identities keep their values"
+      "name": "new games use the borrowed Minstrel ruleset and earlier recorded identities keep their values"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
@@ -5707,9 +5712,24 @@
       "name": "a Mayor redirect compares the Demon's choice, not the death (JINX-LUNATIC-06)"
     },
     {
+      "key": "src/core/engine/jinxes.test.ts::a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+    },
+    {
       "key": "src/core/engine/jinxes.test.ts::a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)",
       "file": "src/core/engine/jinxes.test.ts",
       "name": "a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+    },
+    {
+      "key": "src/core/engine/jinxes.test.ts::a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)",
+      "file": "src/core/engine/jinxes.test.ts",
+      "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
     },
     {
       "key": "src/core/engine/jinxes.test.ts::a pre-change Imp attack journal keeps its death record and adds no Sage step (JINX-SAGE-07)",
@@ -6095,6 +6115,11 @@
       "key": "src/core/engine/mixed.test.ts::a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a TB-only custom script keeps the Trouble Brewing win rules (MIXED-VICTORY-03)",

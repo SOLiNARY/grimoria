@@ -46,6 +46,7 @@ import {
   repeatsDemonWake,
   requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
+  triggersBorrowedMinstrel,
 } from "./command-versions.ts";
 import {
   MADNESS_PENALTIES,
@@ -674,8 +675,14 @@ export function executePlayer(
     reconcileVigormortisPoison(state);
   }
   if (!isManualScript(state.script) && death && roleTeam(player.roleId || "") === "minion") {
+    const allowBorrowed = triggersBorrowedMinstrel(ports.rulesetVersion);
     const minstrel = livingPlayers(state).find(
-      (candidate) => candidate.roleId === "minstrel" && !isImpaired(state, candidate.id, at),
+      (candidate) =>
+        (candidate.roleId === "minstrel" ||
+          (allowBorrowed &&
+            candidate.roleId === "philosopher" &&
+            hasTrueAbility(candidate, "minstrel"))) &&
+        !isImpaired(state, candidate.id, at),
     );
     if (minstrel) {
       const expires: DeadAt = { phase: "night", number: state.day.number + 2 };
