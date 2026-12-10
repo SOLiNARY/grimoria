@@ -52,6 +52,18 @@
         {
           "file": "src/application/store/create-game-store.test.ts",
           "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
         }
       ]
     },

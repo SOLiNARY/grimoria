@@ -3632,9 +3632,9 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::only the Savant history ruleset preserves a latest-only visit when another holder visits",
+      "key": "src/core/engine/command-versions.test.ts::Juggler wakes use each holder's guessing day only under the new ruleset",
       "file": "src/core/engine/command-versions.test.ts",
-      "name": "only the Savant history ruleset preserves a latest-only visit when another holder visits"
+      "name": "Juggler wakes use each holder's guessing day only under the new ruleset"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
@@ -3695,6 +3695,11 @@
       "key": "src/core/engine/command-versions.test.ts::the reveal writer freezes a card only under the identity that introduced the field",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the reveal writer freezes a card only under the identity that introduced the field"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the Savant history ruleset and its successors preserve a latest-only visit",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the Savant history ruleset and its successors preserve a latest-only visit"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the split identities compose: a new game gets both fixes, each older journal keeps one",
@@ -4127,9 +4132,9 @@
       "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::new games write the Savant visit history identity and keep older draft identities readable",
+      "key": "src/core/engine/draft-saves.test.ts::new games write the per-holder Juggler day identity and keep earlier draft identities readable",
       "file": "src/core/engine/draft-saves.test.ts",
-      "name": "new games write the Savant visit history identity and keep older draft identities readable"
+      "name": "new games write the per-holder Juggler day identity and keep earlier draft identities readable"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
@@ -6452,6 +6457,11 @@
       "name": "a borrowed death-triggered ability wakes after the Philosopher dies"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a card freezes its parts, so a later correction cannot rewrite it (SNV-CERENOVUS-01)"
@@ -6657,6 +6667,11 @@
       "name": "a journal recorded before the Sweetheart gate keeps its skip (SNV-SWEETHEART-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a Juggler poisoned on the guessing day is healthy at the night answer (SNV-JUGGLER-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a Juggler poisoned on the guessing day is healthy at the night answer (SNV-JUGGLER-01)"
@@ -6780,6 +6795,11 @@
       "key": "src/core/engine/snv.test.ts::a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a nomination recorded before the source-character gate keeps the old curse (SNV-WITCH-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a Philosopher who borrowed the Artist can ask the private question (SNV-ARTIST-01)",

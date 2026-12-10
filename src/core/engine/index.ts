@@ -35,6 +35,7 @@ export {
   characterChoices,
   infoForStep,
 } from "./information.ts";
+export { jugglerRecordFor } from "../model/juggler.ts";
 export { executionDeathForDay } from "../model/state.ts";
 export {
   demonChangePending,
@@ -84,7 +85,6 @@ export {
   gossipStatement,
   jugglerGuess,
   jugglerCanGuess,
-  jugglerRecordFor,
   reportJugglerGuesses,
   artistQuestion,
   savantVisit,

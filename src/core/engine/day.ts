@@ -31,6 +31,7 @@ import {
   seatOf,
 } from "../model/state.ts";
 
+import { jugglerRecordFor, latestJugglerHolderId } from "../model/juggler.ts";
 import { executionThreshold, dayAt, currentAt, addLog } from "./context.ts";
 import { recordHostChoice } from "./host-choice.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
@@ -43,6 +44,7 @@ import { appendConditionalSteps, buildNightQueue } from "./night.ts";
 import {
   enforcesSvCommandContracts,
   keepsLatestSavantVisit,
+  perHolderJugglerDays,
   rejectsRegisteredDeadChoice,
   refusesRegisteredDeadNominator,
   repeatsDemonWake,
@@ -779,26 +781,6 @@ function jugglerHolder(state: GameState, actorId?: string | null): Player | null
   );
 }
 
-/** Before per-holder ledgers, a report used the first living holder in seat order. */
-function latestJugglerHolderId(state: GameState): string | null {
-  if (state.juggler?.holderId) return state.juggler.holderId;
-  if (!state.juggler || Object.keys(state.jugglers || {}).length) return null;
-  const holders = orderedPlayers(state).filter((player) => hasAbility(player, "juggler"));
-  if (state.juggler.day < state.day.number) {
-    const answered = holders.find((player) => player.used.juggler);
-    if (answered) return answered.id;
-  }
-  return holders.find((player) => player.alive)?.id ?? null;
-}
-
-export function jugglerRecordFor(state: GameState, holderId: string): Juggler | null {
-  // A redeal clears the latest record, even in old saves that retained the per-seat map.
-  if (!state.juggler) return null;
-  return (
-    state.jugglers?.[holderId] ?? (latestJugglerHolderId(state) === holderId ? state.juggler : null)
-  );
-}
-
 function jugglerDayGuard(state: GameState, actorId?: string | null, version?: string) {
   const guard = lifecycleGuard(state, "jugglerGuess");
   if (guard) return guard;
@@ -811,27 +793,37 @@ function jugglerDayGuard(state: GameState, actorId?: string | null, version?: st
       errorCode: "error.5",
       error: "Способность Жонглёра не объявлена.",
     };
-  // Historical commands and night answers use the original lookup.
-  const current =
-    actorId == null ? jugglerRecord(state, holder.id) : jugglerRecordFor(state, holder.id);
+  const perHolder = actorId != null || perHolderJugglerDays(version);
+  const current = perHolder ? jugglerRecordFor(state, holder.id) : jugglerRecord(state, holder.id);
   const firstDay =
     enforcesSvCommandContracts(version) &&
     holder.changedFrom == null &&
     holder.used?.philosopherAbility !== "juggler"
       ? 1
       : null;
-  if (!action.canGuess({ day: state.day.number, storedDay: current?.day ?? null, firstDay })) {
+  if (
+    (perHolder && holder.used.juggler) ||
+    !action.canGuess({ day: state.day.number, storedDay: current?.day ?? null, firstDay })
+  ) {
     return {
       ok: false as const,
       errorCode: "error.7",
       error: "Жонглёр угадывает в свой первый день.",
     };
   }
-  return { ok: true as const, holderId: holder.id, current, action };
+  return { ok: true as const, holderId: holder.id, current, action, perHolder };
 }
 
 export function jugglerCanGuess(state: GameState, holderId: string): boolean {
   return jugglerDayGuard(state, holderId).ok;
+}
+
+function jugglerLedgersForWrite(state: GameState): Record<string, Juggler> {
+  if (!state.juggler) return {};
+  const ledgers = { ...state.jugglers };
+  const previousHolder = latestJugglerHolderId(state);
+  if (previousHolder && !ledgers[previousHolder]) ledgers[previousHolder] = state.juggler;
+  return ledgers;
 }
 
 function recordJugglerGuesses(
@@ -866,11 +858,7 @@ function recordJugglerGuesses(
     correct: decision.correct,
     holderId: turn.holderId,
   };
-  const ledgers = actorId != null && !state.juggler ? {} : { ...state.jugglers };
-  // Explicit-actor commands also carry forward a single legacy record before replacing the latest.
-  const previousHolder = actorId == null ? null : latestJugglerHolderId(state);
-  if (previousHolder && state.juggler && !ledgers[previousHolder])
-    ledgers[previousHolder] = state.juggler;
+  const ledgers = turn.perHolder ? jugglerLedgersForWrite(state) : { ...state.jugglers };
   ledgers[turn.holderId] = record;
   state.jugglers = ledgers;
   state.juggler = record;
@@ -1369,6 +1357,31 @@ export function applyMadnessPenalty(
   return { ok: true, penalty, reason: text, death };
 }
 
+// A holder who made no public guesses still learns zero that night.
+function recordUnreportedJugglerGuesses(state: GameState, version?: string): void {
+  const holders = orderedPlayers(state).filter(
+    (player) => player.alive && hasAbility(player, "juggler"),
+  );
+  if (!perHolderJugglerDays(version)) {
+    if (!state.juggler && holders.length) state.juggler = { day: state.day.number, guesses: [] };
+    return;
+  }
+  const missing = holders.filter((holder) => {
+    const turn = jugglerDayGuard(state, holder.id, version);
+    return turn.ok && !turn.current;
+  });
+  if (!missing.length) return;
+  const ledgers = jugglerLedgersForWrite(state);
+  for (const holder of missing) {
+    const record: Juggler = { day: state.day.number, holderId: holder.id, guesses: [], correct: 0 };
+    ledgers[holder.id] = record;
+  }
+  // The shared fallback keeps its historical shape. The scoped map identifies each holder.
+  if (state.juggler?.day !== state.day.number)
+    state.juggler = { day: state.day.number, guesses: [] };
+  state.jugglers = ledgers;
+}
+
 export function endDay(state: GameState, ports: CommandExecutionContext = systemPorts) {
   const guard = lifecycleGuard(state, "endDay");
   if (guard) return guard;
@@ -1421,15 +1434,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   }
   if (state.winner) return { ok: true, winner: state.winner };
 
-  // A Juggler that entered play (dealt or created) without guessing still
-  // answers on the night after their first day, so the day is persisted before
-  // the next night queue is built.
-  if (
-    !state.juggler &&
-    orderedPlayers(state).some((player) => player.alive && hasAbility(player, "juggler"))
-  ) {
-    state.juggler = { day: state.day.number, guesses: [] };
-  }
+  recordUnreportedJugglerGuesses(state, ports.rulesetVersion);
 
   state.lastDay = {
     number: state.day.number,

@@ -81,6 +81,7 @@ import {
   SV_DEMON_DEATH_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
 } from "./command-versions.ts";
+import { SAVANT_VISIT_HISTORY_RULESET_VERSION } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
 import { RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION } from "./command-versions.ts";
@@ -4999,7 +5000,8 @@ test("redealing clears the Juggler guesses and the ended day", () => {
   dayOne(state);
   state.players["3"].used.philosopherAbility = "juggler";
   const oldCommands = clone(state);
-  assert.equal(jugglerGuess(oldCommands, "3", "philosopher").ok, true);
+  const oldPorts = { ...systemPorts, rulesetVersion: SAVANT_VISIT_HISTORY_RULESET_VERSION };
+  assert.equal(jugglerGuess(oldCommands, "3", "philosopher", oldPorts).ok, true);
   assert.deepEqual(
     oldCommands.juggler?.guesses,
     [
@@ -5009,6 +5011,11 @@ test("redealing clears the Juggler guesses and the ended day", () => {
     "an unscoped historical command replays its original append",
   );
 
+  const currentImplicit = clone(state);
+  assert.equal(jugglerGuess(currentImplicit, "3", "philosopher").ok, true);
+  assert.deepEqual(currentImplicit.jugglers?.["1"]?.guesses, [
+    { playerId: "3", roleId: "philosopher" },
+  ]);
   assert.equal(reportJugglerGuesses(state, [], systemPorts, "3").ok, true);
   assert.equal(jugglerRecordFor(state, "1"), null, "the other holder still starts fresh");
   assert.equal(jugglerGuess(state, "3", "philosopher", systemPorts, "1").ok, true);
@@ -6399,6 +6406,77 @@ test("an explicit Juggler guess preserves the other holder's older single record
   }
 });
 
+test("a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)", () => {
+  const state = make({ 1: "philosopher", 2: "juggler", 3: "dreamer", 8: "fanggu" }, { count: 8 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "juggler";
+  assert.equal(jugglerGuess(state, "3", "dreamer", systemPorts, "2").ok, true);
+  assert.equal(
+    endDay(state, { ...systemPorts, rulesetVersion: REGISTERED_DEAD_NOMINATOR_RULESET_VERSION }).ok,
+    true,
+  );
+  const answer = state.night.queue.find(
+    (step) => step.roleId === "juggler" && step.actorId === "1",
+  );
+  assert.ok(answer);
+  assert.equal(infoForStep(state, answer).value, 0);
+  assert.equal(completeStep(state, answer.key, {}).ok, true);
+  svSkipRemaining(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(state.day.number, 2);
+  assert.equal(state.players["1"].used.juggler, true);
+  assert.equal(state.jugglers?.["1"], undefined);
+  const previous = clone(state.jugglers!);
+  const payload = { playerId: "3", roleId: "dreamer" };
+  const scoped = applyCommand(state, {
+    id: "spent-juggler",
+    type: "jugglerGuess",
+    payload: { ...payload, actorId: "1" },
+  });
+  assert.equal(scoped.status, "rejected");
+  assert.equal("errorCode" in scoped && scoped.errorCode, "error.7");
+  assert.deepEqual(state.jugglers, previous);
+  const implicit = applyCommand(state, { id: "spent-implicit", type: "jugglerGuess", payload });
+  assert.equal(implicit.status, "rejected");
+  assert.equal("errorCode" in implicit && implicit.errorCode, "error.7");
+  assert.deepEqual(state.jugglers, previous);
+  const historical = applyCommand(state, {
+    id: "legacy-juggler",
+    type: "jugglerGuess",
+    rulesetVersion: SAVANT_VISIT_HISTORY_RULESET_VERSION,
+    payload,
+  });
+  assert.equal(historical.status, "allowed", "an unscoped journal retains its original result");
+  const rebuilt = replay(state.journal);
+  assert.ok(rebuilt.ok);
+  assert.deepEqual(rebuilt.state.jugglers, state.jugglers);
+});
+
+test("a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)", () => {
+  const state = make({ 1: "philosopher", 2: "juggler", 3: "dreamer", 8: "fanggu" }, { count: 8 });
+  dayOne(state);
+  const old = clone(state);
+  assert.equal(
+    endDay(old, { ...systemPorts, rulesetVersion: REGISTERED_DEAD_NOMINATOR_RULESET_VERSION }).ok,
+    true,
+  );
+  assert.deepEqual(old.juggler, { day: 1, guesses: [] });
+  assert.deepEqual(old.jugglers, {});
+
+  assert.equal(endDay(state).ok, true);
+  const first = { day: 1, holderId: "2", guesses: [], correct: 0 };
+  assert.deepEqual(state.jugglers, { "2": first });
+  assert.deepEqual(state.juggler, { day: 1, guesses: [] });
+  svSkipRemaining(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(state.day.number, 2);
+  state.players["1"].used.philosopherAbility = "juggler";
+  assert.equal(endDay(state).ok, true);
+  const second = { day: 2, holderId: "1", guesses: [], correct: 0 };
+  assert.deepEqual(state.jugglers, { "1": second, "2": first });
+  assert.deepEqual(state.juggler, { day: 2, guesses: [] });
+});
+
 test("the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)", () => {
   // Juggler r3347: "On your 1st day, publicly guess". A save from before the
   // end-of-day fallback carries no day-one ledger, and the printed Juggler
@@ -6418,6 +6496,84 @@ test("the original Juggler cannot record a guess on the second day (SNV-JUGGLER-
   assert.equal(guess.status, "rejected", JSON.stringify(guess));
   assert.equal("errorCode" in guess ? guess.errorCode : null, "error.7");
   assert.equal(state.juggler, null);
+});
+
+test("a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)", () => {
+  for (const version of [RULESET_VERSION, SAVANT_VISIT_HISTORY_RULESET_VERSION]) {
+    const ports = { ...systemPorts, rulesetVersion: version };
+    const game = make(
+      { 1: "philosopher", 2: "juggler", 3: "dreamer", 7: "pithag", 8: "fanggu" },
+      { count: 8 },
+    );
+    assert.ok(startNight(game, ports).ok);
+    svSkipRemaining(game);
+    assert.ok(endNight(game, ports).ok);
+    assert.ok(jugglerGuess(game, "3", "dreamer", ports, "2").ok);
+    assert.equal(
+      applyCommand(game, {
+        id: "first-dusk",
+        type: "endDay",
+        payload: {},
+        rulesetVersion: version,
+      }).status,
+      "allowed",
+    );
+    const choose = svStepOf(game, "philosopher");
+    assert.equal(
+      applyCommand(game, {
+        id: "borrow-juggler",
+        type: "completeStep",
+        payload: { key: choose.key, options: { roleId: "juggler" } },
+        rulesetVersion: version,
+      }).status,
+      "allowed",
+    );
+    assert.equal(game.players["1"].used.philosopherAbility, "juggler");
+    const restored = replay(game.journal);
+    assert.ok(restored.ok, JSON.stringify(restored));
+    assert.deepEqual(restored.state.night.queue, game.night.queue);
+    const jugglers = () => game.night.queue.filter((step) => step.roleId === "juggler");
+    if (version === SAVANT_VISIT_HISTORY_RULESET_VERSION) {
+      assert.deepEqual(
+        jugglers()
+          .map((step) => step.actorId)
+          .sort(),
+        ["1", "2"],
+      );
+      continue;
+    }
+    assert.deepEqual(
+      jugglers().map((step) => step.actorId),
+      ["2"],
+    );
+    const native = svSkipTo(game, "juggler");
+    assert.equal(infoForStep(game, native).impaired, true);
+    assert.ok(completeStep(game, native.key, { given: { value: 1 } }, ports).ok);
+    svSkipRemaining(game);
+    assert.ok(endNight(game, ports).ok);
+    assert.equal(game.day.number, 2);
+    assert.ok(
+      reportJugglerGuesses(
+        game,
+        [
+          { playerId: "3", roleId: "dreamer" },
+          { playerId: "2", roleId: "juggler" },
+        ],
+        ports,
+        "1",
+      ).ok,
+    );
+    assert.ok(endDay(game, ports).ok);
+    assert.deepEqual(
+      jugglers().map((step) => step.actorId),
+      ["1"],
+    );
+    const borrowed = svSkipTo(game, "juggler");
+    assert.equal(infoForStep(game, borrowed).value, 2);
+    assert.equal(infoForStep(game, borrowed).impaired, false);
+    assert.ok(completeStep(game, borrowed.key, {}, ports).ok);
+    assert.equal(game.players["1"].used.juggler, true);
+  }
 });
 
 test("a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)", () => {

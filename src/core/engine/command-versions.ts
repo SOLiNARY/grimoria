@@ -203,10 +203,20 @@ export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22
 export const REGISTERED_DEAD_NOMINATOR_RULESET_VERSION = "tb-bmr-snv-2026-12-06.23";
 /** Preserve a legacy Savant visit when its holder shares the ability (Savant r3356). */
 export const SAVANT_VISIT_HISTORY_RULESET_VERSION = "tb-bmr-snv-2026-12-10.1";
-export const RULESET_VERSION = SAVANT_VISIT_HISTORY_RULESET_VERSION;
+/** Each Juggler wakes after their own first day of guesses (Juggler r3347). */
+export const JUGGLER_HOLDER_DAY_RULESET_VERSION = "tb-bmr-snv-2026-12-11";
+export const RULESET_VERSION = JUGGLER_HOLDER_DAY_RULESET_VERSION;
+
+export function perHolderJugglerDays(version: string | undefined): boolean {
+  return version == null || version === JUGGLER_HOLDER_DAY_RULESET_VERSION;
+}
 
 export function keepsLatestSavantVisit(version: string | undefined): boolean {
-  return version == null || version === SAVANT_VISIT_HISTORY_RULESET_VERSION;
+  return (
+    version == null ||
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
+  );
 }
 
 export function comparesSeamstressRegistrations(version: string | undefined): boolean {
@@ -214,7 +224,8 @@ export function comparesSeamstressRegistrations(version: string | undefined): bo
     version == null ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SAVANT_VISIT_HISTORY_RULESET_VERSION
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
   );
 }
 
@@ -223,7 +234,8 @@ export function refusesRegisteredDeadNominator(version: string | undefined): boo
   return (
     version == null ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SAVANT_VISIT_HISTORY_RULESET_VERSION
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
   );
 }
 
@@ -262,7 +274,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SAVANT_VISIT_HISTORY_RULESET_VERSION
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
   );
 }
 
@@ -278,7 +291,8 @@ export function excludesOnlyOwnMathematicianMark(version: string | undefined): b
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SAVANT_VISIT_HISTORY_RULESET_VERSION
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
   );
 }
 
@@ -294,7 +308,8 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SAVANT_VISIT_HISTORY_RULESET_VERSION
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
   );
 }
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
@@ -309,7 +324,8 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
     version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SAVANT_VISIT_HISTORY_RULESET_VERSION
+    version === SAVANT_VISIT_HISTORY_RULESET_VERSION ||
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION
   );
 }
 export const SUPPORTED_RULESET_VERSIONS = new Set([
@@ -356,6 +372,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   SAVANT_VISIT_HISTORY_RULESET_VERSION,
+  JUGGLER_HOLDER_DAY_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

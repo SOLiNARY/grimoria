@@ -2,6 +2,8 @@
   "version": 1,
   "note": "Test identities that may disappear from test-manifest.json. Every entry needs a reason and an owner issue; the gate fails on an entry that still exists, so the list cannot rot.",
   "removed": {
+    "src/core/engine/command-versions.test.ts::only the Savant history ruleset preserves a latest-only visit when another holder visits": "#211 extends the same Savant assertion to the next ruleset.",
+    "src/core/engine/draft-saves.test.ts::new games write the Savant visit history identity and keep older draft identities readable": "#211 adds the Juggler identity while continuing to assert the earlier Savant and draft identities.",
     "src/core/engine/command-versions.test.ts::only the registered-dead nominator identity refuses a registered-dead Virgin nominator": "#211 renames the assertion to cover the new ruleset inheriting the .23 Virgin nominator check.",
     "src/core/engine/draft-saves.test.ts::a new game uses .23 without changing the .12 or .16–.22 identities": "#211 updates the current ruleset identity and retains explicit checks for the .23 and earlier identities.",
     "src/core/engine/draft-saves.test.ts::a new game uses .22 without changing the .12 or .16–.21 identities": "#706: renamed to 'a new game uses .23 without changing the .12 or .16–.22 identities'; the new identity asserts .23 for a new game and keeps the .22 Seamstress registration and its predecessors asserted.",

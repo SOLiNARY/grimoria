@@ -1,4 +1,13 @@
-import type { DeadAt, GameState, JugglerGuess, NightStep, Player, RoleId } from "../model/types.ts";
+import { jugglerRecordFor } from "../model/juggler.ts";
+import type {
+  DeadAt,
+  GameState,
+  Juggler,
+  JugglerGuess,
+  NightStep,
+  Player,
+  RoleId,
+} from "../model/types.ts";
 
 import { comparesSeamstressRegistrations } from "./command-versions.ts";
 
@@ -84,6 +93,7 @@ import {
   excludesOnlyOwnMathematicianMark,
   enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
+  perHolderJugglerDays,
   queuesChangeReveals,
   queuesCreatedDemonWake,
   queuesTokenReveals,
@@ -426,8 +436,7 @@ export function jugglerRecord(state: GameState, actorId: string | null | undefin
   return Object.keys(state.jugglers || {}).length ? null : legacy;
 }
 
-function jugglerGuesses(state: GameState, actorId: string | null | undefined): JugglerGuess[] {
-  const stored = jugglerRecord(state, actorId)?.guesses ?? null;
+function jugglerGuesses(stored: Juggler["guesses"] | undefined): JugglerGuess[] {
   if (!stored) return [];
   if (Array.isArray(stored)) {
     return stored
@@ -607,6 +616,23 @@ export function reconcilePhilosopherDrunk(state: GameState) {
   }
 }
 
+function nightActor(
+  spec: NightStepSpec,
+  state: GameState,
+  night: number,
+  candidate: Player | null,
+  version: string | undefined,
+  gainedThisNight: boolean,
+): Player | null {
+  if (spec.actor) {
+    return spec.actor(state, night, candidate, {
+      perHolderJugglerDays: perHolderJugglerDays(version),
+      gainedThisNight,
+    });
+  }
+  return stillWakes(state, candidate) ? candidate : null;
+}
+
 // Recalculate the current night after a character change: the changed player
 // loses their unfinished step of the old character and gains one for the new
 // character when its official wake time is still ahead. A wake whose slot has
@@ -653,11 +679,7 @@ function requeueForCharacter(
   } else {
     index = order + 0.1;
   }
-  const actor = spec.actor
-    ? spec.actor(state, night, player)
-    : stillWakes(state, player)
-      ? player
-      : null;
+  const actor = nightActor(spec, state, night, player, version, true);
   if (!actor) return;
   const step = makeStep(state, index, roleId, actor, { ...spec });
   if (createdDemon) {
@@ -779,8 +801,22 @@ function swapCharacters(
     insertRevealStep(state, options.reveal, first, order + 0.05, [], options.version);
     insertRevealStep(state, options.reveal, second, order + 0.1, [], options.version);
   }
-  requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
-  requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
+  requeueForCharacter(
+    state,
+    first,
+    options.order || 0,
+    options.currentKey ?? null,
+    false,
+    options.version,
+  );
+  requeueForCharacter(
+    state,
+    second,
+    options.order || 0,
+    options.currentKey ?? null,
+    false,
+    options.version,
+  );
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
   reconcilePhilosopherDrunk(state);
@@ -792,7 +828,8 @@ function swapCharacters(
 function philosopherAbilityStep(
   state: GameState,
   player: Player,
-  chosenNow: boolean = false,
+  chosenNow: boolean,
+  version: string | undefined,
 ): NightStep | null {
   if (player.roleId !== "philosopher") return null;
   const ability = player.used ? player.used.philosopherAbility : null;
@@ -814,11 +851,7 @@ function philosopherAbilityStep(
     index = own && own.order != null ? own.order + 0.1 : nightSequence(night, "snv").length;
   }
   if (!spec) return null;
-  const actor = spec.actor
-    ? spec.actor(state, night, player)
-    : stillWakes(state, player)
-      ? player
-      : null;
+  const actor = nightActor(spec, state, night, player, version, chosenNow);
   if (!actor) return null;
   return makeStep(state, index, roleId, actor, { ...spec });
 }
@@ -850,16 +883,12 @@ export function buildSvNightQueue(
       roleTeam(roleId) === "demon"
         ? (holders.find((player) => player.alive) ?? holders[0] ?? null)
         : (holders[0] ?? null);
-    const actor = spec.actor
-      ? spec.actor(state, night, candidate)
-      : stillWakes(state, candidate)
-        ? candidate
-        : null;
+    const actor = nightActor(spec, state, night, candidate, ports.rulesetVersion, false);
     if (!actor || ownsDaySweetheartChoice(roleId, actor, ports)) return;
     steps.push(makeStep(state, index, roleId, actor, { ...spec }));
   });
   for (const player of orderedPlayers(state)) {
-    const step = philosopherAbilityStep(state, player);
+    const step = philosopherAbilityStep(state, player, false, ports.rulesetVersion);
     if (
       step &&
       !ownsDaySweetheartChoice(step.roleId, player, ports) &&
@@ -1389,8 +1418,12 @@ export function svInfoForStep(
     };
   }
   if (role === "juggler") {
-    const guesses = jugglerGuesses(state, step.actorId);
-    const stored = jugglerRecord(state, step.actorId)?.correct;
+    const record =
+      perHolderJugglerDays(version) && step.actorId
+        ? jugglerRecordFor(state, step.actorId)
+        : jugglerRecord(state, step.actorId);
+    const guesses = jugglerGuesses(record?.guesses);
+    const stored = record?.correct;
     const value =
       typeof stored === "number"
         ? stored
@@ -1811,7 +1844,7 @@ export function completeSvStep(
         "Философ получает способность: " + roleLabel(roleId) + ".",
       );
     }
-    const borrowed = philosopherAbilityStep(state, actor, true);
+    const borrowed = philosopherAbilityStep(state, actor, true, ports.rulesetVersion);
     if (borrowed && !state.night.queue.some((candidate) => candidate.key === borrowed.key)) {
       insertStepInto(state.night.queue, borrowed);
     }

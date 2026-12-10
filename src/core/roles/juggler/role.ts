@@ -1,3 +1,4 @@
+import { jugglerRecordFor } from "../../model/juggler.ts";
 import type { JugglerGuess } from "../../model/types.ts";
 import { stillWakes } from "../sv-common.ts";
 import type { RoleModule } from "../types.ts";
@@ -40,13 +41,14 @@ export const role = {
       step: {
         target: "none",
         infoKind: "number",
-        // Juggler r2401: the answer follows the first day the guesses were made.
-        actor(state, night, candidate) {
+        // Juggler r3347: the count follows the holder's own first guessing day.
+        actor(state, night, candidate, context) {
           if (!candidate || !stillWakes(state, candidate)) return null;
           if (candidate.used?.juggler) return null;
-          const guessingDay =
-            state.juggler && typeof state.juggler.day === "number" ? state.juggler.day : null;
-          return guessingDay === night - 1 ? candidate : null;
+          const scoped = context?.perHolderJugglerDays ?? true;
+          if (scoped && context?.gainedThisNight) return null;
+          const record = scoped ? jugglerRecordFor(state, candidate.id) : state.juggler;
+          return record?.day === night - 1 ? candidate : null;
         },
       },
     },

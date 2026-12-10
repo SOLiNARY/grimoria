@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Every ruleset identity the engine accepts. Seven have committed released-save evidence; 34 are identity vectors without a committed released save. No case is a rewritten released save.",
+  "description": "Every ruleset identity the engine accepts. Seven have committed released-save evidence; 35 are identity vectors without a committed released save. No case is a rewritten released save.",
   "versions": [
     {
       "version": "tb-bmr-snv-2026-11-10",
@@ -204,6 +204,11 @@
     },
     {
       "version": "tb-bmr-snv-2026-12-10.1",
+      "releasedSave": false,
+      "release": null
+    },
+    {
+      "version": "tb-bmr-snv-2026-12-11",
       "releasedSave": false,
       "release": null
     }

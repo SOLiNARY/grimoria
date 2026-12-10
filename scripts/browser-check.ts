@@ -7521,9 +7521,15 @@ async function seedSnvDayTable({
   mathematician = false,
   sweetheart = false,
   borrowedAbility,
-}: { mathematician?: boolean; sweetheart?: boolean; borrowedAbility?: "savant" | "juggler" } = {}) {
+  waitToBorrow = false,
+}: {
+  mathematician?: boolean;
+  sweetheart?: boolean;
+  borrowedAbility?: "savant" | "juggler";
+  waitToBorrow?: boolean;
+} = {}) {
   const seeded = await page.evaluate(
-    async ({ mathematician, sweetheart, borrowedAbility }) => {
+    async ({ mathematician, sweetheart, borrowedAbility, waitToBorrow }) => {
       const { model, engine, store, rules } = await window.PG_MODULES();
       const game = model.createGame(10);
       game.script = {
@@ -7551,6 +7557,8 @@ async function seedSnvDayTable({
         game.setup.roles[2] = borrowedAbility;
         game.setup.roles[5] = "philosopher";
       }
+      // Keep the Mutant's separate daily madness review out of the multi-day fixture.
+      if (waitToBorrow) game.setup.roles[6] = "klutz";
       if (sweetheart) game.setup.roles[6] = "sweetheart";
       game.setup.bluffs = [sweetheart ? "mutant" : "sweetheart", "barber", "seamstress"];
       const dealt = engine.dealGame(game, {
@@ -7568,7 +7576,11 @@ async function seedSnvDayTable({
       if (!started.ok) return started;
       for (let step = engine.currentStep(game); step; step = engine.currentStep(game)) {
         if (step.roleId === "philosopher" && borrowedAbility) {
-          const borrowed = engine.completeStep(game, step.key, { roleId: borrowedAbility });
+          const borrowed = engine.completeStep(
+            game,
+            step.key,
+            waitToBorrow ? {} : { roleId: borrowedAbility },
+          );
           if (!borrowed.ok) return borrowed;
         } else {
           window.fixtureSkip(engine, game, step.key, "Unrelated wake in the browser fixture");
@@ -7580,7 +7592,7 @@ async function seedSnvDayTable({
       if (errors.length) return { ok: false, errors };
       return store.replaceState(game);
     },
-    { mathematician, sweetheart, borrowedAbility },
+    { mathematician, sweetheart, borrowedAbility, waitToBorrow },
   );
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
@@ -7726,7 +7738,66 @@ async function jugglerGuessesFromTable() {
       "the private tallies stay off both player screens",
     );
   }
+  await seedSnvDayTable({ borrowedAbility: "juggler", waitToBorrow: true });
   await route("/table");
+  await openDayHelp();
+  const native = panelFor("3");
+  await native.locator("[data-juggler-target]").selectOption("1");
+  await native.locator("[data-juggler-role]").selectOption("clockmaker");
+  await native.locator('[data-act="juggler-guess"]').click();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="end-day"]').click();
+
+  const advanceTo = async (role: string | null) => {
+    let current = await stepRole();
+    while (current && current !== role) {
+      await advanceFixtureStep();
+      current = await stepRole();
+    }
+    assert.equal(current ?? null, role);
+  };
+  await advanceTo("philosopher");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-role]").selectOption("juggler");
+  await page.locator('[data-act="step-confirm"]').click();
+  const jugglerWakes = () =>
+    page.evaluate(async () =>
+      (await window.PG_MODULES()).store.state.night.queue
+        .filter((step) => step.roleId === "juggler")
+        .map((step) => step.actorId),
+    );
+  assert.deepEqual(
+    await jugglerWakes(),
+    ["3"],
+    "only the day-one guesser learns a night-two answer",
+  );
+  await advanceTo("juggler");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('select[data-given-kind="number"]').selectOption("2");
+  await page.locator('[data-act="step-confirm"]').click();
+  await advanceTo(null);
+  await page.locator('[data-act="end-night"]').click();
+
+  await openDayHelp();
+  assert.equal(await native.count(), 0, "the native Juggler has already heard their answer");
+  await panelFor("6").locator('[data-act="juggler-none"]').click();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="end-day"]').click();
+  assert.deepEqual(
+    await jugglerWakes(),
+    ["6"],
+    "only the day-two guesser learns a night-three answer",
+  );
+  await advanceTo("juggler");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-info"]').click();
+  assert.match(
+    await page.locator("[data-player-card-text]").innerText(),
+    /\b0\b/,
+    "the borrowed Juggler sees their own zero",
+  );
+  await page.keyboard.press("Escape");
+  await completeStep();
 }
 
 async function abnormalLedgerNeedsAWake() {
