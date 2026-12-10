@@ -1589,6 +1589,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
         },
@@ -2132,6 +2136,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
         },
@@ -2333,6 +2341,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
         },
@@ -2462,6 +2474,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
         },
@@ -2590,6 +2606,10 @@
         "SYS-WINS-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
@@ -33630,6 +33650,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "dead votes count once, are spent on a failed nomination, and cannot repeat (SYS-VOTES-03)"
         },
@@ -33677,6 +33701,10 @@
         "SYS-WINS-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
@@ -33803,6 +33831,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
         }
@@ -33833,6 +33865,10 @@
         "SYS-VOTES-04"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
@@ -37839,6 +37875,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "execution requires at least half the living players (SYS-VOTES-02)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ],
       "source": "shared"
@@ -37865,6 +37905,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ],
       "source": "shared"

@@ -17,6 +17,7 @@ import {
   currentStep,
   demonChangePending,
   madnessReviewsDue,
+  leader,
   replay,
 } from "./index.ts";
 import { presetBag } from "../model/presets.ts";
@@ -299,6 +300,7 @@ function playDay(state: GameState, host: Host) {
     host.run("openNominations", {}, { journal: true });
   const alive = living(state);
   let nomination = null;
+  let ballot: Ballot | undefined;
   for (const nominee of alive) {
     if (state.day.nominations.some((candidate) => candidate.nomineeId === nominee.id)) continue;
     for (const nominator of alive) {
@@ -311,17 +313,24 @@ function playDay(state: GameState, host: Host) {
       )
         continue;
       host.run("nominate", { nominatorId: nominator.id, nomineeId: nominee.id }, { journal: true });
+      ballot = {
+        nominatorId: nominator.id,
+        nomineeId: nominee.id,
+        voterIds: alive.map((player) => player.id),
+      };
       nomination = state.day.nominations[state.day.nominations.length - 1] || null;
       break;
     }
     if (nomination) break;
   }
   if (nomination) {
+    assert.ok(ballot);
     host.run(
       "recordVotes",
-      { nominationId: nomination.id, voterIds: alive.map((player) => player.id) },
+      { nominationId: nomination.id, voterIds: ballot.voterIds },
       { journal: true },
     );
+    if (state.scriptId === "tb") assertVotingBlock(state, [ballot], alive.length);
     host.run("execute", { nominationId: nomination.id }, { journal: true });
   }
   if (state.phase !== "over") {
@@ -467,7 +476,16 @@ test("a seeded sample of 33 Trouble Brewing games reaches a finale through the c
       });
     }
     host.run("startGame", { options: {} }, { journal: true });
-    const driver = playToFinale(state, rng);
+    let driver: Host;
+    try {
+      driver = playToFinale(state, rng);
+    } catch (cause) {
+      const prefix = state.journal.entries.length;
+      throw new Error(
+        `TB seats=${count} seed=${seed} day=${state.day.number} through command ${prefix}`,
+        { cause },
+      );
+    }
     const trace = [...host.trace, ...driver.trace];
     return {
       count,
@@ -498,6 +516,102 @@ test("a seeded sample of 33 Trouble Brewing games reaches a finale through the c
   const first = playSeeded(7, 1);
   const second = playSeeded(7, 1);
   assert.deepEqual(second, first);
+});
+
+type Ballot = { nominatorId: string; nomineeId: string; voterIds: string[] };
+
+// Rules Explanation r1310 and Glossary r3403. Derive the expected result only
+// from the ballots the players cast, independently of the engine's tallies.
+function assertVotingBlock(state: GameState, ballots: Ballot[], livingCount: number) {
+  const winner = ballots.find(
+    (ballot) =>
+      2 * ballot.voterIds.length >= livingCount &&
+      ballots.every((other) => other === ballot || other.voterIds.length < ballot.voterIds.length),
+  );
+  const current = leader(state);
+  const onBlock = current.belowThreshold ? null : (current.nomination?.nomineeId ?? null);
+  assert.equal(onBlock, winner?.nomineeId ?? null, "nominee on the block");
+
+  assert.deepEqual(
+    state.day.nominations.map(({ nomineeId, count, threshold }) => ({
+      nomineeId,
+      count,
+      threshold,
+    })),
+    ballots.map(({ nomineeId, voterIds }) => ({
+      nomineeId,
+      count: voterIds.length,
+      threshold: Math.ceil(livingCount / 2),
+    })),
+    "recorded ballot totals and thresholds",
+  );
+  for (const nomination of state.day.nominations) {
+    const result = validateCommand(state, {
+      id: "probe-execute-" + nomination.id,
+      type: "execute",
+      payload: { nominationId: nomination.id },
+    });
+    assert.equal(
+      result.status,
+      nomination.nomineeId === winner?.nomineeId ? "allowed" : "rejected",
+      "execute nominee " + nomination.nomineeId,
+    );
+  }
+}
+
+test("seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)", () => {
+  for (const count of [5, 6]) {
+    for (const seed of [1, 2, 3]) {
+      const rng = mulberry32(count * 7919 + seed);
+      // These presets have no ability that changes or restricts the first day's votes.
+      const bag = presetBag("tb", count, 1);
+      assert.ok(bag?.valid);
+      const state = createGame(count);
+      const host = makeHost(state);
+      host.run("bagUpdate", {
+        patch: { count, resetRoster: true, roles: bag.roles, bluffs: bag.bluffs },
+      });
+      const assignment = Object.fromEntries(
+        shuffled(bag.roles, rng).map((role, i) => [state.order[i], role]),
+      );
+      host.run("startGame", { options: { assignment } });
+      playNight(state, host, rng);
+      host.run("endNight");
+      host.run("openNominations");
+
+      const nominators = shuffled(state.order, rng);
+      const nominees = shuffled(state.order, rng);
+      const half = Math.ceil(count / 2);
+      const lower = Math.floor(rng() * half);
+      // Alternate a lower ballot before and after a tie. A later higher vote
+      // must put someone back on the block in either order.
+      const middle = seed % 2 ? [lower, half] : [half, lower];
+      const totals = [half - 1, half, ...middle, half + 1, Math.floor(rng() * (count + 1))];
+      const ballots: Ballot[] = [];
+      for (const [index, nomineeId] of nominees.entries()) {
+        const nominatorId = nominators[index]!;
+        const voterIds = shuffled(state.order, rng).slice(0, totals[index]);
+        ballots.push({ nominatorId, nomineeId, voterIds });
+        try {
+          host.run("nominate", { nominatorId, nomineeId });
+          const nominationId = state.day.activeNominationId;
+          assert.ok(nominationId);
+          host.run("recordVotes", { nominationId, voterIds });
+          assertVotingBlock(state, ballots, count);
+          const rebuilt = replay(state.journal);
+          assert.ok(rebuilt.ok);
+          assertVotingBlock(rebuilt.state, ballots, count);
+        } catch (cause) {
+          // Stop at the first mismatch; the seed rebuilds setup and this prefix
+          // contains every nomination and vote needed to reproduce it.
+          throw new Error(
+            `TB seats=${count} seed=${seed} ballot=${ballots.length} ${JSON.stringify(ballots)}`,
+            { cause },
+          );
+        }
+      }
+    }
+  }
 });
 
 // The whole script and its bag travel through `bagUpdate`, the same command the
