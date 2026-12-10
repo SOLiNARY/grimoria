@@ -278,6 +278,8 @@ export interface NightStep {
   /** Locale-neutral console key; `note` stays the persisted fallback. */
   noteKey?: string | null;
   noteVars?: Record<string, string | number> | null;
+  /** The frozen redirect answer for a resolved Sects & Violets attack on the Mayor. */
+  redirectId?: string | null;
   targetIds?: string[];
   done?: boolean;
   pending?: PendingStep | null;

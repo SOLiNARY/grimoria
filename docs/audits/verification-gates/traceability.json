@@ -17018,6 +17018,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17072,6 +17084,18 @@
         "TB-MAYOR-01"
       ],
       "engineTests": [
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
@@ -17128,6 +17152,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17182,6 +17218,18 @@
         "TB-MAYOR-01"
       ],
       "engineTests": [
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
@@ -17238,6 +17286,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17293,6 +17353,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17347,6 +17419,18 @@
         "TB-MAYOR-01"
       ],
       "engineTests": [
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
@@ -28102,6 +28186,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)"
         },
@@ -28144,6 +28232,10 @@
         "SNV-VIGORMORTIS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)"
@@ -36221,6 +36313,10 @@
         {
           "file": "src/core/roles/vigormortis/role.test.ts",
           "name": "the Vigormortis's step resolves to nothing, healthy or impaired: the host marks the death on the outcome (SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
         }
       ],
       "source": "registry"
@@ -37820,6 +37916,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "an Imp attack on a working Mayor is a host choice on the command path and the answer completes it (TB-IMP-01, TB-MAYOR-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
         }
       ],
       "source": "registry"

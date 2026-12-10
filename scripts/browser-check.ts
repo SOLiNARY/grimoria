@@ -3463,11 +3463,11 @@ async function seedSoldierNight() {
   await settled();
 }
 
-// Night 2 of a 7-player Mayor game. P2 died to the Imp on night 1, the Monk
+// Night 2 of a 7-player Mayor game. P2 is already dead, the Monk
 // protects P3 tonight, and P5 is a healthy Soldier. All three are valid Mayor
 // replacements, but a dead or protected replacement must not die.
-async function seedMayorRedirectTargets() {
-  const result = await page.evaluate(async () => {
+async function seedMayorRedirectTargets(demon: "imp" | "vigormortis" = "imp") {
+  const result = await page.evaluate(async (demon) => {
     const model = (await window.PG_MODULES()).model;
     const engine = (await window.PG_MODULES()).engine;
     const store = (await window.PG_MODULES()).store;
@@ -3478,7 +3478,7 @@ async function seedMayorRedirectTargets() {
       4: "monk",
       5: "soldier",
       6: "poisoner",
-      7: "imp",
+      7: demon,
     };
     const game = model.createGame(7);
     Object.entries(assignment).forEach(([id]) => {
@@ -3488,6 +3488,16 @@ async function seedMayorRedirectTargets() {
     game.setup.count = 7;
     game.setup.roles = [...new Set(Object.values(assignment))];
     game.setup.bluffs = ["washerwoman", "librarian", "investigator"];
+    if (demon === "vigormortis") {
+      game.script = {
+        id: "custom-mayor-vigormortis",
+        name: "Mayor and Vigormortis",
+        source: "file",
+        edition: "custom",
+        roles: [...game.setup.roles, ...game.setup.bluffs],
+      };
+      game.scriptId = game.script.id;
+    }
     const dealt = engine.dealGame(game, { assignment });
     if (!dealt.ok) return dealt;
     engine.autoSecrets(game);
@@ -3516,14 +3526,14 @@ async function seedMayorRedirectTargets() {
       targetIds: ["3"],
     });
     const current = engine.currentStep(game);
-    if (!current || current.roleId !== "imp")
+    if (!current || current.roleId !== demon)
       return { ok: false, errors: [{ code: "step", message: String(current && current.roleId) }] };
     const errors = model.validateState(game);
     if (errors.length) return { ok: false, errors };
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, demon);
   assert.equal(result.ok, true, JSON.stringify(result));
   await settled();
 }
@@ -6199,7 +6209,7 @@ async function goonAlignmentReveal() {
   await page.screenshot({ path: join(screenshots, "goon-alignment-player-390.png") });
 }
 
-// Mayor r2995: "If you die at night, another player might die instead." The
+// Mayor r3261: "If you die at night, another player might die instead." The
 // Storyteller decides, so the table asks and never answers (AGENTS.md): a seat
 // tap on the Mayor leaves the redirect unanswered and the step blocked.
 async function mayorRedirectIsAsked() {
@@ -6248,6 +6258,40 @@ async function mayorRedirectIsAsked() {
     return { mayorAlive: store.state.players["1"].alive, deaths: store.state.deaths.length };
   });
   assert.deepEqual(after, { mayorAlive: false, deaths: 1 }, "the host let the Mayor die");
+
+  await seedMayorRedirectTargets("vigormortis");
+  await route("/table");
+  await page.locator('[data-target][data-id="1"]').click();
+  await page.locator('[data-table-dock] [data-blocker-reason="redirect"]').waitFor();
+  await page.locator('[data-act="complete"]').click();
+  const confirm = page.locator('[data-act="step-confirm"]');
+  assert.equal(await select.inputValue(), "");
+  assert.equal(await confirm.isDisabled(), true);
+  assert.equal(await select.locator('option[value="1"]').count(), 0);
+  assert.equal(await select.locator('option[value="none"]').count(), 1);
+  await select.selectOption("6");
+  const poison = page.locator("select[data-bmr-poison]");
+  assert.equal(await poison.inputValue(), "");
+  assert.equal(await confirm.isDisabled(), true);
+  await poison.selectOption("5");
+  assert.equal(await confirm.isDisabled(), false);
+  await select.selectOption("2");
+  assert.equal(await poison.count(), 0, "a dead replacement leaves no poison choice");
+  assert.equal(await confirm.isDisabled(), false);
+  await overflow();
+  await confirm.click();
+  await settled();
+  const mixed = await page.evaluate(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return {
+      mayorAlive: state.players["1"].alive,
+      minionAlive: state.players["6"].alive,
+      nightDeaths: state.deaths.filter((death) => death.phase === "night" && death.number === 2)
+        .length,
+      completed: state.night.queue.find((step) => step.roleId === "vigormortis")?.done,
+    };
+  });
+  assert.deepEqual(mixed, { mayorAlive: true, minionAlive: true, nightDeaths: 0, completed: true });
 }
 
 // Imp r3116: "If the Imp killed themself at night, choose an alive Minion [...]

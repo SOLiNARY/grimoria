@@ -4,6 +4,7 @@ import test from "node:test";
 import { LATE_TWIN_WIN_RULESET_VERSION } from "./command-versions.ts";
 import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
+import { minionRetainsAbility } from "./retention.ts";
 import { reconcileNoDashiiPoison } from "./sv.ts";
 import {
   appendConditionalSteps,
@@ -314,25 +315,17 @@ test("a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
   assert.equal(clockmaker.actorId, "4");
 });
 
-function mixedVortoxState(firstRole: RoleId = "monk"): GameState {
-  const roles: RoleId[] = [
-    firstRole,
-    "soldier",
-    "chef",
-    "empath",
-    "clockmaker",
-    "vortox",
-    "poisoner",
-  ];
+function mixedDemonState(firstRole: RoleId = "monk", demon: RoleId = "vortox"): GameState {
   const assignment: Record<string, RoleId> = {
     "1": firstRole,
     "2": "soldier",
     "3": "chef",
     "4": "empath",
     "5": "clockmaker",
-    "6": "vortox",
+    "6": demon,
     "7": "poisoner",
   };
+  const roles = Object.values(assignment);
   const state = createGame(7);
   state.script = {
     id: "custom-mixed-protection",
@@ -356,9 +349,41 @@ function mixedVortoxState(firstRole: RoleId = "monk"): GameState {
   return state;
 }
 
+test("a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)", () => {
+  const state = mixedDemonState("mayor", "vigormortis");
+  const step = state.night.queue.find((entry) => entry.roleId === "vigormortis");
+  assert.ok(step);
+  const outcome = applyCommand(state, {
+    id: "redirect-vigormortis",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["1"], deathIds: ["1"], redirectId: "7", poisonId: "5" },
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(state.players["1"].alive, true, "the Mayor survives");
+  assert.equal(state.players["7"].alive, false, "the Poisoner dies instead");
+  assert.equal(minionRetainsAbility(state, "7"), true);
+  assert.equal(isImpaired(state, "5"), true, "the chosen Clockmaker neighbour is poisoned");
+  assert.equal(isImpaired(state, "1"), false, "the other eligible neighbour remains healthy");
+});
+
+test("the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB-MAYOR-01, SNV-NODASHII-01)", () => {
+  const state = mixedDemonState("mayor", "nodashii");
+  reconcileNoDashiiPoison(state);
+  assert.equal(isImpaired(state, "1"), true);
+  const step = state.night.queue.find((entry) => entry.roleId === "nodashii");
+  assert.ok(step);
+  const outcome = applyCommand(state, {
+    id: "poisoned-mayor",
+    type: "completeNightStep",
+    payload: { key: step.key, targetIds: ["1"], deathIds: ["1"] },
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(state.players["1"].alive, false);
+});
+
 test("a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)", () => {
   const at = { phase: "night" as const, number: 2 };
-  const monkState = mixedVortoxState();
+  const monkState = mixedDemonState();
   monkState.effects.push({
     id: "eff-monk-chef",
     kind: "protected",
@@ -379,7 +404,7 @@ test("a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
     "the prevention is journaled",
   );
 
-  const soldierState = mixedVortoxState();
+  const soldierState = mixedDemonState();
   const soldierVortox = soldierState.night.queue.find((step) => step.roleId === "vortox");
   assert.ok(soldierVortox);
   assert.equal(completeStep(soldierState, soldierVortox.key, { targetIds: ["2"] }).ok, true);
@@ -393,7 +418,7 @@ test("a mixed S&V Demon respects the Monk and the Soldier (MIXED-PROTECTION-02)"
 });
 
 test("a mixed S&V Demon respects the BMR Fool's first death (MIXED-PROTECTION-03)", () => {
-  const state = mixedVortoxState("fool");
+  const state = mixedDemonState("fool");
   const vortox = state.night.queue.find((step) => step.roleId === "vortox");
   assert.ok(vortox);
   assert.equal(completeStep(state, vortox.key, { targetIds: ["1"] }).ok, true);
@@ -404,7 +429,7 @@ test("a mixed S&V Demon respects the BMR Fool's first death (MIXED-PROTECTION-03
 });
 
 test("a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTECTION-04)", () => {
-  const state = mixedVortoxState();
+  const state = mixedDemonState();
   const at = { phase: "night" as const, number: 2 };
   state.effects.push({
     id: "eff-innkeeper-soldier",
@@ -425,7 +450,7 @@ test("a mixed non-Demon ability respects the Innkeeper's protection (MIXED-PROTE
 });
 
 test("a mixed execution respects the Devil's Advocate's protection (MIXED-PROTECTION-05)", () => {
-  const state = mixedVortoxState();
+  const state = mixedDemonState();
   state.phase = "day";
   state.day.number = 2;
   const at = { phase: "day" as const, number: 2 };
@@ -444,11 +469,19 @@ test("a mixed execution respects the Devil's Advocate's protection (MIXED-PROTEC
 });
 
 function mixedFangGuState(): GameState {
-  const roles: RoleId[] = ["recluse", "monk", "chef", "empath", "clockmaker", "fanggu", "poisoner"];
+  const roles: RoleId[] = [
+    "recluse",
+    "monk",
+    "mayor",
+    "empath",
+    "clockmaker",
+    "fanggu",
+    "poisoner",
+  ];
   const assignment: Record<string, RoleId> = {
     "1": "recluse",
     "2": "monk",
-    "3": "chef",
+    "3": "mayor",
     "4": "empath",
     "5": "clockmaker",
     "6": "fanggu",
@@ -501,8 +534,25 @@ test("a Monk-protected Outsider blocks the Fang Gu jump (MIXED-PROTECTION-06)", 
   assert.equal(state.fangguJumped ?? false, false);
 });
 
+test("a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither kills nor jumps (TB-MAYOR-01, SNV-FANGGU-01)", () => {
+  const state = mixedFangGuState();
+  const monk = state.night.queue.find((entry) => entry.roleId === "monk");
+  const fangGu = state.night.queue.find((entry) => entry.roleId === "fanggu");
+  assert.ok(monk && fangGu);
+  assert.equal(completeStep(state, monk.key, { targetIds: ["1"] }).ok, true);
+  const outcome = applyCommand(state, {
+    id: "redirect-fang-gu",
+    type: "completeNightStep",
+    payload: { key: fangGu.key, targetIds: ["3"], deathIds: ["3"], redirectId: "1" },
+  });
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(state.deaths.length, 0);
+  assert.equal(state.players["1"].roleId, "recluse");
+  assert.equal(state.fangguJumped ?? false, false);
+});
+
 test("a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)", () => {
-  const state = mixedVortoxState();
+  const state = mixedDemonState();
   state.phase = "day";
   state.day.number = 2;
   assert.equal(state.day.execution, null);

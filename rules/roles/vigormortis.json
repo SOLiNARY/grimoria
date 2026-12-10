@@ -24,6 +24,10 @@
         {
           "file": "src/core/roles/vigormortis/role.test.ts",
           "name": "the Vigormortis's step resolves to nothing, healthy or impaired: the host marks the death on the outcome (SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
         }
       ]
     },

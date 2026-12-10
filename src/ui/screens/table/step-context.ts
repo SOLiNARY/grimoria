@@ -2,7 +2,6 @@
 // unanswered decisions that block it. The step sheet and the fixed dock both
 // read this shape, so the two surfaces cannot disagree about a target list.
 import {
-  mayorRedirectNeeded,
   poisonChoicesProjection,
   registrationChoicesProjection,
   stepProjection,
@@ -73,6 +72,7 @@ export function stepContext(
   // the outcome's legal choices and counts or the projection wins.
   const storedDeaths = drafts.bmrDeaths.get(draftKey);
   const validStoredDeaths =
+    !derived.needsRedirect &&
     storedDeaths !== undefined &&
     storedDeaths.length >= derived.minDeaths &&
     storedDeaths.length <= derived.maxDeaths &&
@@ -85,8 +85,15 @@ export function stepContext(
   const { min: minTargets, max: maxTargets } = targetBounds(step);
   const targetsIncomplete = selected.length < minTargets || selected.length > maxTargets;
   const selectedPlayer = selected[0] ? playerById(state, selected[0]) : null;
-  const redirect = drafts.redirects.get(draftKey);
-  const targetsMayor = Boolean(mayorRedirectNeeded(state, step, selected[0] || "") && selected[0]);
+  const targetsMayor = derived.needsRedirect;
+  const storedRedirect = drafts.redirects.get(draftKey);
+  const redirect =
+    targetsMayor &&
+    storedRedirect &&
+    (storedRedirect === "none" ||
+      (storedRedirect !== selected[0] && state.order.includes(storedRedirect)))
+      ? storedRedirect
+      : null;
   const needsRedirect = targetsMayor && !redirect;
   // A Courtier, Gambler, Cerenovus, Philosopher or Pit-Hag names a character;
   // completing empty would spend the ability or create no token.
@@ -100,17 +107,26 @@ export function stepContext(
     (step.roleId === "sailor" || step.roleId === "innkeeper") &&
     !targetsIncomplete &&
     !drafts.bmrDrunk.get(draftKey);
-  const poisonChoices = step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths) : [];
+  const poisonChoices =
+    step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths, redirect) : [];
+  const storedPoison = drafts.bmrPoison.get(draftKey);
+  const needsPoisonChoice = targetsMayor && poisonChoices.length > 1;
+  const poisonId =
+    storedPoison && poisonChoices.includes(storedPoison)
+      ? storedPoison
+      : needsPoisonChoice
+        ? null
+        : poisonChoices[0] || null;
   const payload = {
     key: step.key,
     targetIds: selected,
-    redirectId: redirect || null,
+    redirectId: redirect,
     registrations,
     given: infoPayload(drafts.givens.get(draftKey) || null),
     resurrectId: drafts.bmrResurrect.get(draftKey) || null,
     roleId: drafts.bmrRoles.get(draftKey) || null,
     drunkId: drafts.bmrDrunk.get(draftKey) || null,
-    poisonId: drafts.bmrPoison.get(draftKey) || poisonChoices[0] || null,
+    poisonId,
     deathIds: deaths,
   };
   return {
@@ -135,6 +151,7 @@ export function stepContext(
       needsDrunk,
       needsGiven: Boolean(info.needsChoice && !given && !targetsIncomplete),
       needsRedirect,
+      needsPoison: needsPoisonChoice && !poisonId,
     }),
     poisonChoices,
     payload,

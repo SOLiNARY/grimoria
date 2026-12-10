@@ -38,6 +38,7 @@ function svDemonStep(): NightStep {
     kind: "role",
     roleId: "vortox",
     sv: true,
+    canKill: true,
     bmr: false,
     actorId: "8",
     actorName: "Player 8",
@@ -130,4 +131,51 @@ test("a protected target keeps an intentionally cleared death draft", () => {
   const key = keyOf(state, step);
   const context = stepContext(state, drafts(key, ["3"], []), step);
   assert.deepEqual(context.payload.deathIds, [], "protection makes the empty night legal");
+});
+
+test("a mixed Demon targeting the Mayor requires a legal answer and keeps the original attack", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "mayor";
+  state.players["2"]!.alive = false;
+  const step = svDemonStep();
+  const key = keyOf(state, step);
+  const choices = drafts(key, ["1"], []);
+  for (const invalid of [null, "1", "unknown"]) {
+    choices.redirects.set(key, invalid);
+    const pending = stepContext(state, choices, step);
+    assert.ok(pending.blockers.includes("redirect"));
+    assert.equal(pending.payload.redirectId, null);
+  }
+  for (const answer of ["none", "2"]) {
+    choices.redirects.set(key, answer);
+    const ready = stepContext(state, choices, step);
+    assert.deepEqual(ready.blockers, []);
+    assert.equal(ready.payload.redirectId, answer);
+    assert.deepEqual(ready.payload.deathIds, ["1"]);
+  }
+  choices.targets.set(key, ["3"]);
+  assert.equal(stepContext(state, choices, step).payload.redirectId, null);
+});
+
+test("a redirected Vigormortis kill requires a legal poison choice for the replacement Minion", () => {
+  const state = svDemonState();
+  state.players["1"]!.roleId = "mayor";
+  state.players["8"]!.roleId = "vigormortis";
+  const step = { ...svDemonStep(), roleId: "vigormortis" };
+  const key = keyOf(state, step);
+  const choices = drafts(key, ["1"], undefined);
+  choices.redirects.set(key, "7");
+  choices.bmrPoison.set(key, "5");
+  const pending = stepContext(state, choices, step);
+  assert.deepEqual(pending.poisonChoices.toSorted(), ["1", "6"]);
+  assert.ok(pending.blockers.includes("poison"));
+  assert.equal(pending.payload.poisonId, null);
+  choices.bmrPoison.set(key, "6");
+  const ready = stepContext(state, choices, step);
+  assert.deepEqual(ready.blockers, []);
+  assert.equal(ready.payload.poisonId, "6");
+  state.players["7"]!.alive = false;
+  const dead = stepContext(state, choices, step);
+  assert.deepEqual(dead.poisonChoices, []);
+  assert.equal(dead.payload.poisonId, null);
 });

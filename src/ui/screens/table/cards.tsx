@@ -7,7 +7,6 @@ import {
   madnessReviewProjection,
   moonchildProjection,
   nominatorChoices,
-  poisonChoicesProjection,
   resurrectChoices,
   savantProjection,
   secretsProjection,
@@ -195,7 +194,7 @@ function StepCard({
   const context = stepContext(state, drafts, step);
   const { draftKey, selected, registrations, given, redirect, derived } = context;
   const info = derived.info;
-  const { targetsIncomplete, deadImpTarget, poisonChoices } = context;
+  const { targetsIncomplete, deadImpTarget } = context;
   const needsSetup = Boolean(info.missing);
   const targetIsMayor = context.targetsMayor;
   const stepEffects = derived.effects;
@@ -212,7 +211,7 @@ function StepCard({
     bmrResurrect: drafts.bmrResurrect.get(draftKey) || null,
     bmrRoles: drafts.bmrRoles.get(draftKey) || null,
     bmrDrunk: drafts.bmrDrunk.get(draftKey) || null,
-    bmrPoison: drafts.bmrPoison.get(draftKey) || poisonChoices[0] || null,
+    bmrPoison: context.payload.poisonId ?? null,
   };
   const storedDraftText = JSON.stringify(storedDraft);
   useEffect(() => {
@@ -364,7 +363,10 @@ function StepCard({
             className="field"
             data-redirect={key}
             value={redirectChoiceValue(redirect)}
-            onChange={(event) => drafts.putRedirect(draftKey, event.target.value || "none")}
+            onChange={(event) => {
+              drafts.putRedirect(draftKey, event.target.value || null);
+              drafts.putBmrPoison(draftKey, null);
+            }}
           >
             <option value="" disabled>
               {t("ui.chooseRedirect")}
@@ -482,6 +484,8 @@ function StepCard({
         step={step}
         draftKey={draftKey}
         deaths={context.payload.deathIds ?? []}
+        poisonChoices={context.poisonChoices}
+        poisonId={context.payload.poisonId ?? null}
         deathChoices={derived.deathChoices}
         minDeaths={derived.minDeaths}
         maxDeaths={derived.maxDeaths}
@@ -743,6 +747,8 @@ function BmrOutcome({
   draftKey,
   deaths,
   deathChoices,
+  poisonChoices,
+  poisonId,
   minDeaths,
   maxDeaths,
 }: {
@@ -751,6 +757,8 @@ function BmrOutcome({
   draftKey: string;
   deaths: string[];
   deathChoices: string[] | null;
+  poisonChoices: string[];
+  poisonId: string | null;
   minDeaths: number;
   maxDeaths: number;
 }) {
@@ -763,7 +771,6 @@ function BmrOutcome({
       ? orderedPlayers(state).filter((player) => player.alive)
       : orderedPlayers(state).filter((player) => deathChoices.includes(player.id));
   const chosenDeath = drafts.bmrResurrect.get(draftKey) || "";
-  const poisonChoices = step.roleId === "vigormortis" ? poisonChoicesProjection(state, deaths) : [];
   const key = step.key;
   return (
     <div className={`${SECTION} grid gap-1`}>
@@ -866,9 +873,12 @@ function BmrOutcome({
           <select
             className="field"
             data-bmr-poison={key}
-            value={drafts.bmrPoison.get(draftKey) || poisonChoices[0] || ""}
+            value={poisonId || ""}
             onChange={(event) => drafts.putBmrPoison(draftKey, event.target.value || null)}
           >
+            <option value="" disabled>
+              {t("ui.choosePlayer")}
+            </option>
             {poisonChoices.map((id) => {
               const player = playerById(state, id);
               return (

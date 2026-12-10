@@ -36,6 +36,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "an Imp attack on a working Mayor is a host choice on the command path and the answer completes it (TB-IMP-01, TB-MAYOR-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
         }
       ]
     }

@@ -30,6 +30,8 @@ import {
   stepProgress,
   survivesExecutionAllowed,
   vigormortisPoisonChoices,
+  redirectedVigormortisPoisonChoices,
+  svMayorRedirectNeeded,
   pendingMoonchild,
 } from "../../core/engine/index.ts";
 import {
@@ -268,6 +270,8 @@ export function stepProjection(
     : target && target.alive && !actorImpaired
       ? [target.id]
       : [];
+  const needsRedirect = mayorRedirectNeeded(state, step, targetIds[0] || "");
+  const resolvingSvMayor = svDemon && needsRedirect;
   const mandatory =
     svDemon &&
     defaultDeaths.length === 1 &&
@@ -281,13 +285,15 @@ export function stepProjection(
         (effect.sourceId != null && ids.includes(String(effect.sourceId))) ||
         (effect.targetId != null && ids.includes(String(effect.targetId))),
     ),
-    needsRedirect: mayorRedirectNeeded(state, step, targetIds[0] || ""),
+    needsRedirect,
     actorImpaired,
     defaultDeaths,
-    deathChoices: svDemon
-      ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
-      : null,
-    minDeaths: mandatory ? 1 : 0,
+    deathChoices: resolvingSvMayor
+      ? []
+      : svDemon
+        ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
+        : null,
+    minDeaths: mandatory && !resolvingSvMayor ? 1 : 0,
     maxDeaths: svDemon
       ? Number(step.maxTargets || 0) || Math.max(1, chosen.length)
       : Number.MAX_SAFE_INTEGER,
@@ -296,6 +302,7 @@ export function stepProjection(
 
 /** The host must redirect only a demon attack that would kill a Mayor. */
 export function mayorRedirectNeeded(state: GameState, step: NightStep, targetId: string): boolean {
+  if (step.sv) return svMayorRedirectNeeded(state, step, targetId);
   if (step.roleId !== "imp") return false;
   return attackNeedsRedirect(state, { attackerId: step.actorId || "", targetId });
 }
@@ -360,7 +367,13 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
 }
 
 /** The legal Vigormortis poison neighbours for the first chosen death. */
-export function poisonChoicesProjection(state: GameState, deathIds: string[]): string[] {
+export function poisonChoicesProjection(
+  state: GameState,
+  deathIds: string[],
+  redirectId?: string | null,
+): string[] {
+  if (redirectId && redirectId !== "none")
+    return redirectedVigormortisPoisonChoices(state, redirectId);
   return vigormortisPoisonChoices(state, deathIds[0]);
 }
 

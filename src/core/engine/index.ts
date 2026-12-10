@@ -111,6 +111,8 @@ export {
   buildSvNightQueue,
   replaceCharacter,
   vigormortisPoisonChoices,
+  redirectedVigormortisPoisonChoices,
+  svMayorRedirectNeeded,
   reconcileNoDashiiPoison,
   reconcileVigormortisPoison,
   reconcileMutantMadness,
