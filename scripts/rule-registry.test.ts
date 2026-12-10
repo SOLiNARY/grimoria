@@ -1,3 +1,4 @@
+// verify-gate: run by npm run verify
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";

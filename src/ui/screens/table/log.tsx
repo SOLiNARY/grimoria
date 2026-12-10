@@ -79,7 +79,12 @@ export function GameLog({
                 : null;
         const votePlayer = entry.playerId ? playerById(state, entry.playerId) : null;
         const choiceKey = entry.case ? "hostChoice." + String(entry.case) : null;
-        const choiceTitle = choiceKey ? t(choiceKey) : null;
+        const choiceTitle =
+          entry.case === "klutz-history"
+            ? t("klutzHistoryLogTitle")
+            : choiceKey
+              ? t(choiceKey)
+              : null;
         // A role pair is stored as ids; the journal names the roles in the
         // console language. A player pair already holds seat names. A
         // one-of-two answer starts with the character id and then its two

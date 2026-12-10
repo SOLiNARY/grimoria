@@ -28,12 +28,14 @@ import { previewOnState } from "../dispatch/preview.ts";
 import {
   abnormalLedgerConsumer,
   artistProjection,
+  barberPromptProjection,
   mayorRedirectNeeded,
   madnessReviewProjection,
   nominatorChoices,
   professorSeatDisabled,
   progressProjection,
   resurrectChoices,
+  registrationChoicesProjection,
   savantProjection,
   seatProjection,
   setupProjection,
@@ -547,6 +549,66 @@ test("a seat projection exposes a scheduled death, a registered death and an eff
   assert.equal(seatProjection(game, "4").registeredDead, true);
 });
 
+test("a seat projection exposes the active madness and the character it names", () => {
+  const game = scene();
+  game.phase = "day";
+  game.day.number = 1;
+  game.players["4"]!.roleId = "cerenovus";
+  game.effects.push({
+    id: "seat-madness",
+    kind: "madness",
+    madness: "cerenovus",
+    roleId: "clockmaker",
+    sourceId: "4",
+    targetId: "1",
+    start: { phase: "night", number: 1 },
+    expires: { phase: "night", number: 2 },
+    active: true,
+  });
+  assert.deepEqual(seatProjection(game, "1").madness, [{ roleId: "clockmaker", outsider: false }]);
+  assert.deepEqual(seatProjection(game, "2").madness, []);
+  // The Mutant's madness names no character and claims an Outsider.
+  game.effects.push({
+    id: "seat-mutant",
+    kind: "madness",
+    madness: "mutant",
+    roleId: null,
+    sourceId: "2",
+    targetId: "2",
+    start: { phase: "night", number: 1 },
+    expires: null,
+    active: true,
+  });
+  assert.deepEqual(seatProjection(game, "2").madness, [{ roleId: null, outsider: true }]);
+});
+
+test("two live madness tokens on one seat are both projected in the order they were placed", () => {
+  const game = scene();
+  game.phase = "night";
+  game.night.number = 2;
+  game.players["4"]!.roleId = "cerenovus";
+  const place = (id: string, roleId: string, night: number) =>
+    game.effects.push({
+      id,
+      kind: "madness",
+      madness: "cerenovus",
+      roleId,
+      sourceId: "4",
+      targetId: "1",
+      start: { phase: "night", number: night },
+      expires: { phase: "day", number: night + 1 },
+      active: true,
+    });
+  // The Cerenovus chose the same player on consecutive nights: the older token
+  // still runs, so the grimoire must not hide the newer claim behind it.
+  place("madness-night-1", "clockmaker", 1);
+  place("madness-night-2", "artist", 2);
+  assert.deepEqual(seatProjection(game, "1").madness, [
+    { roleId: "clockmaker", outsider: false },
+    { roleId: "artist", outsider: false },
+  ]);
+});
+
 test("the Professor's seat is disabled for a player who registers alive and open to a registered-dead Zombuul", () => {
   const game = scene();
   game.players["4"]!.registeredDead = true;
@@ -972,4 +1034,88 @@ test("seatProjection keeps a drunk and a poisoned state apart (UI-074)", () => {
   assert.equal(both.drunk, true);
   assert.equal(both.poisoned, true, "both true states show at once");
   assert.equal(both.impaired, true);
+});
+
+test("the Barber invitation names only the acting Demon and never offers a second Demon (SNV-BARBER-01)", () => {
+  const state = createGame(6);
+  for (const player of Object.values(state.players)) {
+    player.claimed = true;
+    player.name = "Player " + player.seat;
+  }
+  const roles: Record<string, string> = {
+    "1": "clockmaker",
+    "2": "barber",
+    "3": "vortox",
+    "4": "oracle",
+    "5": "fanggu",
+    "6": "klutz",
+  };
+  state.order.forEach((id) => {
+    state.players[id]!.roleId = roles[id]!;
+    state.players[id]!.shownRoleId = roles[id]!;
+  });
+  state.phase = "night";
+  state.night.number = 2;
+  state.night.queue = [
+    {
+      key: "n2-barber",
+      kind: "role",
+      roleId: "barber",
+      actorId: "2",
+      targetMode: "two",
+      minTargets: 2,
+      maxTargets: 2,
+      targetIds: [],
+      done: false,
+      skipped: false,
+    } as NightStep,
+  ];
+  state.players["2"]!.alive = false;
+
+  const prompt = barberPromptProjection(state);
+  assert.equal(prompt?.stepKey, "n2-barber");
+  assert.equal(prompt?.demonId, "3", "the first living Demon in seat order acts");
+  assert.deepEqual(
+    prompt?.seats.map((player) => player.id),
+    ["1", "2", "3", "4", "6"],
+    "the acting Demon is selectable and the second Demon is not",
+  );
+
+  state.players["3"]!.alive = false;
+  assert.equal(
+    barberPromptProjection(state)?.demonId,
+    "5",
+    "the invitation follows the only living Demon",
+  );
+
+  state.players["5"]!.alive = false;
+  assert.equal(barberPromptProjection(state), null, "no living Demon means no invitation");
+
+  state.players["5"]!.alive = true;
+  state.night.queue[0]!.done = true;
+  assert.equal(barberPromptProjection(state), null, "a declared swap closes the invitation");
+});
+
+test("the Seamstress sheet offers only healthy alignment registrations (SNV-SEAMSTRESS-01)", () => {
+  const state = createGame(5);
+  state.players["2"]!.roleId = "recluse";
+  state.players["3"]!.roleId = "spy";
+  state.players["4"]!.roleId = "artist";
+  const step = { roleId: "seamstress" } as NightStep;
+  const choices = () =>
+    registrationChoicesProjection(state, step).map(({ player, value }) => [player.id, value]);
+  assert.deepEqual(choices(), [
+    ["2", "evil"],
+    ["3", "good"],
+  ]);
+  state.effects.push({
+    id: "registration-poison",
+    kind: "poison",
+    sourceId: "5",
+    targetId: "2",
+    active: true,
+    start: { phase: "night", number: 0 },
+    expires: null,
+  });
+  assert.deepEqual(choices(), [["3", "good"]]);
 });

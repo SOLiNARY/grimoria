@@ -18,6 +18,8 @@ import {
   MOONCHILD_ANNOUNCEMENT_RULESET_VERSION,
   GODFATHER_RETURN_CARD_RULESET_VERSION,
   LIBRARIAN_WAKE_ZERO_RULESET_VERSION,
+  LATE_TWIN_WIN_RULESET_VERSION,
+  SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
@@ -45,9 +47,11 @@ function load(entry: { path: string }) {
   return { text, state: imported.state };
 }
 
-test("a new game uses .20 without changing the .12 or .16–.19 identities", () => {
-  assert.equal(RULESET_VERSION, LIBRARIAN_WAKE_ZERO_RULESET_VERSION);
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-06.20");
+test("a new game uses .23 without changing the .12 or .16–.22 identities", () => {
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-06.23");
+  assert.equal(SEAMSTRESS_REGISTRATION_RULESET_VERSION, "tb-bmr-snv-2026-12-06.22");
+  assert.equal(LATE_TWIN_WIN_RULESET_VERSION, "tb-bmr-snv-2026-12-06.21");
+  assert.equal(LIBRARIAN_WAKE_ZERO_RULESET_VERSION, "tb-bmr-snv-2026-12-06.20");
   assert.equal(GODFATHER_RETURN_CARD_RULESET_VERSION, "tb-bmr-snv-2026-12-06.19");
   assert.equal(MOONCHILD_ANNOUNCEMENT_RULESET_VERSION, "tb-bmr-snv-2026-12-06.18");
   assert.equal(GOON_ALIGNMENT_RULESET_VERSION, "tb-bmr-snv-2026-12-06.17");

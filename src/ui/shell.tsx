@@ -33,6 +33,9 @@ function lazyScreen<Props = object>(load: () => Promise<FunctionComponent<Props>
   }));
 }
 
+const IntelScreen = lazyScreen(() =>
+  import("./screens/intel/index.tsx").then((module) => module.IntelScreen),
+);
 const PlayerScreen = lazyScreen(() =>
   import("./screens/player.tsx").then((module) => module.PlayerScreen),
 );
@@ -61,6 +64,7 @@ const TableScreen = lazyScreen(() =>
 
 function resolveKey(path: string, ports: ShellPorts): string {
   if (path === "/") return "/";
+  if (path === "/intel") return "/intel";
   if (path === "/player") return "/player";
   if (path === "/seat") return "/seat";
   if (path === "/secrets") return "/secrets";
@@ -93,6 +97,7 @@ export function Shell({ ports, route }: ShellProps) {
     );
   }
   if (key === "/") return <HomeScreen key={key} />;
+  if (key === "/intel") return <IntelScreen key={key} />;
   if (key === "/player") return <PlayerScreen key={key} />;
   if (key === "/seat") return <SeatScreen key={key} />;
   if (key === "/secrets") return <SecretsScreen key={key} />;

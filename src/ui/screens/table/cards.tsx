@@ -3,6 +3,7 @@
 import {
   artistProjection,
   daySweetheartProjection,
+  klutzEntryProjection,
   madnessReviewProjection,
   moonchildProjection,
   nominatorChoices,
@@ -1736,18 +1737,17 @@ function DaySweetheartChoice({ view }: { view: TableView }) {
 function KlutzPanel({ view }: { view: TableView }) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
-  const klutz =
-    state.phase === "day"
-      ? orderedPlayers(state).find(
-          (player) => hasAbility(player, "klutz") && !player.alive && !player.used.klutz,
-        )
-      : null;
-  if (!klutz) return null;
+  const entry = klutzEntryProjection(state);
+  if (!entry) return null;
+  const { player: klutz, historical } = entry;
+  const choices = historical
+    ? orderedPlayers(state).filter((player) => player.id !== klutz.id)
+    : livingPlayers(state);
   return (
     <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
       <span className="label">{t("klutzPanel")}</span>
       <p className={MUTED}>
-        {displayName(klutz, t)}: {t("klutzHint")}
+        {displayName(klutz, t)}: {t(historical ? "klutzHistoryHint" : "klutzHint")}
       </p>
       <div className={INLINE}>
         <select
@@ -1757,7 +1757,7 @@ function KlutzPanel({ view }: { view: TableView }) {
           onChange={(event) => drafts.setKlutzTarget(event.target.value)}
         >
           <option value="">{t("chooseTarget")}</option>
-          {livingPlayers(state).map((player) => (
+          {choices.map((player) => (
             <option key={player.id} value={player.id}>
               {player.seat} · {displayName(player, t)}
             </option>
@@ -1766,16 +1766,24 @@ function KlutzPanel({ view }: { view: TableView }) {
         <button
           className="btn"
           type="button"
-          data-act="klutz-choice"
+          data-act={historical ? "klutz-history" : "klutz-choice"}
           disabled={!drafts.klutzTarget}
-          onClick={() =>
-            actions.run({
-              type: "recordKlutzChoice",
-              payload: { targetId: drafts.klutzTarget },
-            })
-          }
+          onClick={() => {
+            const saved = actions.run(
+              historical
+                ? {
+                    type: "recordKlutzHistory",
+                    payload: { playerId: klutz.id, targetId: drafts.klutzTarget },
+                  }
+                : {
+                    type: "recordKlutzChoice",
+                    payload: { playerId: klutz.id, targetId: drafts.klutzTarget },
+                  },
+            );
+            if (saved.status === "allowed") drafts.setKlutzTarget("");
+          }}
         >
-          {t("recordChoice")}
+          {t(historical ? "klutzHistorySave" : "recordChoice")}
         </button>
       </div>
     </div>

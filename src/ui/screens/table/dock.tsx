@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { livingPlayers, orderedPlayers, playerById } from "../../../core/model/state.ts";
 import { isManualScript } from "../../../core/model/rules.ts";
 import {
+  barberPromptProjection,
   daySweetheartProjection,
   survivalProjection,
   tableProjection,
@@ -501,6 +502,15 @@ export function TableDock({ view }: { view: TableView }) {
               >
                 {t("ui.resetStep")}
               </DockButton>
+              {barberPromptProjection(state) ? (
+                <DockButton
+                  className={ACTION_OUTLINE}
+                  act="barber-prompt"
+                  onClick={actions.openBarberPrompt}
+                >
+                  {t("barber.open")}
+                </DockButton>
+              ) : null}
             </>
           ) : state.phase === "night" ? (
             <DockButton

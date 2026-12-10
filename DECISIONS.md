@@ -93,12 +93,7 @@ Each entry is a dated heading followed by exactly four bullets: `Date`, `Decisio
 
 ## 2026-12-06 - A first-dead Zombuul still counts for the execution threshold
 
-- Decision (owner, #573): keep using the physically living count for the
-  number of votes needed to execute. With four visibly alive players and a
-  first-dead Zombuul, two votes do not qualify and three do.
-- The Zombuul still registers dead for nomination and votes with its one dead
-  vote token. This decision does not change win conditions or other roles.
-- Scope: preserve existing behavior. [Zombuul r3263](https://wiki.bloodontheclocktower.com/index.php?title=Zombuul&oldid=3263)
-  establishes the dead registration but does not separately specify this
-  voting threshold; the chosen policy is recorded here and pinned by
-  `BMR-ZOMBUUL-02`.
+- Date: 2026-12-06
+- Decision: Keep the physically living count for the number of votes needed to execute (owner, #573). With four visibly alive players and a first-dead Zombuul, two votes do not qualify and three do. The Zombuul still registers dead for nomination and votes with its one dead vote token.
+- Reason: [Zombuul r3263](https://wiki.bloodontheclocktower.com/index.php?title=Zombuul&oldid=3263) establishes the dead registration but does not separately specify this voting threshold; the chosen policy is recorded here and pinned by `BMR-ZOMBUUL-02`.
+- Consequence: Existing behavior is preserved, and this decision does not change win conditions or other roles.

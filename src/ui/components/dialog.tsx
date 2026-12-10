@@ -48,10 +48,10 @@ export function Dialog({
           aria-modal="true"
           className={
             mobileSheet
-              ? "fixed inset-x-0 bottom-0 z-1000 max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-(--radius) border border-edge-2 bg-crypt-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-text shadow-lg min-[620px]:inset-x-auto min-[620px]:bottom-auto min-[620px]:left-1/2 min-[620px]:top-1/2 min-[620px]:w-[min(calc(100vw-24px),560px)] min-[620px]:-translate-x-1/2 min-[620px]:-translate-y-1/2 min-[620px]:rounded-(--radius)"
+              ? "fixed inset-x-0 bottom-0 z-1000 max-h-[70dvh] overflow-y-auto overscroll-contain rounded-t-[var(--radius)] border border-edge-2 bg-crypt-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-text shadow-lg min-[620px]:inset-x-auto min-[620px]:bottom-auto min-[620px]:left-1/2 min-[620px]:top-1/2 min-[620px]:w-[min(calc(100vw-24px),560px)] min-[620px]:-translate-x-1/2 min-[620px]:-translate-y-1/2 min-[620px]:rounded-[var(--radius)]"
               : bare
                 ? "fixed left-1/2 top-1/2 z-1000 max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain text-text"
-                : "fixed left-1/2 top-1/2 z-1000 max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-(--radius) border border-edge-2 bg-crypt-2 p-(--pad) text-text shadow-lg"
+                : "fixed left-1/2 top-1/2 z-1000 max-h-[calc(100dvh-24px)] w-[min(calc(100vw-24px),560px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-[var(--radius)] border border-edge-2 bg-crypt-2 p-[var(--pad)] text-text shadow-lg"
           }
         >
           <DialogPrimitive.Title className={bare ? "sr-only" : "mb-2 text-base font-semibold"}>

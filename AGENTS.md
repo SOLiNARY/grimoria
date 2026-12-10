@@ -165,7 +165,11 @@ execution cases (`ceil(living / 2)`). Browser checks and full-game scenarios liv
 under `scripts/`; run them for UI changes.
 
 Verification data lives in `docs/audits/verification-gates/` and is checked by
-`scripts/verification/gates.ts`. When test identities change, regenerate the
+`scripts/verification/gates.ts`; `npm run verify` runs its findings scope
+through `scripts/verification/findings-gate.ts`, which compares against
+`origin/dev`, then `origin/main`, unless `VERIFICATION_BASE_REF` names the base
+and fails when neither resolves. The browser suite, the full-game scenarios and
+the mutation probes run in CI only. When test identities change, regenerate the
 manifest with `node scripts/verification/test-index.ts` and record a removed
 test in `removed-tests.json` with its reason. A gate that cannot run is reported
 as not run, never as a pass.

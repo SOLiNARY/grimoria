@@ -1,3 +1,4 @@
+// verify-gate: run by npm run verify
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

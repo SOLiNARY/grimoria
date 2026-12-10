@@ -6,8 +6,8 @@ import { PLACARDS } from "../../../core/model/reveal.ts";
 import type { PlacardId, PrivateReveal, RevealPart } from "../../../core/model/reveal.ts";
 import type { Alignment, GameState } from "../../../core/model/types.ts";
 import { orderedPlayers, playerById } from "../../../core/model/state.ts";
-import { tableProjection } from "../../../application/read-models/table.ts";
-import { displayName } from "./helpers.ts";
+import { barberPromptProjection, tableProjection } from "../../../application/read-models/table.ts";
+import { displayName, previewIdentity } from "./helpers.ts";
 import { PlayerCardShell, RoleToken } from "./parts.tsx";
 import type { ViewPorts } from "./parts.tsx";
 import { ShellDialog } from "./dialog-shell.tsx";
@@ -25,16 +25,18 @@ export function RevealParts({
   reveal,
   state,
   ports,
+  showRecipient = true,
 }: {
   reveal: PrivateReveal;
   state: GameState;
   ports: ViewPorts;
+  showRecipient?: boolean;
 }) {
   const t = ports.strings.t;
   const recipient = reveal.recipientId ? playerById(state, reveal.recipientId) : null;
   return (
     <div className="grid justify-items-center gap-2" data-reveal-card>
-      {recipient ? (
+      {showRecipient && recipient ? (
         <p className="m-0 text-[12px] text-ink-2" data-reveal-recipient>
           {t("reveal.recipient")}: {displayName(recipient, t)}
         </p>
@@ -111,6 +113,120 @@ export function RevealCard({ view }: { view: TableView }) {
       onClose={actions.closeOverlay}
     >
       <RevealParts reveal={reveal} state={state} ports={ports} />
+    </PlayerCardShell>
+  );
+}
+
+export function BarberPromptCard({ view }: { view: TableView }) {
+  const { state, drafts, ports, actions } = view;
+  const t = ports.strings.t;
+  const prompt = barberPromptProjection(state);
+  const [choosing, setChoosing] = useState(false);
+  const key = prompt ? `${state.createdAt}:${state.night.number}:${prompt.stepKey}` : "";
+  const selected = (drafts.targets.get(key) || []).filter((id) =>
+    prompt ? prompt.seats.some((player) => player.id === id) : false,
+  );
+  if (!prompt) return null;
+  const payload = { key: prompt.stepKey, targetIds: selected };
+  const preview = actions.preview({ type: "completeNightStep", payload });
+  const ready = selected.length === 2 && preview.status === "allowed";
+  const apply = () => {
+    actions.run({
+      type: "completeNightStep",
+      payload,
+      ...previewIdentity(preview),
+    });
+  };
+  return (
+    <PlayerCardShell
+      label={t("barber.title")}
+      closeLabel={t("hideCard")}
+      onClose={actions.closeOverlay}
+    >
+      <RevealParts
+        showRecipient={false}
+        reveal={{
+          recipientId: prompt.demonId,
+          source: { kind: "step", stepKey: prompt.stepKey },
+          parts: [
+            { kind: "placard", placard: "selected-you" },
+            { kind: "role", roleId: "barber" },
+          ],
+        }}
+        state={state}
+        ports={ports}
+      />
+      <p className="m-0 text-[14px] leading-[1.45]" data-barber-invite>
+        {t("barber.invite")}
+      </p>
+      {choosing ? (
+        <div className="grid w-full gap-2" data-barber-pick>
+          <p className="m-0 text-[12px] text-ink-2">{t("barber.choose")}</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {prompt.seats.map((player) => {
+              const on = selected.includes(player.id);
+              return (
+                <button
+                  key={player.id}
+                  className="btn min-h-11 min-w-0 !justify-start !px-2 text-[13px]"
+                  type="button"
+                  data-barber-seat={player.id}
+                  aria-pressed={on}
+                  data-on={on ? "true" : "false"}
+                  onClick={() => {
+                    const next = on
+                      ? selected.filter((id) => id !== player.id)
+                      : [...selected, player.id];
+                    drafts.putTargets(key, next);
+                  }}
+                >
+                  <span className="truncate">
+                    {player.seat} · {displayName(player, t)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div className={INLINE}>
+            <button
+              className="btn btn--accent min-h-11"
+              type="button"
+              data-act="barber-apply"
+              disabled={!ready}
+              onClick={apply}
+            >
+              {t("barber.apply")}
+            </button>
+            <button
+              className="btn min-h-11"
+              type="button"
+              data-act="barber-back"
+              onClick={() => setChoosing(false)}
+            >
+              {t("back")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className={`${INLINE} w-full`}>
+          <button
+            className="btn btn--accent min-h-11"
+            type="button"
+            data-act="barber-choose"
+            onClick={() => setChoosing(true)}
+          >
+            {t("barber.chooseButton")}
+          </button>
+          <button
+            className="btn min-h-11"
+            type="button"
+            data-act="barber-decline"
+            onClick={() => actions.run({ type: "skipStep", payload: { key: prompt.stepKey } })}
+          >
+            {t("barber.decline")}
+          </button>
+        </div>
+      )}
     </PlayerCardShell>
   );
 }

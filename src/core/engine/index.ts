@@ -106,6 +106,7 @@ export {
   recordAbnormal,
   recordSvOutcome,
   recordKlutzChoice,
+  klutzEntryContext,
   pendingDaySweetheart,
   buildSvNightQueue,
   replaceCharacter,

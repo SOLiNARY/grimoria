@@ -1,3 +1,4 @@
+// verify-gate: run by npm run verify
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -189,7 +190,7 @@ test("the Sects & Violets information roles declare their step on the night-step
     },
     eviltwin: {
       declares: ["capability:night-step", "capability:information"],
-      locations: ["model/state.ts×1", "death.ts×2", "setup.ts×3", "sv.ts×7", "corrections.ts×1"],
+      locations: ["model/state.ts×1", "death.ts×3", "setup.ts×3", "sv.ts×7", "corrections.ts×1"],
     },
     flowergirl: {
       declares: ["capability:night-step", "capability:information"],

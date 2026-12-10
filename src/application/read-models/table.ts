@@ -39,6 +39,7 @@ import {
   playerById,
   registersAlive,
 } from "../../core/model/state.ts";
+import { roleTeam } from "../../core/model/rules.ts";
 import type {
   Effect,
   GameState,
@@ -77,12 +78,15 @@ export function professorSeatDisabled(player: Player): boolean {
 
 export type RegistrationChoice = { player: Player; value: "good" | "evil" | "demon" };
 
+export { klutzEntryContext as klutzEntryProjection } from "../../core/engine/index.ts";
+
 /** Options the table supports and the engine will accept at this moment. */
 export function registrationChoicesProjection(
   state: GameState,
   step: NightStep,
 ): RegistrationChoice[] {
-  const alignment = step.roleId === "chef" || step.roleId === "empath";
+  const alignment =
+    step.roleId === "chef" || step.roleId === "empath" || step.roleId === "seamstress";
   const demon = step.roleId === "fortuneteller";
   if (!alignment && !demon) return [];
   return orderedPlayers(state).flatMap((player) => {
@@ -296,6 +300,12 @@ export function mayorRedirectNeeded(state: GameState, step: NightStep, targetId:
   return attackNeedsRedirect(state, { attackerId: step.actorId || "", targetId });
 }
 
+/** One active madness on a seat: the character claimed, or the Mutant's outsider claim. */
+export interface SeatMadness {
+  roleId: RoleId | null;
+  outsider: boolean;
+}
+
 /** The effect, poison, protection and butler facts of one seat. */
 export interface SeatProjection {
   impaired: boolean;
@@ -309,6 +319,8 @@ export interface SeatProjection {
   drunkSourceRoleId: RoleId | null;
   poisonSourceRoleId: RoleId | null;
   protectionSourceRoleId: RoleId | null;
+  /** Every active madness on the seat: a Cerenovus retarget can stack tokens. */
+  madness: SeatMadness[];
 }
 
 function sourceRoleOf(state: GameState, sourceId: string | null | undefined): RoleId | null {
@@ -324,6 +336,9 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     (effect) => effect.targetId != null && String(effect.targetId) === playerId,
   );
   const poisonEffect = effects.find((effect) => effect.kind === "poison");
+  const madnessOfSeat = madnessEffects(state).filter(
+    (effect) => effect.targetId != null && String(effect.targetId) === playerId,
+  );
   const player = playerById(state, playerId);
   return {
     impaired: isImpaired(state, playerId),
@@ -337,6 +352,10 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
     drunkSourceRoleId: sourceRoleOf(state, drunkEffect && drunkEffect.sourceId),
     poisonSourceRoleId: sourceRoleOf(state, poisonEffect && poisonEffect.sourceId),
     protectionSourceRoleId: sourceRoleOf(state, protection && protection.sourceId),
+    madness: madnessOfSeat.map((effect) => ({
+      roleId: typeof effect.roleId === "string" ? (effect.roleId as RoleId) : null,
+      outsider: effect.madness === "mutant",
+    })),
   };
 }
 
@@ -393,4 +412,35 @@ export function daySweetheartProjection(state: GameState) {
 
 export function moonchildProjection(state: GameState): Player | null {
   return pendingMoonchild(state);
+}
+
+/**
+ * The host-only invitation owed to the acting Demon while the Barber's swap is
+ * pending. The step exists only after the Barber's own sober death, so a drunk
+ * Barber, or one who became the Barber after dying, has no prompt. The pair
+ * may hold the acting Demon and any other player, never a second Demon
+ * (Barber r3341).
+ */
+export interface BarberPromptProjection {
+  stepKey: string;
+  /** The living Demon the host hands the invitation to, in seat order. */
+  demonId: string;
+  /** The players a legal pair may name. */
+  seats: Player[];
+}
+
+export function barberPromptProjection(state: GameState): BarberPromptProjection | null {
+  if (state.phase !== "night" || state.winner) return null;
+  const step = currentStep(state);
+  if (!step || step.roleId !== "barber" || step.done || step.skipped) return null;
+  const demons = livingPlayers(state).filter((player) => roleTeam(player.roleId || "") === "demon");
+  const demon = demons[0];
+  if (!demon) return null;
+  return {
+    stepKey: step.key,
+    demonId: demon.id,
+    seats: orderedPlayers(state).filter(
+      (player) => player.id === demon.id || roleTeam(player.roleId || "") !== "demon",
+    ),
+  };
 }

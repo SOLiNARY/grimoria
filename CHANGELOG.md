@@ -6,6 +6,58 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-09
+
+### Changed
+
+- Correct the release-state atomic coverage figures to the committed traceability data, and replace the placeholder `SYS-EFFECTS-04` owner-decision revision with the documented `app contract` marker for an application-owned rule (#704).
+- Resolve the verify gate test files from per-file `// verify-gate` markers instead of enumerating them in `package.json` and the CI workflow, so a new test no longer edits a shared line; a `scripts` test file with neither marker fails the gate, and `npm run verify` and CI run the same resolved set (#713).
+- Run the findings gate from `npm run verify`, so a red finding fails the local PR gate instead of surfacing only in CI; the base ref defaults to the `origin/dev` merge base, then `origin/main`, and an unresolvable base fails the step (#709).
+- Compare each shared rule's pinned revision in `docs/rules-shared.md` with `rules/shared.json` in the acceptance check, and repin the six rules that drifted, plus a real requirement and pin for `SYS-EFFECTS-03` (#704).
+
+### Added
+
+- Offer the acting Demon a private Barber invitation from the table: while the dead Barber's swap is pending, one host action shows the pinned placard and Barber token, lets the Demon decline as a first-class answer or point at two players itself included, never offers a second Demon, and leaves the change cards after a real swap as they are (#662).
+- Add a private Trouble Brewing Town Square notebook with dated claims, cross-player clues, daytime abilities and nightly poison comparisons that explain the strongest candidates and show ties (#702).
+
+### Fixed
+
+- Run the two gate test files that no command, workflow or gate executed, and fail the toolchain check when a `scripts/*.test.ts` file has no runner (#692).
+- Make the verification gate check that a UI contract's cited `source` files exist, and re-point the public-privacy contract at the projection that implements it, so a contract can no longer cite a deleted screen and still pass (#697).
+- Refuse a nominator who registers dead on the Virgin's first nomination after the day's execution, so a secretly alive Zombuul can no longer trigger or spend the ability through a stale page or a forged command; an older journal keeps the nomination it recorded (#706).
+- State the mixed-script behavior honestly: a certified pool of supported characters composes one official night order and runs automatically, the manual-only warning now names the uncertified fallback instead of claiming mixed editions have no engine, and a mixed pool applies the shared Demon-dead and two-alive win checks (#574).
+
+### Removed
+
+- Drop the unused `src/ui/components` barrel and the four components nothing imported (#687, #688).
+
+## [0.18.0] - 2026-12-07
+
+### Changed
+
+- Rebuild the welcome page against the approved poster reference: a full-bleed hero with the script emblem behind the display headline, the primary action in the hero column, a status board (living, dead, threshold and night progress, or the bag team counts and setup progress), the three script plates, the first-night order, a short how-it-works block and a footer closed by the wordmark. Tokens, the steel-blue primary and the `ru`, `en` and `az` key sets stay unchanged (#681).
+- Raise the home readout labels to the 11px legibility floor (#681).
+
+### Fixed
+
+- Regenerate the role ownership ledger after the late Klutz choice added a seventh `sv.ts` reference, so `npm run verify` passes on `dev` again (#672).
+- Raise `/changelog` text to the legibility floor and cap the entry measure: section headings, issue links and the current-version badge at 11px, the source note at 12px, entries held to 64 characters and balanced so no word hangs alone, and the label above the title removed so the heading opens the page (#673).
+- Show every madness token a seat carries in the Spy grimoire, so a Cerenovus retarget no longer hides tonight's claim behind an older one (#675).
+- Keep the Demon bluff assertion honest: the overlay prints localized names, and the check now asserts those names (#675).
+
+## [0.17.0] - 2026-12-07
+
+### Changed
+
+- Rebuild `/changelog` as a dated release page: the release index wraps instead of clipping, the date sits in a sticky column, and each entry's issue number is a link to its issue.
+- Show the Spy the full grimoire: the poison and protection with their source role, a Drunk’s shown role, madness, a pending or registered death, the red herring and the prepared one-of-two pairs (#675).
+
+### Fixed
+
+- Let the Storyteller note a previously declared Klutz choice on a later day without changing the game outcome (#663).
+- Let the Storyteller apply the Recluse or Spy’s registered alignment to the Seamstress’s comparison in a supported mixed script (#663).
+- If the Pit-Hag turns the last Demon into the Evil Twin, wait for the Storyteller’s choice of partner before awarding a good win (#663).
+
 ## [0.16.2] - 2026-12-07
 
 ### Fixed

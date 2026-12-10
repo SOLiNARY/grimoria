@@ -824,11 +824,11 @@
       "ruleIds": [
         "TB-SPY-01"
       ],
-      "source": "src/ui/screens/table/dialogs.tsx:596-640",
-      "tests": "scripts/browser-check.ts",
+      "source": "src/ui/screens/table/dialogs.tsx GrimoireOverlay; src/ui/screens/table/helpers.ts grimoireBadges",
+      "tests": "scripts/browser-check.ts spy-grimoire; src/ui/screens/table/helpers.test.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The overlay is a host reference; the impaired Spy warning does not replace the real grimoire with a computed false one.",
+      "note": "The overlay is a host reference and shows every Storyteller token: the impairment and protection sources, a Drunk's mask, madness, a scheduled or registered death, the red herring, the host's reminders and the prepared one-of-two pairs. Notes and Demon bluffs stay out; the impaired Spy warning does not replace the real grimoire with a computed false one.",
       "command": "openGrimoire",
       "display": "Full host grimoire.",
       "action": "Show grimoire.",
@@ -1383,14 +1383,14 @@
       "ruleIds": [
         "SYS-PRIVACY-01"
       ],
-      "source": "src/ui/screens/public.tsx; src/core/model/state.ts publicGameView",
+      "source": "src/core/model/state.ts:367-393 publicGameView",
       "tests": "src/application/read-models/read-models.test.ts; src/core/engine/engine.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
-      "note": "Phase, day/night, living/total, public deaths, winner team. No role, bluff, note, effect or choice. The object carries winner.reason but the screen does not render it.",
+      "note": "publicGameView returns phase, day/night, living/total, public deaths and the winner team. No role, bluff, note, effect or choice. The object carries winner.reason but no screen renders it. The `/public` screen was removed in #384; the projection is the one reachable privacy surface and its assertions in read-models.test.ts, engine.test.ts and browser-check.ts cover it.",
       "command": "",
-      "display": "Public line.",
-      "action": "Back to table.",
+      "display": "Phase, day/night, counts, deaths, winner team.",
+      "action": "None; the projection is read-only.",
       "validation": "publicGameView filter.",
       "stateEffect": "None."
     },
@@ -1500,7 +1500,7 @@
       "ruleIds": [
         "SYS-UI-SHELL"
       ],
-      "source": "src/ui/components/arcane/app-bar-parts.ts; app-bar.tsx",
+      "source": "src/ui/components/arcane/app-bar-parts.ts; src/ui/components/arcane/app-bar.tsx",
       "tests": "scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
@@ -1519,7 +1519,7 @@
       "ruleIds": [
         "SYS-STATE-01"
       ],
-      "source": "src/ui/components/save-status.tsx; src/ui/screens/table/frame.tsx SidePanel",
+      "source": "src/ui/screens/table/frame.tsx SidePanel",
       "tests": "src/application/store/create-game-store.test.ts; src/entry/store.test.ts; scripts/browser-check.ts",
       "evidence": "CONTRACT_TESTED",
       "status": "COMPLIANT",
