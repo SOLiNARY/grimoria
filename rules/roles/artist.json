@@ -20,6 +20,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ]
     }

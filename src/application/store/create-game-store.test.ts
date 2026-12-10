@@ -6,6 +6,7 @@ import {
   createGame,
   exportGame as exportSavedGame,
   importGame as importSavedGame,
+  publicGameView,
   validateState,
 } from "../../core/model/state.ts";
 import {
@@ -29,6 +30,8 @@ import {
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
+import { sectsAndVioletsScript } from "../../core/model/scripts.ts";
+import { playerSnapshot } from "../read-models/index.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
 import { defaultRuntime } from "../../core/engine/runtime.ts";
@@ -111,6 +114,60 @@ test("the store loads a saved game through the codec", () => {
   const { game } = store(memoryStorage(JSON.stringify({ ...saved, revision: 3 })));
   assert.equal(game.getSnapshot().state.players["1"].name, "Alice");
   assert.equal(game.getSnapshot().gameRevision, 3);
+});
+
+test("Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)", () => {
+  const state = createGame(5);
+  state.script = sectsAndVioletsScript();
+  state.scriptId = "snv";
+  state.setup.roles = ["philosopher", "juggler", "artist", "witch", "vortox"];
+  const assignment = Object.fromEntries(
+    state.order.map((id, index) => [id, state.setup.roles[index]!]),
+  );
+  assert.ok(dealGame(state, { assignment }).ok);
+  state.players["1"].used.philosopherAbility = "juggler";
+  state.phase = "day";
+  state.day.number = 1;
+  const { game, storage } = store();
+  assert.ok(game.replaceState(state).ok);
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+
+  // A journal from before the table sent the holder still selects the first eligible seat.
+  const implicit = command(game, { type: "jugglerGuess", payload: { guesses: [] } });
+  assert.equal(game.dispatch(implicit).status, "allowed");
+  const first = clone(game.state.jugglers!["1"]!);
+  assert.deepEqual(first.guesses, []);
+  const payload = { actorId: "2", playerId: "3", roleId: "artist" };
+  const guess = command(game, { type: "jugglerGuess", payload });
+  const wrongHolder = command(game, {
+    type: "jugglerGuess",
+    payload: { ...payload, actorId: "3" },
+  });
+  const writes = storage.writes;
+  assert.equal(game.dispatch(wrongHolder).status, "rejected");
+  assert.equal(game.preview(guess).status, "allowed");
+  assert.equal(storage.writes, writes);
+  assert.deepEqual(game.state.jugglers, { "1": first });
+  assert.equal(game.dispatch(guess).status, "allowed");
+
+  const second = {
+    day: 1,
+    holderId: "2",
+    guesses: [{ playerId: "3", roleId: "artist" }],
+    correct: 1,
+  };
+  const { game: reloaded } = store(storage);
+  assert.deepEqual(reloaded.state.jugglers, { "1": first, "2": second });
+  assert.ok(reloaded.undo().ok);
+  assert.deepEqual(reloaded.state.jugglers, { "1": first });
+  assert.ok(reloaded.redo().ok);
+  assert.deepEqual(reloaded.state.jugglers, { "1": first, "2": second });
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.deepEqual(
+    reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
+    seatsBefore,
+  );
 });
 
 test("an accepted command persists, publishes once and advances the revision", () => {

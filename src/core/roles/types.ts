@@ -22,7 +22,12 @@ export interface NightStepSpec {
    */
   readonly requiresRoleChoice?: boolean;
   /** The player who wakes. Absent means the living player holding the role. */
-  readonly actor?: (state: GameState, night: number, candidate?: Player | null) => Player | null;
+  readonly actor?: (
+    state: GameState,
+    night: number,
+    candidate?: Player | null,
+    context?: { readonly perHolderJugglerDays: boolean; readonly gainedThisNight: boolean },
+  ) => Player | null;
   /** Extra step fields. Absent means none. */
   readonly extra?: (state: GameState, night: number) => Record<string, unknown>;
 }

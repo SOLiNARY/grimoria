@@ -10,6 +10,8 @@ All notable changes to Grimoria are recorded here. The format follows
 
 - Apply Minstrel drunkenness when a healthy Philosopher holds the ability and a Minion dies by execution in a mixed game (#574).
 - Let the Storyteller redirect a Sects & Violets Demon's lethal attack on the Mayor in a mixed script, including to a protected or already dead player (#574).
+- Let the Storyteller record guesses separately for the Juggler and a Philosopher with the Juggler ability, including zero guesses for either player. A Philosopher who borrows Juggler later receives their result on the night after their own first guessing day (#211).
+- Let the Storyteller record separate private visits for the Savant and a Philosopher with the Savant ability, in either order (#211).
 - Prove each `verified` rule in the acceptance check by the TAP entry for its cited test name instead of the cited file's exit status, so an uncited red regression case in `scripts/verification/findings.test.ts` no longer blocks the `SYS-EFFECTS-03` citation; a cited test that fails or did not run still fails (#719).
 
 ## [0.19.0] - 2026-12-09

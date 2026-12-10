@@ -3,18 +3,20 @@
 import {
   artistProjection,
   daySweetheartProjection,
+  jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
   moonchildProjection,
   nominatorChoices,
   resurrectChoices,
-  savantProjection,
+  savantProjections,
   secretsProjection,
   seatProjection,
   shownRoleChoices,
   survivalProjection,
   tableProjection,
 } from "../../../application/read-models/table.ts";
+import type { JugglerProjection } from "../../../application/read-models/table.ts";
 import { useEffect, useState } from "react";
 import {
   hasAbility,
@@ -39,7 +41,6 @@ import {
   givenLabelKey,
   guideForStep,
   infoText,
-  jugglerGuessingDay,
   localizeVars,
   normalizeJugglerGuesses,
   redirectChoiceValue,
@@ -969,8 +970,9 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
         )
       : null;
   const artist = !manual ? artistProjection(state) : null;
-  const savant = !manual ? savantProjection(state) : null;
+  const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
+  const jugglers = forms.includes("juggler") ? jugglerProjections(state) : [];
   const canExecute =
     Boolean(drafts.executeTarget) &&
     Boolean(playerById(state, drafts.executeTarget)) &&
@@ -1104,9 +1106,26 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       {forms.includes("artist") && artist ? (
         <ArtistPanel view={view} artistId={artist.playerId} falseAnswer={artist.falseAnswer} />
       ) : null}
-      {forms.includes("savant") && savant ? <SavantPanel view={view} savant={savant} /> : null}
+      {forms.includes("savant") &&
+        savants
+          .filter((holder) => !holder.visitedToday)
+          .map((holder) => (
+            <SavantPanel
+              key={holder.playerId}
+              view={view}
+              savant={holder}
+              showHolder={savants.length > 1}
+            />
+          ))}
       {forms.includes("gossip") ? <GossipPanel view={view} /> : null}
-      {forms.includes("juggler") ? <JugglerPanel view={view} /> : null}
+      {jugglers.map((juggler) => (
+        <JugglerPanel
+          key={juggler.holder.id}
+          view={view}
+          juggler={juggler}
+          showSeat={jugglers.length > 1}
+        />
+      ))}
       {forms.includes("moonchild") ? <MoonchildPanel view={view} /> : null}
       {forms.includes("klutz") ? <KlutzPanel view={view} /> : null}
       {forms.includes("sweetheart") ? <DaySweetheartChoice view={view} /> : null}
@@ -1481,19 +1500,28 @@ export function ArtistPanel({
 export function SavantPanel({
   view,
   savant,
+  showHolder = false,
 }: {
   view: TableView;
   savant: { playerId: string; choices: SavantTruth[] };
+  showHolder?: boolean;
 }) {
   const { ports, actions } = view;
+  const holder = showHolder ? playerById(view.state, savant.playerId) : null;
   const t = ports.strings.t;
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [truth, setTruth] = useState<SavantTruth>(savant.choices[0] ?? "first");
   const chosen = savant.choices.includes(truth) ? truth : (savant.choices[0] ?? "first");
   return (
-    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-savant-panel>
-      <span className="label">{t("savant")}</span>
+    <div
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      data-savant-panel={savant.playerId}
+    >
+      <span className="label">
+        {t("savant")}
+        {holder ? ` · ${holder.seat} · ${displayName(holder, t)}` : ""}
+      </span>
       <p className={MUTED}>{t("savantHint")}</p>
       <label className="grid gap-1 text-[13px]">
         {t("savantFirstStatement")}
@@ -1587,39 +1615,35 @@ function GossipPanel({ view }: { view: TableView }) {
   );
 }
 
-function JugglerPanel({ view }: { view: TableView }) {
+function JugglerPanel({
+  view,
+  juggler,
+  showSeat,
+}: {
+  view: TableView;
+  juggler: JugglerProjection;
+  showSeat: boolean;
+}) {
   const { state, drafts, ports, actions } = view;
   const t = ports.strings.t;
-  const juggler =
-    state.script && Array.isArray(state.script.roles) && state.script.roles.includes("juggler")
-      ? orderedPlayers(state).find((player) => hasAbility(player, "juggler") && player.alive)
-      : null;
-  const storedDay =
-    state.juggler && typeof state.juggler.day === "number" ? state.juggler.day : null;
-  const guessingDay = jugglerGuessingDay(
-    state.day.number,
-    storedDay,
-    Boolean(juggler && juggler.changedFrom),
-  );
-  if (
-    !juggler ||
-    state.phase !== "day" ||
-    state.day.ended ||
-    state.winner ||
-    juggler.used.juggler ||
-    guessingDay !== state.day.number
-  ) {
-    return null;
-  }
-  const guesses = normalizeJugglerGuesses(state.juggler ? state.juggler.guesses : null);
+  const actorId = juggler.holder.id;
+  const name = displayName(juggler.holder, t);
+  const holderLabel = showSeat && juggler.holder.name ? `${juggler.holder.seat} · ${name}` : name;
+  const guesses = normalizeJugglerGuesses(juggler.guesses);
   const count = guesses.length;
-  const target = drafts.jugglerTarget;
+  const key = `${state.createdAt}:${state.day.number}:${actorId}`;
+  const { target, role } = drafts.jugglerGuesses.get(key) ?? { target: "", role: "" };
   const full = count >= 5;
   return (
-    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5">
+    <div
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      role="group"
+      aria-label={`${t("jugglerPanel")} · ${holderLabel}`}
+      data-juggler-panel={actorId}
+    >
       <span className="label">{t("jugglerPanel")}</span>
       <p className={MUTED}>
-        {displayName(juggler, t)}: {t("jugglerHint")}
+        {holderLabel}: {t("jugglerHint")}
       </p>
       <p className={MUTED} data-juggler-count>
         {t("jugglerCount", { count })}
@@ -1627,9 +1651,10 @@ function JugglerPanel({ view }: { view: TableView }) {
       <div className={INLINE}>
         <select
           className="field min-w-[180px]"
+          aria-label={`${t("chooseTarget")} · ${holderLabel}`}
           data-juggler-target
           value={target}
-          onChange={(event) => drafts.setJugglerTarget(event.target.value)}
+          onChange={(event) => drafts.putJugglerGuess(key, { target: event.target.value, role })}
         >
           <option value="">{t("chooseTarget")}</option>
           {orderedPlayers(state).map((player) => (
@@ -1641,9 +1666,10 @@ function JugglerPanel({ view }: { view: TableView }) {
         </select>
         <select
           className="field min-w-[160px]"
+          aria-label={`${t("ui.chooseRole")} · ${holderLabel}`}
           data-juggler-role
-          value={drafts.jugglerRole}
-          onChange={(event) => drafts.setJugglerRole(event.target.value)}
+          value={role}
+          onChange={(event) => drafts.putJugglerGuess(key, { target, role: event.target.value })}
         >
           <option value="">{t("ui.chooseRole")}</option>
           {state.script.roles.map((id) => (
@@ -1656,13 +1682,13 @@ function JugglerPanel({ view }: { view: TableView }) {
           className="btn"
           type="button"
           data-act="juggler-guess"
-          disabled={!target || !drafts.jugglerRole || full}
+          disabled={!target || !role || full}
           onClick={() => {
-            actions.run({
+            const result = actions.run({
               type: "jugglerGuess",
-              payload: { playerId: target, roleId: drafts.jugglerRole },
+              payload: { actorId, playerId: target, roleId: role },
             });
-            drafts.setJugglerTarget("");
+            if (result.status === "allowed") drafts.putJugglerGuess(key, { target: "", role });
           }}
         >
           {t("jugglerAdd")}
@@ -1671,8 +1697,8 @@ function JugglerPanel({ view }: { view: TableView }) {
           className="btn"
           type="button"
           data-act="juggler-none"
-          disabled={count > 0 || Boolean(state.juggler) || Boolean(state.winner)}
-          onClick={() => actions.run({ type: "jugglerGuess", payload: { guesses: [] } })}
+          disabled={juggler.guesses !== null}
+          onClick={() => actions.run({ type: "jugglerGuess", payload: { actorId, guesses: [] } })}
         >
           {t("jugglerNone")}
         </button>

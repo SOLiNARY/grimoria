@@ -1,4 +1,12 @@
-import type { Alignment, DeadAt, Death, RoleId } from "../model/types.ts";
+import type {
+  Alignment,
+  ArtistAnswer,
+  DeadAt,
+  Death,
+  JugglerGuess,
+  RoleId,
+  SavantTruth,
+} from "../model/types.ts";
 import type { NightStepSpec } from "./types.ts";
 
 /** One pending delayed death the actor's ability currently owns. */
@@ -243,7 +251,7 @@ export type DayActionKind =
 /** Read-only facts for a day-action capability. */
 export interface DayContext {
   readonly actorId: string;
-  readonly action: DayActionKind;
+  readonly action: Exclude<DayActionKind, "artist-question" | "savant-visit" | "juggler-guess">;
   readonly targetIds: readonly string[];
   readonly targetId: string;
   readonly impaired: boolean;
@@ -254,6 +262,58 @@ export interface DayContext {
   actualRoleOf(playerId: string): RoleId | null;
   hasPlayer(playerId: string): boolean;
 }
+
+/** The holder and day have already been checked before the private question is resolved. */
+export interface ArtistQuestionContext {
+  readonly spent: boolean;
+  readonly question: string;
+  readonly answer: string;
+}
+
+export type ArtistQuestionDecision =
+  | { readonly ok: true; readonly question: string; readonly answer: ArtistAnswer }
+  | { readonly ok: false; readonly errorCode: "error.60" | "error.61"; readonly error: string };
+
+/** Facts that determine the information a Savant can receive. */
+export interface SavantInformationContext {
+  readonly impaired: boolean;
+  readonly vortox: boolean;
+}
+
+export interface SavantVisitContext extends SavantInformationContext {
+  readonly visitedToday: boolean;
+  readonly statements: readonly [string, string];
+  readonly truth: string;
+}
+
+export type SavantVisitDecision =
+  | { readonly ok: true; readonly statements: [string, string]; readonly truth: SavantTruth }
+  | {
+      readonly ok: false;
+      readonly errorCode: "error.69" | "error.70" | "error.71";
+      readonly error: string;
+    };
+
+export interface JugglerDayContext {
+  readonly day: number;
+  readonly storedDay: number | null;
+  /** The first eligible day if known. Older commands did not enforce this limit. */
+  readonly firstDay: number | null;
+}
+
+export interface JugglerGuessContext {
+  readonly guesses: readonly JugglerGuess[];
+  player(playerId: string): { readonly id: string; readonly roleId: RoleId | null } | null;
+  hasRole(roleId: RoleId): boolean;
+}
+
+export type JugglerGuessDecision =
+  | { readonly ok: true; readonly guesses: JugglerGuess[]; readonly correct: number }
+  | {
+      readonly ok: false;
+      readonly errorCode: "error.2" | "error.31" | "error.39";
+      readonly error: string;
+    };
 
 /** What a day capability may ask the engine to apply. */
 export type DayDecision =
@@ -535,8 +595,25 @@ export type RoleCapability =
     }
   | {
       readonly kind: "day-action";
-      readonly action: DayActionKind;
+      readonly action: DayContext["action"];
       readonly resolve: (context: DayContext) => DayDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "artist-question";
+      readonly resolve: (context: ArtistQuestionContext) => ArtistQuestionDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "juggler-guess";
+      readonly canGuess: (context: JugglerDayContext) => boolean;
+      readonly resolve: (context: JugglerGuessContext) => JugglerGuessDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "savant-visit";
+      readonly truthChoices: (context: SavantInformationContext) => SavantTruth[];
+      readonly resolve: (context: SavantVisitContext) => SavantVisitDecision;
     }
   | {
       readonly kind: "win";

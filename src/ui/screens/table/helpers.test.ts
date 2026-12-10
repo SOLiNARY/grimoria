@@ -13,6 +13,7 @@ import {
 } from "../../../core/engine/index.ts";
 import { systemPorts } from "../../../core/model/ports.ts";
 import { ANY_STEP_RESURRECTS_RULESET_VERSION } from "../../../core/engine/command-versions.ts";
+import { sectsAndVioletsScript } from "../../../core/model/scripts.ts";
 import { createGame } from "../../../core/model/state.ts";
 import type { GameState, NightStep, Player, Role } from "../../../core/model/types.ts";
 import { setUiLang, t as catalogT } from "../../i18n/strings.ts";
@@ -35,7 +36,6 @@ import {
   grimoirePairs,
   historyReasonKey,
   infoText,
-  jugglerGuessingDay,
   logConsequence,
   nextSelection,
   normalizeJugglerGuesses,
@@ -177,6 +177,50 @@ test("the day-help sheet offers a borrowed ability and hides a Drunk's shown one
   assert.deepEqual(dayHelpForms(game), [], "a Drunk's shown Virgin does not act");
   game.players["1"].shownRoleId = "slayer";
   assert.deepEqual(dayHelpForms(game), ["slayer"], "the Drunk may still publicly attempt");
+});
+
+test("day help counts an available Savant visit for each living holder (SNV-SAVANT-04)", () => {
+  const game = createGame(7);
+  game.phase = "day";
+  game.day.number = 1;
+  game.players["1"].roleId = "philosopher";
+  game.players["1"].used.philosopherAbility = "savant";
+  game.players["2"].roleId = "savant";
+  assert.deepEqual(dayHelpForms(game), ["savant", "savant"]);
+
+  game.savant = { day: 1, playerId: "2", statements: ["A", "B"], truth: "first" };
+  assert.deepEqual(
+    dayHelpForms(game),
+    ["savant"],
+    "a legacy latest visit spends only its holder's visit",
+  );
+  game.savantVisits = [game.savant];
+  game.savant = { ...game.savant, playerId: "1" };
+  game.savantVisits.push(game.savant);
+  assert.deepEqual(dayHelpForms(game), []);
+
+  game.day.number = 2;
+  game.players["2"].alive = false;
+  assert.deepEqual(dayHelpForms(game), ["savant"], "the living holder can return the next day");
+});
+
+test("day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)", () => {
+  const game = createGame(7);
+  game.script = sectsAndVioletsScript();
+  game.phase = "day";
+  game.day.number = 1;
+  game.players["1"].roleId = "juggler";
+  game.players["2"].roleId = "philosopher";
+  game.players["2"].used.philosopherAbility = "juggler";
+  assert.deepEqual(dayHelpForms(game), ["juggler", "juggler"]);
+  game.juggler = { holderId: "1", day: 1, guesses: [] };
+  delete game.players["2"].used.philosopherAbility;
+  game.day.number = 3;
+  assert.deepEqual(dayHelpForms(game), []);
+  game.players["2"].used.philosopherAbility = "juggler";
+  assert.deepEqual(dayHelpForms(game), ["juggler"], "a late borrower has their own guessing day");
+  game.players["2"].alive = false;
+  assert.deepEqual(dayHelpForms(game), [], "the earlier holder cannot guess again");
 });
 
 test("the day-help sheet offers the Klutz choice after an execution", () => {
@@ -480,10 +524,21 @@ test("the Juggler guesses read from both the pair list and the legacy map", () =
 });
 
 test("the Juggler panel follows the Juggler's own day, not day one", () => {
-  assert.equal(jugglerGuessingDay(4, 4, true), 4, "a stored Juggler day wins");
-  assert.equal(jugglerGuessingDay(4, 2, false), 2, "a stored earlier day is the guess day");
-  assert.equal(jugglerGuessingDay(3, null, false), 1, "a dealt Juggler starts on day one");
-  assert.equal(jugglerGuessingDay(3, undefined, true), 3, "a created Juggler starts today");
+  const game = createGame(7);
+  game.script = sectsAndVioletsScript();
+  game.phase = "day";
+  game.day.number = 4;
+  game.players["1"].roleId = "juggler";
+  game.players["1"].changedFrom = "clockmaker";
+  game.juggler = { holderId: "1", day: 4, guesses: [] };
+  assert.deepEqual(dayHelpForms(game), ["juggler"], "a stored Juggler day wins");
+  game.juggler.day = 2;
+  assert.deepEqual(dayHelpForms(game), [], "a stored earlier day is the guess day");
+  game.juggler = null;
+  game.players["1"].changedFrom = null;
+  assert.deepEqual(dayHelpForms(game), [], "a dealt Juggler starts on day one");
+  game.players["1"].changedFrom = "clockmaker";
+  assert.deepEqual(dayHelpForms(game), ["juggler"], "a created Juggler starts today");
 });
 
 test("every step blocker has its own localized sentence", () => {

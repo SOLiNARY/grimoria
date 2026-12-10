@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  BORROWED_MINSTREL_RULESET_VERSION,
+  JUGGLER_HOLDER_DAY_RULESET_VERSION,
   LATE_TWIN_WIN_RULESET_VERSION,
   RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
@@ -175,6 +177,8 @@ test("a Philosopher with the Minstrel ability makes the other seats drunk until 
     [false, RULESET_VERSION, true],
     [true, RULESET_VERSION, true],
     [false, SV_MAYOR_REDIRECT_RULESET_VERSION, false],
+    [false, BORROWED_MINSTREL_RULESET_VERSION, true],
+    [false, JUGGLER_HOLDER_DAY_RULESET_VERSION, false],
   ] as const) {
     const assignment = {
       "1": "philosopher",
