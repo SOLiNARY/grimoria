@@ -110,13 +110,14 @@ import {
   resolvesDaySweetheart,
   requiresWorkingLedgerClear,
   enforcesSvCommandContracts,
+  resolvesSvMayorRedirect,
   requiresGamblerGuess,
 } from "./command-versions.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { systemPorts } from "../model/ports.ts";
 import { applyRoleAbility } from "./ability.ts";
 import type { AttackResult } from "./ability.ts";
-import { isImpaired, mayorRedirects, protectionFor, soldierSafe } from "./effects.ts";
+import { bmrCannotDie, isImpaired, mayorRedirects, protectionFor, soldierSafe } from "./effects.ts";
 
 import { infoForStep } from "./information.ts";
 import { characterChoices } from "./information-facts.ts";
@@ -1096,7 +1097,7 @@ export function finishStep(
       ports,
     );
   }
-  if (options.redirectId) {
+  if (options.redirectId && !(step.sv && resolvesSvMayorRedirect(ports.rulesetVersion))) {
     recordHostChoice(
       state,
       "mayor-redirect",
@@ -1215,6 +1216,7 @@ export function svDemonOutcomeMissing(state: GameState, version?: string): RoleI
   for (const step of state.night.queue) {
     if (!step.sv || !step.done || step.skipped || step.arbitraryDeaths) continue;
     if (roleTeam(step.roleId || "") !== "demon") continue;
+    if (resolvesSvMayorRedirect(version) && step.redirectId) continue;
     const actor = step.actorId ? playerById(state, step.actorId) : null;
     if (!actor || !actor.alive || isImpaired(state, actor.id)) continue;
     const targetId = Array.isArray(step.targetIds) ? step.targetIds[0] : null;
@@ -1230,6 +1232,11 @@ export function svDemonOutcomeMissing(state: GameState, version?: string): RoleI
     );
     // A working Mayor may redirect the attack to another player.
     if (!died && mayorRedirects(state, target.id)) {
+      if (resolvesSvMayorRedirect(version)) {
+        if (bmrCannotDie(state, target.id, nightAt(state), { cause: "ability", demonAttack: true }))
+          continue;
+        return step.roleId || null;
+      }
       const redirected = state.deaths.some(
         (death) => !death.fake && death.phase === "night" && death.number === night,
       );

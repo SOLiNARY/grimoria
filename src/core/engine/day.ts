@@ -5,6 +5,7 @@ import type {
   JugglerGuess,
   Player,
   RoleId,
+  SavantRecord,
   SavantTruth,
 } from "../model/types.ts";
 
@@ -30,6 +31,7 @@ import {
   seatOf,
 } from "../model/state.ts";
 
+import { jugglerRecordFor, latestJugglerHolderId } from "../model/juggler.ts";
 import { executionThreshold, dayAt, currentAt, addLog } from "./context.ts";
 import { recordHostChoice } from "./host-choice.ts";
 import { lifecycleGuard } from "./lifecycle.ts";
@@ -41,15 +43,19 @@ import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
 import { appendConditionalSteps, buildNightQueue } from "./night.ts";
 import {
   enforcesSvCommandContracts,
+  keepsLatestSavantVisit,
+  perHolderJugglerDays,
   rejectsRegisteredDeadChoice,
   refusesRegisteredDeadNominator,
   repeatsDemonWake,
   requiresMoonchildAnnouncementDay,
   resolvesDaySweetheart,
+  triggersBorrowedMinstrel,
 } from "./command-versions.ts";
 import {
   MADNESS_PENALTIES,
   activeMadness,
+  jugglerRecord,
   madnessEffects,
   madnessReviewsDue,
   pendingDaySweetheart,
@@ -59,8 +65,8 @@ import {
 } from "./sv.ts";
 import { kill, resolveDemonDeath, checkWin, setWinner } from "./death.ts";
 import { applyDayCapability, resolveExecutionCapability } from "./ability.ts";
-import { roleModule } from "../roles/registry.ts";
-import type { DayContext } from "../roles/ability.ts";
+import { dayActionFor, roleModule } from "../roles/registry.ts";
+import type { DayContext, SavantInformationContext } from "../roles/ability.ts";
 import type { Death } from "../model/types.ts";
 import type { DeathOutcome } from "../roles/types.ts";
 
@@ -674,8 +680,14 @@ export function executePlayer(
     reconcileVigormortisPoison(state);
   }
   if (!isManualScript(state.script) && death && roleTeam(player.roleId || "") === "minion") {
+    const allowBorrowed = triggersBorrowedMinstrel(ports.rulesetVersion);
     const minstrel = livingPlayers(state).find(
-      (candidate) => candidate.roleId === "minstrel" && !isImpaired(state, candidate.id, at),
+      (candidate) =>
+        (candidate.roleId === "minstrel" ||
+          (allowBorrowed &&
+            candidate.roleId === "philosopher" &&
+            hasTrueAbility(candidate, "minstrel"))) &&
+        !isImpaired(state, candidate.id, at),
     );
     if (minstrel) {
       const expires: DeadAt = { phase: "night", number: state.day.number + 2 };
@@ -776,80 +788,86 @@ function jugglerHolder(state: GameState, actorId?: string | null): Player | null
   );
 }
 
-/** The holder's own record. A legacy single ledger belongs to its holder only. */
-function jugglerRecordFor(state: GameState, holderId: string): Juggler | null {
-  const scoped = state.jugglers?.[holderId];
-  if (scoped) return scoped;
-  const legacy = state.juggler;
-  if (!legacy) return null;
-  if (legacy.holderId) return legacy.holderId === holderId ? legacy : null;
-  return Object.keys(state.jugglers || {}).length ? null : legacy;
-}
-
-// Juggler r3347: "On your 1st day, publicly guess". The printed Juggler has
-// been in play since setup, so their first day is day one. A holder who gained
-// or borrowed the character later is not bounded here: the per-holder ledger
-// recorded at the end of their first day already refuses every later guess.
-function jugglerFirstDay(holder: Player): number | null {
-  const borrowed = holder.used ? holder.used.philosopherAbility : null;
-  if (holder.changedFrom != null || borrowed === "juggler") return null;
-  return 1;
-}
-
 function jugglerDayGuard(state: GameState, actorId?: string | null, version?: string) {
   const guard = lifecycleGuard(state, "jugglerGuess");
   if (guard) return guard;
   const holder = jugglerHolder(state, actorId);
-  if (!holder) return { ok: false, errorCode: "error.29", error: "Жонглёра нет в игре." };
-  const current = jugglerRecordFor(state, holder.id);
-  if (current && typeof current.day === "number" && current.day !== state.day.number) {
-    return { ok: false, errorCode: "error.7", error: "Жонглёр угадывает в свой первый день." };
+  if (!holder) return { ok: false as const, errorCode: "error.29", error: "Жонглёра нет в игре." };
+  const action = dayActionFor(roleModule("juggler"), "juggler-guess");
+  if (!action)
+    return {
+      ok: false as const,
+      errorCode: "error.5",
+      error: "Способность Жонглёра не объявлена.",
+    };
+  const perHolder = actorId != null || perHolderJugglerDays(version);
+  const current = perHolder ? jugglerRecordFor(state, holder.id) : jugglerRecord(state, holder.id);
+  const firstDay =
+    enforcesSvCommandContracts(version) &&
+    holder.changedFrom == null &&
+    holder.used?.philosopherAbility !== "juggler"
+      ? 1
+      : null;
+  if (
+    (perHolder && holder.used.juggler) ||
+    !action.canGuess({ day: state.day.number, storedDay: current?.day ?? null, firstDay })
+  ) {
+    return {
+      ok: false as const,
+      errorCode: "error.7",
+      error: "Жонглёр угадывает в свой первый день.",
+    };
   }
-  const first = jugglerFirstDay(holder);
-  if (enforcesSvCommandContracts(version) && first !== null && state.day.number > first) {
-    return { ok: false, errorCode: "error.7", error: "Жонглёр угадывает в свой первый день." };
-  }
-  return { ok: true as const, holderId: holder.id };
+  return { ok: true as const, holderId: holder.id, current, action, perHolder };
 }
 
-// Juggler r3347: up to five public guesses on their first day; characters and
-// players may repeat, and zero guesses is a legal record.
-export function reportJugglerGuesses(
+export function jugglerCanGuess(state: GameState, holderId: string): boolean {
+  return jugglerDayGuard(state, holderId).ok;
+}
+
+function jugglerLedgersForWrite(state: GameState): Record<string, Juggler> {
+  if (!state.juggler) return {};
+  const ledgers = { ...state.jugglers };
+  const previousHolder = latestJugglerHolderId(state);
+  if (previousHolder && !ledgers[previousHolder]) ledgers[previousHolder] = state.juggler;
+  return ledgers;
+}
+
+function recordJugglerGuesses(
   state: GameState,
-  guesses: Array<{ playerId: string; roleId: string }>,
-  ports: CommandExecutionContext = systemPorts,
+  input: { guesses: JugglerGuess[] } | JugglerGuess,
+  ports: CommandExecutionContext,
   actorId?: string | null,
 ) {
-  const guard = jugglerDayGuard(state, actorId, ports.rulesetVersion);
-  if (guard.ok === false) return guard;
-  if (!Array.isArray(guesses)) {
-    return { ok: false, errorCode: "error.39", error: "Передайте список догадок Жонглёра." };
-  }
-  if (guesses.length > 5) {
-    return { ok: false, errorCode: "error.39", error: "Можно угадать не больше пяти игроков." };
-  }
-  const clean: JugglerGuess[] = [];
-  for (const guess of guesses) {
-    const target = playerById(state, String(guess.playerId));
+  const turn = jugglerDayGuard(state, actorId, ports.rulesetVersion);
+  if (!turn.ok) return turn;
+  let guesses: JugglerGuess[];
+  if ("guesses" in input) {
+    guesses = input.guesses;
+  } else {
+    const target = playerById(state, input.playerId);
     if (!target) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
-    const roleId = guess.roleId as RoleId;
-    if (!isSupportedRole(roleId) || !(state.script && state.script.roles.includes(roleId))) {
-      return { ok: false, errorCode: "error.2", error: "Выберите роль из сценария." };
-    }
-    clean.push({ playerId: target.id, roleId });
+    const stored = turn.current?.guesses ?? [];
+    const previous = Array.isArray(stored)
+      ? stored
+      : Object.entries(stored).map(([playerId, roleId]) => ({ playerId, roleId }));
+    guesses = [...previous, { playerId: target.id, roleId: input.roleId }];
   }
-  // Juggler r3347: the CORRECT reminders are placed on the guessing day, so
-  // the count is fixed then. A later character change must not move it.
-  const correct = clean.filter(
-    (guess) => (playerById(state, guess.playerId)?.roleId ?? null) === guess.roleId,
-  ).length;
+  const decision = turn.action.resolve({
+    guesses,
+    player: (id) => playerById(state, id),
+    hasRole: (id) => isSupportedRole(id) && Boolean(state.script?.roles.includes(id)),
+  });
+  if (!decision.ok) return decision;
   const record: Juggler = {
     day: state.day.number,
-    guesses: clean,
-    correct,
-    holderId: guard.holderId!,
+    guesses: decision.guesses,
+    correct: decision.correct,
+    holderId: turn.holderId,
   };
-  state.jugglers = { ...state.jugglers, [guard.holderId!]: record };
+  const ledgers = turn.perHolder ? jugglerLedgersForWrite(state) : { ...state.jugglers };
+  ledgers[turn.holderId] = record;
+  state.jugglers = ledgers;
   state.juggler = record;
   addLog(
     state,
@@ -857,11 +875,22 @@ export function reportJugglerGuesses(
       secret: true,
       kind: "ability",
       title: "Жонглёр угадывает",
-      detail: clean.length ? "Записано догадок: " + clean.length + "." : "Догадок нет.",
+      detail: decision.guesses.length
+        ? "Записано догадок: " + decision.guesses.length + "."
+        : "Догадок нет.",
     },
     ports,
   );
   return { ok: true, juggler: record };
+}
+
+export function reportJugglerGuesses(
+  state: GameState,
+  guesses: JugglerGuess[],
+  ports: CommandExecutionContext = systemPorts,
+  actorId?: string | null,
+) {
+  return recordJugglerGuesses(state, { guesses }, ports, actorId);
 }
 
 export function jugglerGuess(
@@ -871,23 +900,7 @@ export function jugglerGuess(
   ports: CommandExecutionContext = systemPorts,
   actorId?: string | null,
 ) {
-  const guard = jugglerDayGuard(state, actorId, ports.rulesetVersion);
-  if (guard.ok === false) return guard;
-  const target = playerById(state, playerId);
-  if (!target) return { ok: false, errorCode: "error.31", error: "Цель не найдена." };
-  const current = jugglerRecordFor(state, guard.holderId!);
-  const stored = current && current.guesses;
-  const guesses: JugglerGuess[] = Array.isArray(stored)
-    ? stored.map((entry) => ({ playerId: String(entry.playerId), roleId: entry.roleId }))
-    : stored && typeof stored === "object"
-      ? Object.entries(stored).map(([id, role]) => ({ playerId: id, roleId: role }))
-      : [];
-  return reportJugglerGuesses(
-    state,
-    [...guesses, { playerId: target.id, roleId: roleId as RoleId }],
-    ports,
-    guard.holderId!,
-  );
+  return recordJugglerGuesses(state, { playerId, roleId }, ports, actorId);
 }
 
 export function gossipStatement(
@@ -948,8 +961,6 @@ function dayAbilityHolder(
   return { ok: true, player };
 }
 
-const ARTIST_ANSWERS: readonly ArtistAnswer[] = ["yes", "no", "unknown"];
-
 // Artist r3348: once per game, during the day, privately ask any yes/no
 // question. The Storyteller answers yes, no or "I don't know"; the engine
 // records the private exchange and never interprets the free-form question.
@@ -963,26 +974,17 @@ export function artistQuestion(
   const lookup = dayAbilityHolder(state, playerId, "artist", "artistQuestion");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
-  if (player.used.artist)
-    return {
-      ok: false,
-      errorCode: "error.60",
-      error: "Художник уже задал свой вопрос.",
-    };
-  const text = String(question == null ? "" : question).trim();
-  if (!text) return { ok: false, errorCode: "error.61", error: "Запишите вопрос Художника." };
-  if (!ARTIST_ANSWERS.includes(answer))
-    return {
-      ok: false,
-      errorCode: "error.61",
-      error: "Ответ ведущего: «да», «нет» или «не знаю».",
-    };
+  const action = dayActionFor(roleModule("artist"), "artist-question");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Художника не объявлена." };
+  const decision = action.resolve({ spent: Boolean(player.used.artist), question, answer });
+  if (!decision.ok) return decision;
   player.used.artist = true;
   state.artist = {
     day: state.day.number,
     playerId: player.id,
-    question: text,
-    answer,
+    question: decision.question,
+    answer: decision.answer,
   };
   addLog(
     state,
@@ -990,7 +992,7 @@ export function artistQuestion(
       secret: true,
       kind: "ability",
       title: "Художник задаёт вопрос",
-      detail: "Вопрос: " + text + " Ответ: " + answer + ".",
+      detail: "Вопрос: " + decision.question + " Ответ: " + decision.answer + ".",
       playerId: player.id,
     },
     ports,
@@ -998,16 +1000,25 @@ export function artistQuestion(
   return { ok: true, artist: state.artist };
 }
 
-const SAVANT_TRUTHS: readonly SavantTruth[] = ["first", "second", "both", "neither"];
-
-// Savant r3356: one printed statement is true and one is false. A drunk or
-// poisoned Savant might get two true or two false statements. A living,
-// unimpaired Vortox makes the information false, so both statements are false.
-export function savantTruthChoices(state: GameState, playerId: string): SavantTruth[] {
+function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {
   const player = playerById(state, playerId);
-  if (vortoxFalsifies(state, effectiveRoleId(player))) return ["neither"];
-  const impaired = Boolean(player && isImpaired(state, player.id, dayAt(state)));
-  return impaired ? [...SAVANT_TRUTHS] : ["first", "second"];
+  return {
+    impaired: Boolean(player && isImpaired(state, player.id, dayAt(state))),
+    vortox: vortoxFalsifies(state, effectiveRoleId(player)),
+  };
+}
+
+export function savantTruthChoices(state: GameState, playerId: string): SavantTruth[] {
+  const action = dayActionFor(roleModule("savant"), "savant-visit");
+  return action?.truthChoices(savantInformationContext(state, playerId)) ?? [];
+}
+
+export function savantVisitedToday(state: GameState, playerId: string, version?: string): boolean {
+  const matches = (visit: SavantRecord) =>
+    visit.day === state.day.number && visit.playerId === playerId;
+  if (state.savant && matches(state.savant)) return true;
+  // Older commands consulted only the most recent visit.
+  return enforcesSvCommandContracts(version) && (state.savantVisits?.some(matches) ?? false);
 }
 
 export function savantVisit(
@@ -1020,45 +1031,34 @@ export function savantVisit(
   const lookup = dayAbilityHolder(state, playerId, "savant", "savantVisit");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
-  const latest = state.savant;
-  const latestToday =
-    latest != null && latest.day === state.day.number && latest.playerId === player.id;
-  const earlierToday =
-    enforcesSvCommandContracts(ports.rulesetVersion) &&
-    (state.savantVisits || []).some(
-      (visit) => visit.day === state.day.number && visit.playerId === player.id,
-    );
-  if (latestToday || earlierToday)
-    return {
-      ok: false,
-      errorCode: "error.69",
-      error: "Савант уже посещал ведущего в этот день.",
-    };
-  const first = String(statements && statements[0] != null ? statements[0] : "").trim();
-  const second = String(statements && statements[1] != null ? statements[1] : "").trim();
-  if (!first || !second)
-    return { ok: false, errorCode: "error.70", error: "Запишите два утверждения Саванта." };
-  if (first === second)
-    return {
-      ok: false,
-      errorCode: "error.70",
-      error: "Два утверждения должны различаться.",
-    };
-  const choices = savantTruthChoices(state, player.id);
-  if (!SAVANT_TRUTHS.includes(truth) || !choices.includes(truth))
-    return {
-      ok: false,
-      errorCode: "error.71",
-      error:
-        "Одно утверждение истинно, другое ложно; при отравлении ведущий может выбрать иначе, а Вортокс делает оба ложными.",
-    };
-  const record = {
+  const action = dayActionFor(roleModule("savant"), "savant-visit");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Саванта не объявлена." };
+  const decision = action.resolve({
+    ...savantInformationContext(state, player.id),
+    visitedToday: savantVisitedToday(state, player.id, ports.rulesetVersion),
+    statements,
+    truth,
+  });
+  if (!decision.ok) return decision;
+  const record: SavantRecord = {
     day: state.day.number,
     playerId: player.id,
-    statements: [first, second] as [string, string],
-    truth,
+    statements: decision.statements,
+    truth: decision.truth,
   };
-  state.savantVisits = [...(state.savantVisits || []), record];
+  const history = [...(state.savantVisits || [])];
+  const previous = state.savant;
+  if (
+    keepsLatestSavantVisit(ports.rulesetVersion) &&
+    previous &&
+    !history.some((visit) => visit.day === previous.day && visit.playerId === previous.playerId)
+  ) {
+    // Some saves contain only the last private visit. Keep it before replacing the latest record.
+    history.push(previous);
+  }
+  history.push(record);
+  state.savantVisits = history;
   state.savant = record;
   addLog(
     state,
@@ -1066,7 +1066,7 @@ export function savantVisit(
       secret: true,
       kind: "ability",
       title: "Савант посещает ведущего",
-      detail: "Утверждение 1: " + first + " Утверждение 2: " + second + ". Истина: " + truth + ".",
+      detail: `Утверждение 1: ${record.statements[0]} Утверждение 2: ${record.statements[1]}. Истина: ${record.truth}.`,
       playerId: player.id,
     },
     ports,
@@ -1364,6 +1364,31 @@ export function applyMadnessPenalty(
   return { ok: true, penalty, reason: text, death };
 }
 
+// A holder who made no public guesses still learns zero that night.
+function recordUnreportedJugglerGuesses(state: GameState, version?: string): void {
+  const holders = orderedPlayers(state).filter(
+    (player) => player.alive && hasAbility(player, "juggler"),
+  );
+  if (!perHolderJugglerDays(version)) {
+    if (!state.juggler && holders.length) state.juggler = { day: state.day.number, guesses: [] };
+    return;
+  }
+  const missing = holders.filter((holder) => {
+    const turn = jugglerDayGuard(state, holder.id, version);
+    return turn.ok && !turn.current;
+  });
+  if (!missing.length) return;
+  const ledgers = jugglerLedgersForWrite(state);
+  for (const holder of missing) {
+    const record: Juggler = { day: state.day.number, holderId: holder.id, guesses: [], correct: 0 };
+    ledgers[holder.id] = record;
+  }
+  // The shared fallback keeps its historical shape. The scoped map identifies each holder.
+  if (state.juggler?.day !== state.day.number)
+    state.juggler = { day: state.day.number, guesses: [] };
+  state.jugglers = ledgers;
+}
+
 export function endDay(state: GameState, ports: CommandExecutionContext = systemPorts) {
   const guard = lifecycleGuard(state, "endDay");
   if (guard) return guard;
@@ -1416,15 +1441,7 @@ export function endDay(state: GameState, ports: CommandExecutionContext = system
   }
   if (state.winner) return { ok: true, winner: state.winner };
 
-  // A Juggler that entered play (dealt or created) without guessing still
-  // answers on the night after their first day, so the day is persisted before
-  // the next night queue is built.
-  if (
-    !state.juggler &&
-    orderedPlayers(state).some((player) => player.alive && hasAbility(player, "juggler"))
-  ) {
-    state.juggler = { day: state.day.number, guesses: [] };
-  }
+  recordUnreportedJugglerGuesses(state, ports.rulesetVersion);
 
   state.lastDay = {
     number: state.day.number,

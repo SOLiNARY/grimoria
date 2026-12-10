@@ -1589,6 +1589,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
         },
@@ -2132,6 +2136,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
         },
@@ -2333,6 +2341,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
         },
@@ -2462,6 +2474,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
         },
@@ -2590,6 +2606,10 @@
         "SYS-WINS-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
@@ -3714,6 +3734,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "engineLevels": [
@@ -3760,6 +3788,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "engineLevels": [
@@ -3806,6 +3842,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "engineLevels": [
@@ -3852,6 +3896,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "engineLevels": [
@@ -3898,6 +3950,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "engineLevels": [
@@ -3944,6 +4004,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "engineLevels": [
@@ -14671,8 +14739,32 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14689,6 +14781,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14698,7 +14802,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14725,8 +14832,32 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14747,6 +14878,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14756,7 +14899,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14782,8 +14928,32 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14800,6 +14970,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14809,7 +14991,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14835,8 +15020,32 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14853,6 +15062,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14862,7 +15083,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14888,8 +15112,32 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14906,6 +15154,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14915,7 +15175,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14941,8 +15204,32 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14959,6 +15246,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14968,7 +15267,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -17018,6 +17320,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17072,6 +17386,18 @@
         "TB-MAYOR-01"
       ],
       "engineTests": [
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
@@ -17128,6 +17454,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17182,6 +17520,18 @@
         "TB-MAYOR-01"
       ],
       "engineTests": [
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
@@ -17238,6 +17588,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17293,6 +17655,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
         },
@@ -17347,6 +17721,18 @@
         "TB-MAYOR-01"
       ],
       "engineTests": [
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "a corpse execution counts as an execution event and prevents the Mayor win (TB-MAYOR-01)"
@@ -17405,6 +17791,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17436,6 +17838,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17467,6 +17885,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17498,6 +17932,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17529,6 +17979,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17560,6 +18026,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -17591,6 +18073,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "engineLevels": [
@@ -19939,6 +20437,18 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed day ability acts and a Drunk's shown one does not (SNV-PHILOSOPHER-02)"
         },
@@ -19960,6 +20470,10 @@
         "UI-061"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
@@ -23402,11 +23916,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23419,6 +23941,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant records two statements and one true statement, once per day (SNV-SAVANT-01)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
         }
       ],
       "engineLevels": [
@@ -23431,7 +23965,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -23457,6 +23992,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ],
       "engineLevels": [
@@ -23469,7 +24008,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_PARTIAL",
@@ -23501,11 +24041,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23518,6 +24066,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant records two statements and one true statement, once per day (SNV-SAVANT-01)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
         }
       ],
       "engineLevels": [
@@ -23530,7 +24090,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -23562,11 +24123,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23579,6 +24148,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant records two statements and one true statement, once per day (SNV-SAVANT-01)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
         }
       ],
       "engineLevels": [
@@ -23591,7 +24172,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -23617,6 +24199,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ],
       "engineLevels": [
@@ -23629,7 +24215,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "atomic",
       "status": "ENGINE_PARTIAL",
@@ -23655,6 +24242,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox makes both Savant statements false (SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ],
       "engineLevels": [
@@ -23692,11 +24283,19 @@
         },
         {
           "file": "src/core/engine/snv.test.ts",
+          "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a real Savant and a borrowed Savant each visit once a day (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -23709,6 +24308,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant records two statements and one true statement, once per day (SNV-SAVANT-01)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
         }
       ],
       "engineLevels": [
@@ -23721,7 +24332,8 @@
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ],
       "mapping": "role-level",
       "status": "ROLE_LEVEL_ONLY",
@@ -28102,6 +28714,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)"
         },
@@ -28144,6 +28760,10 @@
         "SNV-VIGORMORTIS-01"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
+        },
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Sects & Violets Demon's step changes nothing but the step, and the host's death on its outcome is a Demon death (SNV-FANGGU-01, SNV-NODASHII-01, SNV-VIGORMORTIS-01, SNV-VORTOX-01)"
@@ -33030,6 +33650,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "dead votes count once, are spent on a failed nomination, and cannot repeat (SYS-VOTES-03)"
         },
@@ -33077,6 +33701,10 @@
         "SYS-WINS-02"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Tea Lady's protected neighbour survives an execution (BMR-TEALADY-01)"
@@ -33203,6 +33831,10 @@
       ],
       "engineTests": [
         {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
+        {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
         }
@@ -33233,6 +33865,10 @@
         "SYS-VOTES-04"
       ],
       "engineTests": [
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
+        },
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
@@ -34186,6 +34822,22 @@
         {
           "file": "src/core/engine/bmr.test.ts",
           "name": "a Minion execution makes everyone except the Minstrel drunk (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "source": "registry"
@@ -34817,6 +35469,14 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Artist records one private yes/no question and spends the ability (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+        },
+        {
+          "file": "src/core/roles/artist/role.test.ts",
+          "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
         }
       ],
       "source": "registry"
@@ -35487,6 +36147,42 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
         }
       ],
       "source": "registry"
@@ -35889,6 +36585,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a borrowed day ability acts and a Drunk's shown one does not (SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
+        },
+        {
+          "file": "src/core/engine/jinxes.test.ts",
+          "name": "a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)"
         }
       ],
       "source": "registry"
@@ -36008,6 +36716,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
         }
       ],
       "source": "registry"
@@ -36021,6 +36733,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ],
       "source": "registry"
@@ -36034,6 +36750,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox makes both Savant statements false (SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ],
       "source": "registry"
@@ -36051,6 +36771,22 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
         }
       ],
       "source": "registry"
@@ -36221,6 +36957,10 @@
         {
           "file": "src/core/roles/vigormortis/role.test.ts",
           "name": "the Vigormortis's step resolves to nothing, healthy or impaired: the host marks the death on the outcome (SNV-VIGORMORTIS-01)"
+        },
+        {
+          "file": "src/core/engine/mixed.test.ts",
+          "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
         }
       ],
       "source": "registry"
@@ -37135,6 +37875,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "execution requires at least half the living players (SYS-VOTES-02)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ],
       "source": "shared"
@@ -37161,6 +37905,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ],
       "source": "shared"
@@ -37820,6 +38568,18 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "an Imp attack on a working Mayor is a host choice on the command path and the answer completes it (TB-IMP-01, TB-MAYOR-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
         }
       ],
       "source": "registry"
@@ -39689,21 +40449,22 @@
         "SNV-SAVANT-02",
         "SNV-SAVANT-04"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1357-1420; src/application/read-models/table.ts savantProjection",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The projection uses hasAbility and offers the legal truth patterns; a healthy Savant must declare exactly one true statement.",
+      "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
       "command": "savantVisit",
-      "display": "Two statements and a truth pattern.",
-      "action": "Record the visit.",
-      "validation": "savantTruthChoices; one visit per day; borrowed Savant.",
-      "stateEffect": "savantVisits and used.",
+      "display": "Two statements and a truth pattern for each holder.",
+      "action": "Record a private visit for the selected holder.",
+      "validation": "Two distinct statements, a legal truth pattern and one visit per holder per day.",
+      "stateEffect": "Appends a private record to savantVisits and updates savant with the latest visit.",
       "testRefs": [
         "scripts/browser-check.ts",
         "src/application/read-models/table.test.ts",
         "src/application/read-models/table.ts",
-        "src/core/engine/snv.test.ts"
+        "src/core/engine/snv.test.ts",
+        "src/ui/screens/table/helpers.test.ts"
       ]
     },
     {
@@ -39738,18 +40499,21 @@
         "SNV-JUGGLER-01",
         "SNV-PHILOSOPHER-02"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1460-1540; src/core/engine/day.ts:726-800",
-      "tests": "src/core/engine/snv.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "source": "src/ui/screens/table/cards.tsx JugglerPanel; src/application/read-models/table.ts jugglerProjections",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The juggler panel and the engine use hasAbility, so the borrowed Juggler is offered.",
+      "note": "The Storyteller can enter guesses for the Juggler and a Philosopher with that ability in either order.",
       "command": "jugglerGuess",
-      "display": "Guess rows and add/none.",
-      "action": "Add up to five guesses.",
-      "validation": "jugglerGuess max 5; first day; hasAbility in engine.",
-      "stateEffect": "state.juggler.",
+      "display": "Each eligible holder's guesses and count.",
+      "action": "Add a guess or record zero for the selected holder.",
+      "validation": "Up to five guesses per holder on their own first day. Players and characters may repeat.",
+      "stateEffect": "Updates the selected holder's entry in jugglers and saves the latest entry in juggler.",
       "testRefs": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ]

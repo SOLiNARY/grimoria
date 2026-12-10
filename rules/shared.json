@@ -327,6 +327,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "execution requires at least half the living players (SYS-VOTES-02)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ]
     },
@@ -353,6 +357,10 @@
         {
           "file": "src/core/engine/engine.test.ts",
           "name": "the unique most-voted nominee is executed, and a tie blocks every execution (SYS-VOTES-04)"
+        },
+        {
+          "file": "src/core/engine/acceptance.test.ts",
+          "name": "seeded Trouble Brewing ballots allow execution only for a unique leader with at least half the living votes (SYS-VOTES-02, SYS-VOTES-04)"
         }
       ]
     },

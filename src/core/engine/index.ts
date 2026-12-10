@@ -35,6 +35,7 @@ export {
   characterChoices,
   infoForStep,
 } from "./information.ts";
+export { jugglerRecordFor } from "../model/juggler.ts";
 export { executionDeathForDay } from "../model/state.ts";
 export {
   demonChangePending,
@@ -83,10 +84,12 @@ export {
   useSlayer,
   gossipStatement,
   jugglerGuess,
+  jugglerCanGuess,
   reportJugglerGuesses,
   artistQuestion,
   savantVisit,
   savantTruthChoices,
+  savantVisitedToday,
   moonchildChoice,
   pendingMoonchild,
   tinkerDeath,
@@ -111,6 +114,8 @@ export {
   buildSvNightQueue,
   replaceCharacter,
   vigormortisPoisonChoices,
+  redirectedVigormortisPoisonChoices,
+  svMayorRedirectNeeded,
   reconcileNoDashiiPoison,
   reconcileVigormortisPoison,
   reconcileMutantMadness,

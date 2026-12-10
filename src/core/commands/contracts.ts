@@ -61,6 +61,7 @@ export type Alignment = "good" | "evil";
 export type InfoRoleId = "washerwoman" | "librarian" | "investigator";
 
 export interface StepOptions {
+  poisonId?: string | null;
   targetIds?: string[];
   redirectId?: string | null;
   registrations?: Record<string, string>;
@@ -147,6 +148,7 @@ export interface BmrOutcomeOptions {
 }
 
 export interface SvOutcomeOptions {
+  redirectId?: string | null;
   deathIds?: string[];
   poisonId?: string | null;
 }
@@ -184,6 +186,7 @@ export interface CommandPayloads {
   useSlayer: { slayerId: string; targetId: string; options?: SlayerOptions };
   gossipStatement: { truth: boolean };
   jugglerGuess: {
+    actorId?: string;
     guesses?: Array<{ playerId: string; roleId: string }>;
     playerId?: string;
     roleId?: string;
@@ -326,7 +329,7 @@ export const PAYLOAD_SCHEMA = {
   endDay: {},
   useSlayer: { slayerId: requiredString, targetId: requiredString, options: object },
   gossipStatement: { truth: ["boolean", true] },
-  jugglerGuess: { guesses: ["guess-array"], playerId: string, roleId: string },
+  jugglerGuess: { actorId: string, guesses: ["guess-array"], playerId: string, roleId: string },
   artistQuestion: {
     playerId: requiredString,
     question: requiredString,

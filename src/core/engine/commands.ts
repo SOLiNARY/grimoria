@@ -35,7 +35,7 @@ interface DomainOutcome {
 // A successful command is recorded in `state.applied` by command id, so a
 // repeated apply is a no-op. Event derivation is the domain diff used by
 // preview and by the future replay log.
-import { clone } from "../model/state.ts";
+import { clone, playerById } from "../model/state.ts";
 import { createExecutionContext } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
 import { effectGraph } from "../model/effect-graph.ts";
@@ -110,6 +110,7 @@ export { RULESET_VERSION, SUPPORTED_RULESET_VERSIONS } from "./command-versions.
 import {
   SUPPORTED_RULESET_VERSIONS,
   enforcesSvCommandContracts,
+  resolvesSvMayorRedirect,
   requiresBmrKillingOutcome,
 } from "./command-versions.ts";
 export const COMMAND_STATUS = {
@@ -249,7 +250,9 @@ function completeNightStep(
       Boolean(step.sv) &&
       enforcesSvCommandContracts(ports.rulesetVersion) &&
       DEMON_ROLES.has(step.roleId || "");
-    if (deathIds.length || payload.resurrectId || checksEmptyDemon) {
+    const hasSvRedirect =
+      step.sv && payload.redirectId != null && resolvesSvMayorRedirect(ports.rulesetVersion);
+    if (deathIds.length || payload.resurrectId || checksEmptyDemon || hasSvRedirect) {
       const outcome = step.sv
         ? recordSvOutcome(
             state,
@@ -257,6 +260,7 @@ function completeNightStep(
             {
               deathIds,
               poisonId: payload.poisonId ?? null,
+              redirectId: payload.redirectId ?? null,
             },
             ports,
           )
@@ -280,11 +284,12 @@ function applyJugglerGuess(
   payload: CommandPayloads["jugglerGuess"],
   ports: CommandExecutionContext,
 ) {
-  if (Array.isArray(payload.guesses)) return reportJugglerGuesses(state, payload.guesses, ports);
+  if (Array.isArray(payload.guesses))
+    return reportJugglerGuesses(state, payload.guesses, ports, payload.actorId);
   if (typeof payload.playerId !== "string" || typeof payload.roleId !== "string") {
     return { ok: false, errorCode: "error.39", error: "Передайте список догадок Жонглёра." };
   }
-  return jugglerGuess(state, payload.playerId, payload.roleId, ports);
+  return jugglerGuess(state, payload.playerId, payload.roleId, ports, payload.actorId);
 }
 
 /**
@@ -303,13 +308,26 @@ const COMMANDS = {
   startNight: { apply: (state, _payload, ports) => startNight(state, ports) },
   completeStep: {
     apply: (state, payload, ports) => {
+      const step = state.night.queue.find((candidate) => candidate.key === payload.key);
+      const options = payload.options;
+      const targetId = options?.targetIds?.[0];
+      if (
+        resolvesSvMayorRedirect(ports.rulesetVersion) &&
+        step?.sv &&
+        (options?.redirectId != null ||
+          (DEMON_ROLES.has(step.roleId || "") &&
+            !step.arbitraryDeaths &&
+            targetId &&
+            playerById(state, targetId)?.roleId === "mayor"))
+      ) {
+        return completeNightStep(state, { ...options, key: payload.key }, ports);
+      }
       const result = completeStep(
         state,
         payload.key,
         payload.options as Parameters<typeof completeStep>[2],
         ports,
       );
-      const step = state.night.queue.find((candidate) => candidate.key === payload.key);
       if (step && svDemonOutcomeMissing(state, ports.rulesetVersion) === step.roleId) {
         return { ok: false, errorCode: "error.51", error: "Демон убивает выбранную цель." };
       }

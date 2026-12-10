@@ -6,6 +6,7 @@ import {
   createGame,
   exportGame as exportSavedGame,
   importGame as importSavedGame,
+  publicGameView,
   validateState,
 } from "../../core/model/state.ts";
 import {
@@ -23,11 +24,14 @@ import {
   ANY_STEP_RESURRECTS_RULESET_VERSION,
   MANDATORY_STEP_SKIP_RULESET_VERSION,
   OPEN_TINKER_STEP_RULESET_VERSION,
+  REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   REPEATED_DEMON_WAKE_RULESET_VERSION,
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
 } from "../../core/engine/command-versions.ts";
+import { sectsAndVioletsScript } from "../../core/model/scripts.ts";
+import { playerSnapshot } from "../read-models/index.ts";
 import { systemPorts } from "../../core/model/ports.ts";
 import { fingerprintOf } from "../../core/engine/command-state.ts";
 import { defaultRuntime } from "../../core/engine/runtime.ts";
@@ -110,6 +114,60 @@ test("the store loads a saved game through the codec", () => {
   const { game } = store(memoryStorage(JSON.stringify({ ...saved, revision: 3 })));
   assert.equal(game.getSnapshot().state.players["1"].name, "Alice");
   assert.equal(game.getSnapshot().gameRevision, 3);
+});
+
+test("Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)", () => {
+  const state = createGame(5);
+  state.script = sectsAndVioletsScript();
+  state.scriptId = "snv";
+  state.setup.roles = ["philosopher", "juggler", "artist", "witch", "vortox"];
+  const assignment = Object.fromEntries(
+    state.order.map((id, index) => [id, state.setup.roles[index]!]),
+  );
+  assert.ok(dealGame(state, { assignment }).ok);
+  state.players["1"].used.philosopherAbility = "juggler";
+  state.phase = "day";
+  state.day.number = 1;
+  const { game, storage } = store();
+  assert.ok(game.replaceState(state).ok);
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+
+  // A journal from before the table sent the holder still selects the first eligible seat.
+  const implicit = command(game, { type: "jugglerGuess", payload: { guesses: [] } });
+  assert.equal(game.dispatch(implicit).status, "allowed");
+  const first = clone(game.state.jugglers!["1"]!);
+  assert.deepEqual(first.guesses, []);
+  const payload = { actorId: "2", playerId: "3", roleId: "artist" };
+  const guess = command(game, { type: "jugglerGuess", payload });
+  const wrongHolder = command(game, {
+    type: "jugglerGuess",
+    payload: { ...payload, actorId: "3" },
+  });
+  const writes = storage.writes;
+  assert.equal(game.dispatch(wrongHolder).status, "rejected");
+  assert.equal(game.preview(guess).status, "allowed");
+  assert.equal(storage.writes, writes);
+  assert.deepEqual(game.state.jugglers, { "1": first });
+  assert.equal(game.dispatch(guess).status, "allowed");
+
+  const second = {
+    day: 1,
+    holderId: "2",
+    guesses: [{ playerId: "3", roleId: "artist" }],
+    correct: 1,
+  };
+  const { game: reloaded } = store(storage);
+  assert.deepEqual(reloaded.state.jugglers, { "1": first, "2": second });
+  assert.ok(reloaded.undo().ok);
+  assert.deepEqual(reloaded.state.jugglers, { "1": first });
+  assert.ok(reloaded.redo().ok);
+  assert.deepEqual(reloaded.state.jugglers, { "1": first, "2": second });
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.deepEqual(
+    reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
+    seatsBefore,
+  );
 });
 
 test("an accepted command persists, publishes once and advances the revision", () => {
@@ -2074,4 +2132,197 @@ test("a pristine window losing its first command adopts the winning save without
   assert.equal(second.dispatch(next).status, "allowed");
   assert.equal(first.getSnapshot().state.notes, "");
   assert.equal(storage.read().notes, "for the loaded table");
+});
+
+// Mayor r3261, Monk r3257, Vortox r3316. Play through the first day so the
+// command, the pending choice and the outcome all have a replayable history.
+function mixedMayorNight(poisonId = "4", protectedId = "4") {
+  const { game, storage } = store();
+  const assignment = {
+    1: "mayor",
+    2: "monk",
+    3: "slayer",
+    4: "soldier",
+    5: "virgin",
+    6: "poisoner",
+    7: "vortox",
+  };
+  const roles = Object.values(assignment);
+  const bluffs = ["ravenkeeper", "undertaker", "chef"];
+  const run = (input: Parameters<GameStore["prepare"]>[0]) => {
+    const outcome = game.dispatch(command(game, input));
+    assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  };
+  const key = (id: string) => {
+    const step = game.state.night.queue.find(
+      (candidate) => candidate.roleId === id || candidate.system === id,
+    );
+    assert.ok(step, id + " has a night step");
+    return step.key;
+  };
+  run({
+    type: "bagUpdate",
+    payload: {
+      patch: {
+        script: {
+          id: "custom-mixed-mayor",
+          name: "Mayor and Vortox",
+          edition: "custom",
+          source: "file",
+          roles: [...roles, ...bluffs],
+        },
+        count: 7,
+        resetRoster: true,
+        roles,
+        bluffs,
+      },
+    },
+  });
+  run({ type: "startGame", payload: { options: { assignment } } });
+  run({ type: "completeNightStep", payload: { key: key("minioninfo") } });
+  run({ type: "completeNightStep", payload: { key: key("demoninfo") } });
+  run({ type: "completeNightStep", payload: { key: key("poisoner"), targetIds: ["4"] } });
+  run({ type: "endNight", payload: {} });
+  run({ type: "executeByDecision", payload: { playerId: "5" } });
+  run({ type: "endDay", payload: {} });
+  run({ type: "completeNightStep", payload: { key: key("poisoner"), targetIds: [poisonId] } });
+  run({ type: "completeNightStep", payload: { key: key("monk"), targetIds: [protectedId] } });
+  return { game, storage, attack: { key: key("vortox"), targetIds: ["1"], deathIds: ["1"] } };
+}
+
+test("a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)", () => {
+  const { game, storage, attack } = mixedMayorNight();
+  const snapshot = game.getSnapshot();
+  const before = canonicalState(game.state);
+  const saved = storage.readRaw();
+  const writes = storage.writes;
+  const ask = command(game, { type: "completeNightStep", payload: attack });
+  const preview = game.preview(ask);
+  const choice = game.dispatch(ask);
+  assert.equal(preview.status, "requires-storyteller-choice");
+  assert.equal(choice.status, "requires-storyteller-choice");
+  if (choice.status !== "requires-storyteller-choice") return;
+  assert.equal(choice.choice.kind, "redirect");
+  assert.deepEqual((choice.choice.options as { id: string }[]).map(({ id }) => id).sort(), [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+  ]);
+  assert.equal(game.getSnapshot(), snapshot);
+  assert.deepEqual(canonicalState(game.state), before);
+  assert.equal(storage.readRaw(), saved);
+  assert.equal(storage.writes, writes);
+
+  const payload = { ...attack, redirectId: "3" };
+  const outcome = game.dispatch(command(game, { type: "completeNightStep", payload }));
+  assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+  assert.equal(storage.writes, writes + 1);
+  assert.equal(game.state.players["1"].alive, true);
+  assert.equal(game.state.players["3"].alive, false);
+  assert.deepEqual(
+    game.state.deaths.filter((death) => death.phase === "night").map((death) => death.playerId),
+    ["3"],
+  );
+  const loaded = store(storage).game;
+  const entry = loaded.state.journal.entries.at(-1);
+  assert.deepEqual(entry?.payload, payload);
+  const live = canonicalState(game.state);
+  const replayed = replay(loaded.state.journal);
+  assert.equal(replayed.ok, true);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), live);
+  assert.equal(loaded.undo().ok, true);
+  assert.deepEqual(canonicalState(loaded.state), before);
+  assert.equal(loaded.redo().ok, true);
+  assert.deepEqual(canonicalState(loaded.state), live);
+});
+
+test("the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)", () => {
+  for (const redirectId of ["none", "3"]) {
+    const { game, attack } = mixedMayorNight("4", "3");
+    const payload = { ...attack, redirectId };
+    const outcome = game.dispatch(command(game, { type: "completeNightStep", payload }));
+    assert.equal(outcome.status, "allowed", JSON.stringify(outcome));
+    assert.equal(game.state.players["1"].alive, redirectId !== "none");
+    assert.equal(game.state.players["3"].alive, true);
+    const deaths = game.state.deaths
+      .filter((death) => death.phase === "night")
+      .map((death) => death.playerId);
+    assert.deepEqual(deaths, redirectId === "none" ? ["1"] : []);
+    assert.equal(game.state.journal.entries.at(-1)?.payload?.redirectId, redirectId);
+    const dawn = game.dispatch(command(game, { type: "endNight", payload: {} }));
+    assert.equal(dawn.status, "allowed", JSON.stringify(dawn));
+    assert.deepEqual(
+      game.state.day.morning.map(({ playerId }) => playerId),
+      deaths,
+    );
+  }
+});
+
+test("the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)", () => {
+  for (const [poisonId, protectedId, mayorSurvives] of [
+    ["1", "3", false],
+    ["4", "1", true],
+  ] as const) {
+    const { game, attack } = mixedMayorNight(poisonId, protectedId);
+    const resolved = game.dispatch(command(game, { type: "completeNightStep", payload: attack }));
+    assert.equal(resolved.status, "allowed", JSON.stringify(resolved));
+    assert.equal(game.state.players["1"].alive, mayorSurvives);
+    assert.equal(game.state.players["3"].alive, true);
+    assert.equal(
+      game.state.log.some((entry) => entry.case === "mayor-redirect"),
+      false,
+    );
+  }
+});
+
+test("a recorded Vortox attack from before mixed Mayor redirects replays the original Mayor death (TB-MAYOR-01, SNV-VORTOX-01)", () => {
+  const { game, attack } = mixedMayorNight();
+  const old = command(game, {
+    type: "completeNightStep",
+    payload: attack,
+    rulesetVersion: REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
+  });
+  const result = game.dispatch(old);
+  assert.equal(result.status, "allowed", JSON.stringify(result));
+  assert.equal(game.state.players["1"].alive, false);
+  const replayed = replay(game.state.journal);
+  assert.equal(replayed.ok, true);
+  if (replayed.ok) assert.deepEqual(canonicalState(replayed.state), canonicalState(game.state));
+});
+
+test("a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)", () => {
+  const { game, storage, attack } = mixedMayorNight();
+  // A historic split command can leave the Demon target recorded before the outcome.
+  const targeted = command(game, {
+    type: "completeStep",
+    rulesetVersion: TOKEN_REVEALS_RULESET_VERSION,
+    payload: { key: attack.key, options: { targetIds: attack.targetIds } },
+  });
+  assert.equal(game.dispatch(targeted).status, "allowed");
+  const writes = storage.writes;
+  const before = game.getSnapshot();
+  const outcome = { stepKey: attack.key, options: { deathIds: attack.deathIds } };
+  const ask = game.dispatch(command(game, { type: "recordSvOutcome", payload: outcome }));
+  assert.equal(ask.status, "requires-storyteller-choice");
+  assert.equal(game.getSnapshot(), before);
+  assert.equal(storage.writes, writes);
+  const payload = { ...outcome, options: { ...outcome.options, redirectId: "3" } };
+  const answered = game.dispatch(command(game, { type: "recordSvOutcome", payload }));
+  assert.equal(answered.status, "allowed", JSON.stringify(answered));
+  assert.equal(game.state.players["1"].alive, true);
+  assert.equal(game.state.players["3"].alive, false);
+  assert.deepEqual(game.state.journal.entries.at(-1)?.payload, payload);
+  const acceptedWrites = storage.writes;
+  const retry = game.dispatch(
+    command(game, {
+      type: "recordSvOutcome",
+      payload: { ...outcome, options: { ...outcome.options, redirectId: "2" } },
+    }),
+  );
+  assert.equal(retry.status, "rejected", "a second outcome cannot redirect the same attack again");
+  assert.equal(game.state.players["2"].alive, true);
+  assert.equal(storage.writes, acceptedWrites);
 });

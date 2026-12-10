@@ -17,6 +17,8 @@ import {
   evilTwinHolder,
   infoForStep,
   isImpaired,
+  jugglerCanGuess,
+  jugglerRecordFor,
   madnessEffects,
   madnessReviewsDue,
   pendingDaySweetheart,
@@ -24,12 +26,15 @@ import {
   professorTargetLegal,
   registrationError,
   savantTruthChoices,
+  savantVisitedToday,
   secretsErrors,
   setupErrors,
   soldierSafe,
   stepProgress,
   survivesExecutionAllowed,
   vigormortisPoisonChoices,
+  redirectedVigormortisPoisonChoices,
+  svMayorRedirectNeeded,
   pendingMoonchild,
 } from "../../core/engine/index.ts";
 import {
@@ -39,10 +44,11 @@ import {
   playerById,
   registersAlive,
 } from "../../core/model/state.ts";
-import { roleTeam } from "../../core/model/rules.ts";
+import { isManualScript, roleTeam } from "../../core/model/rules.ts";
 import type {
   Effect,
   GameState,
+  Juggler,
   NightStep,
   Player,
   RoleId,
@@ -170,23 +176,38 @@ export function artistProjection(state: GameState): ArtistProjection | null {
   };
 }
 
+export interface JugglerProjection {
+  holder: Player;
+  guesses: Juggler["guesses"] | null;
+}
+
+/** Public guesses as recorded by the Storyteller on each holder's first day. */
+export function jugglerProjections(state: GameState): JugglerProjection[] {
+  if (isManualScript(state.script) || state.day.execution || state.day.ended) return [];
+  return orderedPlayers(state)
+    .filter((holder) => !holder.used.juggler && jugglerCanGuess(state, holder.id))
+    .map((holder) => ({ holder, guesses: jugglerRecordFor(state, holder.id)?.guesses ?? null }));
+}
+
 export interface SavantProjection {
   playerId: string;
   visitedToday: boolean;
   choices: SavantTruth[];
 }
 
-/** The living Savant and the truth patterns the current state permits. */
+/** Each living holder has a private visit and their own legal truth patterns. */
+export function savantProjections(state: GameState): SavantProjection[] {
+  return orderedPlayers(state)
+    .filter((player) => player.alive && hasAbility(player, "savant"))
+    .map((player) => ({
+      playerId: player.id,
+      visitedToday: savantVisitedToday(state, player.id),
+      choices: savantTruthChoices(state, player.id),
+    }));
+}
+
 export function savantProjection(state: GameState): SavantProjection | null {
-  const player = orderedPlayers(state).find(
-    (candidate) => candidate.alive && hasAbility(candidate, "savant"),
-  );
-  if (!player) return null;
-  return {
-    playerId: player.id,
-    visitedToday: state.savant != null && state.savant.day === state.day.number,
-    choices: savantTruthChoices(state, player.id),
-  };
+  return savantProjections(state)[0] ?? null;
 }
 
 export interface MadnessReviewProjection {
@@ -268,6 +289,8 @@ export function stepProjection(
     : target && target.alive && !actorImpaired
       ? [target.id]
       : [];
+  const needsRedirect = mayorRedirectNeeded(state, step, targetIds[0] || "");
+  const resolvingSvMayor = svDemon && needsRedirect;
   const mandatory =
     svDemon &&
     defaultDeaths.length === 1 &&
@@ -281,13 +304,15 @@ export function stepProjection(
         (effect.sourceId != null && ids.includes(String(effect.sourceId))) ||
         (effect.targetId != null && ids.includes(String(effect.targetId))),
     ),
-    needsRedirect: mayorRedirectNeeded(state, step, targetIds[0] || ""),
+    needsRedirect,
     actorImpaired,
     defaultDeaths,
-    deathChoices: svDemon
-      ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
-      : null,
-    minDeaths: mandatory ? 1 : 0,
+    deathChoices: resolvingSvMayor
+      ? []
+      : svDemon
+        ? chosen.filter((id) => playerById(state, id)?.alive && !actorImpaired)
+        : null,
+    minDeaths: mandatory && !resolvingSvMayor ? 1 : 0,
     maxDeaths: svDemon
       ? Number(step.maxTargets || 0) || Math.max(1, chosen.length)
       : Number.MAX_SAFE_INTEGER,
@@ -296,6 +321,7 @@ export function stepProjection(
 
 /** The host must redirect only a demon attack that would kill a Mayor. */
 export function mayorRedirectNeeded(state: GameState, step: NightStep, targetId: string): boolean {
+  if (step.sv) return svMayorRedirectNeeded(state, step, targetId);
   if (step.roleId !== "imp") return false;
   return attackNeedsRedirect(state, { attackerId: step.actorId || "", targetId });
 }
@@ -360,7 +386,13 @@ export function seatProjection(state: GameState, playerId: string): SeatProjecti
 }
 
 /** The legal Vigormortis poison neighbours for the first chosen death. */
-export function poisonChoicesProjection(state: GameState, deathIds: string[]): string[] {
+export function poisonChoicesProjection(
+  state: GameState,
+  deathIds: string[],
+  redirectId?: string | null,
+): string[] {
+  if (redirectId && redirectId !== "none")
+    return redirectedVigormortisPoisonChoices(state, redirectId);
   return vigormortisPoisonChoices(state, deathIds[0]);
 }
 

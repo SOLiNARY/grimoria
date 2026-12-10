@@ -1,6 +1,15 @@
-import type { DeadAt, GameState, JugglerGuess, NightStep, Player, RoleId } from "../model/types.ts";
+import { jugglerRecordFor } from "../model/juggler.ts";
+import type {
+  DeadAt,
+  GameState,
+  Juggler,
+  JugglerGuess,
+  NightStep,
+  Player,
+  RoleId,
+} from "../model/types.ts";
 
-import { comparesSeamstressRegistrations } from "./command-versions.ts";
+import { recordHostChoice } from "./host-choice.ts";
 
 import type { NightStepSpec, TargetMode } from "../roles/types.ts";
 import type { TransformationCause, TransformationContext } from "../roles/ability.ts";
@@ -49,6 +58,7 @@ import {
   playerById,
   realTeamOf,
   registersAlive,
+  seatName,
 } from "../model/state.ts";
 
 import {
@@ -63,7 +73,14 @@ import {
 import { lifecycleGuard } from "./lifecycle.ts";
 import { systemPorts } from "../model/ports.ts";
 import type { CommandExecutionContext } from "../model/ports.ts";
-import { checkWin, evilTwinPair, kill, setWinner } from "./death.ts";
+import {
+  attackNeedsRedirect,
+  checkWin,
+  evilTwinPair,
+  kill,
+  mayorRedirectChoices,
+  setWinner,
+} from "./death.ts";
 import { activeEffects, bmrCannotDie, isImpaired, protectionFor, soldierSafe } from "./effects.ts";
 import { vigormortisRetainsFor } from "./retention.ts";
 import {
@@ -81,9 +98,11 @@ import {
 import { alignmentOf, informationFacts } from "./information-facts.ts";
 import { demonKillerId, stillWakes } from "../roles/sv-common.ts";
 import {
+  comparesSeamstressRegistrations,
   excludesOnlyOwnMathematicianMark,
   enforcesSvCommandContracts,
   marksPithagDeathsOnAnyStep,
+  perHolderJugglerDays,
   queuesChangeReveals,
   queuesCreatedDemonWake,
   queuesTokenReveals,
@@ -95,6 +114,7 @@ import {
   refusesKlutzChoiceAtNight,
   requiresWorkingLedgerClear,
   resolvesDaySweetheart,
+  resolvesSvMayorRedirect,
   validatesSvDemonDeath,
 } from "./command-versions.ts";
 
@@ -404,6 +424,22 @@ export function vigormortisPoisonChoices(
   return nearestTownsfolkIds(state, player.id);
 }
 
+/** A redirected Minion poisons a neighbour only if the attack would kill it. */
+export function redirectedVigormortisPoisonChoices(
+  state: GameState,
+  victimId: string,
+  ports: CommandExecutionContext = systemPorts,
+): string[] {
+  const at = currentAt(state);
+  if (
+    !playerById(state, victimId)?.alive ||
+    protectionFor(state, victimId, at) ||
+    bmrCannotDie(state, victimId, at, { cause: "ability", demonAttack: true }, ports)
+  )
+    return [];
+  return [...new Set(vigormortisPoisonChoices(state, victimId))];
+}
+
 function svStepKey(
   state: GameState,
   index: number,
@@ -416,7 +452,7 @@ function svStepKey(
 // The Juggler's public guesses. The command stores a list of pairs because the
 // same player may be guessed more than once with different characters; a saved
 // game may still carry the legacy player-id map, which both shapes are read for.
-function jugglerRecord(state: GameState, actorId: string | null | undefined) {
+export function jugglerRecord(state: GameState, actorId: string | null | undefined) {
   if (!actorId) return state.juggler;
   const scoped = state.jugglers?.[actorId];
   if (scoped) return scoped;
@@ -426,8 +462,7 @@ function jugglerRecord(state: GameState, actorId: string | null | undefined) {
   return Object.keys(state.jugglers || {}).length ? null : legacy;
 }
 
-function jugglerGuesses(state: GameState, actorId: string | null | undefined): JugglerGuess[] {
-  const stored = jugglerRecord(state, actorId)?.guesses ?? null;
+function jugglerGuesses(stored: Juggler["guesses"] | undefined): JugglerGuess[] {
   if (!stored) return [];
   if (Array.isArray(stored)) {
     return stored
@@ -607,6 +642,23 @@ export function reconcilePhilosopherDrunk(state: GameState) {
   }
 }
 
+function nightActor(
+  spec: NightStepSpec,
+  state: GameState,
+  night: number,
+  candidate: Player | null,
+  version: string | undefined,
+  gainedThisNight: boolean,
+): Player | null {
+  if (spec.actor) {
+    return spec.actor(state, night, candidate, {
+      perHolderJugglerDays: perHolderJugglerDays(version),
+      gainedThisNight,
+    });
+  }
+  return stillWakes(state, candidate) ? candidate : null;
+}
+
 // Recalculate the current night after a character change: the changed player
 // loses their unfinished step of the old character and gains one for the new
 // character when its official wake time is still ahead. A wake whose slot has
@@ -653,11 +705,7 @@ function requeueForCharacter(
   } else {
     index = order + 0.1;
   }
-  const actor = spec.actor
-    ? spec.actor(state, night, player)
-    : stillWakes(state, player)
-      ? player
-      : null;
+  const actor = nightActor(spec, state, night, player, version, true);
   if (!actor) return;
   const step = makeStep(state, index, roleId, actor, { ...spec });
   if (createdDemon) {
@@ -779,8 +827,22 @@ function swapCharacters(
     insertRevealStep(state, options.reveal, first, order + 0.05, [], options.version);
     insertRevealStep(state, options.reveal, second, order + 0.1, [], options.version);
   }
-  requeueForCharacter(state, first, options.order || 0, options.currentKey ?? null);
-  requeueForCharacter(state, second, options.order || 0, options.currentKey ?? null);
+  requeueForCharacter(
+    state,
+    first,
+    options.order || 0,
+    options.currentKey ?? null,
+    false,
+    options.version,
+  );
+  requeueForCharacter(
+    state,
+    second,
+    options.order || 0,
+    options.currentKey ?? null,
+    false,
+    options.version,
+  );
   reconcileNoDashiiPoison(state);
   reconcileVigormortisPoison(state);
   reconcilePhilosopherDrunk(state);
@@ -792,7 +854,8 @@ function swapCharacters(
 function philosopherAbilityStep(
   state: GameState,
   player: Player,
-  chosenNow: boolean = false,
+  chosenNow: boolean,
+  version: string | undefined,
 ): NightStep | null {
   if (player.roleId !== "philosopher") return null;
   const ability = player.used ? player.used.philosopherAbility : null;
@@ -814,11 +877,7 @@ function philosopherAbilityStep(
     index = own && own.order != null ? own.order + 0.1 : nightSequence(night, "snv").length;
   }
   if (!spec) return null;
-  const actor = spec.actor
-    ? spec.actor(state, night, player)
-    : stillWakes(state, player)
-      ? player
-      : null;
+  const actor = nightActor(spec, state, night, player, version, chosenNow);
   if (!actor) return null;
   return makeStep(state, index, roleId, actor, { ...spec });
 }
@@ -850,16 +909,12 @@ export function buildSvNightQueue(
       roleTeam(roleId) === "demon"
         ? (holders.find((player) => player.alive) ?? holders[0] ?? null)
         : (holders[0] ?? null);
-    const actor = spec.actor
-      ? spec.actor(state, night, candidate)
-      : stillWakes(state, candidate)
-        ? candidate
-        : null;
+    const actor = nightActor(spec, state, night, candidate, ports.rulesetVersion, false);
     if (!actor || ownsDaySweetheartChoice(roleId, actor, ports)) return;
     steps.push(makeStep(state, index, roleId, actor, { ...spec }));
   });
   for (const player of orderedPlayers(state)) {
-    const step = philosopherAbilityStep(state, player);
+    const step = philosopherAbilityStep(state, player, false, ports.rulesetVersion);
     if (
       step &&
       !ownsDaySweetheartChoice(step.roleId, player, ports) &&
@@ -1389,8 +1444,12 @@ export function svInfoForStep(
     };
   }
   if (role === "juggler") {
-    const guesses = jugglerGuesses(state, step.actorId);
-    const stored = jugglerRecord(state, step.actorId)?.correct;
+    const record =
+      perHolderJugglerDays(version) && step.actorId
+        ? jugglerRecordFor(state, step.actorId)
+        : jugglerRecord(state, step.actorId);
+    const guesses = jugglerGuesses(record?.guesses);
+    const stored = record?.correct;
     const value =
       typeof stored === "number"
         ? stored
@@ -1811,7 +1870,7 @@ export function completeSvStep(
         "Философ получает способность: " + roleLabel(roleId) + ".",
       );
     }
-    const borrowed = philosopherAbilityStep(state, actor, true);
+    const borrowed = philosopherAbilityStep(state, actor, true, ports.rulesetVersion);
     if (borrowed && !state.night.queue.some((candidate) => candidate.key === borrowed.key)) {
       insertStepInto(state.night.queue, borrowed);
     }
@@ -2098,6 +2157,31 @@ export function completeSvStep(
   return { ok: true };
 }
 
+/** The Pit-Hag's arbitrary deaths are separate from a normal Demon attack. */
+export function svMayorRedirectNeeded(
+  state: GameState,
+  step: NightStep,
+  targetId: string,
+  ports: CommandExecutionContext = systemPorts,
+): boolean {
+  if (
+    !step.sv ||
+    !step.actorId ||
+    !step.canKill ||
+    step.skipped ||
+    !DEMON_ROLES.has(step.roleId || "") ||
+    step.arbitraryDeaths
+  ) {
+    return false;
+  }
+  const at = currentAt(state);
+  return Boolean(
+    playerById(state, step.actorId)?.alive &&
+    attackNeedsRedirect(state, { attackerId: step.actorId, targetId, at }) &&
+    !bmrCannotDie(state, targetId, at, { cause: "ability", demonAttack: true }, ports),
+  );
+}
+
 export function recordSvOutcome(
   state: GameState,
   stepKey: string,
@@ -2109,7 +2193,7 @@ export function recordSvOutcome(
   const step = state.night.queue.find((candidate) => candidate.key === stepKey);
   if (!step || !step.sv) return { ok: false, errorCode: "error.36", error: "Шаг не найден." };
   const at = currentAt(state);
-  const deathIds = Array.isArray(options.deathIds)
+  let deathIds = Array.isArray(options.deathIds)
     ? options.deathIds.map(String).filter((id) => playerById(state, id))
     : [];
   // A step offers deaths only when its ability allows them. The Pit-Hag gains
@@ -2126,27 +2210,35 @@ export function recordSvOutcome(
       error: "Движок сам разрешает смерть этого шага.",
     };
   }
-  // "Minions you kill ... poison 1 Townsfolk neighbor" (Vigormortis r3015).
-  // The legal neighbours are the nearest Townsfolk on each side; the host may
-  // name either one, otherwise the clockwise nearest is the default.
-  let poisonId: string | null = null;
-  let poisonedMinionId: string | null = null;
-  if (step.roleId === "vigormortis") {
-    const target = deathIds[0] ? playerById(state, deathIds[0]) : null;
-    if (target && roleTeam(target.roleId || "") === "minion") {
-      const legal = vigormortisPoisonChoices(state, target.id);
-      if (options.poisonId != null) {
-        if (!legal.includes(String(options.poisonId))) {
-          return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
-        }
-        poisonId = String(options.poisonId);
-      } else {
-        poisonId = legal[0] || null;
-      }
-      poisonedMinionId = target.id;
-    }
-  }
   const demon = DEMON_ROLES.has(step.roleId || "");
+  const chosenId = step.targetIds?.[0];
+  const currentRedirect = resolvesSvMayorRedirect(ports.rulesetVersion);
+  const needsRedirect = Boolean(
+    currentRedirect && chosenId && svMayorRedirectNeeded(state, step, chosenId, ports),
+  );
+  const redirectId = currentRedirect ? options.redirectId : null;
+  if (currentRedirect && step.redirectId) {
+    return { ok: false, errorCode: "error.51", error: "Исход атаки уже записан." };
+  }
+  if (
+    redirectId != null &&
+    (!needsRedirect ||
+      typeof redirectId !== "string" ||
+      (redirectId !== "none" && (redirectId === chosenId || !state.order.includes(redirectId))))
+  ) {
+    return { ok: false, errorCode: "error.43", error: "Недопустимое перенаправление атаки." };
+  }
+  if (
+    needsRedirect &&
+    options.deathIds !== undefined &&
+    (!Array.isArray(options.deathIds) || options.deathIds.some((id) => id !== chosenId))
+  ) {
+    return {
+      ok: false,
+      errorCode: "error.51",
+      error: "Смерть должна совпадать с выбранной целью.",
+    };
+  }
   // States r1039: a drunk or poisoned player has no ability, so a poisoned
   // Demon cannot kill anyone. The BMR path already enforces this; the S&V
   // outcome path is the only kill writer for its Demons.
@@ -2183,7 +2275,21 @@ export function recordSvOutcome(
     // an empty night for a living, unprotected target. A Demon the Pit-Hag
     // created this night is the exception: "deaths tonight are arbitrary"
     // (Pit-Hag r3326), so its step may record none.
-    if (!deathIds.length && step.actorId && !isImpaired(state, step.actorId, at)) {
+    if (needsRedirect && chosenId && !redirectId) {
+      return {
+        ok: false,
+        needsRedirect: true,
+        errorCode: "error.43",
+        error: "Выберите, умирает Мэр или другой игрок вместо него.",
+        options: mayorRedirectChoices(state, chosenId),
+      };
+    }
+    if (
+      !needsRedirect &&
+      !deathIds.length &&
+      step.actorId &&
+      !isImpaired(state, step.actorId, at)
+    ) {
       const target = chosenTargets[0] ? playerById(state, chosenTargets[0]) : null;
       if (
         !step.arbitraryDeaths &&
@@ -2199,6 +2305,43 @@ export function recordSvOutcome(
         };
       }
     }
+  }
+  // Only the outcome is redirected. The Goon and the Lunatic comparison
+  // still read the player the Demon actually chose.
+  if (needsRedirect && redirectId && chosenId) {
+    deathIds = [redirectId === "none" ? chosenId : redirectId];
+  }
+  // "Minions you kill ... poison 1 Townsfolk neighbor" (Vigormortis r3015).
+  // The legal neighbours are the nearest Townsfolk on each side; the host may
+  // name either one, otherwise the clockwise nearest is the default.
+  let poisonId: string | null = null;
+  let poisonedMinionId: string | null = null;
+  if (step.roleId === "vigormortis") {
+    const target = deathIds[0] ? playerById(state, deathIds[0]) : null;
+    if (redirectId && options.poisonId != null && roleTeam(target?.roleId || "") !== "minion") {
+      return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
+    }
+    if (target && roleTeam(target.roleId || "") === "minion") {
+      const legal = redirectId
+        ? redirectedVigormortisPoisonChoices(state, target.id, ports)
+        : vigormortisPoisonChoices(state, target.id);
+      if (redirectId && legal.length > 1 && options.poisonId == null) {
+        return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
+      }
+      if (options.poisonId != null) {
+        if (!legal.includes(String(options.poisonId))) {
+          return { ok: false, errorCode: "error.56", error: "Выберите Горожанина-соседа." };
+        }
+        poisonId = String(options.poisonId);
+      } else {
+        poisonId = legal[0] || null;
+      }
+      poisonedMinionId = target.id;
+    }
+  }
+  if (needsRedirect && redirectId && chosenId) {
+    step.redirectId = redirectId;
+    recordHostChoice(state, "mayor-redirect", seatName(state, deathIds[0]!), step.actorId, ports);
   }
   const deaths = [];
   let jumped = false;

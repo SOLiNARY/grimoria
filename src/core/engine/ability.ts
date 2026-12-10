@@ -16,6 +16,7 @@ import type {
   ExecutionDecision,
 } from "../roles/ability.ts";
 import { nightArmFor } from "../roles/night-step.ts";
+import { dayActionFor } from "../roles/registry.ts";
 import type { RoleModule } from "../roles/types.ts";
 import { insertRevealStep, setStepNote } from "./context.ts";
 import { queuesTokenReveals } from "./command-versions.ts";
@@ -380,10 +381,7 @@ export function applyDayCapability(
   context: DayContext,
   ports: CommandExecutionContext = systemPorts,
 ): { handled: boolean; result?: Readonly<Record<string, unknown>> } {
-  const capability = (module.capabilities || []).find(
-    (candidate): candidate is Extract<typeof candidate, { kind: "day-action" }> =>
-      candidate.kind === "day-action" && candidate.action === context.action,
-  );
+  const capability = dayActionFor(module, context.action);
   if (!capability) return { handled: false };
 
   const decision: DayDecision = capability.resolve(context);

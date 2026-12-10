@@ -19,10 +19,11 @@ import {
   abnormalLedgerConsumer,
   artistProjection,
   daySweetheartProjection,
+  jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
   moonchildProjection,
-  savantProjection,
+  savantProjections,
   seatProjection,
 } from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
@@ -123,7 +124,14 @@ export interface CorrectionDraft {
 }
 
 /** A reason a step cannot be completed yet; the card maps it to a locale key. */
-export type StepBlocker = "secrets" | "targets" | "role" | "drunk" | "given" | "redirect";
+export type StepBlocker =
+  | "secrets"
+  | "targets"
+  | "role"
+  | "drunk"
+  | "given"
+  | "redirect"
+  | "poison";
 
 export interface StepGate {
   needsSetup: boolean;
@@ -132,6 +140,7 @@ export interface StepGate {
   needsRedirect: boolean;
   needsRole?: boolean;
   needsDrunk?: boolean;
+  needsPoison?: boolean;
 }
 
 /** Every unanswered mandatory decision, in the order the card explains it. */
@@ -143,6 +152,7 @@ export function stepBlockers(gate: StepGate): StepBlocker[] {
   if (gate.needsDrunk) blockers.push("drunk");
   if (gate.needsGiven) blockers.push("given");
   if (gate.needsRedirect) blockers.push("redirect");
+  if (gate.needsPoison) blockers.push("poison");
   return blockers;
 }
 
@@ -153,6 +163,7 @@ export function blockerText(blocker: StepBlocker, minTargets: number, t: Transla
   if (blocker === "role") return t("ui.blockRole");
   if (blocker === "drunk") return t("ui.blockDrunk");
   if (blocker === "given") return t("ui.blockGiven");
+  if (blocker === "poison") return t("error.56");
   return t("ui.blockRedirect");
 }
 
@@ -167,6 +178,7 @@ export function blockerActionText(blocker: StepBlocker, t: Translate): string {
   if (blocker === "role") return t("ui.needRole");
   if (blocker === "drunk") return t("ui.needDrunk");
   if (blocker === "given") return t("ui.needGiven");
+  if (blocker === "poison") return t("bmrPoisonChoice");
   return t("ui.needRedirect");
 }
 
@@ -338,20 +350,6 @@ export function normalizeJugglerGuesses(stored: unknown): JugglerGuessPair[] {
     : [];
 }
 
-/**
- * The day the Juggler may guess. A stored day is the Juggler's own day; without
- * one, a dealt Juggler starts on day 1, and a Juggler created later starts on
- * the day the host sees them.
- */
-export function jugglerGuessingDay(
-  day: number,
-  storedDay: number | null | undefined,
-  createdLater: boolean,
-): number {
-  if (typeof storedDay === "number") return storedDay;
-  return createdLater ? day : 1;
-}
-
 type DayHelpForm =
   | "virgin"
   | "slayer"
@@ -383,25 +381,14 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     }
     const artist = artistProjection(state);
     if (artist && !artist.used) forms.push("artist");
-    const savant = savantProjection(state);
-    if (savant && !savant.visitedToday) forms.push("savant");
+    for (const holder of savantProjections(state)) {
+      if (!holder.visitedToday) forms.push("savant");
+    }
     const gossip = scriptRoles.includes("gossip")
       ? players.find((player) => player.roleId === "gossip" && player.alive)
       : null;
     if (gossip && !(state.gossip && state.gossip.day === state.day.number)) forms.push("gossip");
-    const juggler = scriptRoles.includes("juggler")
-      ? players.find((player) => hasAbility(player, "juggler") && player.alive)
-      : null;
-    const storedDay =
-      state.juggler && typeof state.juggler.day === "number" ? state.juggler.day : null;
-    const guessingDay = jugglerGuessingDay(
-      state.day.number,
-      storedDay,
-      Boolean(juggler && juggler.changedFrom),
-    );
-    if (juggler && !state.winner && !juggler.used.juggler && guessingDay === state.day.number) {
-      forms.push("juggler");
-    }
+    forms.push(...jugglerProjections(state).map(() => "juggler" as const));
   }
   // A public death-triggered choice remains open even after an execution.
   if (moonchildProjection(state)) forms.push("moonchild");

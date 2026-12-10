@@ -1111,6 +1111,8 @@ export const browserCases: BrowserCase[] = [
   { name: "heir-reload", run: heirChoiceSurvivesReload, focused: true },
   { name: "vortox-label", run: vortoxFalseInformationLabel, focused: true },
   { name: "artist-vortox", run: artistVortoxWarning, focused: true },
+  { name: "savant-visits", run: savantVisitsFromTable, focused: true },
+  { name: "juggler-guesses", run: jugglerGuessesFromTable, focused: true },
   { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
   { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
@@ -3463,11 +3465,11 @@ async function seedSoldierNight() {
   await settled();
 }
 
-// Night 2 of a 7-player Mayor game. P2 died to the Imp on night 1, the Monk
+// Night 2 of a 7-player Mayor game. P2 is already dead, the Monk
 // protects P3 tonight, and P5 is a healthy Soldier. All three are valid Mayor
 // replacements, but a dead or protected replacement must not die.
-async function seedMayorRedirectTargets() {
-  const result = await page.evaluate(async () => {
+async function seedMayorRedirectTargets(demon: "imp" | "vigormortis" = "imp") {
+  const result = await page.evaluate(async (demon) => {
     const model = (await window.PG_MODULES()).model;
     const engine = (await window.PG_MODULES()).engine;
     const store = (await window.PG_MODULES()).store;
@@ -3478,7 +3480,7 @@ async function seedMayorRedirectTargets() {
       4: "monk",
       5: "soldier",
       6: "poisoner",
-      7: "imp",
+      7: demon,
     };
     const game = model.createGame(7);
     Object.entries(assignment).forEach(([id]) => {
@@ -3488,6 +3490,16 @@ async function seedMayorRedirectTargets() {
     game.setup.count = 7;
     game.setup.roles = [...new Set(Object.values(assignment))];
     game.setup.bluffs = ["washerwoman", "librarian", "investigator"];
+    if (demon === "vigormortis") {
+      game.script = {
+        id: "custom-mayor-vigormortis",
+        name: "Mayor and Vigormortis",
+        source: "file",
+        edition: "custom",
+        roles: [...game.setup.roles, ...game.setup.bluffs],
+      };
+      game.scriptId = game.script.id;
+    }
     const dealt = engine.dealGame(game, { assignment });
     if (!dealt.ok) return dealt;
     engine.autoSecrets(game);
@@ -3516,14 +3528,14 @@ async function seedMayorRedirectTargets() {
       targetIds: ["3"],
     });
     const current = engine.currentStep(game);
-    if (!current || current.roleId !== "imp")
+    if (!current || current.roleId !== demon)
       return { ok: false, errors: [{ code: "step", message: String(current && current.roleId) }] };
     const errors = model.validateState(game);
     if (errors.length) return { ok: false, errors };
     store.replaceState(game);
     dispatchEvent(new PopStateEvent("popstate"));
     return { ok: true };
-  });
+  }, demon);
   assert.equal(result.ok, true, JSON.stringify(result));
   await settled();
 }
@@ -6199,7 +6211,7 @@ async function goonAlignmentReveal() {
   await page.screenshot({ path: join(screenshots, "goon-alignment-player-390.png") });
 }
 
-// Mayor r2995: "If you die at night, another player might die instead." The
+// Mayor r3261: "If you die at night, another player might die instead." The
 // Storyteller decides, so the table asks and never answers (AGENTS.md): a seat
 // tap on the Mayor leaves the redirect unanswered and the step blocked.
 async function mayorRedirectIsAsked() {
@@ -6248,6 +6260,40 @@ async function mayorRedirectIsAsked() {
     return { mayorAlive: store.state.players["1"].alive, deaths: store.state.deaths.length };
   });
   assert.deepEqual(after, { mayorAlive: false, deaths: 1 }, "the host let the Mayor die");
+
+  await seedMayorRedirectTargets("vigormortis");
+  await route("/table");
+  await page.locator('[data-target][data-id="1"]').click();
+  await page.locator('[data-table-dock] [data-blocker-reason="redirect"]').waitFor();
+  await page.locator('[data-act="complete"]').click();
+  const confirm = page.locator('[data-act="step-confirm"]');
+  assert.equal(await select.inputValue(), "");
+  assert.equal(await confirm.isDisabled(), true);
+  assert.equal(await select.locator('option[value="1"]').count(), 0);
+  assert.equal(await select.locator('option[value="none"]').count(), 1);
+  await select.selectOption("6");
+  const poison = page.locator("select[data-bmr-poison]");
+  assert.equal(await poison.inputValue(), "");
+  assert.equal(await confirm.isDisabled(), true);
+  await poison.selectOption("5");
+  assert.equal(await confirm.isDisabled(), false);
+  await select.selectOption("2");
+  assert.equal(await poison.count(), 0, "a dead replacement leaves no poison choice");
+  assert.equal(await confirm.isDisabled(), false);
+  await overflow();
+  await confirm.click();
+  await settled();
+  const mixed = await page.evaluate(async () => {
+    const { state } = (await window.PG_MODULES()).store;
+    return {
+      mayorAlive: state.players["1"].alive,
+      minionAlive: state.players["6"].alive,
+      nightDeaths: state.deaths.filter((death) => death.phase === "night" && death.number === 2)
+        .length,
+      completed: state.night.queue.find((step) => step.roleId === "vigormortis")?.done,
+    };
+  });
+  assert.deepEqual(mixed, { mayorAlive: true, minionAlive: true, nightDeaths: 0, completed: true });
 }
 
 // Imp r3116: "If the Imp killed themself at night, choose an alive Minion [...]
@@ -7515,9 +7561,19 @@ async function madnessExecutionFromTable() {
 // wake. A standard Sects & Violets script that names the Pit-Hag, the
 // Philosopher and the Professor still offers no mark while nobody holds the
 // ability; a living holder offers it.
-async function seedSnvDayTable(mathematician: boolean, sweetheart = false) {
+async function seedSnvDayTable({
+  mathematician = false,
+  sweetheart = false,
+  borrowedAbility,
+  waitToBorrow = false,
+}: {
+  mathematician?: boolean;
+  sweetheart?: boolean;
+  borrowedAbility?: "savant" | "juggler";
+  waitToBorrow?: boolean;
+} = {}) {
   const seeded = await page.evaluate(
-    async ({ mathematician, sweetheart }) => {
+    async ({ mathematician, sweetheart, borrowedAbility, waitToBorrow }) => {
       const { model, engine, store, rules } = await window.PG_MODULES();
       const game = model.createGame(10);
       game.script = {
@@ -7541,6 +7597,12 @@ async function seedSnvDayTable(mathematician: boolean, sweetheart = false) {
         "fanggu",
       ];
       if (mathematician) game.setup.roles[5] = "mathematician";
+      if (borrowedAbility) {
+        game.setup.roles[2] = borrowedAbility;
+        game.setup.roles[5] = "philosopher";
+      }
+      // Keep the Mutant's separate daily madness review out of the multi-day fixture.
+      if (waitToBorrow) game.setup.roles[6] = "klutz";
       if (sweetheart) game.setup.roles[6] = "sweetheart";
       game.setup.bluffs = [sweetheart ? "mutant" : "sweetheart", "barber", "seamstress"];
       const dealt = engine.dealGame(game, {
@@ -7556,13 +7618,17 @@ async function seedSnvDayTable(mathematician: boolean, sweetheart = false) {
       game.phase = "seat";
       const started = engine.startNight(game);
       if (!started.ok) return started;
-      while (engine.currentStep(game)) {
-        window.fixtureSkip(
-          engine,
-          game,
-          engine.currentStep(game)!.key,
-          "Unrelated wake in the browser fixture",
-        );
+      for (let step = engine.currentStep(game); step; step = engine.currentStep(game)) {
+        if (step.roleId === "philosopher" && borrowedAbility) {
+          const borrowed = engine.completeStep(
+            game,
+            step.key,
+            waitToBorrow ? {} : { roleId: borrowedAbility },
+          );
+          if (!borrowed.ok) return borrowed;
+        } else {
+          window.fixtureSkip(engine, game, step.key, "Unrelated wake in the browser fixture");
+        }
       }
       const ended = engine.endNight(game);
       if (!ended.ok) return ended;
@@ -7570,15 +7636,217 @@ async function seedSnvDayTable(mathematician: boolean, sweetheart = false) {
       if (errors.length) return { ok: false, errors };
       return store.replaceState(game);
     },
-    { mathematician, sweetheart },
+    { mathematician, sweetheart, borrowedAbility, waitToBorrow },
   );
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
 }
 
+async function savantVisitsFromTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seedSnvDayTable({ borrowedAbility: "savant" });
+  await route("/table");
+  const publicView = () =>
+    page.evaluate(async () => {
+      const { model, store } = await window.PG_MODULES();
+      return model.publicGameView(store.state);
+    });
+  const before = await publicView();
+  await openDayHelp();
+  assert.equal(await page.locator("[data-savant-panel]").count(), 2, "each holder may visit today");
+  await overflow();
+
+  // Seat 6 borrowed the ability. The original Savant in seat 3 is drunk.
+  // Visit in reverse seat order to prove the Storyteller may choose either.
+  const visits = [
+    { day: 1, playerId: "6", statements: ["Private violet", "Private amber"], truth: "second" },
+    { day: 1, playerId: "3", statements: ["Private jade", "Private copper"], truth: "both" },
+  ] as const;
+  const nativeDraft = page.locator('[data-savant-panel="3"] [data-savant-first]');
+  await nativeDraft.fill(visits[1].statements[0]);
+  for (const visit of visits) {
+    const panel = page.locator(`[data-savant-panel="${visit.playerId}"]`);
+    assert.match(
+      await panel.locator(".label").innerText(),
+      new RegExp("Player " + visit.playerId, "i"),
+    );
+    const options = await panel
+      .locator("[data-savant-truth] option")
+      .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value));
+    assert.deepEqual(
+      options,
+      visit.playerId === "6" ? ["first", "second"] : ["first", "second", "both", "neither"],
+    );
+    if (visit.playerId === "6") {
+      assert.equal(await panel.locator("[data-savant-first]").inputValue(), "");
+      await panel.locator("[data-savant-first]").fill(visit.statements[0]);
+    } else {
+      assert.equal(
+        await nativeDraft.inputValue(),
+        visit.statements[0],
+        "the other holder keeps their draft",
+      );
+    }
+    await panel.locator("[data-savant-second]").fill(visit.statements[1]);
+    await panel.locator("[data-savant-truth]").selectOption(visit.truth);
+    await panel.locator('[data-act="savant-visit"]').click();
+    await panel.waitFor({ state: "detached" });
+  }
+
+  await page.reload();
+  await page.waitForSelector(".host");
+  assert.deepEqual(
+    await page.evaluate(async () => (await window.PG_MODULES()).store.state.savantVisits),
+    visits,
+    "both visits survive reload with their holder, statements and truth pattern",
+  );
+  assert.deepEqual(await publicView(), before);
+  for (const where of ["/seat", "/player"]) {
+    await route(where);
+    const text = await page.locator("body").innerText();
+    for (const visit of visits) {
+      for (const statement of visit.statements) assert.equal(text.includes(statement), false);
+    }
+  }
+}
+
+async function jugglerGuessesFromTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const panelFor = (id: string) => page.locator('[data-juggler-panel="' + id + '"]');
+  const playerScreens = async () => {
+    const screens = [];
+    for (const path of ["/seat", "/player"]) {
+      await route(path);
+      screens.push(await page.locator("#screen").innerText());
+    }
+    return screens;
+  };
+  for (const order of [
+    ["3", "6"],
+    ["6", "3"],
+  ]) {
+    await seedSnvDayTable({ borrowedAbility: "juggler" });
+    const before = await playerScreens();
+    await route("/table");
+    await openDayHelp();
+    assert.equal(await page.locator("[data-juggler-target]").count(), 2, "each holder can guess");
+    await overflow();
+
+    await panelFor("3").locator("[data-juggler-target]").selectOption("2");
+    await panelFor("3").locator("[data-juggler-role]").selectOption("dreamer");
+    assert.equal(await panelFor("6").locator("[data-juggler-target]").inputValue(), "");
+    assert.equal(await panelFor("6").locator("[data-juggler-role]").inputValue(), "");
+
+    // The native Juggler makes no guesses. The Philosopher guesses the
+    // Clockmaker correctly five times. Both orders must produce the same ledgers.
+    for (const holderId of order) {
+      const panel = panelFor(holderId);
+      assert.match(await panel.innerText(), new RegExp("Player " + holderId, "i"));
+      const zero = panel.locator('[data-act="juggler-none"]');
+      if (holderId === "3") {
+        await zero.click();
+        assert.equal(await zero.isDisabled(), true);
+        continue;
+      }
+      const target = panel.locator("[data-juggler-target]");
+      const role = panel.locator("[data-juggler-role]");
+      const add = panel.locator('[data-act="juggler-guess"]');
+      await role.selectOption("clockmaker");
+      for (let count = 1; count <= 5; count++) {
+        await target.selectOption("1");
+        await add.click();
+        assert.match(
+          await panel.locator("[data-juggler-count]").innerText(),
+          new RegExp(count + " / 5"),
+        );
+      }
+      await target.selectOption("1");
+      assert.equal(await add.isDisabled(), true, "a sixth guess is unavailable");
+    }
+
+    await page.reload();
+    await page.waitForSelector(".host");
+    const saved = await page.evaluate(async () => (await window.PG_MODULES()).store.state.jugglers);
+    assert.deepEqual(saved, {
+      "3": { day: 1, holderId: "3", guesses: [], correct: 0 },
+      "6": {
+        day: 1,
+        holderId: "6",
+        guesses: Array.from({ length: 5 }, () => ({ playerId: "1", roleId: "clockmaker" })),
+        correct: 5,
+      },
+    });
+    assert.deepEqual(
+      await playerScreens(),
+      before,
+      "the private tallies stay off both player screens",
+    );
+  }
+  await seedSnvDayTable({ borrowedAbility: "juggler", waitToBorrow: true });
+  await route("/table");
+  await openDayHelp();
+  const native = panelFor("3");
+  await native.locator("[data-juggler-target]").selectOption("1");
+  await native.locator("[data-juggler-role]").selectOption("clockmaker");
+  await native.locator('[data-act="juggler-guess"]').click();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="end-day"]').click();
+
+  const advanceTo = async (role: string | null) => {
+    let current = await stepRole();
+    while (current && current !== role) {
+      await advanceFixtureStep();
+      current = await stepRole();
+    }
+    assert.equal(current ?? null, role);
+  };
+  await advanceTo("philosopher");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator("[data-bmr-role]").selectOption("juggler");
+  await page.locator('[data-act="step-confirm"]').click();
+  const jugglerWakes = () =>
+    page.evaluate(async () =>
+      (await window.PG_MODULES()).store.state.night.queue
+        .filter((step) => step.roleId === "juggler")
+        .map((step) => step.actorId),
+    );
+  assert.deepEqual(
+    await jugglerWakes(),
+    ["3"],
+    "only the day-one guesser learns a night-two answer",
+  );
+  await advanceTo("juggler");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('select[data-given-kind="number"]').selectOption("2");
+  await page.locator('[data-act="step-confirm"]').click();
+  await advanceTo(null);
+  await page.locator('[data-act="end-night"]').click();
+
+  await openDayHelp();
+  assert.equal(await native.count(), 0, "the native Juggler has already heard their answer");
+  await panelFor("6").locator('[data-act="juggler-none"]').click();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-act="end-day"]').click();
+  assert.deepEqual(
+    await jugglerWakes(),
+    ["6"],
+    "only the day-two guesser learns a night-three answer",
+  );
+  await advanceTo("juggler");
+  await page.locator('[data-act="complete"]').click();
+  await page.locator('[data-act="show-info"]').click();
+  assert.match(
+    await page.locator("[data-player-card-text]").innerText(),
+    /\b0\b/,
+    "the borrowed Juggler sees their own zero",
+  );
+  await page.keyboard.press("Escape");
+  await completeStep();
+}
+
 async function abnormalLedgerNeedsAWake() {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedSnvDayTable(false);
+  await seedSnvDayTable();
   await route("/table");
   await openTableMenu();
   const noConsumerSheet = page.locator('[data-menu] [data-act="day-help"]');
@@ -7599,7 +7867,7 @@ async function abnormalLedgerNeedsAWake() {
   await page.keyboard.press("Escape");
   await settled();
 
-  await seedSnvDayTable(true);
+  await seedSnvDayTable({ mathematician: true });
   await route("/table");
   await openTableMenu();
   await page.locator('[data-menu] [data-act="day-help"]').click();
@@ -7679,7 +7947,7 @@ async function moonchildAnnouncementDay() {
 
 async function sweetheartChoiceAtExecution() {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedSnvDayTable(false, true);
+  await seedSnvDayTable({ sweetheart: true });
   await route("/table");
   await page.locator('[data-seat-open="7"]').click();
   await page.waitForSelector("[data-player-sheet]");

@@ -11,6 +11,7 @@ import {
   checkWin,
   completeStep,
   dayAt,
+  executeByDecision,
   infoForStep,
   kill,
   pruneDeadSteps,
@@ -138,6 +139,100 @@ test("the Lunatic's different attack becomes a Mathematician abnormality (JINX-L
   const answer = infoForStep(state, mathematician, {});
   assert.equal(answer.kind, "number");
   assert.equal(answer.value, 1, "the Lunatic is marked once");
+});
+
+test("a poisoned Philosopher or a surviving Minion prevents borrowed Minstrel drunkenness (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)", () => {
+  const assignment = {
+    "1": "philosopher",
+    "2": "devilsadvocate",
+    "3": "poisoner",
+    "4": "soldier",
+    "5": "monk",
+    "6": "chef",
+    "7": "empath",
+    "8": "ravenkeeper",
+    "9": "clockmaker",
+    "10": "imp",
+  };
+  for (const nightAction of ["poisoner", "devilsadvocate"] as const) {
+    const state = mixed([...Object.values(assignment), "minstrel"], assignment);
+    assert.ok(completeStep(state, stepFor(state, "philosopher").key, { roleId: "minstrel" }).ok);
+    assert.equal(state.players["1"].used.philosopherAbility, "minstrel");
+    const poisoned = nightAction === "poisoner";
+    const targetId = poisoned ? "1" : "2";
+    assert.ok(completeStep(state, stepFor(state, nightAction).key, { targetIds: [targetId] }).ok);
+    state.phase = "day";
+    state.day.number = 2;
+    assert.equal(isImpaired(state, "1"), poisoned);
+    assert.ok(executeByDecision(state, "2").ok);
+    assert.equal(state.players["2"].alive, !poisoned, "only the protected Minion survives");
+    assert.ok(!state.effects.some((effect) => effect.kind === "drunk"));
+  }
+});
+
+test("a Philosopher corrected to Artist loses the borrowed Minstrel execution ability (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)", () => {
+  const assignment = {
+    "1": "philosopher",
+    "2": "soldier",
+    "3": "slayer",
+    "4": "scarletwoman",
+    "5": "imp",
+  };
+  const state = mixed([...Object.values(assignment), "minstrel", "artist"], assignment);
+  assert.ok(completeStep(state, stepFor(state, "philosopher").key, { roleId: "minstrel" }).ok);
+  assert.ok(completeStep(state, stepFor(state, "imp").key, { targetIds: ["2"] }).ok);
+  assert.equal(
+    applyCommand(state, { id: "dawn", type: "endNight", payload: {} }).status,
+    "allowed",
+  );
+  assert.equal(state.players["1"].used.philosopherAbility, "minstrel");
+  const correction = applyCommand(state, {
+    id: "correct-token",
+    type: "manualCorrection",
+    payload: {
+      change: {
+        kind: "role",
+        playerId: "1",
+        value: "artist",
+        reason: "Correct the character token.",
+      },
+    },
+  });
+  assert.equal(correction.status, "allowed");
+  assert.equal(state.players["1"].roleId, "artist");
+
+  const execution = applyCommand(state, {
+    id: "execute-minion",
+    type: "executeByDecision",
+    payload: { playerId: "4" },
+  });
+  assert.equal(execution.status, "allowed");
+  assert.equal(state.players["4"].alive, false);
+  assert.deepEqual(
+    state.effects.filter((effect) => effect.kind === "drunk"),
+    [],
+  );
+});
+
+test("a Minion execution causes no drunkenness when the Drunk is shown the Minstrel token (BMR-MINSTREL-01)", () => {
+  const assignment = {
+    "1": "drunk",
+    "2": "scarletwoman",
+    "3": "soldier",
+    "4": "monk",
+    "5": "chef",
+    "6": "empath",
+    "7": "ravenkeeper",
+    "8": "imp",
+  };
+  const state = mixed([...Object.values(assignment), "minstrel"], assignment);
+  state.setup.drunkShownId = "minstrel";
+  state.players["1"].shownRoleId = "minstrel";
+  state.phase = "day";
+  state.day.number = 1;
+  assert.ok(executeByDecision(state, "2").ok);
+  assert.equal(state.players["2"].alive, false);
+  assert.ok(!state.effects.some((effect) => effect.kind === "drunk"));
 });
 
 test("a mixed Lunatic card names the real Imp and sits before its wake (BMR-LUNATIC-01)", () => {

@@ -1089,16 +1089,16 @@
         "SNV-SAVANT-02",
         "SNV-SAVANT-04"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1357-1420; src/application/read-models/table.ts savantProjection",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The projection uses hasAbility and offers the legal truth patterns; a healthy Savant must declare exactly one true statement.",
+      "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
       "command": "savantVisit",
-      "display": "Two statements and a truth pattern.",
-      "action": "Record the visit.",
-      "validation": "savantTruthChoices; one visit per day; borrowed Savant.",
-      "stateEffect": "savantVisits and used."
+      "display": "Two statements and a truth pattern for each holder.",
+      "action": "Record a private visit for the selected holder.",
+      "validation": "Two distinct statements, a legal truth pattern and one visit per holder per day.",
+      "stateEffect": "Appends a private record to savantVisits and updates savant with the latest visit."
     },
     {
       "id": "UI-056",
@@ -1128,16 +1128,16 @@
         "SNV-JUGGLER-01",
         "SNV-PHILOSOPHER-02"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1460-1540; src/core/engine/day.ts:726-800",
-      "tests": "src/core/engine/snv.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "source": "src/ui/screens/table/cards.tsx JugglerPanel; src/application/read-models/table.ts jugglerProjections",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The juggler panel and the engine use hasAbility, so the borrowed Juggler is offered.",
+      "note": "The Storyteller can enter guesses for the Juggler and a Philosopher with that ability in either order.",
       "command": "jugglerGuess",
-      "display": "Guess rows and add/none.",
-      "action": "Add up to five guesses.",
-      "validation": "jugglerGuess max 5; first day; hasAbility in engine.",
-      "stateEffect": "state.juggler."
+      "display": "Each eligible holder's guesses and count.",
+      "action": "Add a guess or record zero for the selected holder.",
+      "validation": "Up to five guesses per holder on their own first day. Players and characters may repeat.",
+      "stateEffect": "Updates the selected holder's entry in jugglers and saves the latest entry in juggler."
     },
     {
       "id": "UI-058",

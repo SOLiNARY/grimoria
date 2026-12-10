@@ -6,6 +6,17 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Compare released changelog sections with their local Git tags in the PR checks (#725).
+
+### Fixed
+
+- Apply Minstrel drunkenness when a healthy Philosopher holds the ability and a Minion dies by execution in a mixed game (#574).
+- Let the Storyteller redirect a Sects & Violets Demon's lethal attack on the Mayor in a mixed script, including to a protected or already dead player (#574).
+- Let the Storyteller record guesses separately for the Juggler and a Philosopher with the Juggler ability, including zero guesses for either player. A Philosopher who borrows Juggler later receives their result on the night after their own first guessing day (#211).
+- Let the Storyteller record separate private visits for the Savant and a Philosopher with the Savant ability, in either order (#211).
+
 ## [0.19.0] - 2026-12-09
 
 ### Changed
