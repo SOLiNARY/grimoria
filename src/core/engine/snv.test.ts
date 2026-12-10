@@ -82,7 +82,7 @@ import {
 } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
-import { RULESET_VERSION } from "./command-versions.ts";
+import { RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
 import { playerSnapshot } from "../../application/read-models/index.ts";
 import {
@@ -6503,6 +6503,91 @@ test("one Savant holder cannot visit twice in a day after another holder visits 
     "the rejected visit writes no record",
   );
   assert.equal(state.savant!.playerId, "1", "savant stays the latest record");
+});
+
+test("a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)", () => {
+  const game = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(game);
+  game.players["1"].used.philosopherAbility = "savant";
+  game.savant = { day: 1, playerId: "2", statements: ["A", "B"], truth: "first" };
+  delete game.savantVisits;
+  const previous = game.savant;
+  for (const version of [RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION]) {
+    const state = clone(game);
+    const visit = (playerId: string) =>
+      applyCommand(state, {
+        id: "visit-" + playerId,
+        type: "savantVisit",
+        rulesetVersion: version,
+        payload: { playerId, statements: ["C", "D"], truth: "second" },
+      });
+    assert.equal(visit("1").status, "allowed");
+    if (version === RULESET_VERSION) {
+      assert.deepEqual(state.savantVisits, [previous, state.savant]);
+      assert.equal(visit("2").status, "rejected");
+    } else {
+      assert.deepEqual(state.savantVisits, [state.savant]);
+      assert.equal(visit("2").status, "allowed", "historical commands retain the original outcome");
+    }
+    const rebuilt = replay(state.journal);
+    assert.ok(rebuilt.ok);
+    assert.deepEqual(rebuilt.state.savantVisits, state.savantVisits);
+    assert.deepEqual(rebuilt.state.savant, state.savant);
+  }
+});
+
+test("a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)", () => {
+  const state = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "savant";
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  assert.equal(game.replaceState(state).ok, true);
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+  const prepareVisit = (playerId: string, statements: [string, string], rulesetVersion: string) => {
+    const prepared = game.prepare({
+      type: "savantVisit",
+      rulesetVersion,
+      payload: { playerId, statements, truth: "first" },
+    });
+    assert.ok(prepared.ok);
+    return prepared.command;
+  };
+
+  // The old ruleset checked only the most recent visitor. A historical third
+  // visit must still replay after the other ability holder visited in between.
+  const legacy = TOKEN_REVEALS_RULESET_VERSION;
+  assert.equal(game.dispatch(prepareVisit("2", ["A", "B"], legacy)).status, "allowed");
+  assert.equal(game.dispatch(prepareVisit("1", ["C", "D"], legacy)).status, "allowed");
+  const firstTwo = clone(game.state.savantVisits!);
+  const statements: [string, string] = ["E", "F"];
+  const current = prepareVisit("2", statements, RULESET_VERSION);
+  const historical = prepareVisit("2", statements, legacy);
+  const before = storage.writes;
+  assert.equal(game.preview(current).status, "rejected");
+  const rejected = game.dispatch(current);
+  assert.equal(rejected.status, "rejected");
+  assert.equal("errorCode" in rejected && rejected.errorCode, "error.69");
+  assert.equal(game.preview(historical).status, "allowed");
+  assert.equal(storage.writes, before);
+  assert.deepEqual(game.state.savantVisits, firstTwo);
+  assert.equal(game.dispatch(historical).status, "allowed");
+
+  const third = { day: 1, playerId: "2", statements, truth: "first" };
+  const reloaded = createGameStore(revealStorePorts(storage));
+  assert.deepEqual(reloaded.state.savantVisits, [...firstTwo, third]);
+  assert.equal(reloaded.undo().ok, true);
+  assert.deepEqual(reloaded.state.savantVisits, firstTwo);
+  assert.deepEqual(reloaded.state.savant, firstTwo[1]);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(reloaded.state.savantVisits, [...firstTwo, third]);
+  assert.deepEqual(reloaded.state.savant, third);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.deepEqual(
+    reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
+    seatsBefore,
+  );
 });
 
 test("a Philosopher who borrowed the Klutz records the public choice (SNV-PHILOSOPHER-02)", () => {

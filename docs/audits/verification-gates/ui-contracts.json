@@ -1089,16 +1089,16 @@
         "SNV-SAVANT-02",
         "SNV-SAVANT-04"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1357-1420; src/application/read-models/table.ts savantProjection",
-      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; scripts/browser-check.ts",
+      "source": "src/ui/screens/table/cards.tsx SavantPanel; src/application/read-models/table.ts savantProjections",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
       "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The projection uses hasAbility and offers the legal truth patterns; a healthy Savant must declare exactly one true statement.",
+      "note": "Each living holder can visit independently. The table offers the truth choices the role accepts for that holder.",
       "command": "savantVisit",
-      "display": "Two statements and a truth pattern.",
-      "action": "Record the visit.",
-      "validation": "savantTruthChoices; one visit per day; borrowed Savant.",
-      "stateEffect": "savantVisits and used."
+      "display": "Two statements and a truth pattern for each holder.",
+      "action": "Record a private visit for the selected holder.",
+      "validation": "Two distinct statements, a legal truth pattern and one visit per holder per day.",
+      "stateEffect": "Appends a private record to savantVisits and updates savant with the latest visit."
     },
     {
       "id": "UI-056",

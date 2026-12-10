@@ -9,7 +9,7 @@ import {
   nominatorChoices,
   poisonChoicesProjection,
   resurrectChoices,
-  savantProjection,
+  savantProjections,
   secretsProjection,
   seatProjection,
   shownRoleChoices,
@@ -959,7 +959,7 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
         )
       : null;
   const artist = !manual ? artistProjection(state) : null;
-  const savant = !manual ? savantProjection(state) : null;
+  const savants = !manual ? savantProjections(state) : [];
   const forms = dayHelpForms(state);
   const canExecute =
     Boolean(drafts.executeTarget) &&
@@ -1094,7 +1094,17 @@ export function DayCard({ view, sheet = false }: { view: TableView; sheet?: bool
       {forms.includes("artist") && artist ? (
         <ArtistPanel view={view} artistId={artist.playerId} falseAnswer={artist.falseAnswer} />
       ) : null}
-      {forms.includes("savant") && savant ? <SavantPanel view={view} savant={savant} /> : null}
+      {forms.includes("savant") &&
+        savants
+          .filter((holder) => !holder.visitedToday)
+          .map((holder) => (
+            <SavantPanel
+              key={holder.playerId}
+              view={view}
+              savant={holder}
+              showHolder={savants.length > 1}
+            />
+          ))}
       {forms.includes("gossip") ? <GossipPanel view={view} /> : null}
       {forms.includes("juggler") ? <JugglerPanel view={view} /> : null}
       {forms.includes("moonchild") ? <MoonchildPanel view={view} /> : null}
@@ -1471,19 +1481,28 @@ export function ArtistPanel({
 export function SavantPanel({
   view,
   savant,
+  showHolder = false,
 }: {
   view: TableView;
   savant: { playerId: string; choices: SavantTruth[] };
+  showHolder?: boolean;
 }) {
   const { ports, actions } = view;
+  const holder = showHolder ? playerById(view.state, savant.playerId) : null;
   const t = ports.strings.t;
   const [first, setFirst] = useState("");
   const [second, setSecond] = useState("");
   const [truth, setTruth] = useState<SavantTruth>(savant.choices[0] ?? "first");
   const chosen = savant.choices.includes(truth) ? truth : (savant.choices[0] ?? "first");
   return (
-    <div className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5" data-savant-panel>
-      <span className="label">{t("savant")}</span>
+    <div
+      className="my-2.5 grid gap-1.5 rounded-sm border border-edge p-2.5"
+      data-savant-panel={savant.playerId}
+    >
+      <span className="label">
+        {t("savant")}
+        {holder ? ` · ${holder.seat} · ${displayName(holder, t)}` : ""}
+      </span>
       <p className={MUTED}>{t("savantHint")}</p>
       <label className="grid gap-1 text-[13px]">
         {t("savantFirstStatement")}

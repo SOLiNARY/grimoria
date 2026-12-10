@@ -8,6 +8,7 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ### Fixed
 
+- Let the Storyteller record separate private visits for the Savant and a Philosopher with the Savant ability, in either order (#211).
 - Prove each `verified` rule in the acceptance check by the TAP entry for its cited test name instead of the cited file's exit status, so an uncited red regression case in `scripts/verification/findings.test.ts` no longer blocks the `SYS-EFFECTS-03` citation; a cited test that fails or did not run still fails (#719).
 
 ## [0.19.0] - 2026-12-09

@@ -3622,9 +3622,9 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
-      "key": "src/core/engine/command-versions.test.ts::only the registered-dead nominator identity refuses a registered-dead Virgin nominator",
+      "key": "src/core/engine/command-versions.test.ts::only the Savant history ruleset preserves a latest-only visit when another holder visits",
       "file": "src/core/engine/command-versions.test.ts",
-      "name": "only the registered-dead nominator identity refuses a registered-dead Virgin nominator"
+      "name": "only the Savant history ruleset preserves a latest-only visit when another holder visits"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::standalone rule identities never acquire another follow-up, while .16 enables all three",
@@ -3670,6 +3670,11 @@
       "key": "src/core/engine/command-versions.test.ts::the outcome rule is the only new behavior the reveal identity does not have",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "the outcome rule is the only new behavior the reveal identity does not have"
+    },
+    {
+      "key": "src/core/engine/command-versions.test.ts::the registered-dead nominator check stays enabled for later rulesets",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "the registered-dead nominator check stays enabled for later rulesets"
     },
     {
       "key": "src/core/engine/command-versions.test.ts::the returned Godfather card is gated to the new identity",
@@ -4097,11 +4102,6 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .23 without changing the .12 or .16–.22 identities",
-      "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .23 without changing the .12 or .16–.22 identities"
-    },
-    {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts"
@@ -4115,6 +4115,11 @@
       "key": "src/core/engine/draft-saves.test.ts::importing the ambiguous draft through a command rejects it and leaves the game unchanged",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::new games write the Savant visit history identity and keep older draft identities readable",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "new games write the Savant visit history identity and keep older draft identities readable"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
@@ -6727,6 +6732,11 @@
       "name": "a Mutant can be executed on the first night (Mutant r1755)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a new Vigormortis does not revive another holder's kill (SNV-VIGORMORTIS-02)"
@@ -6970,6 +6980,11 @@
       "key": "src/core/engine/snv.test.ts::a saved 0.4.1 journal replays its sober Dreamer and Sage answers without a pair (SNV-DREAMER-01, SNV-SAGE-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "a saved 0.4.1 journal replays its sober Dreamer and Sage answers without a pair (SNV-DREAMER-01, SNV-SAGE-01)"
+    },
+    {
+      "key": "src/core/engine/snv.test.ts::a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
     },
     {
       "key": "src/core/engine/snv.test.ts::a second living Demon may make the Barber swap (SNV-BARBER-01)",
@@ -8772,6 +8787,11 @@
       "name": "present Lunatic setup preferences reject malformed values while absent legacy values still import"
     },
     {
+      "key": "src/core/model/state.test.ts::Savant visit history accepts legacy records and rejects malformed imports",
+      "file": "src/core/model/state.test.ts",
+      "name": "Savant visit history accepts legacy records and rejects malformed imports"
+    },
+    {
       "key": "src/core/model/state.test.ts::schema v4 saves without journals and with valid journal bases remain importable",
       "file": "src/core/model/state.test.ts",
       "name": "schema v4 saves without journals and with valid journal bases remain importable"
@@ -9665,6 +9685,16 @@
       "key": "src/core/roles/sailor/role.test.ts::the Sailor module declares one step for every night, and the choice replaces the last (BMR-SAILOR-01)",
       "file": "src/core/roles/sailor/role.test.ts",
       "name": "the Sailor module declares one step for every night, and the choice replaces the last (BMR-SAILOR-01)"
+    },
+    {
+      "key": "src/core/roles/savant/role.test.ts::the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)",
+      "file": "src/core/roles/savant/role.test.ts",
+      "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
+    },
+    {
+      "key": "src/core/roles/savant/role.test.ts::the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)",
+      "file": "src/core/roles/savant/role.test.ts",
+      "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
     },
     {
       "key": "src/core/roles/seamstress/role.test.ts::the Seamstress declares its wake on the night-step capability for every night (SNV-SEAMSTRESS-01)",
@@ -10702,6 +10732,11 @@
       "name": "dawnReport names the night deaths and counts the survivors"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::day help counts an available Savant visit for each living holder (SNV-SAVANT-04)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::defaultCorrectionValue toggles life, keeps the role and clears a reminder",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "defaultCorrectionValue toggles life, keeps the role and clears a reminder"
@@ -11292,6 +11327,11 @@
       "key": "scripts/browser-check.ts::routes and sheet",
       "file": "scripts/browser-check.ts",
       "name": "routes and sheet"
+    },
+    {
+      "key": "scripts/browser-check.ts::savant-visits",
+      "file": "scripts/browser-check.ts",
+      "name": "savant-visits"
     },
     {
       "key": "scripts/browser-check.ts::saved-custom-bag",

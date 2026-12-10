@@ -5,6 +5,7 @@ import type {
   JugglerGuess,
   Player,
   RoleId,
+  SavantRecord,
   SavantTruth,
 } from "../model/types.ts";
 
@@ -41,6 +42,7 @@ import { effectActive, isImpaired, butlerMaster } from "./effects.ts";
 import { appendConditionalSteps, buildNightQueue } from "./night.ts";
 import {
   enforcesSvCommandContracts,
+  keepsLatestSavantVisit,
   rejectsRegisteredDeadChoice,
   refusesRegisteredDeadNominator,
   repeatsDemonWake,
@@ -60,7 +62,7 @@ import {
 import { kill, resolveDemonDeath, checkWin, setWinner } from "./death.ts";
 import { applyDayCapability, resolveExecutionCapability } from "./ability.ts";
 import { dayActionFor, roleModule } from "../roles/registry.ts";
-import type { DayContext } from "../roles/ability.ts";
+import type { DayContext, SavantInformationContext } from "../roles/ability.ts";
 import type { Death } from "../model/types.ts";
 import type { DeathOutcome } from "../roles/types.ts";
 
@@ -987,16 +989,25 @@ export function artistQuestion(
   return { ok: true, artist: state.artist };
 }
 
-const SAVANT_TRUTHS: readonly SavantTruth[] = ["first", "second", "both", "neither"];
-
-// Savant r3356: one printed statement is true and one is false. A drunk or
-// poisoned Savant might get two true or two false statements. A living,
-// unimpaired Vortox makes the information false, so both statements are false.
-export function savantTruthChoices(state: GameState, playerId: string): SavantTruth[] {
+function savantInformationContext(state: GameState, playerId: string): SavantInformationContext {
   const player = playerById(state, playerId);
-  if (vortoxFalsifies(state, effectiveRoleId(player))) return ["neither"];
-  const impaired = Boolean(player && isImpaired(state, player.id, dayAt(state)));
-  return impaired ? [...SAVANT_TRUTHS] : ["first", "second"];
+  return {
+    impaired: Boolean(player && isImpaired(state, player.id, dayAt(state))),
+    vortox: vortoxFalsifies(state, effectiveRoleId(player)),
+  };
+}
+
+export function savantTruthChoices(state: GameState, playerId: string): SavantTruth[] {
+  const action = dayActionFor(roleModule("savant"), "savant-visit");
+  return action?.truthChoices(savantInformationContext(state, playerId)) ?? [];
+}
+
+export function savantVisitedToday(state: GameState, playerId: string, version?: string): boolean {
+  const matches = (visit: SavantRecord) =>
+    visit.day === state.day.number && visit.playerId === playerId;
+  if (state.savant && matches(state.savant)) return true;
+  // Older commands consulted only the most recent visit.
+  return enforcesSvCommandContracts(version) && (state.savantVisits?.some(matches) ?? false);
 }
 
 export function savantVisit(
@@ -1009,45 +1020,34 @@ export function savantVisit(
   const lookup = dayAbilityHolder(state, playerId, "savant", "savantVisit");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
-  const latest = state.savant;
-  const latestToday =
-    latest != null && latest.day === state.day.number && latest.playerId === player.id;
-  const earlierToday =
-    enforcesSvCommandContracts(ports.rulesetVersion) &&
-    (state.savantVisits || []).some(
-      (visit) => visit.day === state.day.number && visit.playerId === player.id,
-    );
-  if (latestToday || earlierToday)
-    return {
-      ok: false,
-      errorCode: "error.69",
-      error: "Савант уже посещал ведущего в этот день.",
-    };
-  const first = String(statements && statements[0] != null ? statements[0] : "").trim();
-  const second = String(statements && statements[1] != null ? statements[1] : "").trim();
-  if (!first || !second)
-    return { ok: false, errorCode: "error.70", error: "Запишите два утверждения Саванта." };
-  if (first === second)
-    return {
-      ok: false,
-      errorCode: "error.70",
-      error: "Два утверждения должны различаться.",
-    };
-  const choices = savantTruthChoices(state, player.id);
-  if (!SAVANT_TRUTHS.includes(truth) || !choices.includes(truth))
-    return {
-      ok: false,
-      errorCode: "error.71",
-      error:
-        "Одно утверждение истинно, другое ложно; при отравлении ведущий может выбрать иначе, а Вортокс делает оба ложными.",
-    };
-  const record = {
+  const action = dayActionFor(roleModule("savant"), "savant-visit");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Саванта не объявлена." };
+  const decision = action.resolve({
+    ...savantInformationContext(state, player.id),
+    visitedToday: savantVisitedToday(state, player.id, ports.rulesetVersion),
+    statements,
+    truth,
+  });
+  if (!decision.ok) return decision;
+  const record: SavantRecord = {
     day: state.day.number,
     playerId: player.id,
-    statements: [first, second] as [string, string],
-    truth,
+    statements: decision.statements,
+    truth: decision.truth,
   };
-  state.savantVisits = [...(state.savantVisits || []), record];
+  const history = [...(state.savantVisits || [])];
+  const previous = state.savant;
+  if (
+    keepsLatestSavantVisit(ports.rulesetVersion) &&
+    previous &&
+    !history.some((visit) => visit.day === previous.day && visit.playerId === previous.playerId)
+  ) {
+    // Some saves contain only the last private visit. Keep it before replacing the latest record.
+    history.push(previous);
+  }
+  history.push(record);
+  state.savantVisits = history;
   state.savant = record;
   addLog(
     state,
@@ -1055,7 +1055,7 @@ export function savantVisit(
       secret: true,
       kind: "ability",
       title: "Савант посещает ведущего",
-      detail: "Утверждение 1: " + first + " Утверждение 2: " + second + ". Истина: " + truth + ".",
+      detail: `Утверждение 1: ${record.statements[0]} Утверждение 2: ${record.statements[1]}. Истина: ${record.truth}.`,
       playerId: player.id,
     },
     ports,

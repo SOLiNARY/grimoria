@@ -749,9 +749,11 @@ function validateStateStructure(value: unknown): string[] {
     );
     check(artist.playerId == null || ref(artist.playerId), "Invalid Artist player.");
   }
-  const savant = object(value.savant) ? value.savant : null;
-  check(value.savant == null || savant !== null, "Invalid Savant state.");
-  if (savant) {
+  function checkSavantVisit(savant: unknown, validHolder: (id: unknown) => boolean) {
+    if (!object(savant)) {
+      errors.push("Invalid Savant state.");
+      return;
+    }
     check(typeof savant.day === "number", "Invalid Savant day.");
     check(
       Array.isArray(savant.statements) &&
@@ -766,7 +768,16 @@ function validateStateStructure(value: unknown): string[] {
         savant.truth === "neither",
       "Invalid Savant truth.",
     );
-    check(savant.playerId == null || ref(savant.playerId), "Invalid Savant player.");
+    check(savant.playerId == null || validHolder(savant.playerId), "Invalid Savant player.");
+  }
+  if (value.savant != null) checkSavantVisit(value.savant, ref);
+  if (value.savantVisits != null) {
+    if (Array.isArray(value.savantVisits)) {
+      // A historical holder can precede a change to the roster.
+      for (const visit of value.savantVisits) checkSavantVisit(visit, isString);
+    } else {
+      errors.push("Invalid Savant visit history.");
+    }
   }
   const lastDay = object(value.lastDay) ? value.lastDay : null;
   check(value.lastDay == null || lastDay !== null, "Invalid last-day state.");

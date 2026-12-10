@@ -179,6 +179,31 @@ test("the day-help sheet offers a borrowed ability and hides a Drunk's shown one
   assert.deepEqual(dayHelpForms(game), ["slayer"], "the Drunk may still publicly attempt");
 });
 
+test("day help counts an available Savant visit for each living holder (SNV-SAVANT-04)", () => {
+  const game = createGame(7);
+  game.phase = "day";
+  game.day.number = 1;
+  game.players["1"].roleId = "philosopher";
+  game.players["1"].used.philosopherAbility = "savant";
+  game.players["2"].roleId = "savant";
+  assert.deepEqual(dayHelpForms(game), ["savant", "savant"]);
+
+  game.savant = { day: 1, playerId: "2", statements: ["A", "B"], truth: "first" };
+  assert.deepEqual(
+    dayHelpForms(game),
+    ["savant"],
+    "a legacy latest visit spends only its holder's visit",
+  );
+  game.savantVisits = [game.savant];
+  game.savant = { ...game.savant, playerId: "1" };
+  game.savantVisits.push(game.savant);
+  assert.deepEqual(dayHelpForms(game), []);
+
+  game.day.number = 2;
+  game.players["2"].alive = false;
+  assert.deepEqual(dayHelpForms(game), ["savant"], "the living holder can return the next day");
+});
+
 test("the day-help sheet offers the Klutz choice after an execution", () => {
   const game = createGame(7);
   game.phase = "day";

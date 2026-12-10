@@ -37,6 +37,37 @@ function errorsFor(effect: Json): string[] {
   return validateState(game);
 }
 
+test("Savant visit history accepts legacy records and rejects malformed imports", () => {
+  const state = createGame(7);
+  const visit = { day: 1, statements: ["A", "B"], truth: "first" };
+  for (const savantVisits of [
+    undefined,
+    null,
+    [],
+    [visit, { ...visit, playerId: null }, { ...visit, playerId: "former-seat" }],
+  ]) {
+    const imported = importGame(JSON.stringify({ ...state, savant: visit, savantVisits }));
+    assert.ok(imported.ok, JSON.stringify(imported));
+    assert.deepEqual(imported.state.savant, visit);
+    assert.deepEqual(imported.state.savantVisits, savantVisits);
+  }
+  for (const savantVisits of [
+    {},
+    "invalid",
+    [null],
+    [[]],
+    [{ ...visit, day: "1" }],
+    [{ ...visit, statements: ["A"] }],
+    [{ ...visit, statements: ["A", 2] }],
+    [{ ...visit, truth: "yes" }],
+    [{ ...visit, playerId: 2 }],
+  ]) {
+    const imported = importGame(JSON.stringify({ ...state, savantVisits }));
+    assert.ok(!imported.ok, JSON.stringify(savantVisits));
+    assert.match(imported.error, /Invalid Savant/);
+  }
+});
+
 test("optional manual vote maps retain v4 compatibility and reject malformed imports", () => {
   const state = createGame(7);
   assert.deepEqual(validateState(state), []);

@@ -16,6 +16,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
         }
       ]
     },
@@ -30,6 +34,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the Savant information stays one true and one false unless impaired (SNV-SAVANT-02)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ]
     },
@@ -44,6 +52,10 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a living Vortox makes both Savant statements false (SNV-SAVANT-03)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action offers and accepts the same truth choices for each holder (SNV-SAVANT-02, SNV-SAVANT-03)"
         }
       ]
     },
@@ -62,6 +74,22 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "one Savant holder cannot visit twice in a day after another holder visits (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/roles/savant/role.test.ts",
+          "name": "the Savant day action rejects a repeat visit and requires two distinct statements (SNV-SAVANT-01, SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
         }
       ]
     }

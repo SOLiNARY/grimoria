@@ -24,6 +24,7 @@ import {
   professorTargetLegal,
   registrationError,
   savantTruthChoices,
+  savantVisitedToday,
   secretsErrors,
   setupErrors,
   soldierSafe,
@@ -176,17 +177,19 @@ export interface SavantProjection {
   choices: SavantTruth[];
 }
 
-/** The living Savant and the truth patterns the current state permits. */
+/** Each living holder has a private visit and their own legal truth patterns. */
+export function savantProjections(state: GameState): SavantProjection[] {
+  return orderedPlayers(state)
+    .filter((player) => player.alive && hasAbility(player, "savant"))
+    .map((player) => ({
+      playerId: player.id,
+      visitedToday: savantVisitedToday(state, player.id),
+      choices: savantTruthChoices(state, player.id),
+    }));
+}
+
 export function savantProjection(state: GameState): SavantProjection | null {
-  const player = orderedPlayers(state).find(
-    (candidate) => candidate.alive && hasAbility(candidate, "savant"),
-  );
-  if (!player) return null;
-  return {
-    playerId: player.id,
-    visitedToday: state.savant != null && state.savant.day === state.day.number,
-    choices: savantTruthChoices(state, player.id),
-  };
+  return savantProjections(state)[0] ?? null;
 }
 
 export interface MadnessReviewProjection {

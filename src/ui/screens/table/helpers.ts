@@ -22,7 +22,7 @@ import {
   klutzEntryProjection,
   madnessReviewProjection,
   moonchildProjection,
-  savantProjection,
+  savantProjections,
   seatProjection,
 } from "../../../application/read-models/table.ts";
 import type { InfoResult } from "../../../application/read-models/table.ts";
@@ -383,8 +383,9 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
     }
     const artist = artistProjection(state);
     if (artist && !artist.used) forms.push("artist");
-    const savant = savantProjection(state);
-    if (savant && !savant.visitedToday) forms.push("savant");
+    for (const holder of savantProjections(state)) {
+      if (!holder.visitedToday) forms.push("savant");
+    }
     const gossip = scriptRoles.includes("gossip")
       ? players.find((player) => player.roleId === "gossip" && player.alive)
       : null;

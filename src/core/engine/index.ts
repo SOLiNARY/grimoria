@@ -87,6 +87,7 @@ export {
   artistQuestion,
   savantVisit,
   savantTruthChoices,
+  savantVisitedToday,
   moonchildChoice,
   pendingMoonchild,
   tinkerDeath,
