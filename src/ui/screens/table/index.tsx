@@ -255,8 +255,11 @@ export function TableScreen() {
       drafts.dropGiven(key);
       drafts.dropRegistrations(key);
       // A new victim drops the stored redirect. The Mayor's fate is the
-      // Storyteller's choice, so a seat tap never answers it (Mayor r2995).
-      if (before !== next[0]) drafts.dropRedirect(key);
+      // Storyteller's choice, so a seat tap never answers it (Mayor r3261).
+      if (before !== next[0]) {
+        drafts.dropRedirect(key);
+        drafts.putBmrPoison(key, null);
+      }
     },
     openGrimoire: () => {
       openHandoff("grimoire", tableProjection(state).step?.key ?? null);

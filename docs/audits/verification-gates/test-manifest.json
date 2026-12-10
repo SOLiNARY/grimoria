@@ -2067,6 +2067,11 @@
       "name": "a malformed import is rejected without a write"
     },
     {
+      "key": "src/application/store/create-game-store.test.ts::a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a mixed Vortox attack on a Mayor waits without writing until the Storyteller chooses who dies (TB-MAYOR-01, SNV-VORTOX-01)"
+    },
+    {
       "key": "src/application/store/create-game-store.test.ts::a newer save from another window is adopted and clears history",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a newer save from another window is adopted and clears history"
@@ -2085,6 +2090,11 @@
       "key": "src/application/store/create-game-store.test.ts::a record-only command keeps the redo step",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a record-only command keeps the redo step"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a recorded Vortox attack from before mixed Mayor redirects replays the original Mayor death (TB-MAYOR-01, SNV-VORTOX-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a recorded Vortox attack from before mixed Mayor redirects replays the original Mayor death (TB-MAYOR-01, SNV-VORTOX-01)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a rejected, Storyteller-choice or preview command cannot mutate or persist",
@@ -2120,6 +2130,11 @@
       "key": "src/application/store/create-game-store.test.ts::a reset command clears the legacy undo snapshot",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "a reset command clears the legacy undo snapshot"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "a split Vortox outcome asks before applying the Mayor's redirection (TB-MAYOR-01, SNV-VORTOX-01)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::a stale-disk legacy run publishes only the rolled-back state",
@@ -2280,6 +2295,16 @@
       "key": "src/application/store/create-game-store.test.ts::the store works without browser globals",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "the store works without browser globals"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the Storyteller can let the Mayor die or redirect the Vortox attack onto a Monk-protected player (TB-MAYOR-01, TB-MONK-01)"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "the Vortox kills a poisoned Mayor and leaves a Monk-protected Mayor alive without a redirect decision (TB-MAYOR-01, TB-MONK-01)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::two stores keep their journals, ledgers and publications separate",
@@ -3622,6 +3647,11 @@
       "name": "every current ruleset identity enables every shared feature predicate"
     },
     {
+      "key": "src/core/engine/command-versions.test.ts::only the new ruleset asks about a Mayor attacked by a Sects & Violets Demon",
+      "file": "src/core/engine/command-versions.test.ts",
+      "name": "only the new ruleset asks about a Mayor attacked by a Sects & Violets Demon"
+    },
+    {
       "key": "src/core/engine/command-versions.test.ts::only the registered-dead nominator identity refuses a registered-dead Virgin nominator",
       "file": "src/core/engine/command-versions.test.ts",
       "name": "only the registered-dead nominator identity refuses a registered-dead Virgin nominator"
@@ -4097,11 +4127,6 @@
       "name": "the Pukka's new poison lands before the old victim dies, and undo restores both (BMR-PUKKA-01, BMR-PUKKA-02)"
     },
     {
-      "key": "src/core/engine/draft-saves.test.ts::a new game uses .23 without changing the .12 or .16–.22 identities",
-      "file": "src/core/engine/draft-saves.test.ts",
-      "name": "a new game uses .23 without changing the .12 or .16–.22 identities"
-    },
-    {
       "key": "src/core/engine/draft-saves.test.ts::both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "both draft identities are kept apart: .12-06 is the token reveal, .11 is the #630 contracts"
@@ -4115,6 +4140,11 @@
       "key": "src/core/engine/draft-saves.test.ts::importing the ambiguous draft through a command rejects it and leaves the game unchanged",
       "file": "src/core/engine/draft-saves.test.ts",
       "name": "importing the ambiguous draft through a command rejects it and leaves the game unchanged"
+    },
+    {
+      "key": "src/core/engine/draft-saves.test.ts::new games use the mixed Mayor ruleset and earlier recorded identities keep their values",
+      "file": "src/core/engine/draft-saves.test.ts",
+      "name": "new games use the mixed Mayor ruleset and earlier recorded identities keep their values"
     },
     {
       "key": "src/core/engine/draft-saves.test.ts::the .11 journal recorded with the #629 rules is refused, not migrated",
@@ -6012,9 +6042,19 @@
       "name": "a Drunk shown an S&V townsfolk wakes on that role's step (MIXED-DRUNK-01)"
     },
     {
+      "key": "src/core/engine/mixed.test.ts::a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither kills nor jumps (TB-MAYOR-01, SNV-FANGGU-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Fang Gu redirected from the Mayor onto a Monk-protected Outsider neither kills nor jumps (TB-MAYOR-01, SNV-FANGGU-01)"
+    },
+    {
       "key": "src/core/engine/mixed.test.ts::a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "a living Vortox wins a mixed day with no execution (MIXED-VICTORY-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "a Minion killed by a redirected Vigormortis attack retains its ability and poisons the chosen neighbour (TB-MAYOR-01, SNV-VIGORMORTIS-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::a mixed Barber swaps a TB and an S&V character (MIXED-TRANSFORM-01)",
@@ -6085,6 +6125,11 @@
       "key": "src/core/engine/mixed.test.ts::cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)",
       "file": "src/core/engine/mixed.test.ts",
       "name": "cross-edition abilities apply through the same effect graph and replay (MIXED-EFFECT-01)"
+    },
+    {
+      "key": "src/core/engine/mixed.test.ts::the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB-MAYOR-01, SNV-NODASHII-01)",
+      "file": "src/core/engine/mixed.test.ts",
+      "name": "the No Dashii can kill its poisoned Mayor neighbour without a redirect (TB-MAYOR-01, SNV-NODASHII-01)"
     },
     {
       "key": "src/core/engine/mixed.test.ts::the No Dashii poison respects Soldier and Monk protection (MIXED-PROTECTION-01)",
@@ -10862,9 +10907,19 @@
       "name": "a mandatory Demon death cannot be cleared by an empty stale draft"
     },
     {
+      "key": "src/ui/screens/table/step-context.test.ts::a mixed Demon targeting the Mayor requires a legal answer and keeps the original attack",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a mixed Demon targeting the Mayor requires a legal answer and keeps the original attack"
+    },
+    {
       "key": "src/ui/screens/table/step-context.test.ts::a protected target keeps an intentionally cleared death draft",
       "file": "src/ui/screens/table/step-context.test.ts",
       "name": "a protected target keeps an intentionally cleared death draft"
+    },
+    {
+      "key": "src/ui/screens/table/step-context.test.ts::a redirected Vigormortis kill requires a legal poison choice for the replacement Minion",
+      "file": "src/ui/screens/table/step-context.test.ts",
+      "name": "a redirected Vigormortis kill requires a legal poison choice for the replacement Minion"
     },
     {
       "key": "src/ui/screens/table/step-context.verification.test.ts::a healthy information step has no given blocker",

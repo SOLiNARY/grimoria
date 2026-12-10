@@ -26,7 +26,9 @@ import {
   LATE_TWIN_WIN_RULESET_VERSION,
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
+  SV_MAYOR_REDIRECT_RULESET_VERSION,
   refusesRegisteredDeadNominator,
+  resolvesSvMayorRedirect,
   LIBRARIAN_WAKE_ZERO_RULESET_VERSION,
   defersUnpairedTwinWin,
   revalidatesLibrarianZero,
@@ -102,6 +104,7 @@ const CURRENT_IDENTITIES = [
   GODFATHER_RETURN_CARD_RULESET_VERSION,
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
+  SV_MAYOR_REDIRECT_RULESET_VERSION,
 ];
 
 // The one identity a new game writes today. The list above names every
@@ -233,7 +236,7 @@ test("the outcome rule is the only new behavior the reveal identity does not hav
 });
 
 test("the command-contract identity is the only one that enforces the four audited contracts", () => {
-  assert.equal(RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, SV_MAYOR_REDIRECT_RULESET_VERSION);
   assert.equal(enforcesSvCommandContracts(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
   assert.equal(enforcesSvCommandContracts(undefined), true, "a direct call uses the current rule");
   assert.equal(requiresSweetheartDeathChoice(SV_COMMAND_CONTRACTS_RULESET_VERSION), true);
@@ -280,7 +283,7 @@ test("the reveal writer freezes a card only under the identity that introduced t
 });
 
 test("the split identities compose: a new game gets both fixes, each older journal keeps one", () => {
-  assert.equal(RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, SV_MAYOR_REDIRECT_RULESET_VERSION);
   assert.notEqual(TOKEN_REVEALS_RULESET_VERSION, SV_COMMAND_CONTRACTS_RULESET_VERSION);
   for (const version of [undefined, SV_COMMAND_CONTRACTS_RULESET_VERSION]) {
     assert.equal(queuesTokenReveals(version), true, "token reveals for " + version);
@@ -321,7 +324,7 @@ test("a journal recorded under either current identity replays deterministically
 });
 
 test("the full identity turns on every merged fix, and the released identities turn them off", () => {
-  assert.equal(RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION);
+  assert.equal(RULESET_VERSION, SV_MAYOR_REDIRECT_RULESET_VERSION);
   const everyFix = [
     ...MERGED_FEATURES,
     enforcesSvCommandContracts,
@@ -393,6 +396,7 @@ test("the Goon alignment card is enabled from .17, but not .16 or earlier rule i
         version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION ||
         version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
         version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+        version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === RULESET_VERSION,
       version,
     );
@@ -408,6 +412,7 @@ test("the Moonchild limit starts at .18 and stays enabled today", () => {
       version === MOONCHILD_ANNOUNCEMENT_RULESET_VERSION ||
         version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
         version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+        version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === RULESET_VERSION,
       version,
     );
@@ -421,6 +426,7 @@ test("the returned Godfather card is gated to the new identity", () => {
       showsReturnedGodfatherCard(version),
       version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
         version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
+        version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
         version === RULESET_VERSION,
       version,
     );
@@ -454,7 +460,24 @@ test("only the registered-dead nominator identity refuses a registered-dead Virg
   assert.equal(refusesRegisteredDeadNominator(undefined), true, "a direct call uses the new rule");
   assert.equal(refusesRegisteredDeadNominator(REGISTERED_DEAD_NOMINATOR_RULESET_VERSION), true);
   for (const version of CURRENT_IDENTITIES) {
-    if (version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION) continue;
+    if (
+      version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+      version === SV_MAYOR_REDIRECT_RULESET_VERSION
+    ) {
+      assert.equal(refusesRegisteredDeadNominator(version), true);
+      continue;
+    }
     assert.equal(refusesRegisteredDeadNominator(version), false, version + " keeps the old check");
+  }
+});
+
+test("only the new ruleset asks about a Mayor attacked by a Sects & Violets Demon", () => {
+  assert.equal(resolvesSvMayorRedirect(undefined), true);
+  for (const version of CURRENT_IDENTITIES) {
+    assert.equal(
+      resolvesSvMayorRedirect(version),
+      version === SV_MAYOR_REDIRECT_RULESET_VERSION,
+      version,
+    );
   }
 });

@@ -61,6 +61,7 @@ export type Alignment = "good" | "evil";
 export type InfoRoleId = "washerwoman" | "librarian" | "investigator";
 
 export interface StepOptions {
+  poisonId?: string | null;
   targetIds?: string[];
   redirectId?: string | null;
   registrations?: Record<string, string>;
@@ -147,6 +148,7 @@ export interface BmrOutcomeOptions {
 }
 
 export interface SvOutcomeOptions {
+  redirectId?: string | null;
   deathIds?: string[];
   poisonId?: string | null;
 }

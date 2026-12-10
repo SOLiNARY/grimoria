@@ -201,19 +201,26 @@ export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22
  * recorded nomination, so it keeps the physically-alive check and replays.
  */
 export const REGISTERED_DEAD_NOMINATOR_RULESET_VERSION = "tb-bmr-snv-2026-12-06.23";
-export const RULESET_VERSION = REGISTERED_DEAD_NOMINATOR_RULESET_VERSION;
+/** Earlier S&V Demon outcomes did not offer the Mayor a redirection. */
+export const SV_MAYOR_REDIRECT_RULESET_VERSION = "tb-bmr-snv-2026-12-10";
+export const RULESET_VERSION = SV_MAYOR_REDIRECT_RULESET_VERSION;
+
+export function resolvesSvMayorRedirect(version: string | undefined): boolean {
+  return version == null || version === SV_MAYOR_REDIRECT_RULESET_VERSION;
+}
 
 export function comparesSeamstressRegistrations(version: string | undefined): boolean {
   return (
     version == null ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION
   );
 }
 
 /** Whether a Virgin nomination refuses a nominator who registers dead. */
 export function refusesRegisteredDeadNominator(version: string | undefined): boolean {
-  return version == null || version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION;
+  return resolvesSvMayorRedirect(version) || version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION;
 }
 
 /** Older journals awarded the no-Demon win immediately, before pairing. */
@@ -250,7 +257,8 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION
   );
 }
 
@@ -265,7 +273,8 @@ export function excludesOnlyOwnMathematicianMark(version: string | undefined): b
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION
   );
 }
 
@@ -280,7 +289,8 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION
   );
 }
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
@@ -294,7 +304,8 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
     version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+    version === SV_MAYOR_REDIRECT_RULESET_VERSION
   );
 }
 export const SUPPORTED_RULESET_VERSIONS = new Set([
@@ -340,6 +351,7 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   LATE_TWIN_WIN_RULESET_VERSION,
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
+  SV_MAYOR_REDIRECT_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

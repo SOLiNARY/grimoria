@@ -268,6 +268,12 @@ export function attackNeedsRedirect(
   return mayorRedirects(state, targetId, at);
 }
 
+export function mayorRedirectChoices(state: GameState, targetId: string) {
+  return orderedPlayers(state)
+    .filter((player) => player.id !== targetId)
+    .map((player) => ({ id: player.id, name: player.name, alive: player.alive }));
+}
+
 export function resolveAttack(
   state: GameState,
   {
@@ -287,9 +293,7 @@ export function resolveAttack(
     if (!redirectId) {
       return {
         needsRedirect: true,
-        options: orderedPlayers(state)
-          .filter((player) => player.id !== targetId)
-          .map((player) => ({ id: player.id, name: player.name, alive: player.alive })),
+        options: mayorRedirectChoices(state, targetId),
       };
     }
     if (redirectId !== "none") {

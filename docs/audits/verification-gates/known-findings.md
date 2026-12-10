@@ -97,8 +97,6 @@ issues are the source of truth.
 - **#574** — the queued `day-action` input/rejection shape is the prerequisite
   for moving Artist and Savant onto capabilities, and the madness review moves
   with the Cerenovus.
-- **#574** — in a mixed script the Mayor redirect is not offered on an S&V Demon
-  attack; the host corrects it manually until the redirect decision exists.
 - **#665 / #574** — Courtier r3299 How to Run: "In other editions, there can be
   multiple copies of the same character in play. The Courtier only makes one of
   them drunk." Reproduced on `3119eae1`: `validateState` reports no problem and

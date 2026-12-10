@@ -115,10 +115,10 @@ pool keeps the explicit manual-only fallback.
    die, or make another player die instead. The replacement may be any other
    player, alive or dead. A dead replacement, a healthy Soldier, or a
    Monk-protected replacement causes no death tonight, and the Mayor remains
-   alive. The host is asked only when the Mayor would actually die: a poisoned
-   or drunk Mayor has no ability and dies normally, and the Poisoner's poison
-   is not an attack, so choosing the Mayor as a poison target never offers a
-   redirection. The Mayor wins for good at the end of a day with exactly three
+   alive. This choice also applies to a Sects & Violets Demon's ordinary night
+   attack in a mixed script. The host is asked only when the Mayor would
+   actually die: a poisoned or drunk Mayor has no ability and dies normally,
+   and choosing the Mayor as a poison target never offers a redirection. The Mayor wins for good at the end of a day with exactly three
    living players and **no execution event**. An actual execution counts even
    when its target survives or was already dead; either blocks the Mayor win.
    Sources: the matrix-pinned Mayor and States revisions. A failed nomination
