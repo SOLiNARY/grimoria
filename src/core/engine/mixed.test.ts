@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { LATE_TWIN_WIN_RULESET_VERSION } from "./command-versions.ts";
+import {
+  LATE_TWIN_WIN_RULESET_VERSION,
+  RULESET_VERSION,
+  SV_MAYOR_REDIRECT_RULESET_VERSION,
+} from "./command-versions.ts";
 import { systemPorts } from "../model/ports.ts";
 import { isImpaired } from "./effects.ts";
 import { minionRetainsAbility } from "./retention.ts";
@@ -14,6 +18,7 @@ import {
   checkWin,
   completeStep,
   createRuntime,
+  currentStep,
   dayAt,
   infoForStep,
   kill,
@@ -63,14 +68,19 @@ const ASSIGNMENT = {
 
 const AT = "2030-01-01T00:00:00.000Z";
 
-function startMixedGame() {
+function startMixedGame(
+  script: Script = MIXED_SCRIPT,
+  assignment: Record<string, RoleId> = ASSIGNMENT,
+  bluffs: RoleId[] = ["ravenkeeper", "oracle", "tealady"],
+  rulesetVersion = RULESET_VERSION,
+) {
   const state = createGame(7);
   const runtime = createRuntime();
   let sent = 0;
   const run = (type: Command["type"], payload: Record<string, unknown> = {}) => {
     const result = applyCommand(
       state,
-      { id: "mixed-" + ++sent, type, payload, at: AT } as Command,
+      { id: "mixed-" + ++sent, type, payload, at: AT, rulesetVersion } as Command,
       runtime,
     );
     assert.equal(result.status, "allowed", type + ": " + JSON.stringify(result));
@@ -78,14 +88,14 @@ function startMixedGame() {
   };
   run("bagUpdate", {
     patch: {
-      script: MIXED_SCRIPT,
+      script,
       count: 7,
       resetRoster: true,
-      roles: Object.values(ASSIGNMENT),
-      bluffs: ["ravenkeeper", "oracle", "tealady"],
+      roles: Object.values(assignment),
+      bluffs,
     },
   });
-  run("startGame", { options: { assignment: ASSIGNMENT } });
+  run("startGame", { options: { assignment } });
   return { state, runtime, run };
 }
 
@@ -157,6 +167,78 @@ test("cross-edition abilities apply through the same effect graph and replay (MI
   assert.equal(replayed.ok, true, JSON.stringify(replayed));
   if (replayed.ok) {
     assert.deepEqual(canonicalState(replayed.state), canonicalState(state));
+  }
+});
+
+test("a Philosopher with the Minstrel ability makes the other seats drunk until dusk tomorrow (BMR-MINSTREL-01, SNV-PHILOSOPHER-02)", () => {
+  for (const [native, version, triggers] of [
+    [false, RULESET_VERSION, true],
+    [true, RULESET_VERSION, true],
+    [false, SV_MAYOR_REDIRECT_RULESET_VERSION, false],
+  ] as const) {
+    const assignment = {
+      "1": "philosopher",
+      "2": "soldier",
+      "3": "mayor",
+      "4": native ? "minstrel" : "ravenkeeper",
+      "5": "monk",
+      "6": "scarletwoman",
+      "7": "imp",
+    };
+    const bluffs = [native ? "ravenkeeper" : "minstrel", "artist", "slayer"];
+    const script: Script = {
+      id: "custom-mixed-minstrel",
+      name: "Borrowed Minstrel",
+      edition: "custom",
+      source: "file",
+      roles: [...Object.values(assignment), ...bluffs],
+    };
+    const { state, runtime, run } = startMixedGame(script, assignment, bluffs, version);
+    assert.equal(state.script.manualOnly, false);
+    for (let step = currentStep(state); step; step = currentStep(state)) {
+      run("completeNightStep", {
+        key: step.key,
+        ...(step.roleId === "philosopher" ? { roleId: "minstrel" } : {}),
+      });
+    }
+    run("endNight");
+    assert.equal(state.players["1"].used.philosopherAbility, "minstrel");
+    assert.equal(isImpaired(state, "1"), false);
+    if (native) assert.ok(isImpaired(state, "4"), "borrowing makes the native Minstrel drunk");
+
+    run("executeByDecision", { playerId: "6" });
+    assert.equal(state.players["6"].alive, false);
+    const drinks = state.effects.filter(
+      (effect) => effect.kind === "drunk" && effect.start.phase === "day",
+    );
+    const others = state.order.filter((id) => id !== "1");
+    assert.deepEqual(
+      drinks.map((effect) => effect.targetId),
+      triggers ? others : [],
+    );
+    if (triggers) {
+      for (const drink of drinks) {
+        assert.equal(drink.sourceId, "1");
+        assert.equal(isImpaired(state, drink.targetId!), true);
+      }
+      assert.equal(isImpaired(state, "1"), false);
+      run("endDay");
+      assert.equal(isImpaired(state, "7"), true, "the Demon is drunk on night two");
+      for (let step = currentStep(state); step; step = currentStep(state)) {
+        run("completeNightStep", {
+          key: step.key,
+          targetIds: step.roleId === "imp" ? ["5"] : ["2"],
+        });
+      }
+      run("endNight");
+      assert.ok(state.players["5"].alive, "the drunk Imp did not kill their target");
+      assert.equal(isImpaired(state, "7"), true, "the effect lasts through day two");
+      run("endDay");
+      assert.equal(isImpaired(state, "7"), false, "the Demon is sober at the start of night three");
+    }
+    const rebuilt = replay(state.journal, runtime);
+    assert.ok(rebuilt.ok, JSON.stringify(rebuilt));
+    assert.deepEqual(canonicalState(rebuilt.state), canonicalState(state));
   }
 });
 
