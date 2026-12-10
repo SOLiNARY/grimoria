@@ -1,5 +1,6 @@
 import type { SupportedRoleId } from "../model/role-ids.ts";
 import type { RoleModule } from "./types.ts";
+import type { DayActionKind, RoleCapability } from "./ability.ts";
 import { role as washerwoman } from "./washerwoman/role.ts";
 import { role as librarian } from "./librarian/role.ts";
 import { role as investigator } from "./investigator/role.ts";
@@ -153,4 +154,14 @@ export const ROLE_MODULES = {
 export function roleModule(id: string): RoleModule | null {
   const modules: Record<string, RoleModule> = ROLE_MODULES;
   return Object.hasOwn(modules, id) ? modules[id]! : null;
+}
+
+type DayAction = Extract<RoleCapability, { kind: "day-action" }>;
+
+/** Each day action exposes only the input and decision its resolver understands. */
+export function dayActionFor<A extends DayActionKind>(module: RoleModule | null, action: A) {
+  return module?.capabilities?.find(
+    (candidate): candidate is DayAction & { action: A } =>
+      candidate.kind === "day-action" && candidate.action === action,
+  );
 }

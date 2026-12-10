@@ -203,35 +203,53 @@ export const SEAMSTRESS_REGISTRATION_RULESET_VERSION = "tb-bmr-snv-2026-12-06.22
 export const REGISTERED_DEAD_NOMINATOR_RULESET_VERSION = "tb-bmr-snv-2026-12-06.23";
 /** Earlier S&V Demon outcomes did not offer the Mayor a redirection. */
 export const SV_MAYOR_REDIRECT_RULESET_VERSION = "tb-bmr-snv-2026-12-10";
+/** Preserve a legacy Savant visit when its holder shares the ability (Savant r3356). */
+export const SAVANT_VISIT_HISTORY_RULESET_VERSION = "tb-bmr-snv-2026-12-10.1";
+/** Each Juggler wakes after their own first day of guesses (Juggler r3347). */
+export const JUGGLER_HOLDER_DAY_RULESET_VERSION = "tb-bmr-snv-2026-12-11";
 /** Earlier executions looked only for a native Minstrel (Minstrel r3295, Philosopher r3351). */
 export const BORROWED_MINSTREL_RULESET_VERSION = "tb-bmr-snv-2026-12-11.1";
-export const RULESET_VERSION = BORROWED_MINSTREL_RULESET_VERSION;
+/** New commands combine both branches. Older journals retain their branch's feature set. */
+export const MIXED_AND_DAY_ACTION_RULESET_VERSION = "tb-bmr-snv-2026-12-11.2";
+export const RULESET_VERSION = MIXED_AND_DAY_ACTION_RULESET_VERSION;
 
 export function triggersBorrowedMinstrel(version: string | undefined): boolean {
-  return version == null || version === BORROWED_MINSTREL_RULESET_VERSION;
+  return (
+    version == null ||
+    version === BORROWED_MINSTREL_RULESET_VERSION ||
+    version === MIXED_AND_DAY_ACTION_RULESET_VERSION
+  );
 }
 
 export function resolvesSvMayorRedirect(version: string | undefined): boolean {
+  return triggersBorrowedMinstrel(version) || version === SV_MAYOR_REDIRECT_RULESET_VERSION;
+}
+
+export function perHolderJugglerDays(version: string | undefined): boolean {
   return (
     version == null ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
-    version === BORROWED_MINSTREL_RULESET_VERSION
+    version === JUGGLER_HOLDER_DAY_RULESET_VERSION ||
+    version === MIXED_AND_DAY_ACTION_RULESET_VERSION
+  );
+}
+
+export function keepsLatestSavantVisit(version: string | undefined): boolean {
+  return perHolderJugglerDays(version) || version === SAVANT_VISIT_HISTORY_RULESET_VERSION;
+}
+
+/** Both branches inherited the registered-dead nominator check from .23. */
+export function refusesRegisteredDeadNominator(version: string | undefined): boolean {
+  return (
+    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
+    resolvesSvMayorRedirect(version) ||
+    keepsLatestSavantVisit(version)
   );
 }
 
 export function comparesSeamstressRegistrations(version: string | undefined): boolean {
   return (
-    version == null ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
-    version === BORROWED_MINSTREL_RULESET_VERSION
+    refusesRegisteredDeadNominator(version) || version === SEAMSTRESS_REGISTRATION_RULESET_VERSION
   );
-}
-
-/** Whether a Virgin nomination refuses a nominator who registers dead. */
-export function refusesRegisteredDeadNominator(version: string | undefined): boolean {
-  return resolvesSvMayorRedirect(version) || version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION;
 }
 
 /** Older journals awarded the no-Demon win immediately, before pairing. */
@@ -267,10 +285,7 @@ function usesIntegratedRules(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
-    version === BORROWED_MINSTREL_RULESET_VERSION
+    (version != null && comparesSeamstressRegistrations(version))
   );
 }
 
@@ -284,10 +299,7 @@ export function excludesOnlyOwnMathematicianMark(version: string | undefined): b
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
-    version === BORROWED_MINSTREL_RULESET_VERSION
+    comparesSeamstressRegistrations(version)
   );
 }
 
@@ -301,10 +313,7 @@ export function resolvesDaySweetheart(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
-    version === BORROWED_MINSTREL_RULESET_VERSION
+    comparesSeamstressRegistrations(version)
   );
 }
 export function queuesMidgameTwinReveals(version: string | undefined): boolean {
@@ -317,10 +326,7 @@ export function queuesMidgameTwinReveals(version: string | undefined): boolean {
     version === GODFATHER_RETURN_CARD_RULESET_VERSION ||
     version === LIBRARIAN_WAKE_ZERO_RULESET_VERSION ||
     version === LATE_TWIN_WIN_RULESET_VERSION ||
-    version === SEAMSTRESS_REGISTRATION_RULESET_VERSION ||
-    version === REGISTERED_DEAD_NOMINATOR_RULESET_VERSION ||
-    version === SV_MAYOR_REDIRECT_RULESET_VERSION ||
-    version === BORROWED_MINSTREL_RULESET_VERSION
+    comparesSeamstressRegistrations(version)
   );
 }
 export const SUPPORTED_RULESET_VERSIONS = new Set([
@@ -367,7 +373,10 @@ export const SUPPORTED_RULESET_VERSIONS = new Set([
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
+  SAVANT_VISIT_HISTORY_RULESET_VERSION,
+  JUGGLER_HOLDER_DAY_RULESET_VERSION,
   BORROWED_MINSTREL_RULESET_VERSION,
+  MIXED_AND_DAY_ACTION_RULESET_VERSION,
 ]);
 
 /** Whether a command recorded under this version answers a zero held for any role. */

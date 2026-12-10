@@ -28,6 +28,42 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)"
         }
       ]
     },

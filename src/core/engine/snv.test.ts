@@ -46,6 +46,7 @@ import {
   madnessReviewsDue,
   MADNESS_PENALTIES,
   jugglerGuess,
+  jugglerRecordFor,
   kill,
   nominate,
   openNominations,
@@ -80,9 +81,10 @@ import {
   SV_DEMON_DEATH_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
 } from "./command-versions.ts";
+import { SAVANT_VISIT_HISTORY_RULESET_VERSION } from "./command-versions.ts";
 import { FIRST_NIGHT_TINKER_RULESET_VERSION } from "./command-versions.ts";
 import { OPEN_PITHAG_STEP_RULESET_VERSION } from "./command-versions.ts";
-import { RULESET_VERSION } from "./command-versions.ts";
+import { RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION } from "./command-versions.ts";
 import { STEP_CHOICE_LOG_RULESET_VERSION } from "./command-versions.ts";
 import { playerSnapshot } from "../../application/read-models/index.ts";
 import {
@@ -4964,7 +4966,10 @@ test("the Dreamer cannot choose themself (SNV-DREAMER-01)", () => {
 });
 
 test("redealing clears the Juggler guesses and the ended day", () => {
-  const state = make({ 1: "juggler", 2: "clockmaker", 7: "cerenovus", 8: "fanggu" }, { count: 8 });
+  const state = make(
+    { 1: "juggler", 2: "clockmaker", 3: "philosopher", 7: "cerenovus", 8: "fanggu" },
+    { count: 8 },
+  );
   startNight(state);
   finishNight(state);
   assert.equal(endNight(state).ok, true);
@@ -4987,6 +4992,35 @@ test("redealing clears the Juggler guesses and the ended day", () => {
   assert.equal(redeal.ok, true, JSON.stringify(redeal));
   assert.equal(state.juggler, null, "a fresh game starts without guesses");
   assert.equal(state.lastDay, null, "a fresh game starts without an ended day");
+  assert.equal(
+    jugglerRecordFor(state, "1"),
+    null,
+    "the table reads no guesses from the previous game",
+  );
+  dayOne(state);
+  state.players["3"].used.philosopherAbility = "juggler";
+  const oldCommands = clone(state);
+  const oldPorts = { ...systemPorts, rulesetVersion: SAVANT_VISIT_HISTORY_RULESET_VERSION };
+  assert.equal(jugglerGuess(oldCommands, "3", "philosopher", oldPorts).ok, true);
+  assert.deepEqual(
+    oldCommands.juggler?.guesses,
+    [
+      { playerId: "2", roleId: "clockmaker" },
+      { playerId: "3", roleId: "philosopher" },
+    ],
+    "an unscoped historical command replays its original append",
+  );
+
+  const currentImplicit = clone(state);
+  assert.equal(jugglerGuess(currentImplicit, "3", "philosopher").ok, true);
+  assert.deepEqual(currentImplicit.jugglers?.["1"]?.guesses, [
+    { playerId: "3", roleId: "philosopher" },
+  ]);
+  assert.equal(reportJugglerGuesses(state, [], systemPorts, "3").ok, true);
+  assert.equal(jugglerRecordFor(state, "1"), null, "the other holder still starts fresh");
+  assert.equal(jugglerGuess(state, "3", "philosopher", systemPorts, "1").ok, true);
+  assert.deepEqual(state.jugglers?.["1"]?.guesses, [{ playerId: "3", roleId: "philosopher" }]);
+  assert.deepEqual(state.jugglers?.["3"]?.guesses, []);
 });
 
 function falseInfo(info: InfoResult): Record<string, unknown> {
@@ -6355,6 +6389,94 @@ test("each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)", () =>
   assert.equal(state.jugglers?.["1"]?.guesses.length, 1);
 });
 
+test("an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)", () => {
+  const game = make({ 1: "juggler", 2: "philosopher", 3: "dreamer", 8: "fanggu" }, { count: 8 });
+  dayOne(game);
+  game.players["2"].used.philosopherAbility = "juggler";
+  delete game.jugglers;
+  for (const identity of [{}, { holderId: "1" }]) {
+    const state = clone(game);
+    const previous = { ...identity, day: 1, guesses: { "3": "dreamer" }, correct: 1 };
+    state.juggler = previous;
+    const next = jugglerGuess(state, "2", "philosopher", systemPorts, "2");
+    assert.equal(next.ok, true);
+    assert.deepEqual(state.jugglers?.["1"], previous);
+    assert.deepEqual(state.jugglers?.["2"]?.guesses, [{ playerId: "2", roleId: "philosopher" }]);
+    assert.equal(state.juggler?.holderId, "2");
+  }
+});
+
+test("a borrowed Juggler who learned zero cannot submit more guesses the next day (SNV-JUGGLER-01)", () => {
+  const state = make({ 1: "philosopher", 2: "juggler", 3: "dreamer", 8: "fanggu" }, { count: 8 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "juggler";
+  assert.equal(jugglerGuess(state, "3", "dreamer", systemPorts, "2").ok, true);
+  assert.equal(
+    endDay(state, { ...systemPorts, rulesetVersion: REGISTERED_DEAD_NOMINATOR_RULESET_VERSION }).ok,
+    true,
+  );
+  const answer = state.night.queue.find(
+    (step) => step.roleId === "juggler" && step.actorId === "1",
+  );
+  assert.ok(answer);
+  assert.equal(infoForStep(state, answer).value, 0);
+  assert.equal(completeStep(state, answer.key, {}).ok, true);
+  svSkipRemaining(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(state.day.number, 2);
+  assert.equal(state.players["1"].used.juggler, true);
+  assert.equal(state.jugglers?.["1"], undefined);
+  const previous = clone(state.jugglers!);
+  const payload = { playerId: "3", roleId: "dreamer" };
+  const scoped = applyCommand(state, {
+    id: "spent-juggler",
+    type: "jugglerGuess",
+    payload: { ...payload, actorId: "1" },
+  });
+  assert.equal(scoped.status, "rejected");
+  assert.equal("errorCode" in scoped && scoped.errorCode, "error.7");
+  assert.deepEqual(state.jugglers, previous);
+  const implicit = applyCommand(state, { id: "spent-implicit", type: "jugglerGuess", payload });
+  assert.equal(implicit.status, "rejected");
+  assert.equal("errorCode" in implicit && implicit.errorCode, "error.7");
+  assert.deepEqual(state.jugglers, previous);
+  const historical = applyCommand(state, {
+    id: "legacy-juggler",
+    type: "jugglerGuess",
+    rulesetVersion: SAVANT_VISIT_HISTORY_RULESET_VERSION,
+    payload,
+  });
+  assert.equal(historical.status, "allowed", "an unscoped journal retains its original result");
+  const rebuilt = replay(state.journal);
+  assert.ok(rebuilt.ok);
+  assert.deepEqual(rebuilt.state.jugglers, state.jugglers);
+});
+
+test("a Juggler and a later borrower each get a zero record after their own first day (SNV-JUGGLER-01)", () => {
+  const state = make({ 1: "philosopher", 2: "juggler", 3: "dreamer", 8: "fanggu" }, { count: 8 });
+  dayOne(state);
+  const old = clone(state);
+  assert.equal(
+    endDay(old, { ...systemPorts, rulesetVersion: REGISTERED_DEAD_NOMINATOR_RULESET_VERSION }).ok,
+    true,
+  );
+  assert.deepEqual(old.juggler, { day: 1, guesses: [] });
+  assert.deepEqual(old.jugglers, {});
+
+  assert.equal(endDay(state).ok, true);
+  const first = { day: 1, holderId: "2", guesses: [], correct: 0 };
+  assert.deepEqual(state.jugglers, { "2": first });
+  assert.deepEqual(state.juggler, { day: 1, guesses: [] });
+  svSkipRemaining(state);
+  assert.equal(endNight(state).ok, true);
+  assert.equal(state.day.number, 2);
+  state.players["1"].used.philosopherAbility = "juggler";
+  assert.equal(endDay(state).ok, true);
+  const second = { day: 2, holderId: "1", guesses: [], correct: 0 };
+  assert.deepEqual(state.jugglers, { "1": second, "2": first });
+  assert.deepEqual(state.juggler, { day: 2, guesses: [] });
+});
+
 test("the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)", () => {
   // Juggler r3347: "On your 1st day, publicly guess". A save from before the
   // end-of-day fallback carries no day-one ledger, and the printed Juggler
@@ -6374,6 +6496,84 @@ test("the original Juggler cannot record a guess on the second day (SNV-JUGGLER-
   assert.equal(guess.status, "rejected", JSON.stringify(guess));
   assert.equal("errorCode" in guess ? guess.errorCode : null, "error.7");
   assert.equal(state.juggler, null);
+});
+
+test("a Philosopher borrowing Juggler on night two learns their own count on night three (SNV-JUGGLER-01)", () => {
+  for (const version of [RULESET_VERSION, SAVANT_VISIT_HISTORY_RULESET_VERSION]) {
+    const ports = { ...systemPorts, rulesetVersion: version };
+    const game = make(
+      { 1: "philosopher", 2: "juggler", 3: "dreamer", 7: "pithag", 8: "fanggu" },
+      { count: 8 },
+    );
+    assert.ok(startNight(game, ports).ok);
+    svSkipRemaining(game);
+    assert.ok(endNight(game, ports).ok);
+    assert.ok(jugglerGuess(game, "3", "dreamer", ports, "2").ok);
+    assert.equal(
+      applyCommand(game, {
+        id: "first-dusk",
+        type: "endDay",
+        payload: {},
+        rulesetVersion: version,
+      }).status,
+      "allowed",
+    );
+    const choose = svStepOf(game, "philosopher");
+    assert.equal(
+      applyCommand(game, {
+        id: "borrow-juggler",
+        type: "completeStep",
+        payload: { key: choose.key, options: { roleId: "juggler" } },
+        rulesetVersion: version,
+      }).status,
+      "allowed",
+    );
+    assert.equal(game.players["1"].used.philosopherAbility, "juggler");
+    const restored = replay(game.journal);
+    assert.ok(restored.ok, JSON.stringify(restored));
+    assert.deepEqual(restored.state.night.queue, game.night.queue);
+    const jugglers = () => game.night.queue.filter((step) => step.roleId === "juggler");
+    if (version === SAVANT_VISIT_HISTORY_RULESET_VERSION) {
+      assert.deepEqual(
+        jugglers()
+          .map((step) => step.actorId)
+          .sort(),
+        ["1", "2"],
+      );
+      continue;
+    }
+    assert.deepEqual(
+      jugglers().map((step) => step.actorId),
+      ["2"],
+    );
+    const native = svSkipTo(game, "juggler");
+    assert.equal(infoForStep(game, native).impaired, true);
+    assert.ok(completeStep(game, native.key, { given: { value: 1 } }, ports).ok);
+    svSkipRemaining(game);
+    assert.ok(endNight(game, ports).ok);
+    assert.equal(game.day.number, 2);
+    assert.ok(
+      reportJugglerGuesses(
+        game,
+        [
+          { playerId: "3", roleId: "dreamer" },
+          { playerId: "2", roleId: "juggler" },
+        ],
+        ports,
+        "1",
+      ).ok,
+    );
+    assert.ok(endDay(game, ports).ok);
+    assert.deepEqual(
+      jugglers().map((step) => step.actorId),
+      ["1"],
+    );
+    const borrowed = svSkipTo(game, "juggler");
+    assert.equal(infoForStep(game, borrowed).value, 2);
+    assert.equal(infoForStep(game, borrowed).impaired, false);
+    assert.ok(completeStep(game, borrowed.key, {}, ports).ok);
+    assert.equal(game.players["1"].used.juggler, true);
+  }
 });
 
 test("a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)", () => {
@@ -6503,6 +6703,91 @@ test("one Savant holder cannot visit twice in a day after another holder visits 
     "the rejected visit writes no record",
   );
   assert.equal(state.savant!.playerId, "1", "savant stays the latest record");
+});
+
+test("a new Savant visit preserves the last holder from an older save (SNV-SAVANT-04)", () => {
+  const game = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(game);
+  game.players["1"].used.philosopherAbility = "savant";
+  game.savant = { day: 1, playerId: "2", statements: ["A", "B"], truth: "first" };
+  delete game.savantVisits;
+  const previous = game.savant;
+  for (const version of [RULESET_VERSION, REGISTERED_DEAD_NOMINATOR_RULESET_VERSION]) {
+    const state = clone(game);
+    const visit = (playerId: string) =>
+      applyCommand(state, {
+        id: "visit-" + playerId,
+        type: "savantVisit",
+        rulesetVersion: version,
+        payload: { playerId, statements: ["C", "D"], truth: "second" },
+      });
+    assert.equal(visit("1").status, "allowed");
+    if (version === RULESET_VERSION) {
+      assert.deepEqual(state.savantVisits, [previous, state.savant]);
+      assert.equal(visit("2").status, "rejected");
+    } else {
+      assert.deepEqual(state.savantVisits, [state.savant]);
+      assert.equal(visit("2").status, "allowed", "historical commands retain the original outcome");
+    }
+    const rebuilt = replay(state.journal);
+    assert.ok(rebuilt.ok);
+    assert.deepEqual(rebuilt.state.savantVisits, state.savantVisits);
+    assert.deepEqual(rebuilt.state.savant, state.savant);
+  }
+});
+
+test("a saved Savant history replays interleaved visits under their recorded ruleset (SNV-SAVANT-04)", () => {
+  const state = make({ 1: "philosopher", 2: "savant", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "savant";
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  assert.equal(game.replaceState(state).ok, true);
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+  const prepareVisit = (playerId: string, statements: [string, string], rulesetVersion: string) => {
+    const prepared = game.prepare({
+      type: "savantVisit",
+      rulesetVersion,
+      payload: { playerId, statements, truth: "first" },
+    });
+    assert.ok(prepared.ok);
+    return prepared.command;
+  };
+
+  // The old ruleset checked only the most recent visitor. A historical third
+  // visit must still replay after the other ability holder visited in between.
+  const legacy = TOKEN_REVEALS_RULESET_VERSION;
+  assert.equal(game.dispatch(prepareVisit("2", ["A", "B"], legacy)).status, "allowed");
+  assert.equal(game.dispatch(prepareVisit("1", ["C", "D"], legacy)).status, "allowed");
+  const firstTwo = clone(game.state.savantVisits!);
+  const statements: [string, string] = ["E", "F"];
+  const current = prepareVisit("2", statements, RULESET_VERSION);
+  const historical = prepareVisit("2", statements, legacy);
+  const before = storage.writes;
+  assert.equal(game.preview(current).status, "rejected");
+  const rejected = game.dispatch(current);
+  assert.equal(rejected.status, "rejected");
+  assert.equal("errorCode" in rejected && rejected.errorCode, "error.69");
+  assert.equal(game.preview(historical).status, "allowed");
+  assert.equal(storage.writes, before);
+  assert.deepEqual(game.state.savantVisits, firstTwo);
+  assert.equal(game.dispatch(historical).status, "allowed");
+
+  const third = { day: 1, playerId: "2", statements, truth: "first" };
+  const reloaded = createGameStore(revealStorePorts(storage));
+  assert.deepEqual(reloaded.state.savantVisits, [...firstTwo, third]);
+  assert.equal(reloaded.undo().ok, true);
+  assert.deepEqual(reloaded.state.savantVisits, firstTwo);
+  assert.deepEqual(reloaded.state.savant, firstTwo[1]);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(reloaded.state.savantVisits, [...firstTwo, third]);
+  assert.deepEqual(reloaded.state.savant, third);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.deepEqual(
+    reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
+    seatsBefore,
+  );
 });
 
 test("a Philosopher who borrowed the Klutz records the public choice (SNV-PHILOSOPHER-02)", () => {
@@ -6743,6 +7028,49 @@ test("a Philosopher who borrowed the Artist can ask the private question (SNV-AR
     payload: { playerId: "1", question: "Another?", answer: "yes" },
   });
   assert.equal(again.status, "rejected", "the borrowed Artist is still once per game");
+});
+
+test("the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)", () => {
+  const state = make({ 1: "philosopher", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "artist";
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  assert.equal(game.replaceState(state).ok, true);
+  const question = "Is the Demon seated next to me?";
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+  const prepared = game.prepare({
+    type: "artistQuestion",
+    rulesetVersion: FULL_RULESET_VERSION,
+    payload: { playerId: "1", question, answer: "unknown" },
+  });
+  assert.ok(prepared.ok);
+  const writes = storage.writes;
+  assert.equal(game.preview(prepared.command).status, "allowed");
+  assert.equal(game.state.artist, null);
+  assert.equal(game.state.players["1"].used.artist, undefined);
+  assert.equal(storage.writes, writes);
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const reloaded = createGameStore(revealStorePorts(storage));
+  const expected = { day: 1, playerId: "1", question, answer: "unknown" };
+  assert.deepEqual(reloaded.state.artist, expected);
+  assert.equal(reloaded.state.players["1"].used.artist, true);
+  assert.equal(reloaded.undo().ok, true);
+  assert.equal(reloaded.state.artist, null);
+  assert.equal(reloaded.state.players["1"].used.artist, undefined);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(reloaded.state.artist, expected);
+  assert.equal(reloaded.state.players["1"].used.artist, true);
+  const exchanges = reloaded.state.log.filter((entry) => entry.detail?.includes(question));
+  assert.equal(exchanges.length, 1);
+  assert.equal(exchanges[0]!.secret, true);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.deepEqual(
+    reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
+    seatsBefore,
+  );
 });
 
 test("a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)", () => {

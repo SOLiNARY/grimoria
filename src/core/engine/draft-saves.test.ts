@@ -22,6 +22,9 @@ import {
   SEAMSTRESS_REGISTRATION_RULESET_VERSION,
   REGISTERED_DEAD_NOMINATOR_RULESET_VERSION,
   SV_MAYOR_REDIRECT_RULESET_VERSION,
+  SAVANT_VISIT_HISTORY_RULESET_VERSION,
+  JUGGLER_HOLDER_DAY_RULESET_VERSION,
+  BORROWED_MINSTREL_RULESET_VERSION,
   RULESET_VERSION,
   SV_COMMAND_CONTRACTS_RULESET_VERSION,
   TOKEN_REVEALS_RULESET_VERSION,
@@ -49,8 +52,11 @@ function load(entry: { path: string }) {
   return { text, state: imported.state };
 }
 
-test("new games use the borrowed Minstrel ruleset and earlier recorded identities keep their values", () => {
-  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
+test("new games combine the mixed-script and day-action fixes and keep earlier ruleset identities readable", () => {
+  assert.equal(RULESET_VERSION, "tb-bmr-snv-2026-12-11.2");
+  assert.equal(BORROWED_MINSTREL_RULESET_VERSION, "tb-bmr-snv-2026-12-11.1");
+  assert.equal(JUGGLER_HOLDER_DAY_RULESET_VERSION, "tb-bmr-snv-2026-12-11");
+  assert.equal(SAVANT_VISIT_HISTORY_RULESET_VERSION, "tb-bmr-snv-2026-12-10.1");
   assert.equal(SV_MAYOR_REDIRECT_RULESET_VERSION, "tb-bmr-snv-2026-12-10");
   assert.equal(REGISTERED_DEAD_NOMINATOR_RULESET_VERSION, "tb-bmr-snv-2026-12-06.23");
   assert.equal(SEAMSTRESS_REGISTRATION_RULESET_VERSION, "tb-bmr-snv-2026-12-06.22");
