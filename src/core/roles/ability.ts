@@ -1,4 +1,4 @@
-import type { Alignment, DeadAt, Death, RoleId } from "../model/types.ts";
+import type { Alignment, ArtistAnswer, DeadAt, Death, RoleId } from "../model/types.ts";
 import type { NightStepSpec } from "./types.ts";
 
 /** One pending delayed death the actor's ability currently owns. */
@@ -243,7 +243,7 @@ export type DayActionKind =
 /** Read-only facts for a day-action capability. */
 export interface DayContext {
   readonly actorId: string;
-  readonly action: DayActionKind;
+  readonly action: Exclude<DayActionKind, "artist-question">;
   readonly targetIds: readonly string[];
   readonly targetId: string;
   readonly impaired: boolean;
@@ -254,6 +254,17 @@ export interface DayContext {
   actualRoleOf(playerId: string): RoleId | null;
   hasPlayer(playerId: string): boolean;
 }
+
+/** The holder and day have already been checked before the private question is resolved. */
+export interface ArtistQuestionContext {
+  readonly spent: boolean;
+  readonly question: string;
+  readonly answer: string;
+}
+
+export type ArtistQuestionDecision =
+  | { readonly ok: true; readonly question: string; readonly answer: ArtistAnswer }
+  | { readonly ok: false; readonly errorCode: "error.60" | "error.61"; readonly error: string };
 
 /** What a day capability may ask the engine to apply. */
 export type DayDecision =
@@ -535,8 +546,13 @@ export type RoleCapability =
     }
   | {
       readonly kind: "day-action";
-      readonly action: DayActionKind;
+      readonly action: DayContext["action"];
       readonly resolve: (context: DayContext) => DayDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "artist-question";
+      readonly resolve: (context: ArtistQuestionContext) => ArtistQuestionDecision;
     }
   | {
       readonly kind: "win";

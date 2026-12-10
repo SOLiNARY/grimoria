@@ -59,7 +59,7 @@ import {
 } from "./sv.ts";
 import { kill, resolveDemonDeath, checkWin, setWinner } from "./death.ts";
 import { applyDayCapability, resolveExecutionCapability } from "./ability.ts";
-import { roleModule } from "../roles/registry.ts";
+import { dayActionFor, roleModule } from "../roles/registry.ts";
 import type { DayContext } from "../roles/ability.ts";
 import type { Death } from "../model/types.ts";
 import type { DeathOutcome } from "../roles/types.ts";
@@ -948,8 +948,6 @@ function dayAbilityHolder(
   return { ok: true, player };
 }
 
-const ARTIST_ANSWERS: readonly ArtistAnswer[] = ["yes", "no", "unknown"];
-
 // Artist r3348: once per game, during the day, privately ask any yes/no
 // question. The Storyteller answers yes, no or "I don't know"; the engine
 // records the private exchange and never interprets the free-form question.
@@ -963,26 +961,17 @@ export function artistQuestion(
   const lookup = dayAbilityHolder(state, playerId, "artist", "artistQuestion");
   if (!lookup.ok) return lookup.result;
   const player = lookup.player;
-  if (player.used.artist)
-    return {
-      ok: false,
-      errorCode: "error.60",
-      error: "Художник уже задал свой вопрос.",
-    };
-  const text = String(question == null ? "" : question).trim();
-  if (!text) return { ok: false, errorCode: "error.61", error: "Запишите вопрос Художника." };
-  if (!ARTIST_ANSWERS.includes(answer))
-    return {
-      ok: false,
-      errorCode: "error.61",
-      error: "Ответ ведущего: «да», «нет» или «не знаю».",
-    };
+  const action = dayActionFor(roleModule("artist"), "artist-question");
+  if (!action)
+    return { ok: false, errorCode: "error.5", error: "Способность Художника не объявлена." };
+  const decision = action.resolve({ spent: Boolean(player.used.artist), question, answer });
+  if (!decision.ok) return decision;
   player.used.artist = true;
   state.artist = {
     day: state.day.number,
     playerId: player.id,
-    question: text,
-    answer,
+    question: decision.question,
+    answer: decision.answer,
   };
   addLog(
     state,
@@ -990,7 +979,7 @@ export function artistQuestion(
       secret: true,
       kind: "ability",
       title: "Художник задаёт вопрос",
-      detail: "Вопрос: " + text + " Ответ: " + answer + ".",
+      detail: "Вопрос: " + decision.question + " Ответ: " + decision.answer + ".",
       playerId: player.id,
     },
     ports,

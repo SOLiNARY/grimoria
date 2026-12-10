@@ -6745,6 +6745,49 @@ test("a Philosopher who borrowed the Artist can ask the private question (SNV-AR
   assert.equal(again.status, "rejected", "the borrowed Artist is still once per game");
 });
 
+test("the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)", () => {
+  const state = make({ 1: "philosopher", 6: "pithag", 7: "fanggu" }, { count: 7 });
+  dayOne(state);
+  state.players["1"].used.philosopherAbility = "artist";
+  const storage = revealStorage();
+  const game = createGameStore(revealStorePorts(storage));
+  assert.equal(game.replaceState(state).ok, true);
+  const question = "Is the Demon seated next to me?";
+  const publicBefore = publicGameView(game.state);
+  const seatsBefore = game.state.order.map((_, seat) => playerSnapshot(game.state, seat));
+  const prepared = game.prepare({
+    type: "artistQuestion",
+    rulesetVersion: FULL_RULESET_VERSION,
+    payload: { playerId: "1", question, answer: "unknown" },
+  });
+  assert.ok(prepared.ok);
+  const writes = storage.writes;
+  assert.equal(game.preview(prepared.command).status, "allowed");
+  assert.equal(game.state.artist, null);
+  assert.equal(game.state.players["1"].used.artist, undefined);
+  assert.equal(storage.writes, writes);
+  assert.equal(game.dispatch(prepared.command).status, "allowed");
+
+  const reloaded = createGameStore(revealStorePorts(storage));
+  const expected = { day: 1, playerId: "1", question, answer: "unknown" };
+  assert.deepEqual(reloaded.state.artist, expected);
+  assert.equal(reloaded.state.players["1"].used.artist, true);
+  assert.equal(reloaded.undo().ok, true);
+  assert.equal(reloaded.state.artist, null);
+  assert.equal(reloaded.state.players["1"].used.artist, undefined);
+  assert.equal(reloaded.redo().ok, true);
+  assert.deepEqual(reloaded.state.artist, expected);
+  assert.equal(reloaded.state.players["1"].used.artist, true);
+  const exchanges = reloaded.state.log.filter((entry) => entry.detail?.includes(question));
+  assert.equal(exchanges.length, 1);
+  assert.equal(exchanges[0]!.secret, true);
+  assert.deepEqual(publicGameView(reloaded.state), publicBefore);
+  assert.deepEqual(
+    reloaded.state.order.map((_, seat) => playerSnapshot(reloaded.state, seat)),
+    seatsBefore,
+  );
+});
+
 test("a Philosopher who borrowed the Savant can visit once that day (SNV-SAVANT-01)", () => {
   const state = make({ 1: "philosopher", 6: "pithag", 7: "fanggu" }, { count: 7 });
   dayOne(state);

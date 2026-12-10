@@ -7432,6 +7432,11 @@
       "name": "the Barber swap rejects the same player twice (SNV-BARBER-01)"
     },
     {
+      "key": "src/core/engine/snv.test.ts::the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "the borrowed Artist's private answer survives reload, undo and redo (SNV-ARTIST-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)",
       "file": "src/core/engine/snv.test.ts",
       "name": "the Cerenovus command needs a player and a good character, and refuses an evil one (SNV-CERENOVUS-01)"
@@ -8900,6 +8905,11 @@
       "key": "src/core/roles/architecture.test.ts::the writer detector catches a broken owner and ignores comments",
       "file": "src/core/roles/architecture.test.ts",
       "name": "the writer detector catches a broken owner and ignores comments"
+    },
+    {
+      "key": "src/core/roles/artist/role.test.ts::the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)",
+      "file": "src/core/roles/artist/role.test.ts",
+      "name": "the Artist day action validates the private exchange before spending the question (SNV-ARTIST-01)"
     },
     {
       "key": "src/core/roles/assassin/role.test.ts::the Assassin module declares no first-night step (BMR-ASSASSIN-01)",
