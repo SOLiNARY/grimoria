@@ -227,6 +227,31 @@
       "name": "one changed byte fails with a hash mismatch"
     },
     {
+      "key": "scripts/check-released-changelog.test.ts::a misplaced line identifies the frozen version and the offending entry",
+      "file": "scripts/check-released-changelog.test.ts",
+      "name": "a misplaced line identifies the frozen version and the offending entry"
+    },
+    {
+      "key": "scripts/check-released-changelog.test.ts::edits to the date, entry order, spacing or last line change the released section",
+      "file": "scripts/check-released-changelog.test.ts",
+      "name": "edits to the date, entry order, spacing or last line change the released section"
+    },
+    {
+      "key": "scripts/check-released-changelog.test.ts::missing and duplicate working sections fail even if one copy matches the tag",
+      "file": "scripts/check-released-changelog.test.ts",
+      "name": "missing and duplicate working sections fail even if one copy matches the tag"
+    },
+    {
+      "key": "scripts/check-released-changelog.test.ts::the CLI checks local tags and distinguishes drift from missing history",
+      "file": "scripts/check-released-changelog.test.ts",
+      "name": "the CLI checks local tags and distinguishes drift from missing history"
+    },
+    {
+      "key": "scripts/check-released-changelog.test.ts::unreleased entries, a new release, CRLF and the link footer can change independently",
+      "file": "scripts/check-released-changelog.test.ts",
+      "name": "unreleased entries, a new release, CRLF and the link footer can change independently"
+    },
+    {
       "key": "scripts/check-risk-tier.test.ts::a changed-file list may be NUL or newline separated",
       "file": "scripts/check-risk-tier.test.ts",
       "name": "a changed-file list may be NUL or newline separated"
