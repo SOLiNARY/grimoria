@@ -6,6 +6,10 @@ All notable changes to Grimoria are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Compare released changelog sections with their local Git tags in the PR checks (#725).
+
 ### Fixed
 
 - Apply Minstrel drunkenness when a healthy Philosopher holds the ability and a Minion dies by execution in a mixed game (#574).
