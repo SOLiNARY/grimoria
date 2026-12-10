@@ -416,7 +416,7 @@ function svStepKey(
 // The Juggler's public guesses. The command stores a list of pairs because the
 // same player may be guessed more than once with different characters; a saved
 // game may still carry the legacy player-id map, which both shapes are read for.
-function jugglerRecord(state: GameState, actorId: string | null | undefined) {
+export function jugglerRecord(state: GameState, actorId: string | null | undefined) {
   if (!actorId) return state.juggler;
   const scoped = state.jugglers?.[actorId];
   if (scoped) return scoped;

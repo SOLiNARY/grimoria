@@ -19,6 +19,7 @@ import {
   abnormalLedgerConsumer,
   artistProjection,
   daySweetheartProjection,
+  jugglerProjections,
   klutzEntryProjection,
   madnessReviewProjection,
   moonchildProjection,
@@ -338,20 +339,6 @@ export function normalizeJugglerGuesses(stored: unknown): JugglerGuessPair[] {
     : [];
 }
 
-/**
- * The day the Juggler may guess. A stored day is the Juggler's own day; without
- * one, a dealt Juggler starts on day 1, and a Juggler created later starts on
- * the day the host sees them.
- */
-export function jugglerGuessingDay(
-  day: number,
-  storedDay: number | null | undefined,
-  createdLater: boolean,
-): number {
-  if (typeof storedDay === "number") return storedDay;
-  return createdLater ? day : 1;
-}
-
 type DayHelpForm =
   | "virgin"
   | "slayer"
@@ -390,19 +377,7 @@ export function dayHelpForms(state: GameState): DayHelpForm[] {
       ? players.find((player) => player.roleId === "gossip" && player.alive)
       : null;
     if (gossip && !(state.gossip && state.gossip.day === state.day.number)) forms.push("gossip");
-    const juggler = scriptRoles.includes("juggler")
-      ? players.find((player) => hasAbility(player, "juggler") && player.alive)
-      : null;
-    const storedDay =
-      state.juggler && typeof state.juggler.day === "number" ? state.juggler.day : null;
-    const guessingDay = jugglerGuessingDay(
-      state.day.number,
-      storedDay,
-      Boolean(juggler && juggler.changedFrom),
-    );
-    if (juggler && !state.winner && !juggler.used.juggler && guessingDay === state.day.number) {
-      forms.push("juggler");
-    }
+    forms.push(...jugglerProjections(state).map(() => "juggler" as const));
   }
   // A public death-triggered choice remains open even after an execution.
   if (moonchildProjection(state)) forms.push("moonchild");

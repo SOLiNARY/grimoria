@@ -14719,8 +14719,20 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14737,6 +14749,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14746,7 +14770,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14773,8 +14800,20 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14795,6 +14834,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14804,7 +14855,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14830,8 +14884,20 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14848,6 +14914,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14857,7 +14935,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14883,8 +14964,20 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14901,6 +14994,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14910,7 +15015,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14936,8 +15044,20 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -14954,6 +15074,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -14963,7 +15095,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -14989,8 +15124,20 @@
       ],
       "engineTests": [
         {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
+        },
+        {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
         },
         {
           "file": "src/core/engine/snv.test.ts",
@@ -15007,6 +15154,18 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
         }
       ],
       "engineLevels": [
@@ -15016,7 +15175,10 @@
         "UI-057"
       ],
       "uiTests": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ],
@@ -20008,6 +20170,10 @@
         "UI-061"
       ],
       "uiTests": [
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/day.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
@@ -35641,6 +35807,30 @@
         {
           "file": "src/core/engine/snv.test.ts",
           "name": "a late-borrowed Juggler ability may guess on the holder's first day (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/roles/juggler/role.test.ts",
+          "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/core/engine/snv.test.ts",
+          "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/ui/screens/table/helpers.test.ts",
+          "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/read-models/table.test.ts",
+          "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+        },
+        {
+          "file": "src/application/store/create-game-store.test.ts",
+          "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
         }
       ],
       "source": "registry"
@@ -39921,18 +40111,21 @@
         "SNV-JUGGLER-01",
         "SNV-PHILOSOPHER-02"
       ],
-      "source": "src/ui/screens/table/cards.tsx:1460-1540; src/core/engine/day.ts:726-800",
-      "tests": "src/core/engine/snv.test.ts; src/ui/screens/table/helpers.test.ts",
-      "evidence": "CONTRACT_TESTED",
+      "source": "src/ui/screens/table/cards.tsx JugglerPanel; src/application/read-models/table.ts jugglerProjections",
+      "tests": "src/core/engine/snv.test.ts; src/application/read-models/table.test.ts; src/application/store/create-game-store.test.ts; src/ui/screens/table/helpers.test.ts; scripts/browser-check.ts",
+      "evidence": "BROWSER_VERIFIED",
       "status": "COMPLIANT",
-      "note": "The juggler panel and the engine use hasAbility, so the borrowed Juggler is offered.",
+      "note": "The Storyteller can enter guesses for the Juggler and a Philosopher with that ability in either order.",
       "command": "jugglerGuess",
-      "display": "Guess rows and add/none.",
-      "action": "Add up to five guesses.",
-      "validation": "jugglerGuess max 5; first day; hasAbility in engine.",
-      "stateEffect": "state.juggler.",
+      "display": "Each eligible holder's guesses and count.",
+      "action": "Add a guess or record zero for the selected holder.",
+      "validation": "Up to five guesses per holder on their own first day. Players and characters may repeat.",
+      "stateEffect": "Updates the selected holder's entry in jugglers and saves the latest entry in juggler.",
       "testRefs": [
-        "src/core/engine/day.ts",
+        "scripts/browser-check.ts",
+        "src/application/read-models/table.test.ts",
+        "src/application/read-models/table.ts",
+        "src/application/store/create-game-store.test.ts",
         "src/core/engine/snv.test.ts",
         "src/ui/screens/table/helpers.test.ts"
       ]

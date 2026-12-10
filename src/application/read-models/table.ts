@@ -17,6 +17,8 @@ import {
   evilTwinHolder,
   infoForStep,
   isImpaired,
+  jugglerCanGuess,
+  jugglerRecordFor,
   madnessEffects,
   madnessReviewsDue,
   pendingDaySweetheart,
@@ -40,10 +42,11 @@ import {
   playerById,
   registersAlive,
 } from "../../core/model/state.ts";
-import { roleTeam } from "../../core/model/rules.ts";
+import { isManualScript, roleTeam } from "../../core/model/rules.ts";
 import type {
   Effect,
   GameState,
+  Juggler,
   NightStep,
   Player,
   RoleId,
@@ -169,6 +172,19 @@ export function artistProjection(state: GameState): ArtistProjection | null {
     used: Boolean(player.used.artist),
     falseAnswer: vortoxFalsifies(state, "artist"),
   };
+}
+
+export interface JugglerProjection {
+  holder: Player;
+  guesses: Juggler["guesses"] | null;
+}
+
+/** Public guesses as recorded by the Storyteller on each holder's first day. */
+export function jugglerProjections(state: GameState): JugglerProjection[] {
+  if (isManualScript(state.script) || state.day.execution || state.day.ended) return [];
+  return orderedPlayers(state)
+    .filter((holder) => !holder.used.juggler && jugglerCanGuess(state, holder.id))
+    .map((holder) => ({ holder, guesses: jugglerRecordFor(state, holder.id)?.guesses ?? null }));
 }
 
 export interface SavantProjection {

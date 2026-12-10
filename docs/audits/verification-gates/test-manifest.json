@@ -1812,6 +1812,11 @@
       "name": "an impaired Sects & Violets Demon cannot pre-mark a death"
     },
     {
+      "key": "src/application/read-models/table.test.ts::Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)",
+      "file": "src/application/read-models/table.test.ts",
+      "name": "Juggler panels show only their holder's recorded guesses (SNV-JUGGLER-01)"
+    },
+    {
       "key": "src/application/read-models/table.test.ts::seatProjection keeps a drunk and a poisoned state apart (UI-074)",
       "file": "src/application/read-models/table.test.ts",
       "name": "seatProjection keeps a drunk and a poisoned state apart (UI-074)"
@@ -2225,6 +2230,11 @@
       "key": "src/application/store/create-game-store.test.ts::getSnapshot is stable between publishes",
       "file": "src/application/store/create-game-store.test.ts",
       "name": "getSnapshot is stable between publishes"
+    },
+    {
+      "key": "src/application/store/create-game-store.test.ts::Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)",
+      "file": "src/application/store/create-game-store.test.ts",
+      "name": "Juggler guesses keep their holder through preview, reload, undo and redo (SNV-JUGGLER-01)"
     },
     {
       "key": "src/application/store/create-game-store.test.ts::legacy run undo restores the loaded undo floor",
@@ -7162,6 +7172,11 @@
       "name": "an expired or removed madness token stops applying"
     },
     {
+      "key": "src/core/engine/snv.test.ts::an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)",
+      "file": "src/core/engine/snv.test.ts",
+      "name": "an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)"
+    },
+    {
       "key": "src/core/engine/snv.test.ts::an impaired Clockmaker may still receive the true distance (SNV-CLOCKMAKER-02)",
       "file": "src/core/engine/snv.test.ts",
       "name": "an impaired Clockmaker may still receive the true distance (SNV-CLOCKMAKER-02)"
@@ -8772,6 +8787,11 @@
       "name": "journal bases must contain a valid game without a nested journal"
     },
     {
+      "key": "src/core/model/state.test.ts::Juggler ledgers accept earlier save formats and reject malformed guesses on import",
+      "file": "src/core/model/state.test.ts",
+      "name": "Juggler ledgers accept earlier save formats and reject malformed guesses on import"
+    },
+    {
       "key": "src/core/model/state.test.ts::migration does not invent an interval for an undated effect",
       "file": "src/core/model/state.test.ts",
       "name": "migration does not invent an interval for an undated effect"
@@ -9325,6 +9345,16 @@
       "key": "src/core/roles/investigator/role.test.ts::the Investigator shows the answer prepared in setup and names every Minion as possible (TB-INVESTIGATOR-01, SYS-EFFECTS-01)",
       "file": "src/core/roles/investigator/role.test.ts",
       "name": "the Investigator shows the answer prepared in setup and names every Minion as possible (TB-INVESTIGATOR-01, SYS-EFFECTS-01)"
+    },
+    {
+      "key": "src/core/roles/juggler/role.test.ts::the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)",
+      "file": "src/core/roles/juggler/role.test.ts",
+      "name": "the Juggler day action accepts zero to five guesses and counts repeated pairs separately (SNV-JUGGLER-01)"
+    },
+    {
+      "key": "src/core/roles/juggler/role.test.ts::the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)",
+      "file": "src/core/roles/juggler/role.test.ts",
+      "name": "the Juggler day action uses each holder's own first day and guessing record (SNV-JUGGLER-01)"
     },
     {
       "key": "src/core/roles/juggler/role.test.ts::the Juggler declares its wake on the night-step capability for other nights (SNV-JUGGLER-01)",
@@ -10737,6 +10767,11 @@
       "name": "day help counts an available Savant visit for each living holder (SNV-SAVANT-04)"
     },
     {
+      "key": "src/ui/screens/table/helpers.test.ts::day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)",
+      "file": "src/ui/screens/table/helpers.test.ts",
+      "name": "day help offers each Juggler their own first day to guess (SNV-JUGGLER-01)"
+    },
+    {
       "key": "src/ui/screens/table/helpers.test.ts::defaultCorrectionValue toggles life, keeps the role and clears a reminder",
       "file": "src/ui/screens/table/helpers.test.ts",
       "name": "defaultCorrectionValue toggles life, keeps the role and clears a reminder"
@@ -11167,6 +11202,11 @@
       "key": "scripts/browser-check.ts::journal-pairs",
       "file": "scripts/browser-check.ts",
       "name": "journal-pairs"
+    },
+    {
+      "key": "scripts/browser-check.ts::juggler-guesses",
+      "file": "scripts/browser-check.ts",
+      "name": "juggler-guesses"
     },
     {
       "key": "scripts/browser-check.ts::klutz-day",

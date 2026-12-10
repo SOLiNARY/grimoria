@@ -280,11 +280,12 @@ function applyJugglerGuess(
   payload: CommandPayloads["jugglerGuess"],
   ports: CommandExecutionContext,
 ) {
-  if (Array.isArray(payload.guesses)) return reportJugglerGuesses(state, payload.guesses, ports);
+  if (Array.isArray(payload.guesses))
+    return reportJugglerGuesses(state, payload.guesses, ports, payload.actorId);
   if (typeof payload.playerId !== "string" || typeof payload.roleId !== "string") {
     return { ok: false, errorCode: "error.39", error: "Передайте список догадок Жонглёра." };
   }
-  return jugglerGuess(state, payload.playerId, payload.roleId, ports);
+  return jugglerGuess(state, payload.playerId, payload.roleId, ports, payload.actorId);
 }
 
 /**

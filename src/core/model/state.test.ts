@@ -37,6 +37,37 @@ function errorsFor(effect: Json): string[] {
   return validateState(game);
 }
 
+test("Juggler ledgers accept earlier save formats and reject malformed guesses on import", () => {
+  const game = createGame(5);
+  const legacy = { day: 1, guesses: { "2": "artist" } };
+  const named = {
+    day: 1,
+    holderId: "1",
+    correct: 2,
+    guesses: [
+      { playerId: "2", roleId: "artist" },
+      { playerId: "2", roleId: "artist" },
+    ],
+  };
+  for (const jugglers of [undefined, {}, { "1": named, "3": legacy }]) {
+    const saved = importGame(JSON.stringify({ ...game, juggler: legacy, jugglers }));
+    assert.ok(saved.ok, JSON.stringify(saved));
+    assert.deepEqual(saved.state.jugglers, jugglers);
+    assert.deepEqual(saved.state.juggler, legacy);
+  }
+  for (const jugglers of [
+    [],
+    "invalid",
+    { "1": null },
+    { "1": { ...named, guesses: [null] } },
+    { "1": { ...legacy, guesses: { "2": false } } },
+  ]) {
+    const saved = importGame(JSON.stringify({ ...game, jugglers }));
+    assert.ok(!saved.ok, JSON.stringify(jugglers));
+    assert.match(saved.error, /Invalid Juggler/);
+  }
+});
+
 test("Savant visit history accepts legacy records and rejects malformed imports", () => {
   const state = createGame(7);
   const visit = { day: 1, statements: ["A", "B"], truth: "first" };

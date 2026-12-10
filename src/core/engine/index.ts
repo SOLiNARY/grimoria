@@ -83,6 +83,8 @@ export {
   useSlayer,
   gossipStatement,
   jugglerGuess,
+  jugglerCanGuess,
+  jugglerRecordFor,
   reportJugglerGuesses,
   artistQuestion,
   savantVisit,

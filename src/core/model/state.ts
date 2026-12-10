@@ -725,18 +725,28 @@ function validateStateStructure(value: unknown): string[] {
       check(object(mark.at) && typeof mark.at.number === "number", "Invalid abnormal mark time.");
     }
   }
-  const juggler = object(value.juggler) ? value.juggler : null;
-  check(value.juggler == null || juggler !== null, "Invalid Juggler state.");
-  if (juggler) {
-    check(typeof juggler.day === "number", "Invalid Juggler day.");
-    const guesses = juggler.guesses;
+  function checkJugglerRecord(record: unknown) {
+    if (!object(record)) {
+      errors.push("Invalid Juggler state.");
+      return;
+    }
+    check(typeof record.day === "number", "Invalid Juggler day.");
+    const guesses = record.guesses;
     const valid = Array.isArray(guesses)
       ? guesses.every(
           (entry) =>
             object(entry) && typeof entry.playerId === "string" && typeof entry.roleId === "string",
         )
-      : object(guesses);
+      : object(guesses) && Object.values(guesses).every(isString);
     check(valid, "Invalid Juggler guesses.");
+  }
+  if (value.juggler != null) checkJugglerRecord(value.juggler);
+  if (value.jugglers != null) {
+    if (object(value.jugglers)) {
+      for (const record of Object.values(value.jugglers)) checkJugglerRecord(record);
+    } else {
+      errors.push("Invalid Juggler ledgers.");
+    }
   }
   const artist = object(value.artist) ? value.artist : null;
   check(value.artist == null || artist !== null, "Invalid Artist state.");

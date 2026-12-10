@@ -46,6 +46,7 @@ import {
   madnessReviewsDue,
   MADNESS_PENALTIES,
   jugglerGuess,
+  jugglerRecordFor,
   kill,
   nominate,
   openNominations,
@@ -4964,7 +4965,10 @@ test("the Dreamer cannot choose themself (SNV-DREAMER-01)", () => {
 });
 
 test("redealing clears the Juggler guesses and the ended day", () => {
-  const state = make({ 1: "juggler", 2: "clockmaker", 7: "cerenovus", 8: "fanggu" }, { count: 8 });
+  const state = make(
+    { 1: "juggler", 2: "clockmaker", 3: "philosopher", 7: "cerenovus", 8: "fanggu" },
+    { count: 8 },
+  );
   startNight(state);
   finishNight(state);
   assert.equal(endNight(state).ok, true);
@@ -4987,6 +4991,29 @@ test("redealing clears the Juggler guesses and the ended day", () => {
   assert.equal(redeal.ok, true, JSON.stringify(redeal));
   assert.equal(state.juggler, null, "a fresh game starts without guesses");
   assert.equal(state.lastDay, null, "a fresh game starts without an ended day");
+  assert.equal(
+    jugglerRecordFor(state, "1"),
+    null,
+    "the table reads no guesses from the previous game",
+  );
+  dayOne(state);
+  state.players["3"].used.philosopherAbility = "juggler";
+  const oldCommands = clone(state);
+  assert.equal(jugglerGuess(oldCommands, "3", "philosopher").ok, true);
+  assert.deepEqual(
+    oldCommands.juggler?.guesses,
+    [
+      { playerId: "2", roleId: "clockmaker" },
+      { playerId: "3", roleId: "philosopher" },
+    ],
+    "an unscoped historical command replays its original append",
+  );
+
+  assert.equal(reportJugglerGuesses(state, [], systemPorts, "3").ok, true);
+  assert.equal(jugglerRecordFor(state, "1"), null, "the other holder still starts fresh");
+  assert.equal(jugglerGuess(state, "3", "philosopher", systemPorts, "1").ok, true);
+  assert.deepEqual(state.jugglers?.["1"]?.guesses, [{ playerId: "3", roleId: "philosopher" }]);
+  assert.deepEqual(state.jugglers?.["3"]?.guesses, []);
 });
 
 function falseInfo(info: InfoResult): Record<string, unknown> {
@@ -6353,6 +6380,23 @@ test("each Juggler holder keeps a separate guess ledger (SNV-JUGGLER-01)", () =>
   assert.equal(state.jugglers?.["1"]?.correct, 1, "the borrowed Juggler counts only their guess");
   assert.equal(state.jugglers?.["2"]?.guesses.length, 1);
   assert.equal(state.jugglers?.["1"]?.guesses.length, 1);
+});
+
+test("an explicit Juggler guess preserves the other holder's older single record (SNV-JUGGLER-01)", () => {
+  const game = make({ 1: "juggler", 2: "philosopher", 3: "dreamer", 8: "fanggu" }, { count: 8 });
+  dayOne(game);
+  game.players["2"].used.philosopherAbility = "juggler";
+  delete game.jugglers;
+  for (const identity of [{}, { holderId: "1" }]) {
+    const state = clone(game);
+    const previous = { ...identity, day: 1, guesses: { "3": "dreamer" }, correct: 1 };
+    state.juggler = previous;
+    const next = jugglerGuess(state, "2", "philosopher", systemPorts, "2");
+    assert.equal(next.ok, true);
+    assert.deepEqual(state.jugglers?.["1"], previous);
+    assert.deepEqual(state.jugglers?.["2"]?.guesses, [{ playerId: "2", roleId: "philosopher" }]);
+    assert.equal(state.juggler?.holderId, "2");
+  }
 });
 
 test("the original Juggler cannot record a guess on the second day (SNV-JUGGLER-01)", () => {

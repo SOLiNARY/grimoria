@@ -3,6 +3,7 @@ import type {
   ArtistAnswer,
   DeadAt,
   Death,
+  JugglerGuess,
   RoleId,
   SavantTruth,
 } from "../model/types.ts";
@@ -250,7 +251,7 @@ export type DayActionKind =
 /** Read-only facts for a day-action capability. */
 export interface DayContext {
   readonly actorId: string;
-  readonly action: Exclude<DayActionKind, "artist-question" | "savant-visit">;
+  readonly action: Exclude<DayActionKind, "artist-question" | "savant-visit" | "juggler-guess">;
   readonly targetIds: readonly string[];
   readonly targetId: string;
   readonly impaired: boolean;
@@ -290,6 +291,27 @@ export type SavantVisitDecision =
   | {
       readonly ok: false;
       readonly errorCode: "error.69" | "error.70" | "error.71";
+      readonly error: string;
+    };
+
+export interface JugglerDayContext {
+  readonly day: number;
+  readonly storedDay: number | null;
+  /** The first eligible day if known. Older commands did not enforce this limit. */
+  readonly firstDay: number | null;
+}
+
+export interface JugglerGuessContext {
+  readonly guesses: readonly JugglerGuess[];
+  player(playerId: string): { readonly id: string; readonly roleId: RoleId | null } | null;
+  hasRole(roleId: RoleId): boolean;
+}
+
+export type JugglerGuessDecision =
+  | { readonly ok: true; readonly guesses: JugglerGuess[]; readonly correct: number }
+  | {
+      readonly ok: false;
+      readonly errorCode: "error.2" | "error.31" | "error.39";
       readonly error: string;
     };
 
@@ -580,6 +602,12 @@ export type RoleCapability =
       readonly kind: "day-action";
       readonly action: "artist-question";
       readonly resolve: (context: ArtistQuestionContext) => ArtistQuestionDecision;
+    }
+  | {
+      readonly kind: "day-action";
+      readonly action: "juggler-guess";
+      readonly canGuess: (context: JugglerDayContext) => boolean;
+      readonly resolve: (context: JugglerGuessContext) => JugglerGuessDecision;
     }
   | {
       readonly kind: "day-action";

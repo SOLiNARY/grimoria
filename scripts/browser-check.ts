@@ -1112,6 +1112,7 @@ export const browserCases: BrowserCase[] = [
   { name: "vortox-label", run: vortoxFalseInformationLabel, focused: true },
   { name: "artist-vortox", run: artistVortoxWarning, focused: true },
   { name: "savant-visits", run: savantVisitsFromTable, focused: true },
+  { name: "juggler-guesses", run: jugglerGuessesFromTable, focused: true },
   { name: "sv-demon-prefill", run: svDemonOutcomePrefill, focused: true },
   { name: "cerenovus-privacy", run: cerenovusMadnessStaysPrivate, focused: true },
   { name: "adjudication-persistence", run: adjudicationPersistence, focused: true },
@@ -7519,10 +7520,10 @@ async function madnessExecutionFromTable() {
 async function seedSnvDayTable({
   mathematician = false,
   sweetheart = false,
-  borrowedSavant = false,
-} = {}) {
+  borrowedAbility,
+}: { mathematician?: boolean; sweetheart?: boolean; borrowedAbility?: "savant" | "juggler" } = {}) {
   const seeded = await page.evaluate(
-    async ({ mathematician, sweetheart, borrowedSavant }) => {
+    async ({ mathematician, sweetheart, borrowedAbility }) => {
       const { model, engine, store, rules } = await window.PG_MODULES();
       const game = model.createGame(10);
       game.script = {
@@ -7546,7 +7547,10 @@ async function seedSnvDayTable({
         "fanggu",
       ];
       if (mathematician) game.setup.roles[5] = "mathematician";
-      if (borrowedSavant) game.setup.roles[5] = "philosopher";
+      if (borrowedAbility) {
+        game.setup.roles[2] = borrowedAbility;
+        game.setup.roles[5] = "philosopher";
+      }
       if (sweetheart) game.setup.roles[6] = "sweetheart";
       game.setup.bluffs = [sweetheart ? "mutant" : "sweetheart", "barber", "seamstress"];
       const dealt = engine.dealGame(game, {
@@ -7563,8 +7567,8 @@ async function seedSnvDayTable({
       const started = engine.startNight(game);
       if (!started.ok) return started;
       for (let step = engine.currentStep(game); step; step = engine.currentStep(game)) {
-        if (step.roleId === "philosopher") {
-          const borrowed = engine.completeStep(game, step.key, { roleId: "savant" });
+        if (step.roleId === "philosopher" && borrowedAbility) {
+          const borrowed = engine.completeStep(game, step.key, { roleId: borrowedAbility });
           if (!borrowed.ok) return borrowed;
         } else {
           window.fixtureSkip(engine, game, step.key, "Unrelated wake in the browser fixture");
@@ -7576,7 +7580,7 @@ async function seedSnvDayTable({
       if (errors.length) return { ok: false, errors };
       return store.replaceState(game);
     },
-    { mathematician, sweetheart, borrowedSavant },
+    { mathematician, sweetheart, borrowedAbility },
   );
   assert.equal(seeded.ok, true, JSON.stringify(seeded));
   await settled();
@@ -7584,7 +7588,7 @@ async function seedSnvDayTable({
 
 async function savantVisitsFromTable() {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedSnvDayTable({ borrowedSavant: true });
+  await seedSnvDayTable({ borrowedAbility: "savant" });
   await route("/table");
   const publicView = () =>
     page.evaluate(async () => {
@@ -7648,6 +7652,81 @@ async function savantVisitsFromTable() {
       for (const statement of visit.statements) assert.equal(text.includes(statement), false);
     }
   }
+}
+
+async function jugglerGuessesFromTable() {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const panelFor = (id: string) => page.locator('[data-juggler-panel="' + id + '"]');
+  const playerScreens = async () => {
+    const screens = [];
+    for (const path of ["/seat", "/player"]) {
+      await route(path);
+      screens.push(await page.locator("#screen").innerText());
+    }
+    return screens;
+  };
+  for (const order of [
+    ["3", "6"],
+    ["6", "3"],
+  ]) {
+    await seedSnvDayTable({ borrowedAbility: "juggler" });
+    const before = await playerScreens();
+    await route("/table");
+    await openDayHelp();
+    assert.equal(await page.locator("[data-juggler-target]").count(), 2, "each holder can guess");
+    await overflow();
+
+    await panelFor("3").locator("[data-juggler-target]").selectOption("2");
+    await panelFor("3").locator("[data-juggler-role]").selectOption("dreamer");
+    assert.equal(await panelFor("6").locator("[data-juggler-target]").inputValue(), "");
+    assert.equal(await panelFor("6").locator("[data-juggler-role]").inputValue(), "");
+
+    // The native Juggler makes no guesses. The Philosopher guesses the
+    // Clockmaker correctly five times. Both orders must produce the same ledgers.
+    for (const holderId of order) {
+      const panel = panelFor(holderId);
+      assert.match(await panel.innerText(), new RegExp("Player " + holderId, "i"));
+      const zero = panel.locator('[data-act="juggler-none"]');
+      if (holderId === "3") {
+        await zero.click();
+        assert.equal(await zero.isDisabled(), true);
+        continue;
+      }
+      const target = panel.locator("[data-juggler-target]");
+      const role = panel.locator("[data-juggler-role]");
+      const add = panel.locator('[data-act="juggler-guess"]');
+      await role.selectOption("clockmaker");
+      for (let count = 1; count <= 5; count++) {
+        await target.selectOption("1");
+        await add.click();
+        assert.match(
+          await panel.locator("[data-juggler-count]").innerText(),
+          new RegExp(count + " / 5"),
+        );
+      }
+      await target.selectOption("1");
+      assert.equal(await add.isDisabled(), true, "a sixth guess is unavailable");
+    }
+
+    await page.reload();
+    await page.waitForSelector(".host");
+    const saved = await page.evaluate(async () => (await window.PG_MODULES()).store.state.jugglers);
+    assert.deepEqual(saved, {
+      "3": { day: 1, holderId: "3", guesses: [], correct: 0 },
+      "6": {
+        day: 1,
+        holderId: "6",
+        guesses: Array.from({ length: 5 }, () => ({ playerId: "1", roleId: "clockmaker" })),
+        correct: 5,
+      },
+    });
+    assert.deepEqual(
+      await playerScreens(),
+      before,
+      "the private tallies stay off both player screens",
+    );
+  }
+  await route("/table");
 }
 
 async function abnormalLedgerNeedsAWake() {
